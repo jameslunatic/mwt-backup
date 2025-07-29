@@ -14,7 +14,7 @@ class EventController extends Controller
 {
     public function index()
     {
-        $events = Event::orderByDesc('start_date')->paginate(15);
+        $events = Event::orderByDesc('created_at')->paginate(15);
         return Inertia::render('Admin/Events/Index', [
             'events' => $events,
         ]);
@@ -28,6 +28,8 @@ class EventController extends Controller
     public function store(StoreEventRequest $request): RedirectResponse
     {
         $data = $request->validated();
+        $data['author_id'] = Auth::id();
+
         Event::create($data);
         return redirect()->route('admin.events.index')->with('success', 'Event created successfully.');
     }
@@ -37,7 +39,7 @@ class EventController extends Controller
         return Inertia::render('Admin/Events/Show', [
             'event' => $event,
             'metaTitle' => $event->title,
-            'metaDescription' => str()->limit(strip_tags($event->description), 150),
+            'metaDescription' => str()->limit(strip_tags($event->excerpt ?: $event->description), 150),
             'metaImage' => $event->image,
         ]);
     }

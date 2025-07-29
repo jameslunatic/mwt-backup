@@ -1,75 +1,528 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
-import { Link, useForm, usePage } from '@inertiajs/vue3';
-const event = usePage().props.event as any;
+import { Link, useForm } from '@inertiajs/vue3';
+import { AlertCircle, ArrowLeft, Calendar, Clock, Eye, EyeOff, FileText, Globe, Image as ImageIcon, MapPin, Save } from 'lucide-vue-next';
+import { ref } from 'vue';
+
+const props = defineProps<{
+    event: {
+        id: number;
+        title: string;
+        slug: string;
+        excerpt: string;
+        body: string;
+        description: string;
+        location: string;
+        start_date: string;
+        end_date: string;
+        image: string;
+        status: string;
+        published_at: string;
+    };
+}>();
+
 const form = useForm({
-    title: event.title,
-    slug: event.slug,
-    excerpt: event.excerpt,
-    body: event.body,
-    image: event.image,
-    published_at: event.published_at,
-    status: event.status,
+    title: props.event.title,
+    slug: props.event.slug,
+    excerpt: props.event.excerpt,
+    body: props.event.body,
+    description: props.event.description,
+    location: props.event.location,
+    start_date: props.event.start_date,
+    end_date: props.event.end_date,
+    image: props.event.image,
+    published_at: props.event.published_at,
+    status: props.event.status,
 });
+
+const isPreviewMode = ref(false);
+const currentStep = ref(1);
+
+const statusOptions = [
+    { value: 'draft', label: 'Draft', color: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400' },
+    { value: 'published', label: 'Published', color: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' },
+    { value: 'archived', label: 'Archived', color: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400' },
+];
+
+const getStatusColor = (status: string) => {
+    return statusOptions.find((option) => option.value === status)?.color || statusOptions[0].color;
+};
+
+const generateSlug = () => {
+    if (form.title) {
+        form.slug = form.title
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '');
+    }
+};
+
+const handleSubmit = () => {
+    form.patch(`/admin/events/${props.event.id}`);
+};
+
+// Set page title
+document.title = `Edit Event: ${props.event.title} - Admin Dashboard`;
 </script>
 
 <template>
     <AppLayout>
         <template #header>
-            <div class="flex items-center justify-between">
-                <h1 class="text-xl font-bold">Edit Event</h1>
-                <Link href="/admin/events" class="text-blue-600 hover:underline">Back to Events</Link>
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex items-center gap-4">
+                    <Link
+                        href="/admin/events"
+                        class="inline-flex items-center gap-2 text-sm text-gray-600 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+                    >
+                        <ArrowLeft class="h-4 w-4" />
+                        Back to Events
+                    </Link>
+                    <div>
+                        <!-- Breadcrumbs -->
+                        <nav class="mb-2 flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400">
+                            <Link href="/admin" class="hover:text-gray-700 dark:hover:text-gray-300">Dashboard</Link>
+                            <span>/</span>
+                            <Link href="/admin/events" class="hover:text-gray-700 dark:hover:text-gray-300">Events</Link>
+                            <span>/</span>
+                            <span class="text-gray-900 dark:text-white">Edit</span>
+                        </nav>
+
+                        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Edit Event</h1>
+                        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Update event details and settings</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button
+                        @click="isPreviewMode = !isPreviewMode"
+                        :class="[
+                            'inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors',
+                            isPreviewMode
+                                ? 'bg-blue-600 text-white'
+                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600',
+                        ]"
+                    >
+                        <Eye v-if="!isPreviewMode" class="h-4 w-4" />
+                        <EyeOff v-else class="h-4 w-4" />
+                        {{ isPreviewMode ? 'Edit Mode' : 'Preview' }}
+                    </button>
+                    <button
+                        @click="handleSubmit"
+                        :disabled="form.processing"
+                        class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none disabled:opacity-50 dark:focus:ring-offset-gray-800"
+                    >
+                        <Save class="h-5 w-5" />
+                        {{ form.processing ? 'Saving...' : 'Save Changes' }}
+                    </button>
+                </div>
             </div>
         </template>
-        <form @submit.prevent="form.patch(`/admin/events/${event.id}`)" class="mx-auto mt-8 max-w-2xl space-y-6 rounded bg-white p-8 shadow">
-            <div>
-                <label class="mb-1 block font-semibold">Title</label>
-                <input v-model="form.title" type="text" class="w-full rounded border px-3 py-2" required />
-                <div v-if="form.errors.title" class="text-sm text-red-600">{{ form.errors.title }}</div>
+
+        <div class="mt-6">
+            <!-- Progress Steps -->
+            <div class="mb-8">
+                <div class="flex items-center justify-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <div
+                            :class="[
+                                'flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium',
+                                currentStep >= 1 ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-600 dark:bg-gray-700 dark:text-gray-400',
+                            ]"
+                        >
+                            1
+                        </div>
+                        <span class="text-sm font-medium text-gray-900 dark:text-white">Basic Info</span>
+                    </div>
+                    <div class="h-px w-8 bg-gray-300 dark:bg-gray-600"></div>
+                    <div class="flex items-center space-x-2">
+                        <div
+                            :class="[
+                                'flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium',
+                                currentStep >= 2 ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-600 dark:bg-gray-700 dark:text-gray-400',
+                            ]"
+                        >
+                            2
+                        </div>
+                        <span class="text-sm font-medium text-gray-900 dark:text-white">Details</span>
+                    </div>
+                    <div class="h-px w-8 bg-gray-300 dark:bg-gray-600"></div>
+                    <div class="flex items-center space-x-2">
+                        <div
+                            :class="[
+                                'flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium',
+                                currentStep >= 3 ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-600 dark:bg-gray-700 dark:text-gray-400',
+                            ]"
+                        >
+                            3
+                        </div>
+                        <span class="text-sm font-medium text-gray-900 dark:text-white">Settings</span>
+                    </div>
+                </div>
             </div>
-            <div>
-                <label class="mb-1 block font-semibold">Slug</label>
-                <input v-model="form.slug" type="text" class="w-full rounded border px-3 py-2" required />
-                <div v-if="form.errors.slug" class="text-sm text-red-600">{{ form.errors.slug }}</div>
+
+            <!-- Form Content -->
+            <div v-if="!isPreviewMode" class="mx-auto max-w-4xl">
+                <div class="grid gap-8 lg:grid-cols-3">
+                    <!-- Main Form -->
+                    <div class="space-y-6 lg:col-span-2">
+                        <!-- Step 1: Basic Information -->
+                        <div v-if="currentStep === 1" class="space-y-6">
+                            <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                                <div class="mb-6 flex items-center gap-3">
+                                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900/30">
+                                        <FileText class="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                                    </div>
+                                    <div>
+                                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Basic Information</h3>
+                                        <p class="text-sm text-gray-600 dark:text-gray-400">Essential event details</p>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-4">
+                                    <!-- Title -->
+                                    <div>
+                                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"> Event Title * </label>
+                                        <input
+                                            v-model="form.title"
+                                            @input="generateSlug"
+                                            type="text"
+                                            class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 placeholder-gray-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400 dark:focus:border-blue-400"
+                                            placeholder="Enter event title"
+                                            required
+                                        />
+                                        <div v-if="form.errors.title" class="mt-1 flex items-center gap-1 text-sm text-red-600">
+                                            <AlertCircle class="h-4 w-4" />
+                                            {{ form.errors.title }}
+                                        </div>
+                                    </div>
+
+                                    <!-- Slug -->
+                                    <div>
+                                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"> URL Slug * </label>
+                                        <input
+                                            v-model="form.slug"
+                                            type="text"
+                                            class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 placeholder-gray-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400 dark:focus:border-blue-400"
+                                            placeholder="event-url-slug"
+                                            required
+                                        />
+                                        <div v-if="form.errors.slug" class="mt-1 flex items-center gap-1 text-sm text-red-600">
+                                            <AlertCircle class="h-4 w-4" />
+                                            {{ form.errors.slug }}
+                                        </div>
+                                    </div>
+
+                                    <!-- Excerpt -->
+                                    <div>
+                                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"> Short Description </label>
+                                        <textarea
+                                            v-model="form.excerpt"
+                                            rows="3"
+                                            class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 placeholder-gray-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400 dark:focus:border-blue-400"
+                                            placeholder="Brief description of the event..."
+                                        />
+                                        <div v-if="form.errors.excerpt" class="mt-1 flex items-center gap-1 text-sm text-red-600">
+                                            <AlertCircle class="h-4 w-4" />
+                                            {{ form.errors.excerpt }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 2: Event Details -->
+                        <div v-if="currentStep === 2" class="space-y-6">
+                            <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                                <div class="mb-6 flex items-center gap-3">
+                                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-green-100 dark:bg-green-900/30">
+                                        <FileText class="h-5 w-5 text-green-600 dark:text-green-400" />
+                                    </div>
+                                    <div>
+                                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Event Details</h3>
+                                        <p class="text-sm text-gray-600 dark:text-gray-400">Complete event information</p>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-4">
+                                    <!-- Body -->
+                                    <div>
+                                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"> Event Details * </label>
+                                        <textarea
+                                            v-model="form.body"
+                                            rows="8"
+                                            class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 placeholder-gray-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400 dark:focus:border-blue-400"
+                                            placeholder="Detailed description of the event..."
+                                            required
+                                        />
+                                        <div v-if="form.errors.body" class="mt-1 flex items-center gap-1 text-sm text-red-600">
+                                            <AlertCircle class="h-4 w-4" />
+                                            {{ form.errors.body }}
+                                        </div>
+                                    </div>
+
+                                    <!-- Description -->
+                                    <div>
+                                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                            Additional Description
+                                        </label>
+                                        <textarea
+                                            v-model="form.description"
+                                            rows="3"
+                                            class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 placeholder-gray-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400 dark:focus:border-blue-400"
+                                            placeholder="Additional event information..."
+                                        />
+                                        <div v-if="form.errors.description" class="mt-1 flex items-center gap-1 text-sm text-red-600">
+                                            <AlertCircle class="h-4 w-4" />
+                                            {{ form.errors.description }}
+                                        </div>
+                                    </div>
+
+                                    <!-- Location -->
+                                    <div>
+                                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"> Location </label>
+                                        <div class="relative">
+                                            <MapPin class="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                                            <input
+                                                v-model="form.location"
+                                                type="text"
+                                                class="w-full rounded-lg border border-gray-300 bg-white py-3 pr-4 pl-10 text-gray-900 placeholder-gray-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400 dark:focus:border-blue-400"
+                                                placeholder="Event location"
+                                            />
+                                        </div>
+                                        <div v-if="form.errors.location" class="mt-1 flex items-center gap-1 text-sm text-red-600">
+                                            <AlertCircle class="h-4 w-4" />
+                                            {{ form.errors.location }}
+                                        </div>
+                                    </div>
+
+                                    <!-- Dates -->
+                                    <div class="grid gap-4 sm:grid-cols-2">
+                                        <div>
+                                            <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"> Start Date * </label>
+                                            <div class="relative">
+                                                <Calendar class="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                                                <input
+                                                    v-model="form.start_date"
+                                                    type="datetime-local"
+                                                    class="w-full rounded-lg border border-gray-300 bg-white py-3 pr-4 pl-10 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:focus:border-blue-400"
+                                                    required
+                                                />
+                                            </div>
+                                            <div v-if="form.errors.start_date" class="mt-1 flex items-center gap-1 text-sm text-red-600">
+                                                <AlertCircle class="h-4 w-4" />
+                                                {{ form.errors.start_date }}
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"> End Date </label>
+                                            <div class="relative">
+                                                <Clock class="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                                                <input
+                                                    v-model="form.end_date"
+                                                    type="datetime-local"
+                                                    class="w-full rounded-lg border border-gray-300 bg-white py-3 pr-4 pl-10 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:focus:border-blue-400"
+                                                />
+                                            </div>
+                                            <div v-if="form.errors.end_date" class="mt-1 flex items-center gap-1 text-sm text-red-600">
+                                                <AlertCircle class="h-4 w-4" />
+                                                {{ form.errors.end_date }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 3: Settings -->
+                        <div v-if="currentStep === 3" class="space-y-6">
+                            <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                                <div class="mb-6 flex items-center gap-3">
+                                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-900/30">
+                                        <Globe class="h-5 w-5 text-purple-600 dark:text-purple-400" />
+                                    </div>
+                                    <div>
+                                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Settings</h3>
+                                        <p class="text-sm text-gray-600 dark:text-gray-400">Event configuration</p>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-4">
+                                    <!-- Image URL -->
+                                    <div>
+                                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"> Image URL </label>
+                                        <div class="relative">
+                                            <ImageIcon class="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                                            <input
+                                                v-model="form.image"
+                                                type="url"
+                                                class="w-full rounded-lg border border-gray-300 bg-white py-3 pr-4 pl-10 text-gray-900 placeholder-gray-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400 dark:focus:border-blue-400"
+                                                placeholder="https://example.com/image.jpg"
+                                            />
+                                        </div>
+                                        <div v-if="form.errors.image" class="mt-1 flex items-center gap-1 text-sm text-red-600">
+                                            <AlertCircle class="h-4 w-4" />
+                                            {{ form.errors.image }}
+                                        </div>
+                                    </div>
+
+                                    <!-- Status -->
+                                    <div>
+                                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"> Status </label>
+                                        <select
+                                            v-model="form.status"
+                                            class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:focus:border-blue-400"
+                                        >
+                                            <option v-for="option in statusOptions" :key="option.value" :value="option.value">
+                                                {{ option.label }}
+                                            </option>
+                                        </select>
+                                        <div v-if="form.errors.status" class="mt-1 flex items-center gap-1 text-sm text-red-600">
+                                            <AlertCircle class="h-4 w-4" />
+                                            {{ form.errors.status }}
+                                        </div>
+                                    </div>
+
+                                    <!-- Published At -->
+                                    <div>
+                                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"> Publish Date & Time </label>
+                                        <div class="relative">
+                                            <Calendar class="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                                            <input
+                                                v-model="form.published_at"
+                                                type="datetime-local"
+                                                class="w-full rounded-lg border border-gray-300 bg-white py-3 pr-4 pl-10 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:focus:border-blue-400"
+                                            />
+                                        </div>
+                                        <div v-if="form.errors.published_at" class="mt-1 flex items-center gap-1 text-sm text-red-600">
+                                            <AlertCircle class="h-4 w-4" />
+                                            {{ form.errors.published_at }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sidebar -->
+                    <div class="space-y-6">
+                        <!-- Step Navigation -->
+                        <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                            <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Progress</h3>
+                            <div class="space-y-3">
+                                <button
+                                    @click="currentStep = 1"
+                                    :class="[
+                                        'flex w-full items-center justify-between rounded-lg px-4 py-3 text-left transition-colors',
+                                        currentStep >= 1
+                                            ? 'bg-blue-50 text-blue-900 dark:bg-blue-900/20 dark:text-blue-100'
+                                            : 'hover:bg-gray-50 dark:hover:bg-gray-700',
+                                    ]"
+                                >
+                                    <span class="text-sm font-medium">Basic Info</span>
+                                    <div v-if="currentStep >= 1" class="h-2 w-2 rounded-full bg-blue-600"></div>
+                                </button>
+                                <button
+                                    @click="currentStep = 2"
+                                    :class="[
+                                        'flex w-full items-center justify-between rounded-lg px-4 py-3 text-left transition-colors',
+                                        currentStep >= 2
+                                            ? 'bg-blue-50 text-blue-900 dark:bg-blue-900/20 dark:text-blue-100'
+                                            : 'hover:bg-gray-50 dark:hover:bg-gray-700',
+                                    ]"
+                                >
+                                    <span class="text-sm font-medium">Details</span>
+                                    <div v-if="currentStep >= 2" class="h-2 w-2 rounded-full bg-blue-600"></div>
+                                </button>
+                                <button
+                                    @click="currentStep = 3"
+                                    :class="[
+                                        'flex w-full items-center justify-between rounded-lg px-4 py-3 text-left transition-colors',
+                                        currentStep >= 3
+                                            ? 'bg-blue-50 text-blue-900 dark:bg-blue-900/20 dark:text-blue-100'
+                                            : 'hover:bg-gray-50 dark:hover:bg-gray-700',
+                                    ]"
+                                >
+                                    <span class="text-sm font-medium">Settings</span>
+                                    <div v-if="currentStep >= 3" class="h-2 w-2 rounded-full bg-blue-600"></div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                            <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Quick Actions</h3>
+                            <div class="space-y-3">
+                                <button
+                                    @click="handleSubmit"
+                                    :disabled="form.processing"
+                                    class="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
+                                >
+                                    <Save class="h-4 w-4" />
+                                    {{ form.processing ? 'Saving...' : 'Save Changes' }}
+                                </button>
+                                <Link
+                                    href="/admin/events"
+                                    class="flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
+                                >
+                                    <ArrowLeft class="h-4 w-4" />
+                                    Cancel
+                                </Link>
+                            </div>
+                        </div>
+
+                        <!-- Preview -->
+                        <div
+                            v-if="form.title || form.excerpt || form.body"
+                            class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800"
+                        >
+                            <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Preview</h3>
+                            <div class="space-y-3">
+                                <div v-if="form.title" class="rounded-lg bg-gray-50 p-3 dark:bg-gray-700">
+                                    <h4 class="font-medium text-gray-900 dark:text-white">{{ form.title }}</h4>
+                                </div>
+                                <div v-if="form.excerpt" class="rounded-lg bg-gray-50 p-3 dark:bg-gray-700">
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">{{ form.excerpt }}</p>
+                                </div>
+                                <div v-if="form.status" class="flex items-center gap-2">
+                                    <span
+                                        :class="['inline-flex items-center rounded-full px-2 py-1 text-xs font-medium', getStatusColor(form.status)]"
+                                    >
+                                        {{ statusOptions.find((option) => option.value === form.status)?.label }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div>
-                <label class="mb-1 block font-semibold">Excerpt</label>
-                <textarea v-model="form.excerpt" class="w-full rounded border px-3 py-2" rows="2"></textarea>
-                <div v-if="form.errors.excerpt" class="text-sm text-red-600">{{ form.errors.excerpt }}</div>
+
+            <!-- Preview Mode -->
+            <div v-else class="mx-auto max-w-2xl">
+                <div class="rounded-xl border border-gray-200 bg-white p-8 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                    <div class="mb-6">
+                        <span :class="['inline-flex items-center rounded-full px-3 py-1 text-sm font-medium', getStatusColor(form.status)]">
+                            {{ statusOptions.find((option) => option.value === form.status)?.label }}
+                        </span>
+                    </div>
+                    <h2 class="mb-4 text-2xl font-bold text-gray-900 dark:text-white">{{ form.title || 'Event Title' }}</h2>
+                    <p v-if="form.excerpt" class="mb-6 text-lg text-gray-600 dark:text-gray-400">{{ form.excerpt }}</p>
+                    <div v-if="form.body" class="prose dark:prose-invert max-w-none" v-html="form.body"></div>
+                    <div v-if="form.image" class="mt-6">
+                        <img :src="form.image" alt="Event image" class="h-48 w-full rounded-lg object-cover" />
+                    </div>
+                </div>
             </div>
-            <div>
-                <label class="mb-1 block font-semibold">Body</label>
-                <textarea v-model="form.body" class="w-full rounded border px-3 py-2" rows="5" required></textarea>
-                <div v-if="form.errors.body" class="text-sm text-red-600">{{ form.errors.body }}</div>
-            </div>
-            <div>
-                <label class="mb-1 block font-semibold">Image URL</label>
-                <input v-model="form.image" type="text" class="w-full rounded border px-3 py-2" />
-                <div v-if="form.errors.image" class="text-sm text-red-600">{{ form.errors.image }}</div>
-            </div>
-            <div>
-                <label class="mb-1 block font-semibold">Published At</label>
-                <input v-model="form.published_at" type="datetime-local" class="w-full rounded border px-3 py-2" />
-                <div v-if="form.errors.published_at" class="text-sm text-red-600">{{ form.errors.published_at }}</div>
-            </div>
-            <div>
-                <label class="mb-1 block font-semibold">Status</label>
-                <select v-model="form.status" class="w-full rounded border px-3 py-2">
-                    <option value="draft">Draft</option>
-                    <option value="published">Published</option>
-                    <option value="archived">Archived</option>
-                </select>
-                <div v-if="form.errors.status" class="text-sm text-red-600">{{ form.errors.status }}</div>
-            </div>
-            <div class="flex justify-end">
-                <button
-                    type="submit"
-                    :disabled="form.processing"
-                    class="rounded bg-blue-600 px-6 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
-                >
-                    Update
-                </button>
-            </div>
-        </form>
+        </div>
+
+        <!-- Floating Save Button -->
+        <div class="fixed right-6 bottom-6 z-50">
+            <button
+                @click="handleSubmit"
+                :disabled="form.processing"
+                class="flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg transition-all hover:bg-blue-700 hover:shadow-xl focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none disabled:opacity-50 dark:focus:ring-offset-gray-800"
+            >
+                <Save class="h-6 w-6" />
+            </button>
+        </div>
     </AppLayout>
 </template>
