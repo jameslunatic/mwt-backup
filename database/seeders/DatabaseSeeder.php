@@ -19,5 +19,26 @@ class DatabaseSeeder extends Seeder
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
+
+        User::factory()->create([
+            'name' => 'System Admin',
+            'email' => 'system@municipality.local',
+            'password' => bcrypt('AdminPassword123!'), // Change this after first login
+            'role' => 'admin',
+        ]);
+
+        $this->call([
+            NewsSeeder::class,
+            EventSeeder::class,
+            GallerySeeder::class,
+            OfficialSeeder::class,
+            DepartmentSeeder::class,
+            DownloadSeeder::class,
+            BidSeeder::class,
+            TransparencyDocSeeder::class,
+            PageSeeder::class,
+            SiteSettingSeeder::class,
+            MediaSeeder::class,
+        ]);
     }
 }

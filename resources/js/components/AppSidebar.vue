@@ -5,7 +5,22 @@ import NavUser from '@/components/NavUser.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/vue3';
-import { BookOpen, Folder, LayoutGrid } from 'lucide-vue-next';
+import {
+    BookOpen,
+    Briefcase,
+    Building,
+    Calendar,
+    Camera,
+    Download,
+    FileText,
+    Folder,
+    Image,
+    LayoutGrid,
+    Settings,
+    Shield,
+    User,
+    Users,
+} from 'lucide-vue-next';
 import AppLogo from './AppLogo.vue';
 
 const mainNavItems: NavItem[] = [
@@ -13,6 +28,66 @@ const mainNavItems: NavItem[] = [
         title: 'Dashboard',
         href: '/dashboard',
         icon: LayoutGrid,
+    },
+    {
+        title: 'News',
+        href: '/admin/news',
+        icon: FileText,
+    },
+    {
+        title: 'Events',
+        href: '/admin/events',
+        icon: Calendar,
+    },
+    {
+        title: 'Gallery',
+        href: '/admin/gallery',
+        icon: Image,
+    },
+    {
+        title: 'Officials',
+        href: '/admin/officials',
+        icon: Users,
+    },
+    {
+        title: 'Departments',
+        href: '/admin/departments',
+        icon: Building,
+    },
+    {
+        title: 'Bids',
+        href: '/admin/bids',
+        icon: Briefcase,
+    },
+    {
+        title: 'Transparency Docs',
+        href: '/admin/transparencydocs',
+        icon: Shield,
+    },
+    {
+        title: 'Downloads',
+        href: '/admin/downloads',
+        icon: Download,
+    },
+    {
+        title: 'Site Settings',
+        href: '/admin/sitesettings',
+        icon: Settings,
+    },
+    {
+        title: 'User Management',
+        href: '/admin/users',
+        icon: User,
+    },
+    {
+        title: 'Pages',
+        href: '/admin/pages',
+        icon: BookOpen,
+    },
+    {
+        title: 'Media Manager',
+        href: '/admin/media',
+        icon: Camera,
     },
 ];
 
