@@ -17,14 +17,17 @@ const filteredNews = computed(() => {
     return news.data.filter((item: any) => item.title.toLowerCase().includes(search.value.toLowerCase()));
 });
 
-function cleanLabel(label: string) {
-    // Replace &laquo; and &raquo; with text, strip other HTML
-    return label
-        .replace(/&laquo;|«/g, 'Previous')
-        .replace(/&raquo;|»/g, 'Next')
-        .replace(/<[^>]+>/g, '')
+function cleanLabel(label: string): string {
+    // Decode HTML entities and replace with text
+    const text = label
+        .replace(/&laquo;|«/gi, 'Previous')
+        .replace(/&raquo;|»/gi, 'Next')
+        .replace(/<[^>]*>/g, '') // Remove any HTML tags
+        .replace(/\b(Previous|Next)\b.*\b\1\b/i, '$1')
         .trim();
+    return text;
 }
+
 </script>
 
 <template>

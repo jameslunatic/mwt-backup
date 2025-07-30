@@ -13,26 +13,26 @@ const galleries = usePage().props.galleries as any;
             </div>
         </template>
         <div class="mt-6 overflow-x-auto">
-            <table class="min-w-full rounded border bg-white shadow">
+            <table class="min-w-full rounded border bg-white dark:bg-gray-800 shadow">
                 <thead>
                     <tr>
-                        <th class="border px-4 py-2">Title</th>
-                        <th class="border px-4 py-2">Description</th>
-                        <th class="border px-4 py-2">Actions</th>
+                        <th class="border px-4 py-2 dark:border-gray-700">Title</th>
+                        <th class="border px-4 py-2 dark:border-gray-700">Description</th>
+                        <th class="border px-4 py-2 dark:border-gray-700">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr v-for="item in galleries.data" :key="item.id">
-                        <td class="border px-4 py-2">{{ item.title }}</td>
-                        <td class="border px-4 py-2">{{ item.description }}</td>
-                        <td class="border px-4 py-2">
-                            <Link :href="`/admin/gallery/${item.id}/edit`" class="mr-2 text-blue-600 hover:underline">Edit</Link>
-                            <Link :href="`/admin/gallery/${item.id}`" class="mr-2 text-green-600 hover:underline">View</Link>
+                        <td class="border px-4 py-2 dark:border-gray-700 dark:text-gray-100">{{ item.title }}</td>
+                        <td class="border px-4 py-2 dark:border-gray-700 dark:text-gray-100">{{ item.description }}</td>
+                        <td class="border px-4 py-2 dark:border-gray-700">
+                            <Link :href="`/admin/gallery/${item.id}/edit`" class="mr-2 text-blue-600 dark:text-blue-400 hover:underline">Edit</Link>
+                            <Link :href="`/admin/gallery/${item.id}`" class="mr-2 text-green-600 dark:text-green-400 hover:underline">View</Link>
                             <form :action="`/admin/gallery/${item.id}`" method="post" class="inline">
                                 <input type="hidden" name="_method" value="delete" />
                                 <button
                                     type="submit"
-                                    class="text-red-600 hover:underline"
+                                    class="text-red-600 dark:text-red-400 hover:underline"
                                     @click.prevent="$inertia.delete(`/admin/gallery/${item.id}`)"
                                 >
                                     Delete
