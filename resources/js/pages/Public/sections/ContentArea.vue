@@ -379,6 +379,23 @@
                                          </a>
                                      </div>
                                  </div>
+                <!-- Embedded Map: Municipality Location -->
+                <div class="mt-12">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                        Municipality Location
+                    </h3>
+                    <div class="w-full h-96 rounded-lg overflow-hidden shadow-lg">
+                        <iframe
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d62819.123456789!2d123.123456!3d13.123456!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x1234567890abcdef%3AMunicipality!2sMunicipality%20of%20Camarines%20Sur!5e0!3m2!1sen!2sph!4v1234567890123"
+                            width="100%"
+                            height="100%"
+                            style="border:0;"
+                            allowfullscreen=""
+                            loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade"
+                        ></iframe>
+                    </div>
+                </div>
                             </div>
                         </div>
                     </div>
@@ -390,52 +407,44 @@
                             <!-- Four Content Boxes Section -->
                             <div class="space-y-4">
                                 <!-- Transparency Seal -->
-                                <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg shadow-lg p-4 hover:shadow-xl transition-all duration-300">
-                                    <a href="/transparency-seal" class="block w-full h-full">
-                                        <img 
-                                            src="/images/transparency-seal.jpg" 
-                                            alt="Transparency Seal" 
-                                            class="w-full h-80 object-cover rounded-lg hover:opacity-90 transition-opacity"
-                                            onerror="this.src='/images/placeholder-seal.jpg'"
-                                        />
-                                    </a>
-                                </div>
+                                <a href="/transparency-seal" class="block w-full">
+                                    <img 
+                                        src="/images/transparency-seal.jpg" 
+                                        alt="Transparency Seal" 
+                                        class="w-68 h-68"
+                                        onerror="this.src='/images/placeholder-seal.jpg'"
+                                    />
+                                </a>
 
                                 <!-- Certificate of Registration -->
-                                <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-lg shadow-lg p-4 hover:shadow-xl transition-all duration-300">
-                                    <a href="/certificate-registration" class="block w-full h-full">
-                                        <img 
-                                            src="/images/certificate-registration.jpg" 
-                                            alt="Certificate of Registration" 
-                                            class="w-full h-80 object-cover rounded-lg hover:opacity-90 transition-opacity"
-                                            onerror="this.src='/images/placeholder-certificate.jpg'"
-                                        />
-                                    </a>
-                                </div>
+                                <a href="/certificate-registration" class="block w-full">
+                                    <img 
+                                        src="/images/certificate-registration.jpg" 
+                                        alt="Certificate of Registration" 
+                                        class="w-68"
+                                        onerror="this.src='/images/placeholder-certificate.jpg'"
+                                    />
+                                </a>
 
                                 <!-- Safety Seal -->
-                                <div class="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg shadow-lg p-4 hover:shadow-xl transition-all duration-300">
-                                    <a href="/safety-seal" class="block w-full h-full">
-                                        <img 
-                                            src="/images/Safety-seal.png" 
-                                            alt="Safety Seal" 
-                                            class="w-full h-80 object-cover rounded-lg hover:opacity-90 transition-opacity"
-                                            onerror="this.src='/images/placeholder-safety.jpg'"
-                                        />
-                                    </a>
-                                </div>
+                                <a href="/safety-seal" class="block w-full">
+                                    <img 
+                                        src="/images/Safety-seal.png" 
+                                        alt="Safety Seal" 
+                                        class="w-68"
+                                        onerror="this.src='/images/placeholder-safety.jpg'"
+                                    />
+                                </a>
 
                                 <!-- Citizen's Charter -->
-                                <div class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg shadow-lg p-4 hover:shadow-xl transition-all duration-300">
-                                    <a href="/citizens-charter" class="block w-full h-full">
-                                        <img 
-                                            src="/images/citizens-charter.png" 
-                                            alt="Citizen's Charter" 
-                                            class="w-full h-80 object-cover rounded-lg hover:opacity-90 transition-opacity"
-                                            onerror="this.src='/images/placeholder-charter.jpg'"
-                                        />
-                                    </a>
-                                </div>
+                                <a href="/citizens-charter" class="block w-full">
+                                    <img 
+                                        src="/images/citizens-charter.png" 
+                                        alt="Citizen's Charter" 
+                                        class="w-68"
+                                        onerror="this.src='/images/placeholder-charter.jpg'"
+                                    />
+                                </a>
                             </div>
 
                             <!-- Archives Section -->
