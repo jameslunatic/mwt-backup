@@ -14,14 +14,9 @@
                     <div class="flex items-center space-x-2">
                         <!-- Home Button -->
                         <div class="relative group">
-                            <button class="text-xs hover:text-blue-400 px-3 py-1 rounded transition-colors">
-                                Home
-                            </button>
-                            <div class="absolute top-full left-0 bg-gray-800 text-white text-xs rounded shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 min-w-[150px] z-50">
-                                <a href="#" class="block px-4 py-2 hover:bg-gray-700">Map/Weather</a>
-                                <a href="#" class="block px-4 py-2 hover:bg-gray-700">News</a>
-                                <a href="#" class="block px-4 py-2 hover:bg-gray-700">Emergency Hotlines</a>
-                            </div>
+                            <Link href="/" class="text-xs hover:text-blue-400">
+                            Home
+                        </Link>
                         </div>
 
                         <!-- About Us Button -->
@@ -30,8 +25,8 @@
                                 About Us
                             </button>
                             <div class="absolute top-full left-0 bg-gray-800 text-white text-xs rounded shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 min-w-[150px] z-50">
-                                <a href="#" class="block px-4 py-2 hover:bg-gray-700">The Municipality</a>
-                                <a href="#" class="block px-4 py-2 hover:bg-gray-700">The Barangays</a>
+                                <Link href="/TheMunicipality" class="block px-4 py-2 hover:bg-gray-700">The Municipality</Link>
+                                <Link href="/BarangayAnayan" class="block px-4 py-2 hover:bg-gray-700">The Barangays</Link>
                                 <a href="#" class="block px-4 py-2 hover:bg-gray-700">Attractions</a>
                                 <a href="#" class="block px-4 py-2 hover:bg-gray-700">Awards and Recognition</a>
                             </div>
@@ -106,9 +101,9 @@
                                 </svg>
                             </button>
                         </div>
-                        <a href="#" class="text-xs hover:text-blue-400">
+                        <Link href="/contact" class="text-xs hover:text-blue-400">
                             Contact Us
-                        </a>
+                        </Link>
                         <Link
                             v-if="$page.props.auth.user"
                             :href="route('dashboard')"
@@ -136,4 +131,8 @@
             </div>
     </div>
 </template>
+
+<script setup>
+import { Link } from '@inertiajs/vue3'
+</script>
 

@@ -379,23 +379,7 @@
                                          </a>
                                      </div>
                                  </div>
-                <!-- Embedded Map: Municipality Location -->
-                <div class="mt-12">
-                    <h3 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
-                        Municipality Location
-                    </h3>
-                    <div class="w-full h-96 rounded-lg overflow-hidden shadow-lg">
-                        <iframe
-                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d62819.123456789!2d123.123456!3d13.123456!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x1234567890abcdef%3AMunicipality!2sMunicipality%20of%20Camarines%20Sur!5e0!3m2!1sen!2sph!4v1234567890123"
-                            width="100%"
-                            height="100%"
-                            style="border:0;"
-                            allowfullscreen=""
-                            loading="lazy"
-                            referrerpolicy="no-referrer-when-downgrade"
-                        ></iframe>
-                    </div>
-                </div>
+<MunicipalityMap/>
                             </div>
                         </div>
                     </div>
@@ -510,120 +494,158 @@
                                     </a>
                                 </div>
                             </div>
-                            <!-- Weather Preview -->
-                            <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg shadow-lg p-6">
-                                <div class="flex items-center justify-between mb-4">
-                                    <h3 class="text-lg font-bold text-blue-900">Weather Forecast</h3>
-                                    <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path>
-                                    </svg>
+                            <!-- Google Weather Style Widget -->
+                            <div class="bg-gray-900 text-white rounded-lg shadow-lg p-6">
+                                <div class="flex items-center justify-between mb-6">
+                                    <h3 class="text-xl font-bold">Weather</h3>
+                                    <div class="text-sm text-gray-300">Thursday 2:00 PM</div>
                                 </div>
                                 
-                                <!-- Current Weather -->
-                                <div class="bg-white rounded-lg p-4 mb-4 shadow-sm">
-                                    <div class="flex items-center justify-between">
+                                <!-- Current Weather Section -->
+                                <div class="flex items-center justify-between mb-6">
+                                    <div class="flex items-center space-x-4">
+                                        <div class="text-6xl text-gray-300">☁️</div>
                                         <div>
-                                            <p class="text-sm text-gray-600">Camarines Sur</p>
-                                            <p class="text-2xl font-bold text-gray-900">28°C</p>
-                                            <p class="text-xs text-gray-500">Partly Cloudy</p>
+                                            <div class="text-4xl font-bold">32°C</div>
+                                            <div class="text-sm text-gray-300">Cloudy</div>
                                         </div>
-                                        <div class="text-right">
-                                            <p class="text-xs text-gray-500">Humidity: 75%</p>
-                                            <p class="text-xs text-gray-500">Wind: 12 km/h</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="text-sm text-gray-300 mb-1">Precipitation: 0%</div>
+                                        <div class="text-sm text-gray-300 mb-1">Humidity: 75%</div>
+                                        <div class="text-sm text-gray-300">Wind: 24 km/h</div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Temperature Toggle -->
+                                <div class="flex justify-end mb-4">
+                                    <div class="bg-gray-800 rounded-lg p-1">
+                                        <button class="px-3 py-1 bg-blue-600 text-white rounded text-sm">°C</button>
+                                        <button class="px-3 py-1 text-gray-300 text-sm">°F</button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Hourly Forecast Tabs -->
+                                <div class="flex space-x-6 mb-4 border-b border-gray-700">
+                                    <button class="text-blue-400 border-b-2 border-blue-400 pb-2 text-sm font-medium">Temperature</button>
+                                    <button class="text-gray-400 text-sm">Precipitation</button>
+                                    <button class="text-gray-400 text-sm">Wind</button>
+                                </div>
+                                
+                                <!-- Hourly Temperature Graph -->
+                                <div class="mb-6">
+                                    <div class="relative h-32 bg-gradient-to-t from-yellow-500/20 to-transparent rounded-lg p-4">
+                                        <!-- Temperature line would be here in a real implementation -->
+                                        <div class="absolute bottom-4 left-4 right-4 flex justify-between text-xs text-gray-300">
+                                            <span>3 PM</span>
+                                            <span>6 PM</span>
+                                            <span>9 PM</span>
+                                            <span>12 AM</span>
+                                            <span>3 AM</span>
+                                            <span>6 AM</span>
+                                            <span>9 AM</span>
+                                            <span>12 PM</span>
+                                        </div>
+                                        <div class="absolute top-4 left-4 right-4 flex justify-between text-xs text-gray-300">
+                                            <span>32°</span>
+                                            <span>29°</span>
+                                            <span>27°</span>
+                                            <span>27°</span>
+                                            <span>26°</span>
+                                            <span>26°</span>
+                                            <span>28°</span>
+                                            <span>31°</span>
                                         </div>
                                     </div>
                                 </div>
-
+                                
                                 <!-- 7-Day Forecast -->
                                 <div class="space-y-2">
-                                    <div class="flex items-center justify-between bg-white rounded-lg p-3 shadow-sm">
+                                    <div class="flex items-center justify-between bg-gray-800 rounded-lg p-3">
                                         <div class="flex items-center space-x-3">
-                                            <span class="text-xs font-medium text-gray-600 w-12">Today</span>
-                                            <svg class="w-6 h-6 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
-                                            </svg>
+                                            <span class="text-sm font-medium text-gray-300 w-8">Thu</span>
+                                            <span class="text-xl">☁️</span>
                                         </div>
                                         <div class="text-right">
-                                            <p class="text-sm font-medium text-gray-900">28°C</p>
-                                            <p class="text-xs text-gray-500">24°C</p>
+                                            <span class="text-sm font-medium">32°</span>
+                                            <span class="text-sm text-gray-400 ml-2">26°</span>
                                         </div>
                                     </div>
-
-                                    <div class="flex items-center justify-between bg-white rounded-lg p-3 shadow-sm">
+                                    
+                                    <div class="flex items-center justify-between bg-gray-800 rounded-lg p-3">
                                         <div class="flex items-center space-x-3">
-                                            <span class="text-xs font-medium text-gray-600 w-12">Tue</span>
-                                            <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path>
-                                            </svg>
+                                            <span class="text-sm font-medium text-gray-300 w-8">Fri</span>
+                                            <span class="text-xl">🌧️</span>
                                         </div>
                                         <div class="text-right">
-                                            <p class="text-sm font-medium text-gray-900">26°C</p>
-                                            <p class="text-xs text-gray-500">22°C</p>
+                                            <span class="text-sm font-medium">32°</span>
+                                            <span class="text-sm text-gray-400 ml-2">25°</span>
                                         </div>
                                     </div>
-
-                                    <div class="flex items-center justify-between bg-white rounded-lg p-3 shadow-sm">
+                                    
+                                    <div class="flex items-center justify-between bg-gray-800 rounded-lg p-3">
                                         <div class="flex items-center space-x-3">
-                                            <span class="text-xs font-medium text-gray-600 w-12">Wed</span>
-                                            <svg class="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c-.83.83-1.414 1.414-1.414 1.414H4.828c-.83 0-1.414-.584-1.414-1.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
-                                            </svg>
+                                            <span class="text-sm font-medium text-gray-300 w-8">Sat</span>
+                                            <span class="text-xl">⛅</span>
                                         </div>
                                         <div class="text-right">
-                                            <p class="text-sm font-medium text-gray-900">25°C</p>
-                                            <p class="text-xs text-gray-500">21°C</p>
+                                            <span class="text-sm font-medium">32°</span>
+                                            <span class="text-sm text-gray-400 ml-2">24°</span>
                                         </div>
                                     </div>
-
-                                    <div class="flex items-center justify-between bg-white rounded-lg p-3 shadow-sm">
+                                    
+                                    <div class="flex items-center justify-between bg-gray-800 rounded-lg p-3">
                                         <div class="flex items-center space-x-3">
-                                            <span class="text-xs font-medium text-gray-600 w-12">Thu</span>
-                                            <svg class="w-6 h-6 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
-                                            </svg>
+                                            <span class="text-sm font-medium text-gray-300 w-8">Sun</span>
+                                            <span class="text-xl">⛅</span>
                                         </div>
                                         <div class="text-right">
-                                            <p class="text-sm font-medium text-gray-900">29°C</p>
-                                            <p class="text-xs text-gray-500">25°C</p>
+                                            <span class="text-sm font-medium">32°</span>
+                                            <span class="text-sm text-gray-400 ml-2">24°</span>
                                         </div>
                                     </div>
-
-                                    <div class="flex items-center justify-between bg-white rounded-lg p-3 shadow-sm">
+                                    
+                                    <div class="flex items-center justify-between bg-gray-800 rounded-lg p-3">
                                         <div class="flex items-center space-x-3">
-                                            <span class="text-xs font-medium text-gray-600 w-12">Fri</span>
-                                            <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path>
-                                            </svg>
+                                            <span class="text-sm font-medium text-gray-300 w-8">Mon</span>
+                                            <span class="text-xl">⛅</span>
                                         </div>
                                         <div class="text-right">
-                                            <p class="text-sm font-medium text-gray-900">27°C</p>
-                                            <p class="text-xs text-gray-500">23°C</p>
+                                            <span class="text-sm font-medium">32°</span>
+                                            <span class="text-sm text-gray-400 ml-2">23°</span>
                                         </div>
                                     </div>
-
-                                    <div class="flex items-center justify-between bg-white rounded-lg p-3 shadow-sm">
+                                    
+                                    <div class="flex items-center justify-between bg-gray-800 rounded-lg p-3">
                                         <div class="flex items-center space-x-3">
-                                            <span class="text-xs font-medium text-gray-600 w-12">Sat</span>
-                                            <svg class="w-6 h-6 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
-                                            </svg>
+                                            <span class="text-sm font-medium text-gray-300 w-8">Tue</span>
+                                            <span class="text-xl">⛅</span>
                                         </div>
                                         <div class="text-right">
-                                            <p class="text-sm font-medium text-gray-900">30°C</p>
-                                            <p class="text-xs text-gray-500">26°C</p>
+                                            <span class="text-sm font-medium">32°</span>
+                                            <span class="text-sm text-gray-400 ml-2">24°</span>
                                         </div>
                                     </div>
-
-                                    <div class="flex items-center justify-between bg-white rounded-lg p-3 shadow-sm">
+                                    
+                                    <div class="flex items-center justify-between bg-gray-800 rounded-lg p-3">
                                         <div class="flex items-center space-x-3">
-                                            <span class="text-xs font-medium text-gray-600 w-12">Sun</span>
-                                            <svg class="w-6 h-6 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
-                                            </svg>
+                                            <span class="text-sm font-medium text-gray-300 w-8">Wed</span>
+                                            <span class="text-xl">⛅</span>
                                         </div>
                                         <div class="text-right">
-                                            <p class="text-sm font-medium text-gray-900">31°C</p>
-                                            <p class="text-xs text-gray-500">27°C</p>
+                                            <span class="text-sm font-medium">32°</span>
+                                            <span class="text-sm text-gray-400 ml-2">23°</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-center justify-between bg-gray-800 rounded-lg p-3">
+                                        <div class="flex items-center space-x-3">
+                                            <span class="text-sm font-medium text-gray-300 w-8">Thu</span>
+                                            <span class="text-xl">🌧️</span>
+                                        </div>
+                                        <div class="text-right">
+                                            <span class="text-sm font-medium">32°</span>
+                                            <span class="text-sm text-gray-400 ml-2">23°</span>
                                         </div>
                                     </div>
                                 </div>
@@ -787,6 +809,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import MunicipalityMap from './MunicipalityMap.vue'
 
 const selectedArchiveMonth = ref('')
 

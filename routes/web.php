@@ -8,6 +8,18 @@ Route::get('/', function () {
     return Inertia::render('Public/Home');
 })->name('home');
 
+Route::get('/contact', function () {
+    return Inertia::render('Public/Contact');
+})->name('contact');
+
+Route::get('/TheMunicipality', function () {
+    return Inertia::render('Public/TheMunicipality');
+})->name('TheMunicipality');
+
+Route::get('/BarangayAnayan', function () {
+    return Inertia::render('Public/BarangayAnayan');
+})->name('BarangayAnayan');
+
 Route::get('dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
