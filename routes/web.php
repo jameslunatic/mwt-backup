@@ -18,24 +18,25 @@ Route::middleware(['auth'])
     ->name('admin.')
     ->group(function () {
         // Dashboard
-        Route::get('/', function () {
-            return Inertia::render('Admin/Dashboard');
-        })->name('dashboard');
-        // Resource controllers (to be implemented)
-        Route::resources([
-            'news' => 'App\\Http\\Controllers\\Admin\\NewsController',
-            'events' => 'App\\Http\\Controllers\\Admin\\EventController',
-            'gallery' => 'App\\Http\\Controllers\\Admin\\GalleryController',
-            'officials' => 'App\\Http\\Controllers\\Admin\\OfficialController',
-            'departments' => 'App\\Http\\Controllers\\Admin\\DepartmentController',
-            'downloads' => 'App\\Http\\Controllers\\Admin\\DownloadController',
-            'bids' => 'App\\Http\\Controllers\\Admin\\BidController',
-            'transparency' => 'App\\Http\\Controllers\\Admin\\TransparencyController',
-            'pages' => 'App\\Http\\Controllers\\Admin\\PageController',
-            'users' => 'App\\Http\\Controllers\\Admin\\UserController',
-            'media' => 'App\\Http\\Controllers\\Admin\\MediaController',
-            'settings' => 'App\\Http\\Controllers\\Admin\\SettingController',
-        ]);
+        Route::get('/', [App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
+    // Resource controllers (to be implemented)
+    Route::resources([
+        'news' => 'App\\Http\\Controllers\\Admin\\NewsController',
+        'events' => 'App\\Http\\Controllers\\Admin\\EventController',
+        'gallery' => 'App\\Http\\Controllers\\Admin\\GalleryController',
+        'officials' => 'App\\Http\\Controllers\\Admin\\OfficialController',
+        'departments' => 'App\\Http\\Controllers\\Admin\\DepartmentController',
+        'downloads' => 'App\\Http\\Controllers\\Admin\\DownloadController',
+        'bids' => 'App\\Http\\Controllers\\Admin\\BidController',
+        'transparency' => 'App\\Http\\Controllers\\Admin\\TransparencyDocController',
+        'pages' => 'App\\Http\\Controllers\\Admin\\PageController',
+        'users' => 'App\\Http\\Controllers\\Admin\\UserController',
+        'media' => 'App\\Http\\Controllers\\Admin\\MediaController',
+        //'settings' => 'App\\Http\\Controllers\\Admin\\SettingController',
+    ]);
+    
+    // Redirect /admin/transparencydocs to /admin/transparency
+    Route::redirect('transparencydocs', 'transparency');
     });
 
 // --- Public Site Routes ---

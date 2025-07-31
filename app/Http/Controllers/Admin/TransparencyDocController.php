@@ -21,7 +21,7 @@ class TransparencyDocController extends Controller
 
     public function create()
     {
-        return Inertia::render('Admin/TransparencyDocs/Create');
+        return Inertia::render('Admin/Transparency/Create');
     }
 
     public function store(StoreTransparencyDocRequest $request): RedirectResponse
