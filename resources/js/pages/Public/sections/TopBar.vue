@@ -27,8 +27,8 @@
                             <div class="absolute top-full left-0 bg-gray-800 text-white text-xs rounded shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 min-w-[150px] z-50">
                                 <Link href="/TheMunicipality" class="block px-4 py-2 hover:bg-gray-700">The Municipality</Link>
                                 <Link href="/BarangayAnayan" class="block px-4 py-2 hover:bg-gray-700">The Barangays</Link>
-                                <a href="#" class="block px-4 py-2 hover:bg-gray-700">Attractions</a>
-                                <a href="#" class="block px-4 py-2 hover:bg-gray-700">Awards and Recognition</a>
+                                <a href="/Attractions" class="block px-4 py-2 hover:bg-gray-700">Attractions</a>
+                                <a href="/Awards&Recognition" class="block px-4 py-2 hover:bg-gray-700">Awards and Recognition</a>
                             </div>
                         </div>
 
@@ -38,8 +38,8 @@
                                 Offices
                             </button>
                             <div class="absolute top-full left-0 bg-gray-800 text-white text-xs rounded shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 min-w-[150px] z-50">
-                                <a href="#" class="block px-4 py-2 hover:bg-gray-700">Executive</a>
-                                <a href="#" class="block px-4 py-2 hover:bg-gray-700">Legislative</a>
+                                <a href="/Office-Executive" class="block px-4 py-2 hover:bg-gray-700">Executive</a>
+                                <a href="/Office-Legislative" class="block px-4 py-2 hover:bg-gray-700">Legislative</a>
                             </div>
                         </div>
 
@@ -49,12 +49,12 @@
                                 National Government Agencies
                             </button>
                             <div class="absolute top-full left-0 bg-gray-800 text-white text-xs rounded shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 min-w-[200px] z-50">
-                                <a href="#" class="block px-4 py-2 hover:bg-gray-700">Municipal Fire Station</a>
-                                <a href="#" class="block px-4 py-2 hover:bg-gray-700">Polic Station</a>
-                                <a href="#" class="block px-4 py-2 hover:bg-gray-700">COMELEC</a>
-                                <a href="#" class="block px-4 py-2 hover:bg-gray-700">Department of Education</a>
-                                <a href="#" class="block px-4 py-2 hover:bg-gray-700">DILG Municipal Operations Office</a>
-                                <a href="#" class="block px-4 py-2 hover:bg-gray-700">DTI Negosyo Center</a>
+                                <a href="/NGA-FireStation" class="block px-4 py-2 hover:bg-gray-700">Municipal Fire Station</a>
+                                <a href="/NGA-PoliceStation" class="block px-4 py-2 hover:bg-gray-700">Police Station</a>
+                                <a href="/NGA-Comelec" class="block px-4 py-2 hover:bg-gray-700">COMELEC</a>
+                                <a href="/NGA-DepEd" class="block px-4 py-2 hover:bg-gray-700">Department of Education</a>
+                                <a href="/NGA-DILG" class="block px-4 py-2 hover:bg-gray-700">DILG Municipal Operations Office</a>
+                                <a href="/NGA-DTINegosyoCenter" class="block px-4 py-2 hover:bg-gray-700">DTI Negosyo Center</a>
                             </div>
                         </div>
 
@@ -64,10 +64,10 @@
                                 Transparency Seal
                             </button>
                             <div class="absolute top-full left-0 bg-gray-800 text-white text-xs rounded shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 min-w-[150px] z-50">
-                                <a href="#" class="block px-4 py-2 hover:bg-gray-700">Transparency Seal</a>
-                                <a href="#" class="block px-4 py-2 hover:bg-gray-700">Certificate of Registration</a>
-                                <a href="#" class="block px-4 py-2 hover:bg-gray-700">Safety Seal</a>
-                                <a href="#" class="block px-4 py-2 hover:bg-gray-700">Citizen's Charter</a>
+                                <a href="/TransparencyLanding" class="block px-4 py-2 hover:bg-gray-700">Transparency Seal</a>
+                                <a href="/CertificateOfRegistration" class="block px-4 py-2 hover:bg-gray-700">Certificate of Registration</a>
+                                <a href="/SafetySeal" class="block px-4 py-2 hover:bg-gray-700">Safety Seal</a>
+                                <a href="/CitezensCharter" class="block px-4 py-2 hover:bg-gray-700">Citizen's Charter</a>
                                 <a href="#" class="block px-4 py-2 hover:bg-gray-700">DILG Municipal Operations Office</a>
                             </div>
                         </div>

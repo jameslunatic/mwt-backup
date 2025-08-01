@@ -1,10 +1,16 @@
-<template>
-    <div class="attractions-page">
-        <h1>Attractions</h1>
-        <p>This page is under construction.</p>
-    </div>
-</template>
-
 <script setup lang="ts">
-// Attractions page component
+import TopBar from './sections/TopBar.vue';
+import MastHead from './sections/MastHead.vue';
+import AgencyFooter from './sections/AgencyFooter.vue';
+import StandardFooter from './sections/StandardFooter.vue';
 </script>
+
+<template>
+    <TopBar/>
+    <MastHead/>
+
+    
+    <AgencyFooter/>
+    <StandardFooter/>
+
+</template>

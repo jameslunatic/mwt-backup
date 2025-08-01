@@ -24,6 +24,74 @@ Route::get('/BarangayBinanwaanan', function () {
     return Inertia::render('Public/BarangayBinanwaanan');
 })->name('BarangayBinanwaanan');
 
+Route::get('/barangay-binongbong', function () {
+    return Inertia::render('Public/BarangayBinongbong');
+})->name('BarangayBinongbong');
+
+Route::get('/barangay-cadlan', function () {
+    return Inertia::render('Public/BarangayCadlan');
+})->name('BarangayCadlan');
+
+Route::get('/barangay-caroyroyan', function () {
+    return Inertia::render('Public/BarangayCaroyroyan');
+})->name('BarangayCaroyroyan');
+
+Route::get('/Attractions', function () {
+    return Inertia::render('Public/Attractions');
+})->name('Attractions');
+
+Route::get('/Awards&Recognition', function () {
+    return Inertia::render('Public/Awards&Recognition');
+})->name('Awards&Recognition');
+
+Route::get('/Office-Executive', function () {
+    return Inertia::render('Public/Office-Executive');
+})->name('Office-Executive');
+
+Route::get('/Office-Legislative', function () {
+    return Inertia::render('Public/Office-Legislative');
+})->name('Office-Legislative');
+
+Route::get('/NGA-FireStation', function () {
+    return Inertia::render('Public/NGA-FireStation');
+})->name('NGA-FireStation');
+
+Route::get('/NGA-PoliceStation', function () {
+    return Inertia::render('Public/NGA-PoliceStation');
+})->name('NGA-PoliceStation');
+
+Route::get('/NGA-Comelec', function () {
+    return Inertia::render('Public/NGA-Comelec');
+})->name('NGA-Comelec');
+
+Route::get('/NGA-DepEd', function () {
+    return Inertia::render('Public/NGA-DepEd');
+})->name('NGA-DepEd');
+
+Route::get('/NGA-DILG', function () {
+    return Inertia::render('Public/NGA-DILG');
+})->name('NGA-DILG');
+
+Route::get('/NGA-DTINegosyoCenter', function () {
+    return Inertia::render('Public/NGA-DTINegosyoCenter');
+})->name('NGA-DTINegosyoCenter');
+
+Route::get('/TransparencyLanding', function () {
+    return Inertia::render('Public/TransparencyLanding');
+})->name('TransparencyLanding');
+
+Route::get('/CertificateOfRegistration', function () {
+    return Inertia::render('Public/CertificateOfRegistration');
+})->name('CertificateOfRegistration');
+
+Route::get('/SafetySeal', function () {
+    return Inertia::render('Public/SafetySeal');
+})->name('SafetySeal');
+
+Route::get('/CitezensCharter', function () {
+    return Inertia::render('Public/CitezensCharter');
+})->name('CitezensCharter');
+
 Route::get('dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');

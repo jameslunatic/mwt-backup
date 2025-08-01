@@ -21,15 +21,15 @@ import BarangayNavBar from './sections/BarangayNavBar.vue';
         <!-- Main Content Area -->
         <div class="flex-1 p-8">
             <div class="max-w-4xl mx-auto">
-                <h1 class="text-3xl font-bold text-gray-900 mb-8">Barangay Anayan</h1>
+                <h1 class="text-3xl font-bold text-gray-900 mb-8">Barangay Binanwaanan</h1>
                 
                 <!-- Content placeholder -->
                 <div class="bg-white rounded-lg shadow-lg p-8">
                     <MunicipalityMap/>
 
-                    <!-- Barangay Anayan Description -->
+                    <!-- Barangay Binanwaanan Description -->
                     <br/>
-                    <h2>The Location of Barangay Anayan is right beside the San Pablo Church, main road of San Pedro Highway. This Barangay is the 2nd largest barangay in terms of square kilometers estimated 1.4726 kilometers and 3rd in terms of Population.</h2>
+                    <h2>The Location of Barangay Binanwaanan is right beside the San Pablo Church, main road of San Pedro Highway. This Barangay is the 2nd largest barangay in terms of square kilometers estimated 1.4726 kilometers and 3rd in terms of Population.</h2>
                     <br/>
                     <h2>
                         Anayan is a semi-rural barangay strategically located along the Maharlika Highway, making it a vital gateway to Pili and the wider province of Camarines Sur. Flanked by rice fields, coconut groves, and small commercial hubs, Anayan balances agricultural charm with signs of gradual urban development. Daily life here is marked by community-oriented traditions: early morning masses, bustling talipapa (small markets), and the sight of farmers tending to their fields as jeepneys and tricycles navigate the road connecting Anayan to the heart of Pili.
