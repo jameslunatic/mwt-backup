@@ -26,6 +26,9 @@ class UpdateSiteSettingRequest extends FormRequest
             'social_instagram' => ['nullable', 'url', 'max:255'],
             'og_image' => ['nullable', 'url', 'max:500'],
             'footer_text' => ['nullable', 'string', 'max:500'],
+            'banner_image_1' => ['nullable', 'url', 'max:500'],
+            'banner_image_2' => ['nullable', 'url', 'max:500'],
+            'banner_image_3' => ['nullable', 'url', 'max:500'],
         ];
     }
 }

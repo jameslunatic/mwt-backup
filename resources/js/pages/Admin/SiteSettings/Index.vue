@@ -12,7 +12,8 @@ import {
     Instagram,
     Image,
     FileText,
-    Edit
+    Edit,
+    ImageIcon
 } from 'lucide-vue-next';
 
 const settings = usePage().props.settings as any;
@@ -38,6 +39,15 @@ const settingGroups = [
         settings: [
             { key: 'logo', label: 'Logo URL', value: settings.logo || 'Not set' },
             { key: 'og_image', label: 'Open Graph Image', value: settings.og_image || 'Not set' },
+        ]
+    },
+    {
+        title: 'Banner Images',
+        icon: ImageIcon,
+        settings: [
+            { key: 'banner_image_1', label: 'Banner Image 1', value: settings.banner_image_1 || 'Not set' },
+            { key: 'banner_image_2', label: 'Banner Image 2', value: settings.banner_image_2 || 'Not set' },
+            { key: 'banner_image_3', label: 'Banner Image 3', value: settings.banner_image_3 || 'Not set' },
         ]
     },
     {
@@ -99,11 +109,11 @@ const settingGroups = [
                     <h2 class="text-lg font-semibold text-gray-900 dark:text-white">{{ group.title }}</h2>
                 </div>
                 
-                <div class="space-y-3">
+                <div :class="group.title === 'Banner Images' ? 'grid gap-3 md:grid-cols-3' : 'space-y-3'">
                     <div
                         v-for="setting in group.settings"
                         :key="setting.key"
-                        class="flex items-center justify-between rounded-lg border border-gray-100 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-700"
+                        :class="group.title === 'Banner Images' ? 'rounded-lg border border-gray-100 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-700' : 'flex items-center justify-between rounded-lg border border-gray-100 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-700'"
                     >
                         <div>
                             <h3 class="font-medium text-gray-900 dark:text-white">{{ setting.label }}</h3>

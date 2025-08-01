@@ -13,7 +13,8 @@ import {
     Instagram,
     Image,
     FileText,
-    Settings
+    Settings,
+    ImageIcon
 } from 'lucide-vue-next';
 
 const settings = usePage().props.settings as any;
@@ -31,6 +32,9 @@ const form = useForm({
     social_instagram: settings.social_instagram || '',
     og_image: settings.og_image || '',
     footer_text: settings.footer_text || '',
+    banner_image_1: settings.banner_image_1 || '',
+    banner_image_2: settings.banner_image_2 || '',
+    banner_image_3: settings.banner_image_3 || '',
 });
 
 const breadcrumbs = [
@@ -57,6 +61,16 @@ const settingGroups = [
         fields: [
             { key: 'logo', label: 'Logo URL', type: 'url', placeholder: 'https://example.com/logo.png' },
             { key: 'og_image', label: 'Open Graph Image', type: 'url', placeholder: 'https://example.com/og-image.jpg' },
+        ]
+    },
+    {
+        title: 'Banner Images',
+        icon: ImageIcon,
+        description: 'Banner images for the website homepage',
+        fields: [
+            { key: 'banner_image_1', label: 'Banner Image 1', type: 'url', placeholder: 'https://example.com/banner1.jpg' },
+            { key: 'banner_image_2', label: 'Banner Image 2', type: 'url', placeholder: 'https://example.com/banner2.jpg' },
+            { key: 'banner_image_3', label: 'Banner Image 3', type: 'url', placeholder: 'https://example.com/banner3.jpg' },
         ]
     },
     {
@@ -126,7 +140,7 @@ const settingGroups = [
                     </div>
                 </div>
                 
-                <div class="grid gap-4 md:grid-cols-2">
+                <div :class="group.title === 'Banner Images' ? 'grid gap-4 md:grid-cols-3' : 'grid gap-4 md:grid-cols-2'">
                     <div
                         v-for="field in group.fields"
                         :key="field.key"

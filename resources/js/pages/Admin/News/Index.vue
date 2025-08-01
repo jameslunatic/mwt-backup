@@ -279,12 +279,13 @@ function formatDate(dateString: string) {
                                 </div>
                                 
                                 <button
-                                    @click.prevent="$inertia.delete(`/admin/news/${item.id}`)"
-                                    class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900"
-                                >
-                                    <Trash2 class="h-3 w-3" />
-                                    Delete
-                                </button>
+    @click.prevent="confirm('Are you sure you want to delete this article?') && $inertia.delete(`/admin/news/${item.id}`)"
+    class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900"
+>
+    <Trash2 class="h-3 w-3" />
+    Delete
+</button>
+
                             </div>
                         </div>
                     </div>
