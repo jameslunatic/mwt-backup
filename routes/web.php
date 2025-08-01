@@ -19,7 +19,17 @@ Route::middleware(['auth'])
     ->group(function () {
         // Dashboard
         Route::get('/', [App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
-    // Resource controllers (to be implemented)
+        
+        // Site Settings Routes
+        Route::get('sitesettings', [App\Http\Controllers\Admin\SiteSettingController::class, 'index'])->name('sitesettings.index');
+        Route::get('sitesettings/create', [App\Http\Controllers\Admin\SiteSettingController::class, 'create'])->name('sitesettings.create');
+        Route::post('sitesettings', [App\Http\Controllers\Admin\SiteSettingController::class, 'store'])->name('sitesettings.store');
+        Route::get('sitesettings/edit', [App\Http\Controllers\Admin\SiteSettingController::class, 'edit'])->name('sitesettings.edit');
+        Route::patch('sitesettings', [App\Http\Controllers\Admin\SiteSettingController::class, 'update'])->name('sitesettings.update');
+        Route::get('sitesettings/{siteSetting}', [App\Http\Controllers\Admin\SiteSettingController::class, 'show'])->name('sitesettings.show');
+        Route::delete('sitesettings/{siteSetting}', [App\Http\Controllers\Admin\SiteSettingController::class, 'destroy'])->name('sitesettings.destroy');
+        
+    // Resource controllers (implemented)
     Route::resources([
         'news' => 'App\\Http\\Controllers\\Admin\\NewsController',
         'events' => 'App\\Http\\Controllers\\Admin\\EventController',
