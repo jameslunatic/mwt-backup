@@ -12,7 +12,7 @@ class Department extends Model
     use HasFactory;
 
     protected $fillable = [
-        'name', 'slug', 'description', 'head_id', 'contact_email', 'contact_phone'
+        'name', 'slug', 'logo', 'description', 'head_id', 'contact_email', 'contact_phone'
     ];
 
     public function officials(): HasMany

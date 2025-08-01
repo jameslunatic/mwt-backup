@@ -12,7 +12,7 @@ import {
     EyeOff,
     RotateCcw
 } from 'lucide-vue-next';
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 
 const props = defineProps<{
     gallery: any;
@@ -22,9 +22,24 @@ const form = useForm({
     title: props.gallery.title || '',
     slug: props.gallery.slug || '',
     description: props.gallery.description || '',
-    image: props.gallery.image || '',
+    image: props.gallery.image || '',  // URL string for existing image
     published_at: props.gallery.published_at || '',
     status: props.gallery.status || 'draft',
+});
+
+const file = ref<File | null>(null);
+const filePreview = ref<string | null>(null);
+
+watch(file, (newFile) => {
+  if (newFile) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      filePreview.value = e.target?.result as string;
+    };
+    reader.readAsDataURL(newFile);
+  } else {
+    filePreview.value = null;
+  }
 });
 
 const showPreview = ref(false);
@@ -59,6 +74,7 @@ const resetForm = () => {
     form.image = props.gallery.image || '';
     form.published_at = props.gallery.published_at || '';
     form.status = props.gallery.status || 'draft';
+    file.value = null;
 };
 
 const previewContent = computed(() => {
@@ -67,9 +83,16 @@ const previewContent = computed(() => {
         description: form.description || 'Image description will appear here...',
         status: form.status,
         published_at: form.published_at ? new Date(form.published_at).toLocaleDateString() : 'Not published yet',
-        image: form.image || null
+        image: filePreview.value || form.image || null
     };
 });
+
+async function submit() {
+    if (file.value) {
+        form.setData('file', file.value);
+    }
+    await form.patch(`/admin/gallery/${props.gallery.id}`, { forceFormData: true });
+}
 </script>
 
 <template>
@@ -171,7 +194,7 @@ const previewContent = computed(() => {
                         <div>
                             <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                                 <Image class="inline h-4 w-4 mr-1" />
-                                Image URL *
+                                Current Image URL *
                             </label>
                             <input 
                                 v-model="form.image" 
@@ -181,6 +204,29 @@ const previewContent = computed(() => {
                                 required
                             />
                             <div v-if="form.errors.image" class="mt-1 text-sm text-red-600">{{ form.errors.image }}</div>
+                        </div>
+
+                        <!-- Upload New Image -->
+                        <div>
+                            <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                <Image class="inline h-4 w-4 mr-1" />
+                                Upload New Image
+                            </label>
+                            <input 
+                                type="file" 
+                                accept="image/*" 
+                                @change="e => {
+                                  const input = e.target as HTMLInputElement;
+                                  if (input?.files && input.files[0]) file.value = input.files[0];
+                                }"
+                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                            />
+                            <div v-if="form.errors.file" class="mt-1 text-sm text-red-600">{{ form.errors.file }}</div>
+
+                            <!-- Preview New Image -->
+                            <div v-if="filePreview" class="mt-2 aspect-square overflow-hidden rounded-lg">
+                                <img :src="filePreview" alt="New image preview" class="h-full w-full object-cover" />
+                            </div>
                         </div>
 
                         <!-- Published Date -->
@@ -224,7 +270,7 @@ const previewContent = computed(() => {
                     <button
                         type="submit"
                         :disabled="form.processing"
-                        @click="form.patch(`/admin/gallery/${props.gallery.id}`)"
+                        @click.prevent="submit"
                         class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-white transition-all hover:bg-blue-700 hover:shadow-lg disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-600"
                     >
                         <Save class="h-4 w-4" />

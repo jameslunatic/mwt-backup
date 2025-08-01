@@ -9,10 +9,11 @@ import {
     FileText, 
     Calendar, 
     Eye, 
-    EyeOff,
-    Upload
+    EyeOff
 } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
+
+import PhotoInput from '@/components/PhotoInput.vue';
 
 const form = useForm({
     title: '',
@@ -146,19 +147,13 @@ const previewContent = computed(() => {
                             <div v-if="form.errors.description" class="mt-1 text-sm text-red-600">{{ form.errors.description }}</div>
                         </div>
 
-                        <!-- Image URL -->
+                        <!-- Image Upload -->
                         <div>
                             <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                                 <Image class="inline h-4 w-4 mr-1" />
-                                Image URL *
+                                Image Upload *
                             </label>
-                            <input 
-                                v-model="form.image" 
-                                type="url" 
-                                placeholder="https://example.com/image.jpg"
-                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400" 
-                                required
-                            />
+                            <PhotoInput v-model="form.image" />
                             <div v-if="form.errors.image" class="mt-1 text-sm text-red-600">{{ form.errors.image }}</div>
                         </div>
 
@@ -214,23 +209,13 @@ const previewContent = computed(() => {
                         <div class="flex items-center gap-2">
                             <button
                                 @click="previewMode = 'edit'"
-                                :class="[
-                                    'rounded px-3 py-1 text-xs font-medium transition-colors',
-                                    previewMode === 'edit' 
-                                        ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' 
-                                        : 'text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700'
-                                ]"
+                                :class="[ 'rounded px-3 py-1 text-xs font-medium transition-colors', previewMode === 'edit' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' : 'text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700']"
                             >
                                 Edit Mode
                             </button>
                             <button
                                 @click="previewMode = 'view'"
-                                :class="[
-                                    'rounded px-3 py-1 text-xs font-medium transition-colors',
-                                    previewMode === 'view' 
-                                        ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' 
-                                        : 'text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700'
-                                ]"
+                                :class="[ 'rounded px-3 py-1 text-xs font-medium transition-colors', previewMode === 'view' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : 'text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700']"
                             >
                                 View Mode
                             </button>
@@ -242,13 +227,12 @@ const previewContent = computed(() => {
                         <!-- Status Badge -->
                         <div class="flex items-center justify-between">
                             <span
-                                :class="[
-                                    'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium',
+                                :class="[ 'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium',
                                     previewContent.status === 'published' 
-                                        ? 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900 dark:text-green-200 dark:border-green-700'
-                                        : previewContent.status === 'draft'
-                                          ? 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900 dark:text-yellow-200 dark:border-yellow-700'
-                                          : 'bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700'
+                                    ? 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900 dark:text-green-200 dark:border-green-700'
+                                    : previewContent.status === 'draft'
+                                    ? 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900 dark:text-yellow-200 dark:border-yellow-700'
+                                    : 'bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700'
                                 ]"
                             >
                                 {{ previewContent.status.charAt(0).toUpperCase() + previewContent.status.slice(1) }}

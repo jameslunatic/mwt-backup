@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
+import PhotoInput from '@/components/PhotoInput.vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import { ArrowLeft, Save, Eye, EyeOff, Calendar, FileText, Image, Type, AlignLeft } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
@@ -139,19 +140,14 @@ const previewContent = computed(() => {
                         </div>
 
                         <!-- Image URL -->
-                        <div>
-                            <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                                <Image class="inline h-4 w-4 mr-1" />
-                                Featured Image URL
-                            </label>
-                            <input 
-                                v-model="form.image" 
-                                type="url" 
-                                placeholder="https://example.com/image.jpg"
-                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400" 
-                            />
-                            <div v-if="form.errors.image" class="mt-1 text-sm text-red-600">{{ form.errors.image }}</div>
-                        </div>
+                       <div>
+    <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+        <Image class="inline h-4 w-4 mr-1" />
+        Featured Image Upload
+    </label>
+    <PhotoInput v-model="form.image" />
+    <div v-if="form.errors.image" class="mt-1 text-sm text-red-600">{{ form.errors.image }}</div>
+</div>
 
                         <!-- Published Date -->
                         <div>

@@ -11,6 +11,7 @@ import {
     FileText,
     MapPin
 } from 'lucide-vue-next';
+import PhotoInput from '@/components/PhotoInput.vue';
 
 const official = usePage().props.official as any;
 const departments = usePage().props.departments as any;
@@ -151,20 +152,12 @@ const breadcrumbs = [
                 
                 <div class="grid gap-6 md:grid-cols-2">
                     <div class="space-y-2">
-                        <label for="photo" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                            Photo URL
-                        </label>
-                        <input
-                            id="photo"
+                        <PhotoInput
                             v-model="form.photo"
-                            type="url"
-                            placeholder="https://example.com/photo.jpg"
-                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+                            label="Photo"
+                            placeholder="Enter photo URL, upload an image, or paste from clipboard"
+                            :error="form.errors.photo"
                         />
-                        <p class="text-xs text-gray-500 dark:text-gray-400">Enter a URL to the person's photo</p>
-                        <div v-if="form.errors.photo" class="text-sm text-red-600">
-                            {{ form.errors.photo }}
-                        </div>
                     </div>
                     
                     <div class="space-y-2">

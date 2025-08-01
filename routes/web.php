@@ -29,6 +29,9 @@ Route::middleware(['auth'])
         Route::get('sitesettings/{siteSetting}', [App\Http\Controllers\Admin\SiteSettingController::class, 'show'])->name('sitesettings.show');
         Route::delete('sitesettings/{siteSetting}', [App\Http\Controllers\Admin\SiteSettingController::class, 'destroy'])->name('sitesettings.destroy');
         
+        // Photo Upload Route
+        Route::post('media/upload', [App\Http\Controllers\Admin\MediaController::class, 'uploadPhoto'])->name('media.upload');
+        
     // Resource controllers (implemented)
     Route::resources([
         'news' => 'App\\Http\\Controllers\\Admin\\NewsController',

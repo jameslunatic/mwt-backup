@@ -189,21 +189,32 @@ function cleanLabel(label: string): string {
                     >
                         <!-- Department Header -->
                         <div class="mb-4 flex items-start justify-between">
-                            <div class="flex-1">
-                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{{ department.name }}</h3>
-                                <div class="mt-1 flex items-center gap-2">
-                                    <span
-                                        :class="[
-                                            'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium',
-                                            getStatusColor(department.status)
-                                        ]"
-                                    >
-                                        {{ department.status?.charAt(0).toUpperCase() + department.status?.slice(1) || 'Unknown' }}
-                                    </span>
+                            <div class="flex items-center gap-3">
+                                <!-- Department Logo -->
+                                <div class="h-12 w-12 overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-600">
+                                    <img
+                                        v-if="department.logo"
+                                        :src="department.logo"
+                                        :alt="department.name"
+                                        class="h-full w-full object-cover"
+                                    />
+                                    <div v-else class="flex h-full w-full items-center justify-center">
+                                        <Building2 class="h-6 w-6 text-gray-400" />
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="rounded-lg bg-blue-100 p-2 dark:bg-blue-900">
-                                <Building2 class="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                                <div class="flex-1">
+                                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{{ department.name }}</h3>
+                                    <div class="mt-1 flex items-center gap-2">
+                                        <span
+                                            :class="[
+                                                'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium',
+                                                getStatusColor(department.status)
+                                            ]"
+                                        >
+                                            {{ department.status?.charAt(0).toUpperCase() + department.status?.slice(1) || 'Unknown' }}
+                                        </span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
