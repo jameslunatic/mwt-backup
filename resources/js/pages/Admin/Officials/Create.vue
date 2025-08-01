@@ -40,7 +40,7 @@ const breadcrumbs = [
                         class="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
                     >
                         <ArrowLeft class="h-4 w-4" />
-                        Back to People
+                        Back to Officials
                     </Link>
                     <div>
                         <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Add New Person</h1>
