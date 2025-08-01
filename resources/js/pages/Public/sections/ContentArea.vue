@@ -494,162 +494,163 @@
                                     </a>
                                 </div>
                             </div>
-                            <!-- Google Weather Style Widget -->
-                            <div class="bg-gray-900 text-white rounded-lg shadow-lg p-6">
-                                <div class="flex items-center justify-between mb-6">
-                                    <h3 class="text-xl font-bold">Weather</h3>
-                                    <div class="text-sm text-gray-300">Thursday 2:00 PM</div>
-                                </div>
-                                
-                                <!-- Current Weather Section -->
-                                <div class="flex items-center justify-between mb-6">
-                                    <div class="flex items-center space-x-4">
-                                        <div class="text-6xl text-gray-300">☁️</div>
-                                        <div>
-                                            <div class="text-4xl font-bold">32°C</div>
-                                            <div class="text-sm text-gray-300">Cloudy</div>
-                                        </div>
-                                    </div>
-                                    <div class="text-right">
-                                        <div class="text-sm text-gray-300 mb-1">Precipitation: 0%</div>
-                                        <div class="text-sm text-gray-300 mb-1">Humidity: 75%</div>
-                                        <div class="text-sm text-gray-300">Wind: 24 km/h</div>
-                                    </div>
-                                </div>
-                                
-                                <!-- Temperature Toggle -->
-                                <div class="flex justify-end mb-4">
-                                    <div class="bg-gray-800 rounded-lg p-1">
-                                        <button class="px-3 py-1 bg-blue-600 text-white rounded text-sm">°C</button>
-                                        <button class="px-3 py-1 text-gray-300 text-sm">°F</button>
-                                    </div>
-                                </div>
-                                
-                                <!-- Hourly Forecast Tabs -->
-                                <div class="flex space-x-6 mb-4 border-b border-gray-700">
-                                    <button class="text-blue-400 border-b-2 border-blue-400 pb-2 text-sm font-medium">Temperature</button>
-                                    <button class="text-gray-400 text-sm">Precipitation</button>
-                                    <button class="text-gray-400 text-sm">Wind</button>
-                                </div>
-                                
-                                <!-- Hourly Temperature Graph -->
-                                <div class="mb-6">
-                                    <div class="relative h-32 bg-gradient-to-t from-yellow-500/20 to-transparent rounded-lg p-4">
-                                        <!-- Temperature line would be here in a real implementation -->
-                                        <div class="absolute bottom-4 left-4 right-4 flex justify-between text-xs text-gray-300">
-                                            <span>3 PM</span>
-                                            <span>6 PM</span>
-                                            <span>9 PM</span>
-                                            <span>12 AM</span>
-                                            <span>3 AM</span>
-                                            <span>6 AM</span>
-                                            <span>9 AM</span>
-                                            <span>12 PM</span>
-                                        </div>
-                                        <div class="absolute top-4 left-4 right-4 flex justify-between text-xs text-gray-300">
-                                            <span>32°</span>
-                                            <span>29°</span>
-                                            <span>27°</span>
-                                            <span>27°</span>
-                                            <span>26°</span>
-                                            <span>26°</span>
-                                            <span>28°</span>
-                                            <span>31°</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                
-                                <!-- 7-Day Forecast -->
-                                <div class="space-y-2">
-                                    <div class="flex items-center justify-between bg-gray-800 rounded-lg p-3">
-                                        <div class="flex items-center space-x-3">
-                                            <span class="text-sm font-medium text-gray-300 w-8">Thu</span>
-                                            <span class="text-xl">☁️</span>
-                                        </div>
-                                        <div class="text-right">
-                                            <span class="text-sm font-medium">32°</span>
-                                            <span class="text-sm text-gray-400 ml-2">26°</span>
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="flex items-center justify-between bg-gray-800 rounded-lg p-3">
-                                        <div class="flex items-center space-x-3">
-                                            <span class="text-sm font-medium text-gray-300 w-8">Fri</span>
-                                            <span class="text-xl">🌧️</span>
-                                        </div>
-                                        <div class="text-right">
-                                            <span class="text-sm font-medium">32°</span>
-                                            <span class="text-sm text-gray-400 ml-2">25°</span>
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="flex items-center justify-between bg-gray-800 rounded-lg p-3">
-                                        <div class="flex items-center space-x-3">
-                                            <span class="text-sm font-medium text-gray-300 w-8">Sat</span>
-                                            <span class="text-xl">⛅</span>
-                                        </div>
-                                        <div class="text-right">
-                                            <span class="text-sm font-medium">32°</span>
-                                            <span class="text-sm text-gray-400 ml-2">24°</span>
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="flex items-center justify-between bg-gray-800 rounded-lg p-3">
-                                        <div class="flex items-center space-x-3">
-                                            <span class="text-sm font-medium text-gray-300 w-8">Sun</span>
-                                            <span class="text-xl">⛅</span>
-                                        </div>
-                                        <div class="text-right">
-                                            <span class="text-sm font-medium">32°</span>
-                                            <span class="text-sm text-gray-400 ml-2">24°</span>
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="flex items-center justify-between bg-gray-800 rounded-lg p-3">
-                                        <div class="flex items-center space-x-3">
-                                            <span class="text-sm font-medium text-gray-300 w-8">Mon</span>
-                                            <span class="text-xl">⛅</span>
-                                        </div>
-                                        <div class="text-right">
-                                            <span class="text-sm font-medium">32°</span>
-                                            <span class="text-sm text-gray-400 ml-2">23°</span>
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="flex items-center justify-between bg-gray-800 rounded-lg p-3">
-                                        <div class="flex items-center space-x-3">
-                                            <span class="text-sm font-medium text-gray-300 w-8">Tue</span>
-                                            <span class="text-xl">⛅</span>
-                                        </div>
-                                        <div class="text-right">
-                                            <span class="text-sm font-medium">32°</span>
-                                            <span class="text-sm text-gray-400 ml-2">24°</span>
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="flex items-center justify-between bg-gray-800 rounded-lg p-3">
-                                        <div class="flex items-center space-x-3">
-                                            <span class="text-sm font-medium text-gray-300 w-8">Wed</span>
-                                            <span class="text-xl">⛅</span>
-                                        </div>
-                                        <div class="text-right">
-                                            <span class="text-sm font-medium">32°</span>
-                                            <span class="text-sm text-gray-400 ml-2">23°</span>
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="flex items-center justify-between bg-gray-800 rounded-lg p-3">
-                                        <div class="flex items-center space-x-3">
-                                            <span class="text-sm font-medium text-gray-300 w-8">Thu</span>
-                                            <span class="text-xl">🌧️</span>
-                                        </div>
-                                        <div class="text-right">
-                                            <span class="text-sm font-medium">32°</span>
-                                            <span class="text-sm text-gray-400 ml-2">23°</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                            <!-- Google Weather Style Widget (Light Mode) -->
+<div class="bg-white text-gray-800 rounded-lg shadow-lg p-6">
+    <div class="flex items-center justify-between mb-6">
+        <h3 class="text-xl font-bold">Weather</h3>
+        <div class="text-sm text-gray-500">Thursday 2:00 PM</div>
+    </div>
+
+    <!-- Current Weather Section -->
+    <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center space-x-4">
+            <div class="text-6xl text-gray-500">☁️</div>
+            <div>
+                <div class="text-4xl font-bold">32°C</div>
+                <div class="text-sm text-gray-500">Cloudy</div>
+            </div>
+        </div>
+        <div class="text-right">
+            <div class="text-sm text-gray-500 mb-1">Precipitation: 0%</div>
+            <div class="text-sm text-gray-500 mb-1">Humidity: 75%</div>
+            <div class="text-sm text-gray-500">Wind: 24 km/h</div>
+        </div>
+    </div>
+
+    <!-- Temperature Toggle -->
+    <div class="flex justify-end mb-4">
+        <div class="bg-gray-200 rounded-lg p-1">
+            <button class="px-3 py-1 bg-blue-600 text-white rounded text-sm">°C</button>
+            <button class="px-3 py-1 text-gray-600 text-sm">°F</button>
+        </div>
+    </div>
+
+    <!-- Hourly Forecast Tabs -->
+    <div class="flex space-x-6 mb-4 border-b border-gray-300">
+        <button class="text-blue-600 border-b-2 border-blue-600 pb-2 text-sm font-medium">Temperature</button>
+        <button class="text-gray-500 text-sm">Precipitation</button>
+        <button class="text-gray-500 text-sm">Wind</button>
+    </div>
+
+    <!-- Hourly Temperature Graph -->
+    <div class="mb-6">
+        <div class="relative h-32 bg-gradient-to-t from-yellow-500/20 to-transparent rounded-lg p-4">
+            <!-- Temperature line would be here in a real implementation -->
+            <div class="absolute bottom-4 left-4 right-4 flex justify-between text-xs text-gray-500">
+                <span>3 PM</span>
+                <span>6 PM</span>
+                <span>9 PM</span>
+                <span>12 AM</span>
+                <span>3 AM</span>
+                <span>6 AM</span>
+                <span>9 AM</span>
+                <span>12 PM</span>
+            </div>
+            <div class="absolute top-4 left-4 right-4 flex justify-between text-xs text-gray-500">
+                <span>32°</span>
+                <span>29°</span>
+                <span>27°</span>
+                <span>27°</span>
+                <span>26°</span>
+                <span>26°</span>
+                <span>28°</span>
+                <span>31°</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7-Day Forecast -->
+    <div class="space-y-2">
+        <div class="flex items-center justify-between bg-gray-100 rounded-lg p-3">
+            <div class="flex items-center space-x-3">
+                <span class="text-sm font-medium text-gray-600 w-8">Thu</span>
+                <span class="text-xl">☁️</span>
+            </div>
+            <div class="text-right">
+                <span class="text-sm font-medium">32°</span>
+                <span class="text-sm text-gray-500 ml-2">26°</span>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-between bg-gray-100 rounded-lg p-3">
+            <div class="flex items-center space-x-3">
+                <span class="text-sm font-medium text-gray-600 w-8">Fri</span>
+                <span class="text-xl">🌧️</span>
+            </div>
+            <div class="text-right">
+                <span class="text-sm font-medium">32°</span>
+                <span class="text-sm text-gray-500 ml-2">25°</span>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-between bg-gray-100 rounded-lg p-3">
+            <div class="flex items-center space-x-3">
+                <span class="text-sm font-medium text-gray-600 w-8">Sat</span>
+                <span class="text-xl">⛅</span>
+            </div>
+            <div class="text-right">
+                <span class="text-sm font-medium">32°</span>
+                <span class="text-sm text-gray-500 ml-2">24°</span>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-between bg-gray-100 rounded-lg p-3">
+            <div class="flex items-center space-x-3">
+                <span class="text-sm font-medium text-gray-600 w-8">Sun</span>
+                <span class="text-xl">⛅</span>
+            </div>
+            <div class="text-right">
+                <span class="text-sm font-medium">32°</span>
+                <span class="text-sm text-gray-500 ml-2">24°</span>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-between bg-gray-100 rounded-lg p-3">
+            <div class="flex items-center space-x-3">
+                <span class="text-sm font-medium text-gray-600 w-8">Mon</span>
+                <span class="text-xl">⛅</span>
+            </div>
+            <div class="text-right">
+                <span class="text-sm font-medium">32°</span>
+                <span class="text-sm text-gray-500 ml-2">23°</span>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-between bg-gray-100 rounded-lg p-3">
+            <div class="flex items-center space-x-3">
+                <span class="text-sm font-medium text-gray-600 w-8">Tue</span>
+                <span class="text-xl">⛅</span>
+            </div>
+            <div class="text-right">
+                <span class="text-sm font-medium">32°</span>
+                <span class="text-sm text-gray-500 ml-2">24°</span>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-between bg-gray-100 rounded-lg p-3">
+            <div class="flex items-center space-x-3">
+                <span class="text-sm font-medium text-gray-600 w-8">Wed</span>
+                <span class="text-xl">⛅</span>
+            </div>
+            <div class="text-right">
+                <span class="text-sm font-medium">32°</span>
+                <span class="text-sm text-gray-500 ml-2">23°</span>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-between bg-gray-100 rounded-lg p-3">
+            <div class="flex items-center space-x-3">
+                <span class="text-sm font-medium text-gray-600 w-8">Thu</span>
+                <span class="text-xl">🌧️</span>
+            </div>
+            <div class="text-right">
+                <span class="text-sm font-medium">32°</span>
+                <span class="text-sm text-gray-500 ml-2">23°</span>
+            </div>
+        </div>
+    </div>
+</div>
+
 
                             <!-- Office Hours -->
                             <div class="bg-white rounded-lg shadow-lg p-6">

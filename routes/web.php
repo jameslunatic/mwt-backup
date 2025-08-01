@@ -20,6 +20,10 @@ Route::get('/BarangayAnayan', function () {
     return Inertia::render('Public/BarangayAnayan');
 })->name('BarangayAnayan');
 
+Route::get('/BarangayBinanwaanan', function () {
+    return Inertia::render('Public/BarangayBinanwaanan');
+})->name('BarangayBinanwaanan');
+
 Route::get('dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
