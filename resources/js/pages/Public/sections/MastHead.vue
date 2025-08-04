@@ -14,17 +14,17 @@
                                 class="w-[100px] h-[100px] rounded-lg object-cover ml-[13px] mr-[16px] my-[20px]"
                             />
                         </a>
-                        <div class="flex flex-col">
-                            <!-- 2. Republic of the Philippines - Trajan Pro Font - 14 pt -->
+                        <div class="flex flex-col"> <!-- masthead text -->
+                            <!-- 2. Republic of the Philippines  -->
                             <span class="font-trajan uppercase text-[14px] leading-tight text-gray-700">Republic of the Philippines</span>
                             <!-- 3. Line - Same length as the Dept. name (1 or 2 pixels) -->
                             <span class="block h-[1px] bg-gray-400 my-1 w-full max-w-[350px]"></span>
-                            <!-- 4. Department Name - Clickable, links to home - Trajan Pro Font - 12 pt -->
-                            <a href="/" class="font-trajan text-[12px] text-gray-900 font-bold hover:underline w-fit">Municipality of Camarines Sur</a>
-                            <!-- 5. Agency Name - Clickable, links to home - Trajan Pro Font - 24 pt -->
-                            <a href="/" class="font-trajan text-[24px] text-gray-900 font-bold hover:underline w-fit">Municipality of Camarines Sur</a>
+                            <!-- 4. municipality name - Clickable, links to home  -->
+                            <a href="/" class="font-trajan text-[12px] text-gray-900 font-bold hover:underline w-fit">{{ props.siteTitleSmall }}</a>
+                            <!-- 5. municipality name - Clickable, links to home BIG -->
+                            <a href="/" class="font-trajan text-[24px] text-gray-900 font-bold hover:underline w-fit">{{ props.siteTitle }}</a>
                             <!-- 6. Tagline - Trajan Pro Font - 12 pt -->
-                            <span class="font-trajan text-[12px] text-gray-600">Province of Camarines Sur</span>
+                            <span class="font-trajan text-[12px] text-gray-600">{{ props.siteTitleSmall }}</span>
                         </div>
                     </div>
                     <!-- 7. Clock - should be like this -->
@@ -40,7 +40,18 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, defineProps } from 'vue'
+
+const props = defineProps({
+  siteTitle: {
+    type: String,
+    default: 'Municipality of Camarines Sur'
+  },
+  siteTitleSmall: {
+    type: String,
+    default: 'Municipality of Camarines Sur'
+  }
+})
 
 const currentDate = ref('')
 const currentTime = ref('')

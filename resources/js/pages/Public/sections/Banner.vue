@@ -57,32 +57,67 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, defineProps, watch } from 'vue'
+
+const props = defineProps({
+  bannerImage1: {
+    type: String,
+    default: ''
+  },
+  bannerImage2: {
+    type: String,
+    default: ''
+  },
+  bannerImage3: {
+    type: String,
+    default: ''
+  }
+})
 
 const currentSlide = ref(0)
 let autoSlideTimer: number | null = null
 
-// Three slides with sample images and content
-const slides = ref([
-    {
-        id: 1,
-        image: '/images/Munispyo2.jpg', // Replace with your actual image paths
-        title: 'Welcome to Camarines Sur',
-        subtitle: 'Discover the beauty of our province'
-    },
-    {
-        id: 2,
-        image: '/images/Museum.jpg', // Replace with your actual image paths
-        title: 'Progressive Development',
-        subtitle: 'Building a better future for our community'
-    },
-    {
-        id: 3,
-        image: '/images/dagat.jpg', // Replace with your actual image paths
-        title: 'Rich Culture & Heritage',
-        subtitle: 'Experience our local traditions and history'
-    }
-])
+interface Slide {
+  id: number;
+  image: string;
+  title: string;
+  subtitle: string;
+}
+
+const slides = ref<Slide[]>([])
+
+const buildSlides = () => {
+  const newSlides = []
+  if (props.bannerImage1) {
+    newSlides.push({
+      id: 1,
+      image: props.bannerImage1,
+      title: 'Welcome to Camarines Sur',
+      subtitle: 'Discover the beauty of our province'
+    })
+  }
+  if (props.bannerImage2) {
+    newSlides.push({
+      id: 2,
+      image: props.bannerImage2,
+      title: 'Progressive Development',
+      subtitle: 'Building a better future for our community'
+    })
+  }
+  if (props.bannerImage3) {
+    newSlides.push({
+      id: 3,
+      image: props.bannerImage3,
+      title: 'Rich Culture & Heritage',
+      subtitle: 'Experience our local traditions and history'
+    })
+  }
+  slides.value = newSlides
+}
+
+watch(() => [props.bannerImage1, props.bannerImage2, props.bannerImage3], () => {
+  buildSlides()
+}, { immediate: true })
 
 const nextSlide = () => {
     currentSlide.value = (currentSlide.value + 1) % slides.value.length

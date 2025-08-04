@@ -15,6 +15,7 @@ class StoreSiteSettingRequest extends FormRequest
     {
         return [
             'site_title' => ['required', 'string', 'max:255'],
+            'site_title_small' => ['nullable', 'string', 'max:255'],
             'site_description' => ['nullable', 'string', 'max:500'],
             'site_keywords' => ['nullable', 'string', 'max:500'],
             'logo' => ['nullable', 'string', 'max:500'],
