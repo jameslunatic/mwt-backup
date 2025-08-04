@@ -2,12 +2,20 @@
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 const user = usePage().props.user as any;
-const form = useForm({
+const form = useForm<{
+    name: string;
+    email: string;
+    password: string;
+    password_confirmation: string;
+    role: string;
+    profile_photo: File | null;
+}>({
     name: user.name,
     email: user.email,
     password: '',
     password_confirmation: '',
     role: user.role,
+    profile_photo: null,
 });
 </script>
 
@@ -19,7 +27,15 @@ const form = useForm({
                 <Link href="/admin/users" class="text-blue-600 hover:underline">Back to Users</Link>
             </div>
         </template>
-        <form @submit.prevent="form.patch(`/admin/users/${user.id}`)" class="mx-auto mt-8 max-w-2xl space-y-6 rounded bg-white p-8 shadow">
+        <form @submit.prevent="form.patch(`/admin/users/${user.id}`)" class="mx-auto mt-8 max-w-2xl space-y-6 rounded bg-white p-8 shadow" enctype="multipart/form-data">
+            <div>
+                <label class="mb-1 block font-semibold">Profile Photo</label>
+                <input type="file" @change="(e: Event) => { const target = e.target as HTMLInputElement | null; if (target && target.files) { form.profile_photo = target.files[0]; } }" accept="image/*" class="w-full rounded border px-3 py-2" />
+                <div v-if="form.errors.profile_photo" class="text-sm text-red-600">{{ form.errors.profile_photo }}</div>
+                <div v-if="user.profile_photo_path" class="mt-2">
+                    <img :src="`/storage/${user.profile_photo_path}`" alt="Profile Photo" class="h-20 w-20 rounded-full object-cover" />
+                </div>
+            </div>
             <div>
                 <label class="mb-1 block font-semibold">Name</label>
                 <input v-model="form.name" type="text" class="w-full rounded border px-3 py-2" required />

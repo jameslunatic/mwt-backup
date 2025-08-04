@@ -18,6 +18,7 @@ class UpdateUserRequest extends FormRequest
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $this->route('user')],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
             'role' => ['required', 'in:admin,editor,viewer'],
+            'profile_photo' => ['nullable', 'image', 'max:2048'], // max 2MB
         ];
     }
 }

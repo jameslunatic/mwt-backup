@@ -1,156 +1,332 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, usePage } from '@inertiajs/vue3';
-import { Eye, Pencil, Trash2 } from 'lucide-vue-next';
+import { Eye, Pencil, Trash2, Plus, Search, Filter, Calendar, Clock, TrendingUp, FileText } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 const news = usePage().props.news as any;
 const search = ref('');
+const statusFilter = ref('all');
+const sortBy = ref('latest');
 
 const breadcrumbs = [
     { title: 'Dashboard', href: '/admin' },
-    { title: 'News', href: '#' },
+    { title: 'News Management', href: '#' },
 ];
 
 const filteredNews = computed(() => {
-    if (!search.value) return news.data;
-    return news.data.filter((item: any) => item.title.toLowerCase().includes(search.value.toLowerCase()));
+    let filtered = news.data;
+    
+    // Search filter
+    if (search.value) {
+        filtered = filtered.filter((item: any) => 
+            item.title.toLowerCase().includes(search.value.toLowerCase()) ||
+            item.excerpt?.toLowerCase().includes(search.value.toLowerCase())
+        );
+    }
+    
+    // Status filter
+    if (statusFilter.value !== 'all') {
+        filtered = filtered.filter((item: any) => item.status === statusFilter.value);
+    }
+    
+    // Sort
+    filtered.sort((a: any, b: any) => {
+        if (sortBy.value === 'latest') {
+            return new Date(b.published_at || b.created_at).getTime() - new Date(a.published_at || a.created_at).getTime();
+        } else if (sortBy.value === 'oldest') {
+            return new Date(a.published_at || a.created_at).getTime() - new Date(b.published_at || b.created_at).getTime();
+        } else if (sortBy.value === 'title') {
+            return a.title.localeCompare(b.title);
+        }
+        return 0;
+    });
+    
+    return filtered;
 });
 
-function cleanLabel(label: string) {
-    // Replace &laquo; and &raquo; with text, strip other HTML
-    return label
-        .replace(/&laquo;|«/g, 'Previous')
-        .replace(/&raquo;|»/g, 'Next')
-        .replace(/<[^>]+>/g, '')
+const stats = computed(() => {
+    const total = news.data.length;
+    const published = news.data.filter((item: any) => item.status === 'published').length;
+    const draft = news.data.filter((item: any) => item.status === 'draft').length;
+    const archived = news.data.filter((item: any) => item.status === 'archived').length;
+    
+    return { total, published, draft, archived };
+});
+
+function cleanLabel(label: string): string {
+    const text = label
+        .replace(/&laquo;|«/gi, 'Previous')
+        .replace(/&raquo;|»/gi, 'Next')
+        .replace(/<[^>]*>/g, '')
+        .replace(/\b(Previous|Next)\b.*\b\1\b/i, '$1')
         .trim();
+    return text;
+}
+
+function getStatusColor(status: string) {
+    switch (status) {
+        case 'published': return 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900 dark:text-green-200 dark:border-green-700';
+        case 'draft': return 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900 dark:text-yellow-200 dark:border-yellow-700';
+        case 'archived': return 'bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700';
+        default: return 'bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700';
+    }
+}
+
+function formatDate(dateString: string) {
+    if (!dateString) return '-';
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'short', 
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
 }
 </script>
 
 <template>
     <AppLayout :breadcrumbs="breadcrumbs">
         <template #header>
-            <div class="flex items-center justify-between py-2">
-                <h1 class="text-2xl font-semibold text-gray-800 dark:text-gray-100">News</h1>
+            <div class="flex items-center justify-between py-4">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900 dark:text-white">News Management</h1>
+                    <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Manage and publish news articles for your municipality</p>
+                </div>
                 <Link
                     href="/admin/news/create"
-                    class="rounded-lg border border-blue-600 bg-blue-600 px-4 py-2 text-white transition hover:bg-blue-700 dark:border-blue-500 dark:bg-blue-500 dark:hover:bg-blue-600"
-                    >Add News</Link
+                    class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-white transition-all hover:bg-blue-700 hover:shadow-lg dark:bg-blue-500 dark:hover:bg-blue-600"
                 >
+                    <Plus class="h-4 w-4" />
+                    Add News Article
+                </Link>
             </div>
         </template>
-        <div class="mx-auto mt-6 w-full max-w-6xl rounded-xl bg-white p-6 shadow dark:bg-gray-900">
-            <div class="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                <div class="text-lg font-medium text-gray-700 dark:text-gray-200">News List</div>
-                <input
-                    v-model="search"
-                    type="text"
-                    placeholder="Search news..."
-                    class="w-full rounded border border-gray-300 bg-gray-50 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none md:w-64 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
-                />
+
+        <!-- Statistics Cards -->
+        <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                <div class="flex items-center">
+                    <div class="rounded-lg bg-blue-100 p-2 dark:bg-blue-900">
+                        <FileText class="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total Articles</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ stats.total }}</p>
+                    </div>
+                </div>
             </div>
-            <template v-if="filteredNews.length === 0">
-                <div class="flex flex-col items-center justify-center py-16">
-                    <svg width="80" height="80" fill="none" viewBox="0 0 80 80" class="mb-4 text-blue-400 dark:text-blue-500">
-                        <rect width="80" height="80" rx="16" fill="currentColor" fill-opacity="0.1" />
-                        <path
-                            d="M40 28a8 8 0 100 16 8 8 0 000-16zm0 14a6 6 0 110-12 6 6 0 010 12zm0 4c-7.732 0-14 3.134-14 7v3h28v-3c0-3.866-6.268-7-14-7zm-12 8c.001-2.21 5.373-5 12-5s11.999 2.79 12 5H28z"
-                            fill="currentColor"
+            
+            <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                <div class="flex items-center">
+                    <div class="rounded-lg bg-green-100 p-2 dark:bg-green-900">
+                        <TrendingUp class="h-5 w-5 text-green-600 dark:text-green-400" />
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Published</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ stats.published }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                <div class="flex items-center">
+                    <div class="rounded-lg bg-yellow-100 p-2 dark:bg-yellow-900">
+                        <Clock class="h-5 w-5 text-yellow-600 dark:text-yellow-400" />
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Drafts</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ stats.draft }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                <div class="flex items-center">
+                    <div class="rounded-lg bg-gray-100 p-2 dark:bg-gray-700">
+                        <Calendar class="h-5 w-5 text-gray-600 dark:text-gray-400" />
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Archived</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ stats.archived }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters and Search -->
+        <div class="mb-6 rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+            <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div class="flex flex-1 items-center gap-4">
+                    <div class="relative flex-1 max-w-md">
+                        <Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                        <input
+                            v-model="search"
+                            type="text"
+                            placeholder="Search articles by title or content..."
+                            class="w-full rounded-lg border border-gray-300 bg-gray-50 pl-10 pr-4 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
                         />
-                    </svg>
-                    <div class="mb-2 text-xl font-semibold text-gray-600 dark:text-gray-300">No news added</div>
-                    <div class="mb-4 text-gray-500 dark:text-gray-400">You have not added any news yet. Click below to add your first news item.</div>
+                    </div>
+                    
+                    <div class="flex items-center gap-2">
+                        <Filter class="h-4 w-4 text-gray-400" />
+                        <select
+                            v-model="statusFilter"
+                            class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                        >
+                            <option value="all">All Status</option>
+                            <option value="published">Published</option>
+                            <option value="draft">Draft</option>
+                            <option value="archived">Archived</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-2">
+                    <span class="text-sm text-gray-600 dark:text-gray-400">Sort by:</span>
+                    <select
+                        v-model="sortBy"
+                        class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                    >
+                        <option value="latest">Latest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="title">Title A-Z</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- News Articles Grid -->
+        <div class="space-y-4">
+            <template v-if="filteredNews.length === 0">
+                <div class="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 py-12 dark:border-gray-600 dark:bg-gray-800">
+                    <FileText class="mb-4 h-12 w-12 text-gray-400" />
+                    <h3 class="mb-2 text-lg font-medium text-gray-900 dark:text-white">No news articles found</h3>
+                    <p class="mb-4 text-center text-gray-600 dark:text-gray-400">
+                        {{ search || statusFilter !== 'all' ? 'Try adjusting your search or filters.' : 'Get started by creating your first news article.' }}
+                    </p>
                     <Link
                         href="/admin/news/create"
-                        class="rounded-lg border border-blue-600 bg-blue-600 px-6 py-2 text-white transition hover:bg-blue-700 dark:border-blue-500 dark:bg-blue-500 dark:hover:bg-blue-600"
-                        >Add News</Link
+                        class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-white transition-all hover:bg-blue-700 hover:shadow-lg dark:bg-blue-500 dark:hover:bg-blue-600"
                     >
+                        <Plus class="h-4 w-4" />
+                        Create First Article
+                    </Link>
                 </div>
             </template>
+            
             <template v-else>
-                <div class="overflow-x-auto rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900">
-                    <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                        <thead class="bg-gray-50 dark:bg-gray-800">
-                            <tr>
-                                <th class="px-4 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-400">
-                                    Title
-                                </th>
-                                <th class="px-4 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-400">
-                                    Status
-                                </th>
-                                <th class="px-4 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-400">
-                                    Published
-                                </th>
-                                <th class="px-4 py-3 text-center text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-400">
-                                    Action
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-gray-100 bg-white dark:divide-gray-800 dark:bg-gray-900">
-                            <tr v-for="item in filteredNews" :key="item.id" class="transition hover:bg-gray-50 dark:hover:bg-gray-800">
-                                <td class="px-4 py-3 text-gray-800 dark:text-gray-100">{{ item.title }}</td>
-                                <td class="px-4 py-3">
-                                    <span
-                                        :class="[
-                                            'inline-block rounded px-2 py-1 text-xs font-semibold',
-                                            item.status === 'published'
-                                                ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
-                                                : item.status === 'draft'
-                                                  ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'
-                                                  : 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200',
-                                        ]"
-                                    >
-                                        {{ item.status.charAt(0).toUpperCase() + item.status.slice(1) }}
-                                    </span>
-                                </td>
-                                <td class="px-4 py-3 text-gray-600 dark:text-gray-300">
-                                    {{ item.published_at ? new Date(item.published_at).toLocaleDateString() : '-' }}
-                                </td>
-                                <td class="flex items-center justify-center gap-2 px-4 py-3">
+                <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    <div
+                        v-for="item in filteredNews"
+                        :key="item.id"
+                        class="group relative overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-all hover:shadow-md dark:border-gray-700 dark:bg-gray-800"
+                    >
+                        <!-- Article Image -->
+                        <div v-if="item.image" class="aspect-video overflow-hidden">
+                            <img
+                                :src="item.image"
+                                :alt="item.title"
+                                class="h-full w-full object-cover transition-transform group-hover:scale-105"
+                            />
+                        </div>
+                        <div v-else class="aspect-video bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-blue-900 dark:to-indigo-900 flex items-center justify-center">
+                            <FileText class="h-12 w-12 text-blue-400 dark:text-blue-500" />
+                        </div>
+                        
+                        <!-- Article Content -->
+                        <div class="p-4">
+                            <div class="mb-2 flex items-center justify-between">
+                                <span
+                                    :class="[
+                                        'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium',
+                                        getStatusColor(item.status)
+                                    ]"
+                                >
+                                    {{ item.status.charAt(0).toUpperCase() + item.status.slice(1) }}
+                                </span>
+                                <span class="text-xs text-gray-500 dark:text-gray-400">
+                                    {{ formatDate(item.published_at || item.created_at) }}
+                                </span>
+                            </div>
+                            
+                            <h3 class="mb-2 text-lg font-semibold text-gray-900 line-clamp-2 dark:text-white">
+                                {{ item.title }}
+                            </h3>
+                            
+                            <p v-if="item.excerpt" class="mb-4 text-sm text-gray-600 line-clamp-3 dark:text-gray-400">
+                                {{ item.excerpt }}
+                            </p>
+                            
+                            <!-- Action Buttons -->
+                            <div class="flex items-center justify-between pt-2">
+                                <div class="flex items-center gap-1">
                                     <Link
                                         :href="`/admin/news/${item.id}/edit`"
-                                        class="rounded p-2 transition hover:bg-blue-100 dark:hover:bg-blue-900"
-                                        :title="'Edit'"
-                                        ><Pencil class="h-5 w-5 text-blue-600 dark:text-blue-400"
-                                    /></Link>
+                                        class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-blue-600 transition-colors hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-900"
+                                    >
+                                        <Pencil class="h-3 w-3" />
+                                        Edit
+                                    </Link>
                                     <Link
                                         :href="`/admin/news/${item.id}`"
-                                        class="rounded p-2 transition hover:bg-green-100 dark:hover:bg-green-900"
-                                        :title="'View'"
-                                        ><Eye class="h-5 w-5 text-green-600 dark:text-green-400"
-                                    /></Link>
-                                    <form :action="`/admin/news/${item.id}`" method="post" class="inline">
-                                        <input type="hidden" name="_method" value="delete" />
-                                        <button
-                                            type="submit"
-                                            class="rounded p-2 transition hover:bg-red-100 dark:hover:bg-red-900"
-                                            :title="'Delete'"
-                                            @click.prevent="$inertia.delete(`/admin/news/${item.id}`)"
-                                        >
-                                            <Trash2 class="h-5 w-5 text-red-600 dark:text-red-400" />
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+                                        class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-green-600 transition-colors hover:bg-green-50 dark:text-green-400 dark:hover:bg-green-900"
+                                    >
+                                        <Eye class="h-3 w-3" />
+                                        View
+                                    </Link>
+                                </div>
+                                
+                                <button
+    @click.prevent="confirm('Are you sure you want to delete this article?') && $inertia.delete(`/admin/news/${item.id}`)"
+    class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900"
+>
+    <Trash2 class="h-3 w-3" />
+    Delete
+</button>
+
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div v-if="news.links" class="mt-6 flex justify-end gap-2">
-                    <Link
-                        v-for="link in news.links"
-                        :key="link.url"
-                        :href="link.url || '#'"
-                        :class="[
-                            'rounded border px-3 py-1 text-sm',
-                            link.active
-                                ? 'border-blue-600 bg-blue-600 text-white dark:border-blue-500 dark:bg-blue-500'
-                                : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800',
-                        ]"
-                    >
-                        {{ cleanLabel(link.label) }}
-                    </Link>
+                
+                <!-- Pagination -->
+                <div v-if="news.links && news.links.length > 3" class="mt-8 flex justify-center">
+                    <nav class="flex items-center gap-1">
+                        <Link
+                            v-for="link in news.links"
+                            :key="link.url"
+                            :href="link.url || '#'"
+                            :class="[
+                                'inline-flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors',
+                                link.active
+                                    ? 'bg-blue-600 text-white dark:bg-blue-500'
+                                    : 'text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700',
+                                !link.url ? 'pointer-events-none opacity-50' : ''
+                            ]"
+                        >
+                            {{ cleanLabel(link.label) }}
+                        </Link>
+                    </nav>
                 </div>
             </template>
         </div>
     </AppLayout>
 </template>
+
+<style scoped>
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+</style>
