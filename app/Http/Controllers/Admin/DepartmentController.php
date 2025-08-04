@@ -22,7 +22,10 @@ class DepartmentController extends Controller
 
     public function create()
     {
-        return Inertia::render('Admin/Departments/Create');
+        $officials = Official::orderBy('name')->get(['id', 'name']);
+        return Inertia::render('Admin/Departments/Create', [
+            'officials' => $officials,
+        ]);
     }
 
     public function store(StoreDepartmentRequest $request): RedirectResponse

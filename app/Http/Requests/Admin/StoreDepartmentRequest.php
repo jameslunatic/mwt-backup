@@ -16,8 +16,8 @@ class StoreDepartmentRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', 'unique:departments,slug'],
-            'logo' => ['nullable', 'string', 'max:500'],
             'description' => ['nullable', 'string'],
+            'head_id' => ['nullable', 'exists:officials,id'],
             'contact_email' => ['nullable', 'email', 'max:255'],
             'contact_phone' => ['nullable', 'string', 'max:50'],
         ];

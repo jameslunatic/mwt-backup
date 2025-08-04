@@ -14,18 +14,8 @@ class StoreSiteSettingRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'site_title' => ['required', 'string', 'max:255'],
-            'site_description' => ['nullable', 'string', 'max:500'],
-            'site_keywords' => ['nullable', 'string', 'max:500'],
-            'logo' => ['nullable', 'string', 'max:500'],
-            'contact_email' => ['nullable', 'email', 'max:255'],
-            'contact_phone' => ['nullable', 'string', 'max:50'],
-            'contact_address' => ['nullable', 'string', 'max:500'],
-            'social_facebook' => ['nullable', 'url', 'max:255'],
-            'social_twitter' => ['nullable', 'url', 'max:255'],
-            'social_instagram' => ['nullable', 'url', 'max:255'],
-            'og_image' => ['nullable', 'url', 'max:500'],
-            'footer_text' => ['nullable', 'string', 'max:500'],
+            'key' => ['required', 'string', 'max:255', 'unique:site_settings,key'],
+            'value' => ['nullable', 'string'],
         ];
     }
 }

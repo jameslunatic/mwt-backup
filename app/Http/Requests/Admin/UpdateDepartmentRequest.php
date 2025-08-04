@@ -16,7 +16,6 @@ class UpdateDepartmentRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', 'unique:departments,slug,' . $this->route('department')],
-            'logo' => ['nullable', 'string', 'max:500'],
             'description' => ['nullable', 'string'],
             'head_id' => ['nullable', 'exists:officials,id'],
             'contact_email' => ['nullable', 'email', 'max:255'],

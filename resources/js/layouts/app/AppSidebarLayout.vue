@@ -19,7 +19,6 @@ withDefaults(defineProps<Props>(), {
         <AppSidebar />
         <AppContent variant="sidebar" class="overflow-x-hidden">
             <AppSidebarHeader :breadcrumbs="breadcrumbs" />
-            <slot name="header" />
             <slot />
         </AppContent>
     </AppShell>
