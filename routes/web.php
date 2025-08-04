@@ -128,6 +128,10 @@ Route::get('/Executive&AdministrativeOrder', function () {
     return Inertia::render('Public/Executive&AdministrativeOrder');
 })->name('Executive&AdministrativeOrder');
 
+Route::get('/OnlineServices', function () {
+    return Inertia::render('Public/OnlineServices');
+})->name('OnlineServices');
+
 Route::get('dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');

@@ -205,7 +205,7 @@
                                     <p class="text-gray-600 mb-8">Access our most popular government services online. Fast, secure, and convenient.</p>
                                     <div class="grid md:grid-cols-3 gap-6">
                                                                                  <!-- Service 1: Business Permits -->
-                                         <a href="/online-services/business-permits" class="group">
+                                         <a href="/BusinessPermit" class="group">
                                              <div class="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-all duration-300 group-hover:scale-105">
                                                  <div class="h-48 bg-gradient-to-br from-blue-50 to-blue-100 flex items-center justify-center">
                                                      <img 
@@ -222,7 +222,7 @@
                                          </a>
                                          
                                          <!-- Service 2: Building Permits -->
-                                         <a href="/online-services/building-permits" class="group">
+                                         <a href="/BuildingPermit" class="group">
                                              <div class="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-all duration-300 group-hover:scale-105">
                                                  <div class="h-48 bg-gradient-to-br from-green-50 to-green-100 flex items-center justify-center">
                                                      <img 
@@ -239,7 +239,7 @@
                                          </a>
                                          
                                          <!-- Service 3: Real Property Tax -->
-                                         <a href="/online-services/property-tax" class="group">
+                                         <a href="/RealPropertyTax" class="group">
                                              <div class="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-all duration-300 group-hover:scale-105">
                                                  <div class="h-48 bg-gradient-to-br from-purple-50 to-purple-100 flex items-center justify-center">
                                                      <img 
@@ -258,7 +258,7 @@
                                     
                                                                          <!-- View All Services Button -->
                                      <div class="text-center mt-8">
-                                         <a href="/online-services" class="inline-flex items-center px-6 py-3 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
+                                         <a href="/OnlineServices" class="inline-flex items-center px-6 py-3 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
                                              View All Online Services
                                          </a>
                                      </div>
