@@ -19,12 +19,10 @@
                             <span class="font-trajan uppercase text-[14px] leading-tight text-gray-700">Republic of the Philippines</span>
                             <!-- 3. Line - Same length as the Dept. name (1 or 2 pixels) -->
                             <span class="block h-[1px] bg-gray-400 my-1 w-full max-w-[350px]"></span>
-                            <!-- 4. municipality name - Clickable, links to home  -->
-                            <a href="/" class="font-trajan text-[12px] text-gray-900 font-bold hover:underline w-fit">{{ props.siteTitleSmall }}</a>
-                            <!-- 5. municipality name - Clickable, links to home BIG -->
+                            <!-- 4. municipality name - Clickable, links to home BIG -->
                             <a href="/" class="font-trajan text-[24px] text-gray-900 font-bold hover:underline w-fit">{{ props.siteTitle }}</a>
-                            <!-- 6. Tagline - Trajan Pro Font - 12 pt -->
-                            <span class="font-trajan text-[12px] text-gray-600">{{ props.siteTitleSmall }}</span>
+                            <!-- 5. Tagline - Trajan Pro Font - 12 pt -->
+                            <span class="font-trajan text-[18px] text-gray-600">{{ props.siteTitleSmall }}</span>
                         </div>
                     </div>
                     <!-- 7. Clock - should be like this -->

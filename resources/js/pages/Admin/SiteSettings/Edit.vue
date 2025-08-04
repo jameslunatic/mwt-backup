@@ -12,6 +12,7 @@ const settings = usePage().props.settings as any;
 const form = useForm({
   site_title: settings.site_title || '',
   site_title_small: settings.site_title_small || '',
+  site_title_small_bottom: settings.site_title_small_bottom || '',
   site_description: settings.site_description || '',
   site_keywords: settings.site_keywords || '',
   logo: settings.logo || '',
@@ -74,7 +75,7 @@ const breadcrumbs = [
           </div>
 
           <div>
-            <label for="site_title_small" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Site Title (Small)</label>
+            <label for="site_title_small" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Site Title (Top, Small)</label>
             <input
               id="site_title_small"
               v-model="form.site_title_small"
@@ -85,17 +86,6 @@ const breadcrumbs = [
             <div v-if="form.errors.site_title_small" class="text-red-600 text-sm mt-1">{{ form.errors.site_title_small }}</div>
           </div>
 
-                    <div>
-            <label for="site_title_small" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Site Title (Small)</label>
-            <input
-              id="site_title_small"
-              v-model="form.site_title_small"
-              type="text"
-              placeholder="Municipality of Camarines Sur"
-              class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-            />
-            <div v-if="form.errors.site_title_small" class="text-red-600 text-sm mt-1">{{ form.errors.site_title_small }}</div>
-          </div>
 
           <div>
             <label for="site_description" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Site Description</label>

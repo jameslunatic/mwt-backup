@@ -21,6 +21,7 @@ const props = defineProps({
         <MastHead 
           :siteTitle="props.settings?.site_title || ''"
           :siteTitleSmall="props.settings?.site_title_small || ''"
+          :siteTitleSmallBottom="props.settings?.site_title_small_bottom || ''"
         />
         <Banner 
           :bannerImage1="props.settings?.banner_image_1 || ''" 
