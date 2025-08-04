@@ -68,7 +68,7 @@
                                 <a href="/CertificateOfRegistration" class="block px-4 py-2 hover:bg-gray-700">Certificate of Registration</a>
                                 <a href="/SafetySeal" class="block px-4 py-2 hover:bg-gray-700">Safety Seal</a>
                                 <a href="/CitezensCharter" class="block px-4 py-2 hover:bg-gray-700">Citizen's Charter</a>
-                                <a href="#" class="block px-4 py-2 hover:bg-gray-700">DILG Municipal Operations Office</a>
+                                <a href="/Archives" class="block px-4 py-2 hover:bg-gray-700">Archives</a>
                             </div>
                         </div>
 
@@ -78,8 +78,8 @@
                                 Products and Services
                             </button>
                             <div class="absolute top-full left-0 bg-gray-800 text-white text-xs rounded shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 min-w-[200px] z-50">
-                                <a href="#" class="block px-4 py-2 hover:bg-gray-700">Business Permits</a>
-                                <a href="#" class="block px-4 py-2 hover:bg-gray-700">Building Permits</a>
+                                <a href="/BusinessPermit" class="block px-4 py-2 hover:bg-gray-700">Business Permits</a>
+                                <a href="/BuildingPermit" class="block px-4 py-2 hover:bg-gray-700">Building Permits</a>
                                 <a href="#" class="block px-4 py-2 hover:bg-gray-700">Real Property Tax</a>
                                 <a href="#" class="block px-4 py-2 hover:bg-gray-700">Health Services</a>
                                 <a href="#" class="block px-4 py-2 hover:bg-gray-700">Social Services</a>

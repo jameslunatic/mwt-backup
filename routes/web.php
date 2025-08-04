@@ -88,9 +88,21 @@ Route::get('/SafetySeal', function () {
     return Inertia::render('Public/SafetySeal');
 })->name('SafetySeal');
 
-Route::get('/CitezensCharter', function () {
-    return Inertia::render('Public/CitezensCharter');
-})->name('CitezensCharter');
+Route::get('/CitizensCharter', function () {
+    return Inertia::render('Public/CitizensCharter');
+})->name('CitizensCharter');
+
+Route::get('/Archives', function () {
+    return Inertia::render('Public/Archives');
+})->name('Archives');
+
+Route::get('/BusinessPermit', function () {
+    return Inertia::render('Public/BusinessPermit');
+})->name('BusinessPermit');
+
+Route::get('/BuildingPermit', function () {
+    return Inertia::render('Public/BuildingPermit');
+})->name('BuildingPermit');
 
 Route::get('dashboard', function () {
     return Inertia::render('Dashboard');
