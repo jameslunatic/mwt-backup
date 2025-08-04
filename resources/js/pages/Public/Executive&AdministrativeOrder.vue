@@ -1,0 +1,103 @@
+<script setup lang="ts">
+import TopBar from './sections/TopBar.vue';
+import MastHead from './sections/MastHead.vue';
+import AgencyFooter from './sections/AgencyFooter.vue';
+import StandardFooter from './sections/StandardFooter.vue';
+import RightSideBar from './sections/RightSideBar.vue';
+</script>
+
+<template>
+    <TopBar/>
+    <MastHead/>
+
+
+  <div class="grid lg:grid-cols-4 gap-8">
+    
+    <div class="lg:col-span-3">
+
+        <nav class="bg-gray-800 py-2 flex items-center justify-center">
+    <a href="/Administrative&ExecutiveOrder" class="bg-gray-800 hover:bg-gray-700 text-white font-semibold py-2 px-60 rounded transition-colors duration-300">
+      Administrative Order
+    </a>
+    <a href="#" class="bg-gray-800 hover:bg-gray-700 text-white font-semibold py-2 px-60 rounded transition-colors duration-300">
+      Executive Order
+    </a>
+  </nav>
+
+  <!-- Administrative Orders Section -->
+<section class="py-8 px-4">
+  <h2 class="text-2xl md:text-3xl font-semibold text-center mb-6">Executive Orders</h2>
+  <div class="max-w-3xl mx-auto space-y-4">
+    <!-- 2025 -->
+     <a href="#">
+    <div  class="bg-gray-100 p-4 rounded shadow">
+      <h3 class="font-bold text-lg">Administrative Order No. 01, Series of 2025</h3>
+      <p class="text-gray-700">An order establishing guidelines for municipal employees' attendance and punctuality.</p>
+    </div></a>
+    
+    <div class="bg-gray-100 p-4 rounded shadow">
+      <h3 class="font-bold text-lg">Administrative Order No. 02, Series of 2025</h3>
+      <p class="text-gray-700">Creation of a task force for disaster preparedness and emergency response.</p>
+    </div>
+    <div class="bg-gray-100 p-4 rounded shadow">
+      <h3 class="font-bold text-lg">Administrative Order No. 03, Series of 2025</h3>
+      <p class="text-gray-700">Mandating the proper maintenance of municipal parks and public spaces.</p>
+    </div>
+
+    <!-- 2024 -->
+    <div class="bg-gray-100 p-4 rounded shadow">
+      <h3 class="font-bold text-lg">Administrative Order No. 01, Series of 2024</h3>
+      <p class="text-gray-700">Implementing new digital systems for record keeping in municipal offices.</p>
+    </div>
+    <div class="bg-gray-100 p-4 rounded shadow">
+      <h3 class="font-bold text-lg">Administrative Order No. 02, Series of 2024</h3>
+      <p class="text-gray-700">Updating the guidelines on the use of municipal vehicles for official purposes.</p>
+    </div>
+
+    <!-- 2023 -->
+    <div class="bg-gray-100 p-4 rounded shadow">
+      <h3 class="font-bold text-lg">Administrative Order No. 01, Series of 2023</h3>
+      <p class="text-gray-700">Standardizing procedures for processing community tax certificates.</p>
+    </div>
+    <div class="bg-gray-100 p-4 rounded shadow">
+      <h3 class="font-bold text-lg">Administrative Order No. 02, Series of 2023</h3>
+      <p class="text-gray-700">Guidelines for the annual town fiesta and related activities.</p>
+    </div>
+
+    <!-- 2022 -->
+    <div class="bg-gray-100 p-4 rounded shadow">
+      <h3 class="font-bold text-lg">Administrative Order No. 01, Series of 2022</h3>
+      <p class="text-gray-700">Revised rules on municipal hall maintenance and cleanliness.</p>
+    </div>
+
+    <!-- 2021 -->
+    <div class="bg-gray-100 p-4 rounded shadow">
+      <h3 class="font-bold text-lg">Administrative Order No. 01, Series of 2021</h3>
+      <p class="text-gray-700">Mandatory weekly reporting by department heads to the municipal mayor.</p>
+    </div>
+    <div class="bg-gray-100 p-4 rounded shadow">
+      <h3 class="font-bold text-lg">Administrative Order No. 02, Series of 2021</h3>
+      <p class="text-gray-700">Guidelines on health protocols during public gatherings amid pandemic.</p>
+    </div>
+
+    <!-- 2020 -->
+    <div class="bg-gray-100 p-4 rounded shadow">
+      <h3 class="font-bold text-lg">Administrative Order No. 01, Series of 2020</h3>
+      <p class="text-gray-700">Formation of the municipal COVID-19 response team.</p>
+    </div>
+    <div class="bg-gray-100 p-4 rounded shadow">
+      <h3 class="font-bold text-lg">Administrative Order No. 02, Series of 2020</h3>
+      <p class="text-gray-700">Implementation of alternative work arrangements during community quarantine.</p>
+    </div>
+  </div>
+</section>
+
+</div>
+  <RightSideBar/>
+  </div>
+ 
+
+        
+    <AgencyFooter/>
+    <StandardFooter/>
+</template>

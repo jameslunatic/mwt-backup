@@ -104,6 +104,30 @@ Route::get('/BuildingPermit', function () {
     return Inertia::render('Public/BuildingPermit');
 })->name('BuildingPermit');
 
+Route::get('/RealPropertyTax', function () {
+    return Inertia::render('Public/RealPropertyTax');
+})->name('RealPropertyTax');
+
+Route::get('/HealthServices', function () {
+    return Inertia::render('Public/HealthServices');
+})->name('HealthServices');
+
+Route::get('/SocialServices', function () {
+    return Inertia::render('Public/SocialServices');
+})->name('SocialServices');
+
+Route::get('/EducationPrograms', function () {
+    return Inertia::render('Public/EducationPrograms');
+})->name('EducationPrograms');
+
+Route::get('/Administrative&ExecutiveOrder', function () {
+    return Inertia::render('Public/Administrative&ExecutiveOrder');
+})->name('Administrative&ExecutiveOrder');
+
+Route::get('/Executive&AdministrativeOrder', function () {
+    return Inertia::render('Public/Executive&AdministrativeOrder');
+})->name('Executive&AdministrativeOrder');
+
 Route::get('dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');

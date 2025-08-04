@@ -80,10 +80,10 @@
                             <div class="absolute top-full left-0 bg-gray-800 text-white text-xs rounded shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 min-w-[200px] z-50">
                                 <a href="/BusinessPermit" class="block px-4 py-2 hover:bg-gray-700">Business Permits</a>
                                 <a href="/BuildingPermit" class="block px-4 py-2 hover:bg-gray-700">Building Permits</a>
-                                <a href="#" class="block px-4 py-2 hover:bg-gray-700">Real Property Tax</a>
-                                <a href="#" class="block px-4 py-2 hover:bg-gray-700">Health Services</a>
-                                <a href="#" class="block px-4 py-2 hover:bg-gray-700">Social Services</a>
-                                <a href="#" class="block px-4 py-2 hover:bg-gray-700">Education Programs</a>
+                                <a href="/RealPropertyTax" class="block px-4 py-2 hover:bg-gray-700">Real Property Tax</a>
+                                <a href="/HealthServices" class="block px-4 py-2 hover:bg-gray-700">Health Services</a>
+                                <a href="/SocialServices" class="block px-4 py-2 hover:bg-gray-700">Social Services</a>
+                                <a href="/EducationPrograms" class="block px-4 py-2 hover:bg-gray-700">Education Programs</a>
                             </div>
                         </div>
                     </div>

@@ -1,10 +1,10 @@
 <template>
     <div class="ContentArea">
-                <!-- 4. Content Area - Two Column Layout -->
+                <!-- Content Area  -->
                 <div class="py-16 bg-gray-50">
             <div class="container mx-auto px-4">
                 <div class="grid lg:grid-cols-4 gap-8">
-                    <!-- Main Content Area (3 columns) -->
+                    <!-- Main Content Area -->
                     <div class="lg:col-span-3">
                         <div class="bg-white rounded-lg shadow-lg p-8">
                             <h2 class="text-3xl font-bold text-gray-900 mb-6">Welcome to Municipality of Camarines Sur</h2>
@@ -188,7 +188,7 @@
                                     
                                     <!-- View All Orders Button -->
                                     <div class="text-center mt-8">
-                                        <a href="#" class="inline-flex items-center px-6 py-3 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors">
+                                        <a href="/Administrative&ExecutiveOrder" class="inline-flex items-center px-6 py-3 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors">
                                             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                                             </svg>
