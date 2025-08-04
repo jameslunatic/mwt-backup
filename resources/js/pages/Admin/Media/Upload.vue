@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, useForm } from '@inertiajs/vue3';
-import { ref } from 'vue';
 
 const form = useForm({
     file: null as File | null,
@@ -9,19 +8,6 @@ const form = useForm({
     alt: '',
     type: 'image',
 });
-
-const fileInput = ref<HTMLInputElement | null>(null);
-
-async function submit() {
-  await form.post('/admin/media', { 
-    forceFormData: true,
-    onSuccess: () => {
-      // Reset form or file input if needed
-      form.reset('file'); 
-      if (fileInput.value) fileInput.value.value = '';
-    }
-  });
-}
 </script>
 
 <template>
@@ -33,7 +19,7 @@ async function submit() {
             </div>
         </template>
         <form
-            @submit.prevent="submit"
+            @submit.prevent="form.post('/admin/media', { forceFormData: true })"
             class="mx-auto mt-8 max-w-2xl space-y-6 rounded bg-white p-8 shadow"
             enctype="multipart/form-data"
         >
@@ -41,11 +27,12 @@ async function submit() {
                 <label class="mb-1 block font-semibold">File</label>
                 <input
                     type="file"
-                    ref="fileInput"
-                    @change="(e) => {
-                        const input = e.target as HTMLInputElement;
-                        if (input?.files && input.files[0]) form.file = input.files[0];
-                    }"
+                    @change="
+                        (e) => {
+                            const input = e.target as HTMLInputElement;
+                            if (input && input.files && input.files[0]) form.file = input.files[0];
+                        }
+                    "
                     class="w-full rounded border px-3 py-2"
                     required
                 />

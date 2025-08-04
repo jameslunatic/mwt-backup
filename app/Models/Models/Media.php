@@ -12,18 +12,7 @@ class Media extends Model
     use HasFactory;
 
     protected $fillable = [
-        'filename', 
-        'original_name', 
-        'file_path', 
-        'file_size', 
-        'mime_type', 
-        'alt_text', 
-        'uploaded_by',
-        'uploaded_at'
-    ];
-
-    protected $casts = [
-        'uploaded_at' => 'datetime',
+        'file_name', 'file_path', 'file_type', 'file_size', 'alt_text', 'uploaded_by'
     ];
 
     public function uploader(): BelongsTo

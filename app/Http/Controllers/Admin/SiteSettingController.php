@@ -13,11 +13,9 @@ class SiteSettingController extends Controller
 {
     public function index()
     {
-        // Get all site settings and convert to a single settings object
-        $siteSettings = SiteSetting::all()->pluck('value', 'key')->toArray();
-        
+        $siteSettings = SiteSetting::orderBy('key')->paginate(20);
         return Inertia::render('Admin/SiteSettings/Index', [
-            'settings' => $siteSettings,
+            'siteSettings' => $siteSettings,
         ]);
     }
 
@@ -29,16 +27,8 @@ class SiteSettingController extends Controller
     public function store(StoreSiteSettingRequest $request): RedirectResponse
     {
         $data = $request->validated();
-        
-        // Create or update site settings
-        foreach ($data as $key => $value) {
-            SiteSetting::updateOrCreate(
-                ['key' => $key],
-                ['value' => $value]
-            );
-        }
-        
-        return redirect()->route('admin.sitesettings.index')->with('success', 'Site settings updated successfully.');
+        SiteSetting::create($data);
+        return redirect()->route('admin.sitesettings.index')->with('success', 'Site setting created successfully.');
     }
 
     public function show(SiteSetting $siteSetting)
@@ -48,29 +38,18 @@ class SiteSettingController extends Controller
         ]);
     }
 
-    public function edit()
+    public function edit(SiteSetting $siteSetting)
     {
-        // Get all site settings and convert to a single settings object
-        $siteSettings = SiteSetting::all()->pluck('value', 'key')->toArray();
-        
         return Inertia::render('Admin/SiteSettings/Edit', [
-            'settings' => $siteSettings,
+            'siteSetting' => $siteSetting,
         ]);
     }
 
-    public function update(UpdateSiteSettingRequest $request): RedirectResponse
+    public function update(UpdateSiteSettingRequest $request, SiteSetting $siteSetting): RedirectResponse
     {
         $data = $request->validated();
-        
-        // Update site settings
-        foreach ($data as $key => $value) {
-            SiteSetting::updateOrCreate(
-                ['key' => $key],
-                ['value' => $value]
-            );
-        }
-        
-        return redirect()->route('admin.sitesettings.index')->with('success', 'Site settings updated successfully.');
+        $siteSetting->update($data);
+        return redirect()->route('admin.sitesettings.index')->with('success', 'Site setting updated successfully.');
     }
 
     public function destroy(SiteSetting $siteSetting): RedirectResponse
