@@ -1,0 +1,200 @@
+<template>
+  <div>
+    <AppHeader>
+      <template #title>Barangays Management</template>
+      <template #description>Manage all barangays in the municipality</template>
+    </AppHeader>
+
+    <div class="mb-6 flex justify-between items-center">
+      <div class="flex-1 max-w-lg">
+        <div class="relative">
+          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <Icon name="search" class="h-5 w-5 text-gray-400" />
+          </div>
+          <input
+            v-model="search"
+            type="text"
+            placeholder="Search barangays..."
+            class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+          />
+        </div>
+      </div>
+      <Link
+        :href="route('admin.barangays.create')"
+        class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700"
+      >
+        <Icon name="plus" class="h-4 w-4 mr-2" />
+        Add Barangay
+      </Link>
+    </div>
+
+    <div class="bg-white shadow overflow-hidden sm:rounded-md">
+      <div v-if="filteredBarangays.length === 0" class="text-center py-12">
+        <Icon name="building" class="mx-auto h-12 w-12 text-gray-400" />
+        <h3 class="mt-2 text-sm font-medium text-gray-900">No barangays</h3>
+        <p class="mt-1 text-sm text-gray-500">Get started by creating a new barangay.</p>
+        <div class="mt-6">
+          <Link
+            :href="route('admin.barangays.create')"
+            class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700"
+          >
+            <Icon name="plus" class="h-4 w-4 mr-2" />
+            New Barangay
+          </Link>
+        </div>
+      </div>
+
+      <ul v-else class="divide-y divide-gray-200">
+        <li v-for="barangay in filteredBarangays" :key="barangay.id">
+          <div class="px-4 py-4 sm:px-6">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center">
+                <div class="flex-shrink-0">
+                  <div class="h-10 w-10 rounded-full bg-indigo-100 flex items-center justify-center">
+                    <Icon name="building" class="h-5 w-5 text-indigo-600" />
+                  </div>
+                </div>
+                <div class="ml-4">
+                  <div class="text-sm font-medium text-indigo-600 truncate">
+                    {{ barangay.name }}
+                  </div>
+                  <div class="text-sm text-gray-500">
+                    {{ barangay.captain }}
+                  </div>
+                </div>
+              </div>
+              <div class="ml-2 flex-shrink-0 flex">
+                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                  {{ barangay.population.toLocaleString() }} residents
+                </span>
+              </div>
+            </div>
+            <div class="mt-2 sm:flex sm:justify-between">
+              <div class="sm:flex">
+                <p class="flex items-center text-sm text-gray-500">
+                  <Icon name="phone" class="flex-shrink-0 mr-1.5 h-4 w-4 text-gray-400" />
+                  {{ barangay.contact_number }}
+                </p>
+                <p class="mt-2 flex items-center text-sm text-gray-500 sm:mt-0 sm:ml-6">
+                  <Icon name="mail" class="flex-shrink-0 mr-1.5 h-4 w-4 text-gray-400" />
+                  {{ barangay.email }}
+                </p>
+              </div>
+              <div class="mt-2 flex items-center text-sm text-gray-500 sm:mt-0">
+                <p>
+                  Created {{ formatRelativeDate(barangay.created_at) }}
+                </p>
+              </div>
+            </div>
+            <div class="mt-4 flex justify-end space-x-2">
+              <Link
+                :href="route('admin.barangays.show', barangay.id)"
+                class="text-indigo-600 hover:text-indigo-900 text-sm font-medium"
+              >
+                View
+              </Link>
+              <Link
+                :href="route('admin.barangays.edit', barangay.id)"
+                class="text-indigo-600 hover:text-indigo-900 text-sm font-medium"
+              >
+                Edit
+              </Link>
+              <button
+                @click="deleteBarangay(barangay)"
+                type="button"
+                class="text-red-600 hover:text-red-900 text-sm font-medium"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </li>
+      </ul>
+
+      <div v-if="filteredBarangays.length > 0" class="bg-white px-4 py-3 border-t border-gray-200 sm:px-6">
+        <Pagination :links="barangays.links" />
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, computed, watch } from 'vue'
+import { router, Link } from '@inertiajs/vue3'
+import AppHeader from '@/components/AppHeader.vue'
+import Pagination from '@/components/Pagination.vue'
+import Icon from '@/components/Icon.vue'
+
+interface Barangay {
+  id: number
+  name: string
+  captain: string
+  contact_number: string
+  email: string
+  address: string
+  population: number
+  created_at: string
+  updated_at: string
+}
+
+interface PaginationLink {
+  url: string | null
+  label: string
+  active: boolean
+}
+
+interface BarangaysData {
+  data: Barangay[]
+  links: {
+    first: string
+    last: string
+    prev: string | null
+    next: string | null
+    links: PaginationLink[]
+  }
+}
+
+const props = defineProps<{
+  barangays: BarangaysData
+  flash: {
+    success?: string
+    error?: string
+  }
+}>()
+
+const search = ref('')
+
+const filteredBarangays = computed(() => {
+  if (!search.value) return props.barangays.data
+  return props.barangays.data.filter(barangay =>
+    barangay.name.toLowerCase().includes(search.value.toLowerCase()) ||
+    barangay.captain.toLowerCase().includes(search.value.toLowerCase())
+  )
+})
+
+watch(search, (value) => {
+  router.get(
+    route('admin.barangays.index'),
+    { search: value },
+    { preserveState: true, preserveScroll: true }
+  )
+})
+
+const formatRelativeDate = (date: string) => {
+  const now = new Date()
+  const past = new Date(date)
+  const diffInDays = Math.floor((now.getTime() - past.getTime()) / (1000 * 60 * 60 * 24))
+
+  if (diffInDays === 0) return 'today'
+  if (diffInDays === 1) return 'yesterday'
+  if (diffInDays < 7) return `${diffInDays} days ago`
+  if (diffInDays < 30) return `${Math.floor(diffInDays / 7)} weeks ago`
+  return `${Math.floor(diffInDays / 30)} months ago`
+}
+
+const deleteBarangay = (barangay: Barangay) => {
+  if (confirm(`Are you sure you want to delete "${barangay.name}"?`)) {
+    router.delete(route('admin.barangays.destroy', barangay.id))
+  }
+}
+</script>

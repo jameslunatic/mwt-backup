@@ -129,6 +129,8 @@ Route::middleware(['auth'])
         'pages' => 'App\\Http\\Controllers\\Admin\\PageController',
         'users' => 'App\\Http\\Controllers\\Admin\\UserController',
         'media' => 'App\\Http\\Controllers\\Admin\\MediaController',
+        'barangays' => 'App\\Http\\Controllers\\Admin\\BarangayController',
+        'awards' => 'App\\Http\\Controllers\\Admin\\AwardsController',
         //'settings' => 'App\\Http\\Controllers\\Admin\\SettingController',
     ]);
     
@@ -149,6 +151,7 @@ Route::get('/news', [App\Http\Controllers\PublicController::class, 'listNews'])-
 Route::get('/news/{news:slug}', [App\Http\Controllers\PublicController::class, 'showNews'])->name('public.news.show');
 Route::get('/events', [App\Http\Controllers\PublicController::class, 'listEvents'])->name('public.events.index');
 Route::get('/events/{event:slug}', [App\Http\Controllers\PublicController::class, 'showEvent'])->name('public.events.show');
+
 
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';

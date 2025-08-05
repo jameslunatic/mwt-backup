@@ -18,8 +18,11 @@ import {
     LayoutGrid,
     Settings,
     Shield,
+    Trophy,
     User,
     Users,
+    MapPinHouse
+
 } from 'lucide-vue-next';
 import AppLogo from './AppLogo.vue';
 
@@ -45,9 +48,19 @@ const mainNavItems: NavItem[] = [
         icon: Image,
     },
     {
+        title: 'Awards',
+        href: '/admin/awards',
+        icon: Trophy,
+    },
+    {
         title: 'Officials',
         href: '/admin/officials',
         icon: Users,
+    },
+    {
+        title: 'Barangays',
+        href: '/admin/barangays',
+        icon: MapPinHouse,
     },
     {
         title: 'Departments',
@@ -89,20 +102,9 @@ const mainNavItems: NavItem[] = [
         href: '/admin/media',
         icon: Camera,
     },
+
 ];
 
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Github Repo',
-        href: 'https://github.com/laravel/vue-starter-kit',
-        icon: Folder,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#vue',
-        icon: BookOpen,
-    },
-];
 </script>
 
 <template>
@@ -124,7 +126,6 @@ const footerNavItems: NavItem[] = [
         </SidebarContent>
 
         <SidebarFooter>
-            <NavFooter :items="footerNavItems" />
             <NavUser />
         </SidebarFooter>
     </Sidebar>
