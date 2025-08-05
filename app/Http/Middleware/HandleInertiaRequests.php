@@ -39,9 +39,12 @@ class HandleInertiaRequests extends Middleware
     {
         [$message, $author] = str(Inspiring::quotes()->random())->explode('-');
 
+        $siteSettings = \App\Helpers\SiteSettingsHelper::getAll();
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'settings' => $siteSettings,
             'quote' => ['message' => trim($message), 'author' => trim($author)],
             'auth' => [
                 'user' => $request->user(),

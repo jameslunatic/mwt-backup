@@ -242,6 +242,7 @@ const getIconComponent = (iconName: string) => {
 </script>
 
 <template>
+    
     <AppLayout>
         <template #header>
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -363,30 +364,7 @@ v-for="stat in dashboardStats"
                     </div>
                 </div>
 
-                <!-- System Alerts -->
                 <div class="space-y-6">
-                    <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                        <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">System Alerts</h2>
-                        <div class="space-y-3">
-                            <div
-                                v-for="alert in systemAlerts"
-                                :key="alert.title"
-                                :class="['rounded-lg border p-3', getAlertColor(alert.type)]"
-                            >
-                                <div class="flex items-start gap-3">
-                                    <component 
-                                        :is="getStatusIcon(alert.type)" 
-                                        :class="['h-4 w-4 mt-0.5', getStatusColor(alert.type)]" 
-                                    />
-                                    <div class="flex-1">
-                                        <p class="text-sm font-medium text-gray-900 dark:text-white">{{ alert.title }}</p>
-                                        <p class="text-xs text-gray-600 dark:text-gray-400">{{ alert.description }}</p>
-                                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-500">{{ alert.time }}</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
 
                     <!-- Quick Stats -->
                     <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
