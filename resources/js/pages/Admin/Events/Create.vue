@@ -331,11 +331,14 @@ document.title = 'Create Event - Admin Dashboard';
                                 </div>
 
                                 <div class="space-y-4">
-                                    <div class="space-y-2">
-                                        <PhotoInput
-                                            v-model="form.image"
-                                            label="Photo"
-                                            placeholder="Enter photo URL, upload an image, or paste from clipboard"
+
+
+                                    <!-- Featured Image Upload -->
+                                    <div>
+                                        <PhotoInput 
+                                            v-model="form.image" 
+                                            label="Featured Image"
+                                            placeholder="Enter image URL or upload an image"
                                             :error="form.errors.image"
                                         />
                                     </div>
