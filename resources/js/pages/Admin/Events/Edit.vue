@@ -3,15 +3,16 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import { AlertCircle, ArrowLeft, Calendar, Clock, Eye, EyeOff, FileText, Globe, Image as ImageIcon, MapPin, Save } from 'lucide-vue-next';
 import { ref } from 'vue';
+import PhotoInput from '@/components/PhotoInput.vue';
 
 const props = defineProps<{
     event: {
         id: number;
         title: string;
         slug: string;
+        description: string;
         excerpt: string;
         body: string;
-        description: string;
         location: string;
         start_date: string;
         end_date: string;
@@ -24,9 +25,9 @@ const props = defineProps<{
 const form = useForm({
     title: props.event.title,
     slug: props.event.slug,
+    description: props.event.description,
     excerpt: props.event.excerpt,
     body: props.event.body,
-    description: props.event.description,
     location: props.event.location,
     start_date: props.event.start_date,
     end_date: props.event.end_date,
@@ -347,22 +348,15 @@ document.title = `Edit Event: ${props.event.title} - Admin Dashboard`;
                                 </div>
 
                                 <div class="space-y-4">
-                                    <!-- Image URL -->
+
+                                    <!-- Featured Image Upload -->
                                     <div>
-                                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"> Image URL </label>
-                                        <div class="relative">
-                                            <ImageIcon class="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400" />
-                                            <input
-                                                v-model="form.image"
-                                                type="url"
-                                                class="w-full rounded-lg border border-gray-300 bg-white py-3 pr-4 pl-10 text-gray-900 placeholder-gray-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400 dark:focus:border-blue-400"
-                                                placeholder="https://example.com/image.jpg"
-                                            />
-                                        </div>
-                                        <div v-if="form.errors.image" class="mt-1 flex items-center gap-1 text-sm text-red-600">
-                                            <AlertCircle class="h-4 w-4" />
-                                            {{ form.errors.image }}
-                                        </div>
+                                        <PhotoInput 
+                                            v-model="form.image" 
+                                            label="Featured Image"
+                                            placeholder="Enter image URL or upload an image"
+                                            :error="form.errors.image"
+                                        />
                                     </div>
 
                                     <!-- Status -->
