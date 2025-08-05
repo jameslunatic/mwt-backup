@@ -88,9 +88,49 @@ Route::get('/SafetySeal', function () {
     return Inertia::render('Public/SafetySeal');
 })->name('SafetySeal');
 
-Route::get('/CitezensCharter', function () {
-    return Inertia::render('Public/CitezensCharter');
-})->name('CitezensCharter');
+Route::get('/CitizensCharter', function () {
+    return Inertia::render('Public/CitizensCharter');
+})->name('CitizensCharter');
+
+Route::get('/Archives', function () {
+    return Inertia::render('Public/Archives');
+})->name('Archives');
+
+Route::get('/BusinessPermit', function () {
+    return Inertia::render('Public/BusinessPermit');
+})->name('BusinessPermit');
+
+Route::get('/BuildingPermit', function () {
+    return Inertia::render('Public/BuildingPermit');
+})->name('BuildingPermit');
+
+Route::get('/RealPropertyTax', function () {
+    return Inertia::render('Public/RealPropertyTax');
+})->name('RealPropertyTax');
+
+Route::get('/HealthServices', function () {
+    return Inertia::render('Public/HealthServices');
+})->name('HealthServices');
+
+Route::get('/SocialServices', function () {
+    return Inertia::render('Public/SocialServices');
+})->name('SocialServices');
+
+Route::get('/EducationPrograms', function () {
+    return Inertia::render('Public/EducationPrograms');
+})->name('EducationPrograms');
+
+Route::get('/Administrative&ExecutiveOrder', function () {
+    return Inertia::render('Public/Administrative&ExecutiveOrder');
+})->name('Administrative&ExecutiveOrder');
+
+Route::get('/Executive&AdministrativeOrder', function () {
+    return Inertia::render('Public/Executive&AdministrativeOrder');
+})->name('Executive&AdministrativeOrder');
+
+Route::get('/OnlineServices', function () {
+    return Inertia::render('Public/OnlineServices');
+})->name('OnlineServices');
 
 Route::get('dashboard', function () {
     return Inertia::render('Dashboard');

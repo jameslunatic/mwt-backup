@@ -1,10 +1,10 @@
 <template>
     <div class="ContentArea">
-        <!-- 4. Content Area - Two Column Layout -->
-        <div class="py-16 bg-gray-50">
+                <!-- Content Area  -->
+                <div class="py-16 bg-gray-50">
             <div class="container mx-auto px-4">
                 <div class="grid lg:grid-cols-4 gap-8">
-                    <!-- Main Content Area (3 columns) -->
+                    <!-- Main Content Area -->
                     <div class="lg:col-span-3">
                         <div class="bg-white rounded-lg shadow-lg p-8">
                             <h2 class="text-3xl font-bold text-gray-900 mb-6">Welcome to Municipality of Camarines Sur</h2>
@@ -160,7 +160,7 @@
                                     
                                     <!-- View All Orders Button -->
                                     <div class="text-center mt-8">
-                                        <a href="#" class="inline-flex items-center px-6 py-3 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors">
+                                        <a href="/Administrative&ExecutiveOrder" class="inline-flex items-center px-6 py-3 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors">
                                             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                                             </svg>
@@ -177,7 +177,7 @@
                                     <p class="text-gray-600 mb-8">Access our most popular government services online. Fast, secure, and convenient.</p>
                                     <div class="grid md:grid-cols-3 gap-6">
                                                                                  <!-- Service 1: Business Permits -->
-                                         <a href="/online-services/business-permits" class="group">
+                                         <a href="/BusinessPermit" class="group">
                                              <div class="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-all duration-300 group-hover:scale-105">
                                                  <div class="h-48 bg-gradient-to-br from-blue-50 to-blue-100 flex items-center justify-center">
                                                      <img 
@@ -194,7 +194,7 @@
                                          </a>
                                          
                                          <!-- Service 2: Building Permits -->
-                                         <a href="/online-services/building-permits" class="group">
+                                         <a href="/BuildingPermit" class="group">
                                              <div class="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-all duration-300 group-hover:scale-105">
                                                  <div class="h-48 bg-gradient-to-br from-green-50 to-green-100 flex items-center justify-center">
                                                      <img 
@@ -211,7 +211,7 @@
                                          </a>
                                          
                                          <!-- Service 3: Real Property Tax -->
-                                         <a href="/online-services/property-tax" class="group">
+                                         <a href="/RealPropertyTax" class="group">
                                              <div class="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-all duration-300 group-hover:scale-105">
                                                  <div class="h-48 bg-gradient-to-br from-purple-50 to-purple-100 flex items-center justify-center">
                                                      <img 
@@ -230,7 +230,7 @@
                                     
                                                                          <!-- View All Services Button -->
                                      <div class="text-center mt-8">
-                                         <a href="/online-services" class="inline-flex items-center px-6 py-3 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
+                                         <a href="/OnlineServices" class="inline-flex items-center px-6 py-3 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
                                              View All Online Services
                                          </a>
                                      </div>
