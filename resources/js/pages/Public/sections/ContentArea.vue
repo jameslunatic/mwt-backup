@@ -1,7 +1,7 @@
 <template>
     <div class="ContentArea">
-                <!-- 4. Content Area - Two Column Layout -->
-                <div class="py-16 bg-gray-50">
+        <!-- 4. Content Area - Two Column Layout -->
+        <div class="py-16 bg-gray-50">
             <div class="container mx-auto px-4">
                 <div class="grid lg:grid-cols-4 gap-8">
                     <!-- Main Content Area (3 columns) -->
@@ -647,11 +647,57 @@
                             <div class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg shadow-lg p-6">
                                 <div class="flex items-center justify-between mb-4">
                                     <h3 class="text-lg font-bold text-purple-900">Municipal Calendar</h3>
-                                    <button @click="openCalendarPopup" class="focus:outline-none cursor-pointer">
-                                        <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 01-2-2V7a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
-                                        </svg>
-                                    </button>
+                                <button @click="openCalendarPopup" class="focus:outline-none cursor-pointer">
+                                    <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                                    </svg>
+                                </button>
+                                <div v-if="showCalendarPopup" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                                    <div class="bg-white rounded-lg shadow-lg p-6 w-80">
+                                        <div class="flex justify-between items-center mb-4">
+                                            <button @click="closeCalendarPopup" class="text-gray-600 hover:text-gray-900">&times;</button>
+                                            <div class="flex items-center space-x-4">
+                                                <button @click="prevMonth" class="p-1 rounded hover:bg-gray-200" title="Previous Month">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                                                    </svg>
+                                                </button>
+                                                <h4 class="font-semibold text-gray-900">{{ calendarHeader }}</h4>
+                                                <button @click="nextMonth" class="p-1 rounded hover:bg-gray-200" title="Next Month">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-gray-500 mb-2">
+                                            <div>Sun</div>
+                                            <div>Mon</div>
+                                            <div>Tue</div>
+                                            <div>Wed</div>
+                                            <div>Thu</div>
+                                            <div>Fri</div>
+                                            <div>Sat</div>
+                                        </div>
+                                        <div class="grid grid-cols-7 gap-1 text-center text-sm">
+                                            <template v-for="blank in startDayOfMonth(calendarMonth, calendarYear)" :key="'b' + blank">
+                                                <div></div>
+                                            </template>
+                                            <template v-for="day in daysInMonth(calendarMonth, calendarYear)" :key="'d' + day">
+                                                <button
+                                                    @click="selectDate(day)"
+                                                    class="p-1 rounded hover:bg-purple-200"
+                                                    :class="{'bg-purple-300 text-white': selectedDate && selectedDate.getDate() === day && selectedDate.getMonth() === calendarMonth && selectedDate.getFullYear() === calendarYear}"
+                                                >
+                                                    {{ day }}
+                                                </button>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </div>
                                 </div>
 
                                 <!-- Current Month Header -->
@@ -768,11 +814,26 @@
                                 <div class="text-center mt-4">
                                     <a href="/events" class="inline-flex items-center px-4 py-2 bg-green-600 text-white text-xs font-medium rounded-lg hover:bg-green-700 transition-colors">
                                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 01-2-2V7a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                                            <line x1="3" y1="10" x2="21" y2="10"></line>
                                         </svg>
                                         View All Events
                                     </a>
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Show events near selected date -->
+                    <div v-if="selectedDate" class="mt-6 bg-white rounded-lg shadow-lg p-6">
+                        <h4 class="text-lg font-semibold mb-4">Events Near {{ selectedDate.toLocaleDateString() }}</h4>
+                        <div v-if="eventsNearSelectedDate.length === 0" class="text-gray-500">No events near this date.</div>
+                        <div v-else class="space-y-4">
+                            <div v-for="(event, index) in eventsNearSelectedDate" :key="index" class="border-l-4 border-blue-500 pl-4">
+                                <h5 class="font-semibold text-gray-900">{{ event.title }}</h5>
+                                <p class="text-xs text-gray-600">{{ formatDate(event.start_date) }}</p>
+                                <p class="text-sm text-gray-700">{{ event.excerpt }}</p>
                             </div>
                         </div>
                     </div>
@@ -814,7 +875,13 @@ const monthNames = [
     'July', 'August', 'September', 'October', 'November', 'December'
 ]
 
-const calendarHeader = computed(() => `${monthNames[calendarMonth.value]} ${calendarYear.value}`)
+const calendarHeader = computed(() => {
+    if (selectedDate.value) {
+        const day = selectedDate.value.getDate()
+        return `${monthNames[calendarMonth.value]} ${day}, ${calendarYear.value}`
+    }
+    return `${monthNames[calendarMonth.value]} ${calendarYear.value}`
+})
 
 function prevMonth() {
     if (calendarMonth.value === 0) {
@@ -933,9 +1000,47 @@ const formatEventDate = (dateString: string) => {
     })
 }
 
+const showCalendarPopup = ref(false)
+
 const openCalendarPopup = () => {
-    alert('Calendar popup/modal coming soon!')
+    showCalendarPopup.value = true
 }
+
+const closeCalendarPopup = () => {
+    showCalendarPopup.value = false
+}
+
+// Helper to get number of days in a month
+const daysInMonth = (month: number, year: number) => {
+    return new Date(year, month + 1, 0).getDate()
+}
+
+// Helper to get the day of week the month starts on (0=Sun, 1=Mon, ...)
+const startDayOfMonth = (month: number, year: number) => {
+    return new Date(year, month, 1).getDay()
+}
+
+const selectedDate = ref<Date | null>(new Date())
+
+const selectDate = (day: number) => {
+    calendarMonth.value = calendarMonth.value
+    calendarYear.value = calendarYear.value
+    selectedDate.value = new Date(calendarYear.value, calendarMonth.value, day)
+    closeCalendarPopup()
+}
+
+const eventsNearSelectedDate = computed(() => {
+    if (!selectedDate.value) {
+        return events.value
+    }
+    const selectedMonth = selectedDate.value.getMonth()
+    const selectedYear = selectedDate.value.getFullYear()
+    // Filter events where event date is in the same month and year as selected date
+    return events.value.filter(event => {
+        const eventDate = new Date(event.start_date)
+        return eventDate.getMonth() === selectedMonth && eventDate.getFullYear() === selectedYear
+    })
+})
 
 const navigateToArchive = () => {
     if (selectedArchiveMonth.value) {

@@ -38,12 +38,9 @@ const mainNavItems: NavItem[] = [
         href: '/admin',
         icon: LayoutGrid,
     },
-    {
-  title: 'Barangays',
-  href: '/admin/barangays',
-  icon: Building,
-}
+];
 
+const rightNavItems: NavItem[] = [
 ];
 
 
