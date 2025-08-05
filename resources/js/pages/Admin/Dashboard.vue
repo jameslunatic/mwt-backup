@@ -24,9 +24,63 @@ import {
     AlertCircle,
     Info
 } from 'lucide-vue-next';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 
 // Set page title
 document.title = 'Dashboard - Admin Panel';
+
+// Reactive time and date
+const currentTime = ref(new Date());
+let timeInterval: number | null = null;
+
+// Update time every second
+const updateTime = () => {
+    currentTime.value = new Date();
+};
+
+// Start interval on mount
+onMounted(() => {
+    updateTime();
+    timeInterval = window.setInterval(updateTime, 1000);
+});
+
+// Clean up interval on unmount
+onUnmounted(() => {
+    if (timeInterval) {
+        clearInterval(timeInterval);
+    }
+});
+
+// Computed properties for formatted date and time
+const formattedDate = computed(() => {
+    return currentTime.value.toLocaleDateString('en-US', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+    });
+});
+
+const formattedTime = computed(() => {
+    return currentTime.value.toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+    });
+});
+
+// Dynamic greeting based on time of day
+const greeting = computed(() => {
+    const hour = currentTime.value.getHours();
+    if (hour < 12) {
+        return 'Good morning';
+    } else if (hour < 17) {
+        return 'Good afternoon';
+    } else {
+        return 'Good evening';
+    }
+});
 
 // Define props interface for backend data
 interface Props {
@@ -272,8 +326,14 @@ const getIconComponent = (iconName: string) => {
             <div class="rounded-2xl bg-gradient-to-r from-blue-600 to-purple-600 p-8 text-white shadow-lg">
                 <div class="flex items-center justify-between">
                     <div>
-                        <h2 class="text-2xl font-bold">Good morning, Administrator!</h2>
-<p class="mt-2 text-blue-100">You have {{ systemAlerts.length }} new notifications and {{ props.stats.events + props.stats.news }} pending tasks today.</p>
+                        <h2 class="text-2xl font-bold">{{ greeting }}, Administrator!</h2>
+                       
+                        <p class="mt-1 text-blue-100">
+                            You have {{ systemAlerts.length }} new notifications and {{ props.stats.events + props.stats.news }} pending tasks today.
+                        </p>
+                         <p class="mt-1 text-sm text-blue-100">
+                            {{ formattedDate }} at {{ formattedTime }}
+                        </p>
                     </div>
                     <div class="hidden md:block">
                         <div class="flex items-center gap-4">

@@ -1,9 +1,13 @@
 <template>
-  <div>
-    <AppHeader>
-      <template #title>Awards Management</template>
-      <template #description>Manage all awards and recognitions</template>
-    </AppHeader>
+  <AppLayout>
+    <template #header>
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Awards Management</h1>
+          <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Manage all awards and recognitions</p>
+        </div>
+      </div>
+    </template>
 
     <div class="mb-6 flex justify-between items-center">
       <div class="flex-1 max-w-lg">
@@ -124,13 +128,13 @@
         <Pagination :links="awards.links" />
       </div>
     </div>
-  </div>
+  </AppLayout>
 </template>
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { router, Link } from '@inertiajs/vue3'
-import AppHeader from '@/components/AppHeader.vue'
+import AppLayout from '@/layouts/AppLayout.vue'
 import Pagination from '@/components/Pagination.vue'
 import Icon from '@/components/Icon.vue'
 

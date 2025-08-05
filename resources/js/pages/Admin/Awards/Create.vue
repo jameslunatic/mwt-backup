@@ -1,114 +1,120 @@
 <template>
-  <div>
-    <AppHeader>
-      <template #title>Create Award</template>
-      <template #description>Add a new award to the system</template>
-    </AppHeader>
-
-    <form @submit.prevent="submit" class="space-y-6">
-      <div>
-        <label for="title" class="block text-sm font-medium text-gray-700">Title</label>
-        <input
-          id="title"
-          v-model="form.title"
-          type="text"
-          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-          :class="{ 'border-red-500': form.errors.title }"
-        />
-        <InputError :message="form.errors.title" class="mt-2" />
+  <AppLayout>
+    <template #header>
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Create Award</h1>
+          <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Add a new award or recognition</p>
+        </div>
       </div>
+    </template>
 
-      <div>
-        <label for="description" class="block text-sm font-medium text-gray-700">Description</label>
-        <textarea
-          id="description"
-          v-model="form.description"
-          rows="4"
-          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-          :class="{ 'border-red-500': form.errors.description }"
-        ></textarea>
-        <InputError :message="form.errors.description" class="mt-2" />
-      </div>
+    <div class="max-w-2xl mx-auto">
+      <form @submit.prevent="submit" class="space-y-6">
+        <div>
+          <label for="title" class="block text-sm font-medium text-gray-700">Title</label>
+          <input
+            id="title"
+            v-model="form.title"
+            type="text"
+            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+            :class="{ 'border-red-500': form.errors.title }"
+          />
+          <InputError :message="form.errors.title" class="mt-2" />
+        </div>
 
-      <div>
-        <label for="recipient" class="block text-sm font-medium text-gray-700">Recipient</label>
-        <input
-          id="recipient"
-          v-model="form.recipient"
-          type="text"
-          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-          :class="{ 'border-red-500': form.errors.recipient }"
-        />
-        <InputError :message="form.errors.recipient" class="mt-2" />
-      </div>
+        <div>
+          <label for="description" class="block text-sm font-medium text-gray-700">Description</label>
+          <textarea
+            id="description"
+            v-model="form.description"
+            rows="4"
+            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+            :class="{ 'border-red-500': form.errors.description }"
+          ></textarea>
+          <InputError :message="form.errors.description" class="mt-2" />
+        </div>
 
-      <div>
-        <label for="date_awarded" class="block text-sm font-medium text-gray-700">Date Awarded</label>
-        <input
-          id="date_awarded"
-          v-model="form.date_awarded"
-          type="date"
-          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-          :class="{ 'border-red-500': form.errors.date_awarded }"
-        />
-        <InputError :message="form.errors.date_awarded" class="mt-2" />
-      </div>
+        <div>
+          <label for="recipient" class="block text-sm font-medium text-gray-700">Recipient</label>
+          <input
+            id="recipient"
+            v-model="form.recipient"
+            type="text"
+            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+            :class="{ 'border-red-500': form.errors.recipient }"
+          />
+          <InputError :message="form.errors.recipient" class="mt-2" />
+        </div>
 
-      <div>
-        <label for="category" class="block text-sm font-medium text-gray-700">Category</label>
-        <select
-          id="category"
-          v-model="form.category"
-          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-          :class="{ 'border-red-500': form.errors.category }"
-        >
-          <option value="">Select a category</option>
-          <option value="individual">Individual</option>
-          <option value="organization">Organization</option>
-          <option value="department">Department</option>
-        </select>
-        <InputError :message="form.errors.category" class="mt-2" />
-      </div>
+        <div>
+          <label for="date_awarded" class="block text-sm font-medium text-gray-700">Date Awarded</label>
+          <input
+            id="date_awarded"
+            v-model="form.date_awarded"
+            type="date"
+            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+            :class="{ 'border-red-500': form.errors.date_awarded }"
+          />
+          <InputError :message="form.errors.date_awarded" class="mt-2" />
+        </div>
 
-      <div>
-        <label for="image" class="block text-sm font-medium text-gray-700">Image</label>
-        <input
-          id="image"
-          type="file"
-          @change="handleImageUpload"
-          accept="image/*"
-          class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
-        />
-        <InputError :message="form.errors.image" class="mt-2" />
-      </div>
+        <div>
+          <label for="category" class="block text-sm font-medium text-gray-700">Category</label>
+          <select
+            id="category"
+            v-model="form.category"
+            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+            :class="{ 'border-red-500': form.errors.category }"
+          >
+            <option value="">Select a category</option>
+            <option value="individual">Individual</option>
+            <option value="organization">Organization</option>
+            <option value="department">Department</option>
+          </select>
+          <InputError :message="form.errors.category" class="mt-2" />
+        </div>
 
-      <div v-if="imagePreview" class="mt-4">
-        <img :src="imagePreview" alt="Preview" class="h-32 w-32 object-cover rounded-lg" />
-      </div>
+        <div>
+          <label for="image" class="block text-sm font-medium text-gray-700">Image</label>
+          <input
+            id="image"
+            type="file"
+            @change="handleImageUpload"
+            accept="image/*"
+            class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+          />
+          <InputError :message="form.errors.image" class="mt-2" />
+        </div>
 
-      <div class="flex justify-end space-x-3">
-        <Link
-          :href="route('admin.awards.index')"
-          class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
-        >
-          Cancel
-        </Link>
-        <button
-          type="submit"
-          :disabled="form.processing"
-          class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
-        >
-          {{ form.processing ? 'Creating...' : 'Create Award' }}
-        </button>
-      </div>
-    </form>
-  </div>
+        <div v-if="imagePreview" class="mt-4">
+          <img :src="imagePreview" alt="Preview" class="h-32 w-32 object-cover rounded-lg" />
+        </div>
+
+        <div class="flex justify-end space-x-3">
+          <Link
+            :href="route('admin.awards.index')"
+            class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+          >
+            Cancel
+          </Link>
+          <button
+            type="submit"
+            :disabled="form.processing"
+            class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
+          >
+            {{ form.processing ? 'Creating...' : 'Create Award' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </AppLayout>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useForm, Link } from '@inertiajs/vue3'
-import AppHeader from '@/components/AppHeader.vue'
+import AppLayout from '@/layouts/AppLayout.vue'
 import InputError from '@/components/InputError.vue'
 
 const imagePreview = ref<string | null>(null)
@@ -144,3 +150,4 @@ const submit = () => {
   })
 }
 </script>
+</create_file>
