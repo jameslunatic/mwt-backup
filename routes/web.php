@@ -129,6 +129,7 @@ Route::middleware(['auth'])
         'pages' => 'App\\Http\\Controllers\\Admin\\PageController',
         'users' => 'App\\Http\\Controllers\\Admin\\UserController',
         'media' => 'App\\Http\\Controllers\\Admin\\MediaController',
+        'barangays' => 'App\\Http\\Controllers\\Admin\\BarangayController',
         //'settings' => 'App\\Http\\Controllers\\Admin\\SettingController',
     ]);
     

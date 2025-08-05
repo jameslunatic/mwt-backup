@@ -80,6 +80,11 @@ const mainNavItems: NavItem[] = [
         icon: User,
     },
     {
+        title: 'Barangays',
+        href: '/admin/barangays',
+        icon: Building,
+    },
+    {
         title: 'Pages',
         href: '/admin/pages',
         icon: BookOpen,
