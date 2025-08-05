@@ -27,7 +27,7 @@
             <!-- Safety Seal -->
             <a href="/SafetySeal" class="block w-full">
                 <img 
-                    src="/images/Safety-seal.png" 
+                    src="/images/SafetySeal.png" 
                     alt="Safety Seal" 
                     class="w-68"
                     onerror="this.src='/images/placeholder-safety.jpg'"
@@ -37,7 +37,7 @@
             <!-- Citizen's Charter -->
             <a href="/CitizensCharter" class="block w-full">
                 <img 
-                    src="/images/citizens-charter.png" 
+                    src="/images/CitizensCharter.png" 
                     alt="Citizen's Charter" 
                     class="w-68"
                     onerror="this.src='/images/placeholder-charter.jpg'"

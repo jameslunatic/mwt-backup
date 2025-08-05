@@ -3,13 +3,9 @@
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\SeoController;
-use App\Models\Models\SiteSetting;
 
 Route::get('/', function () {
-    $settings = SiteSetting::all()->pluck('value', 'key')->toArray();
-    return Inertia::render('Public/Home', [
-        'settings' => $settings,
-    ]);
+    return Inertia::render('Public/Home');
 })->name('home');
 
 Route::get('/contact', function () {

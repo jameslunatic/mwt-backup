@@ -10,7 +10,6 @@ class SiteSettingSeeder extends Seeder
     {
         $defaultSettings = [
             'site_title' => 'Municipality of Camarines Sur',
-            'site_title_small' => 'Municipality of Camarines Sur',
             'site_description' => 'Official website of the Municipality of Camarines Sur. We are committed to providing efficient and transparent public service to our constituents.',
             'site_keywords' => 'municipality, camarines sur, lgu, government, local government',
             'logo' => '/images/logo.png',
