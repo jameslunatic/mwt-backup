@@ -22,13 +22,8 @@ import {
     Trash2,
     CheckCircle,
     AlertCircle,
-    Info,
-    User,
-    Sun,
-    Moon,
-    Coffee
+    Info
 } from 'lucide-vue-next';
-import { computed } from 'vue';
 
 // Set page title
 document.title = 'Dashboard - Admin Panel';
@@ -81,59 +76,9 @@ interface Props {
         active_users: { value: string; change: string; change_type: string };
         downloads: { value: string; change: string; change_type: string };
     };
-    user?: {
-        name: string;
-        email: string;
-    };
 }
 
 const props = defineProps<Props>();
-
-// Computed properties for dynamic greeting
-const currentTime = computed(() => {
-    const now = new Date();
-    const hour = now.getHours();
-    
-    if (hour < 12) return { greeting: 'Good morning', icon: Sun, color: 'from-yellow-400 to-orange-500' };
-    if (hour < 17) return { greeting: 'Good afternoon', icon: Sun, color: 'from-orange-500 to-red-500' };
-    if (hour < 21) return { greeting: 'Good evening', icon: Coffee, color: 'from-purple-500 to-pink-500' };
-    return { greeting: 'Good night', icon: Moon, color: 'from-indigo-600 to-purple-700' };
-});
-
-const adminName = computed(() => {
-    return props.user?.name || 'Administrator';
-});
-
-const totalPendingTasks = computed(() => {
-    return props.stats.events + props.stats.news + props.stats.bids + props.stats.transparency_docs;
-});
-
-const greetingMessage = computed(() => {
-    const pending = totalPendingTasks.value;
-    let message = '';
-    
-    if (pending === 0) {
-        message = 'All caught up! No pending tasks today.';
-    } else if (pending <= 5) {
-        message = `You have ${pending} items to review today.`;
-    } else if (pending <= 15) {
-        message = `You have ${pending} pending tasks. Let's tackle them!`;
-    } else {
-        message = `${pending} items need your attention. Prioritize wisely!`;
-    }
-    
-    return message;
-});
-
-const currentDate = computed(() => {
-    const now = new Date();
-    return now.toLocaleDateString('en-US', { 
-        weekday: 'long', 
-        year: 'numeric', 
-        month: 'long', 
-        day: 'numeric' 
-    });
-});
 
 const dashboardStats = [
     { 
@@ -323,30 +268,21 @@ const getIconComponent = (iconName: string) => {
 
         <div class="mt-8 space-y-8">
             <!-- Welcome Section -->
-            <div :class="['rounded-2xl bg-gradient-to-r p-8 text-white shadow-lg', currentTime.color]">
+            <div class="rounded-2xl bg-gradient-to-r from-blue-600 to-purple-600 p-8 text-white shadow-lg">
                 <div class="flex items-center justify-between">
-                    <!-- Welcome Admin Section -->
                     <div>
-                        <div class="flex items-center gap-3">
-                            <component :is="currentTime.icon" class="h-8 w-8" />
-                            <h2 class="text-2xl font-bold">{{ currentTime.greeting }}, {{ adminName }}!</h2>
-                        </div>
-                        <p class="mt-2 text-white/90">{{ greetingMessage }}</p>
-                        <p class="mt-1 text-sm text-white/80">{{ currentDate }}</p>
+                        <h2 class="text-2xl font-bold">Good morning, Administrator!</h2>
+<p class="mt-2 text-blue-100">You have {{ systemAlerts.length }} new notifications and {{ props.stats.events + props.stats.news }} pending tasks today.</p>
                     </div>
                     <div class="hidden md:block">
-                        <div class="flex items-center gap-6">
+                        <div class="flex items-center gap-4">
                             <div class="text-center">
                                 <div class="text-3xl font-bold">{{ stats.events }}</div>
-                                <div class="text-sm text-white/80">Active Events</div>
+                                <div class="text-sm text-blue-100">Active Events</div>
                             </div>
                             <div class="text-center">
                                 <div class="text-3xl font-bold">{{ quickStats.active_users }}</div>
-                                <div class="text-sm text-white/80">Total Visitors</div>
-                            </div>
-                            <div class="text-center">
-                                <div class="text-3xl font-bold">{{ totalPendingTasks }}</div>
-                                <div class="text-sm text-white/80">Pending Tasks</div>
+                                <div class="text-sm text-blue-100">Total Visitors</div>
                             </div>
                         </div>
                     </div>
@@ -426,6 +362,31 @@ v-for="stat in dashboardStats"
                         </div>
                     </div>
                 </div>
+
+                <!-- System Alerts -->
+                <div class="space-y-6">
+                    <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                        <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">System Alerts</h2>
+                        <div class="space-y-3">
+                            <div
+                                v-for="alert in systemAlerts"
+                                :key="alert.title"
+                                :class="['rounded-lg border p-3', getAlertColor(alert.type)]"
+                            >
+                                <div class="flex items-start gap-3">
+                                    <component 
+                                        :is="getStatusIcon(alert.type)" 
+                                        :class="['h-4 w-4 mt-0.5', getStatusColor(alert.type)]" 
+                                    />
+                                    <div class="flex-1">
+                                        <p class="text-sm font-medium text-gray-900 dark:text-white">{{ alert.title }}</p>
+                                        <p class="text-xs text-gray-600 dark:text-gray-400">{{ alert.description }}</p>
+                                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-500">{{ alert.time }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
                     <!-- Quick Stats -->
                     <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
@@ -549,5 +510,6 @@ v-for="stat in dashboardStats"
                     </div>
                 </div>
             </div>
+        </div>
     </AppLayout>
 </template>
