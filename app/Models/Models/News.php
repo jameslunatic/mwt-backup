@@ -24,4 +24,13 @@ class News extends Model
     {
         return $this->belongsTo(User::class, 'author_id');
     }
+
+    /**
+     * Get the route key for the model.
+     */
+    public function getRouteKeyName(): string
+    {
+        // Use ID for admin routes, slug for public routes
+        return request()->is('admin/*') ? 'id' : 'slug';
+    }
 }

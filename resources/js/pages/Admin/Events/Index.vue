@@ -1,50 +1,143 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { Calendar, Clock, Edit, Eye, Filter, MapPin, Plus, Search, Trash2 } from 'lucide-vue-next';
+import { 
+    Calendar, 
+    Clock, 
+    Edit, 
+    Eye, 
+    Filter, 
+    MapPin, 
+    Plus, 
+    Search, 
+    Trash2,
+    TrendingUp,
+    Users,
+    FileText,
+    AlertCircle,
+    CheckCircle,
+    XCircle
+} from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 const events = usePage().props.events as any;
 const searchQuery = ref('');
 const statusFilter = ref('all');
+const sortBy = ref('latest');
 const showDeleteModal = ref(false);
 const eventToDelete = ref<any>(null);
 
-// Filter events based on search and status
+const breadcrumbs = [
+    { title: 'Dashboard', href: '/admin' },
+    { title: 'Events Management', href: '#' },
+];
+
+// Filter and sort events
 const filteredEvents = computed(() => {
     let filtered = events.data || [];
 
+    // Search filter
     if (searchQuery.value) {
-        filtered = filtered.filter((event: any) => event.title.toLowerCase().includes(searchQuery.value.toLowerCase()));
+        filtered = filtered.filter((event: any) => 
+            event.title.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
+            event.description?.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
+            event.location?.toLowerCase().includes(searchQuery.value.toLowerCase())
+        );
     }
 
+    // Status filter
     if (statusFilter.value !== 'all') {
         filtered = filtered.filter((event: any) => event.status === statusFilter.value);
     }
 
+    // Sort
+    filtered.sort((a: any, b: any) => {
+        if (sortBy.value === 'latest') {
+            return new Date(b.start_date || b.created_at).getTime() - new Date(a.start_date || a.created_at).getTime();
+        } else if (sortBy.value === 'oldest') {
+            return new Date(a.start_date || a.created_at).getTime() - new Date(b.start_date || b.created_at).getTime();
+        } else if (sortBy.value === 'title') {
+            return a.title.localeCompare(b.title);
+        } else if (sortBy.value === 'location') {
+            return (a.location || '').localeCompare(b.location || '');
+        }
+        return 0;
+    });
+
     return filtered;
+});
+
+// Statistics
+const stats = computed(() => {
+    const total = events.data?.length || 0;
+    const published = events.data?.filter((event: any) => event.status === 'published').length || 0;
+    const draft = events.data?.filter((event: any) => event.status === 'draft').length || 0;
+    const archived = events.data?.filter((event: any) => event.status === 'archived').length || 0;
+    
+    return { total, published, draft, archived };
 });
 
 const getStatusColor = (status: string) => {
     switch (status?.toLowerCase()) {
         case 'published':
-            return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400';
+            return 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900 dark:text-green-200 dark:border-green-700';
         case 'draft':
-            return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400';
+            return 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900 dark:text-yellow-200 dark:border-yellow-700';
         case 'archived':
-            return 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400';
+            return 'bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700';
         default:
-            return 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400';
+            return 'bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700';
+    }
+};
+
+const getStatusIcon = (status: string) => {
+    switch (status?.toLowerCase()) {
+        case 'published':
+            return CheckCircle;
+        case 'draft':
+            return AlertCircle;
+        case 'archived':
+            return XCircle;
+        default:
+            return AlertCircle;
     }
 };
 
 const formatDate = (dateString: string) => {
     if (!dateString) return '-';
-    return new Date(dateString).toLocaleDateString('en-US', {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', {
         year: 'numeric',
         month: 'short',
         day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
     });
+};
+
+const formatTimeRange = (startDate: string, endDate: string) => {
+    if (!startDate) return '-';
+    
+    const start = new Date(startDate);
+    const end = endDate ? new Date(endDate) : null;
+    
+    const startFormatted = start.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+    
+    if (!end) return startFormatted;
+    
+    const endFormatted = end.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+    
+    return `${startFormatted} - ${endFormatted}`;
 };
 
 const confirmDelete = (event: any) => {
@@ -58,8 +151,6 @@ const deleteEvent = () => {
             onSuccess: () => {
                 showDeleteModal.value = false;
                 eventToDelete.value = null;
-                // Force a page refresh to update the list
-                window.location.reload();
             },
             onError: () => {
                 showDeleteModal.value = false;
@@ -74,195 +165,248 @@ const cancelDelete = () => {
     eventToDelete.value = null;
 };
 
-// Set page title
-document.title = 'Events - Admin Dashboard';
+const cleanLabel = (label: string): string => {
+    const text = label
+        .replace(/&laquo;|«/gi, 'Previous')
+        .replace(/&raquo;|»/gi, 'Next')
+        .replace(/<[^>]*>/g, '')
+        .replace(/\b(Previous|Next)\b.*\b\1\b/i, '$1')
+        .trim();
+    return text;
+};
 </script>
 
 <template>
-    <AppLayout>
+    <AppLayout :breadcrumbs="breadcrumbs">
         <template #header>
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex items-center justify-between py-4">
                 <div>
-                    <!-- Breadcrumbs -->
-                    <nav class="mb-2 flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400">
-                        <Link href="/admin" class="hover:text-gray-700 dark:hover:text-gray-300">Dashboard</Link>
-                        <span>/</span>
-                        <span class="text-gray-900 dark:text-white">Events</span>
-                    </nav>
-
-                    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Events</h1>
-                    <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Manage your municipality events and announcements</p>
+                    <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Events Management</h1>
+                    <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Manage and organize municipality events and community activities</p>
                 </div>
                 <Link
                     href="/admin/events/create"
-                    class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:focus:ring-offset-gray-800"
+                    class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-white transition-all hover:bg-blue-700 hover:shadow-lg dark:bg-blue-500 dark:hover:bg-blue-600"
                 >
-                    <Plus class="h-5 w-5" />
-                    Create New Event
+                    <Plus class="h-4 w-4" />
+                    Add Event
                 </Link>
             </div>
         </template>
 
-        <div class="mt-6 space-y-6">
-            <!-- Search and Filters -->
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div class="relative max-w-md flex-1">
-                    <Search class="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400" />
-                    <input
-                        v-model="searchQuery"
-                        type="text"
-                        placeholder="Search events..."
-                        class="w-full rounded-lg border border-gray-300 bg-white py-2 pr-4 pl-10 text-sm text-gray-900 placeholder-gray-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400 dark:focus:border-blue-400"
-                    />
+        <!-- Statistics Cards -->
+        <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                <div class="flex items-center">
+                    <div class="rounded-lg bg-blue-100 p-2 dark:bg-blue-900">
+                        <Calendar class="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total Events</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ stats.total }}</p>
+                    </div>
                 </div>
+            </div>
+            
+            <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                <div class="flex items-center">
+                    <div class="rounded-lg bg-green-100 p-2 dark:bg-green-900">
+                        <TrendingUp class="h-5 w-5 text-green-600 dark:text-green-400" />
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Published</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ stats.published }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                <div class="flex items-center">
+                    <div class="rounded-lg bg-yellow-100 p-2 dark:bg-yellow-900">
+                        <AlertCircle class="h-5 w-5 text-yellow-600 dark:text-yellow-400" />
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Drafts</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ stats.draft }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                <div class="flex items-center">
+                    <div class="rounded-lg bg-gray-100 p-2 dark:bg-gray-700">
+                        <XCircle class="h-5 w-5 text-gray-600 dark:text-gray-400" />
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Archived</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ stats.archived }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters and Search -->
+        <div class="mb-6 rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+            <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div class="flex flex-1 items-center gap-4">
+                    <div class="relative flex-1 max-w-md">
+                        <Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                        <input
+                            v-model="searchQuery"
+                            type="text"
+                            placeholder="Search events by title, description, or location..."
+                            class="w-full rounded-lg border border-gray-300 bg-gray-50 pl-10 pr-4 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+                        />
+                    </div>
+                    
+                    <div class="flex items-center gap-2">
+                        <Filter class="h-4 w-4 text-gray-400" />
+                        <select
+                            v-model="statusFilter"
+                            class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                        >
+                            <option value="all">All Status</option>
+                            <option value="published">Published</option>
+                            <option value="draft">Draft</option>
+                            <option value="archived">Archived</option>
+                        </select>
+                    </div>
+                </div>
+                
                 <div class="flex items-center gap-2">
-                    <Filter class="h-4 w-4 text-gray-400" />
+                    <span class="text-sm text-gray-600 dark:text-gray-400">Sort by:</span>
                     <select
-                        v-model="statusFilter"
-                        class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:focus:border-blue-400"
+                        v-model="sortBy"
+                        class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                     >
-                        <option value="all">All Status</option>
-                        <option value="published">Published</option>
-                        <option value="draft">Draft</option>
-                        <option value="archived">Archived</option>
+                        <option value="latest">Latest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="title">Title A-Z</option>
+                        <option value="location">Location A-Z</option>
                     </select>
                 </div>
             </div>
+        </div>
 
-            <!-- Events Grid -->
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                <div
-                    v-for="event in filteredEvents"
-                    :key="event.id"
-                    class="group relative overflow-hidden rounded-lg border border-gray-200 bg-white p-6 shadow-sm transition-all hover:shadow-md dark:border-gray-700 dark:bg-gray-800"
-                >
-                    <!-- Status Badge -->
-                    <div class="absolute top-4 right-4">
-                        <span :class="['inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium', getStatusColor(event.status)]">
-                            {{ event.status }}
-                        </span>
-                    </div>
-
-                    <!-- Event Content -->
-                    <div class="space-y-3">
-                        <div>
-                            <h3 class="line-clamp-2 font-semibold text-gray-900 dark:text-white">
-                                {{ event.title }}
-                            </h3>
-                            <p v-if="event.description" class="mt-1 line-clamp-2 text-sm text-gray-600 dark:text-gray-400">
-                                {{ event.description }}
-                            </p>
-                        </div>
-
-                        <!-- Event Details -->
-                        <div class="space-y-2 text-sm text-gray-600 dark:text-gray-400">
-                            <div v-if="event.start_date" class="flex items-center gap-2">
-                                <Calendar class="h-4 w-4" />
-                                <span>{{ formatDate(event.start_date) }}</span>
-                            </div>
-                            <div v-if="event.end_date" class="flex items-center gap-2">
-                                <Clock class="h-4 w-4" />
-                                <span>{{ formatDate(event.end_date) }}</span>
-                            </div>
-                            <div v-if="event.location" class="flex items-center gap-2">
-                                <MapPin class="h-4 w-4" />
-                                <span class="line-clamp-1">{{ event.location }}</span>
-                            </div>
-                        </div>
-
-                        <!-- Published Date -->
-                        <div class="border-t border-gray-100 pt-2 dark:border-gray-700">
-                            <p class="text-xs text-gray-500 dark:text-gray-400">Published: {{ formatDate(event.published_at) }}</p>
-                        </div>
-                    </div>
-
-                    <!-- Actions -->
-                    <div class="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
-                        <div class="flex items-center gap-2">
-                            <Link
-                                :href="`/admin/events/${event.id}/edit`"
-                                class="inline-flex items-center gap-1 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-700"
-                            >
-                                <Edit class="h-3 w-3" />
-                                Edit
-                            </Link>
-                            <Link
-                                :href="`/admin/events/${event.id}`"
-                                class="inline-flex items-center gap-1 rounded-md bg-gray-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-gray-700"
-                            >
-                                <Eye class="h-3 w-3" />
-                                View
-                            </Link>
-                            <button
-                                @click="confirmDelete(event)"
-                                class="inline-flex items-center gap-1 rounded-md bg-red-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-red-700"
-                            >
-                                <Trash2 class="h-3 w-3" />
-                                Delete
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Empty State -->
-            <div v-if="filteredEvents.length === 0" class="py-12 text-center">
-                <div class="mx-auto h-12 w-12 text-gray-400">
-                    <Calendar class="h-12 w-12" />
-                </div>
-                <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">No events found</h3>
-                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                    {{
-                        searchQuery || statusFilter !== 'all' ? 'Try adjusting your search or filters.' : 'Get started by creating your first event.'
-                    }}
-                </p>
-                <div class="mt-6">
+        <!-- Events Grid -->
+        <div class="space-y-4">
+            <template v-if="filteredEvents.length === 0">
+                <div class="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 py-12 dark:border-gray-600 dark:bg-gray-800">
+                    <Calendar class="mb-4 h-12 w-12 text-gray-400" />
+                    <h3 class="mb-2 text-lg font-medium text-gray-900 dark:text-white">No events found</h3>
+                    <p class="mb-4 text-center text-gray-600 dark:text-gray-400">
+                        {{ searchQuery || statusFilter !== 'all' ? 'Try adjusting your search or filters.' : 'Get started by creating your first event.' }}
+                    </p>
                     <Link
                         href="/admin/events/create"
-                        class="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700"
+                        class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-white transition-all hover:bg-blue-700 hover:shadow-lg dark:bg-blue-500 dark:hover:bg-blue-600"
                     >
                         <Plus class="h-4 w-4" />
-                        Create Event
+                        Create First Event
                     </Link>
                 </div>
-            </div>
-
-            <!-- Pagination -->
-            <div v-if="events.links && events.links.length > 3" class="flex items-center justify-center">
-                <nav class="flex items-center gap-1">
-                    <Link
-                        v-for="link in events.links"
-                        :key="link.url"
-                        :href="link.url || '#'"
-                        :class="[
-                            'inline-flex items-center rounded-md px-3 py-2 text-sm font-medium transition-colors',
-                            link.active ? 'bg-blue-600 text-white' : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700',
-                        ]"
+            </template>
+            
+            <template v-else>
+                <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    <div
+                        v-for="event in filteredEvents"
+                        :key="event.id"
+                        class="group relative overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-all hover:shadow-md dark:border-gray-700 dark:bg-gray-800"
                     >
-                        <span v-html="link.label"></span>
-                    </Link>
-                </nav>
-            </div>
-        </div>
-
-        <!-- Floating Action Button for Mobile -->
-        <div class="fixed right-6 bottom-6 z-50 sm:hidden">
-            <Link
-                href="/admin/events/create"
-                class="flex h-16 w-16 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg transition-all hover:bg-blue-700 hover:shadow-xl focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:focus:ring-offset-gray-800"
-            >
-                <Plus class="h-8 w-8" />
-            </Link>
-        </div>
-
-        <!-- Floating Action Button for Desktop (if header button is hidden) -->
-        <div class="fixed right-6 bottom-6 z-50 hidden lg:block">
-            <Link
-                href="/admin/events/create"
-                class="flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg transition-all hover:bg-blue-700 hover:shadow-xl focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:focus:ring-offset-gray-800"
-            >
-                <Plus class="h-6 w-6" />
-            </Link>
+                        <!-- Event Image Placeholder -->
+                        <div class="aspect-video bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-blue-900 dark:to-indigo-900 flex items-center justify-center">
+                            <Calendar class="h-12 w-12 text-blue-400 dark:text-blue-500" />
+                        </div>
+                        
+                        <!-- Event Content -->
+                        <div class="p-4">
+                            <div class="mb-3 flex items-center justify-between">
+                                <span
+                                    :class="[
+                                        'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium',
+                                        getStatusColor(event.status)
+                                    ]"
+                                >
+                                    <component :is="getStatusIcon(event.status)" class="h-3 w-3" />
+                                    {{ event.status.charAt(0).toUpperCase() + event.status.slice(1) }}
+                                </span>
+                                <span class="text-xs text-gray-500 dark:text-gray-400">
+                                    {{ formatDate(event.published_at || event.created_at) }}
+                                </span>
+                            </div>
+                            
+                            <h3 class="mb-2 text-lg font-semibold text-gray-900 line-clamp-2 dark:text-white">
+                                {{ event.title }}
+                            </h3>
+                            
+                            <p v-if="event.description" class="mb-4 text-sm text-gray-600 line-clamp-3 dark:text-gray-400">
+                                {{ event.description }}
+                            </p>
+                            
+                            <!-- Event Details -->
+                            <div class="space-y-2 text-sm text-gray-600 dark:text-gray-400">
+                                <div v-if="event.start_date" class="flex items-center gap-2">
+                                    <Calendar class="h-4 w-4" />
+                                    <span>{{ formatTimeRange(event.start_date, event.end_date) }}</span>
+                                </div>
+                                <div v-if="event.location" class="flex items-center gap-2">
+                                    <MapPin class="h-4 w-4" />
+                                    <span class="line-clamp-1">{{ event.location }}</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Action Buttons -->
+                            <div class="flex items-center justify-between pt-3">
+                                <div class="flex items-center gap-1">
+                                    <Link
+                                        :href="`/admin/events/${event.id}/edit`"
+                                        class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-blue-600 transition-colors hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-900"
+                                    >
+                                        <Edit class="h-3 w-3" />
+                                        Edit
+                                    </Link>
+                                    <Link
+                                        :href="`/admin/events/${event.id}`"
+                                        class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-green-600 transition-colors hover:bg-green-50 dark:text-green-400 dark:hover:bg-green-900"
+                                    >
+                                        <Eye class="h-3 w-3" />
+                                        View
+                                    </Link>
+                                </div>
+                                
+                                <button
+                                    @click="confirmDelete(event)"
+                                    class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900"
+                                >
+                                    <Trash2 class="h-3 w-3" />
+                                    Delete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Pagination -->
+                <div v-if="events.links && events.links.length > 3" class="mt-8 flex justify-center">
+                    <nav class="flex items-center gap-1">
+                        <Link
+                            v-for="link in events.links"
+                            :key="link.url"
+                            :href="link.url || '#'"
+                            :class="[
+                                'inline-flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors',
+                                link.active
+                                    ? 'bg-blue-600 text-white dark:bg-blue-500'
+                                    : 'text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700',
+                                !link.url ? 'pointer-events-none opacity-50' : ''
+                            ]"
+                        >
+                            {{ cleanLabel(link.label) }}
+                        </Link>
+                    </nav>
+                </div>
+            </template>
         </div>
 
         <!-- Delete Confirmation Modal -->
@@ -274,7 +418,9 @@ document.title = 'Events - Admin Dashboard';
                     </div>
                     <div>
                         <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Delete Event</h3>
-                        <p class="text-sm text-gray-600 dark:text-gray-400">Are you sure you want to delete "{{ eventToDelete?.title }}"?</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">
+                            Are you sure you want to delete "{{ eventToDelete?.title }}"? This action cannot be undone.
+                        </p>
                     </div>
                 </div>
                 <div class="mt-6 flex gap-3">
@@ -298,16 +444,23 @@ document.title = 'Events - Admin Dashboard';
 
 <style scoped>
 .line-clamp-1 {
-    overflow: hidden;
     display: -webkit-box;
+    
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 1;
+    overflow: hidden;
 }
 
 .line-clamp-2 {
-    overflow: hidden;
     display: -webkit-box;
+    
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
+
+.line-clamp-3 {
+    display: -webkit-box;
+    
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 </style>

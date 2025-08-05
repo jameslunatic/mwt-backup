@@ -15,7 +15,7 @@ class UpdateNewsRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:255'],
-            'slug' => ['required', 'string', 'max:255', 'unique:news,slug,' . $this->route('news')],
+            'slug' => ['required', 'string', 'max:255', 'unique:news,slug,' . $this->route('news')->id ?? ''],
             'excerpt' => ['nullable', 'string', 'max:500'],
             'body' => ['required', 'string'],
             'image' => ['nullable', 'string', 'max:255'],

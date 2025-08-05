@@ -1,5 +1,7 @@
 <template>
     <div class="ContentArea">
+        <!-- 4. Content Area - Two Column Layout -->
+        <div class="py-16 bg-gray-50">
                 <!-- Content Area  -->
                 <div class="py-16 bg-gray-50">
             <div class="container mx-auto px-4">
@@ -34,87 +36,59 @@
                                     </div>
                                 </div>
                                 
-                                <h3 class="text-2xl font-bold text-gray-900 mb-4">Latest News & Updates</h3>
-                                <div class="space-y-6">
-                                    <div class="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                                <!-- News Section -->
+                                <h3 class="text-2xl font-bold text-gray-900 mb-4">{{ contentTitle }}</h3>
+                                <div v-if="loading" class="space-y-6">
+                                    <div class="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm">
                                         <div class="flex">
-                                            <div class="w-1/3">
-                                                <img 
-                                                    src="/images/construction.jpg" 
-                                                    alt="Municipal Development Projects" 
-                                                    class="w-full h-32 object-cover"
-                                                />
-                                            </div>
+                                            <div class="w-1/3 bg-gray-200 animate-pulse h-32"></div>
                                             <div class="w-2/3 p-4">
-                                                <div class="flex items-center mb-2">
-                                                    <span class="inline-block w-2 h-2 bg-blue-500 rounded-full mr-2"></span>
-                                                    <h4 class="font-semibold text-gray-900">Municipal Development Projects</h4>
-                                                </div>
-                                                <p class="text-gray-600 text-sm mb-3 leading-relaxed">
-                                                    New infrastructure projects are underway to improve our community facilities. 
-                                                    These developments will enhance the quality of life for all residents.
-                                                </p>
+                                                <div class="h-4 bg-gray-200 rounded animate-pulse mb-2"></div>
+                                                <div class="h-3 bg-gray-200 rounded animate-pulse mb-3"></div>
+                                                <div class="h-3 bg-gray-200 rounded animate-pulse mb-3"></div>
                                                 <div class="flex items-center justify-between">
-                                                    <span class="text-xs text-gray-500">Posted: July 30, 2024</span>
-                                                    <a href="#" class="text-xs text-blue-600 hover:text-blue-800 font-medium">Read More →</a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow">
-                                        <div class="flex">
-                                            <div class="w-1/3">
-                                                <img 
-                                                    src="/images/medical.jpg" 
-                                                    alt="Health Services Enhancement" 
-                                                    class="w-full h-32 object-cover"
-                                                />
-                                            </div>
-                                            <div class="w-2/3 p-4">
-                                                <div class="flex items-center mb-2">
-                                                    <span class="inline-block w-2 h-2 bg-green-500 rounded-full mr-2"></span>
-                                                    <h4 class="font-semibold text-gray-900">Health Services Enhancement</h4>
-                                                </div>
-                                                <p class="text-gray-600 text-sm mb-3 leading-relaxed">
-                                                    Enhanced medical services and facilities are now available at our municipal health center. 
-                                                    New equipment and trained staff to serve our community better.
-                                                </p>
-                                                <div class="flex items-center justify-between">
-                                                    <span class="text-xs text-gray-500">Posted: July 28, 2024</span>
-                                                    <a href="#" class="text-xs text-blue-600 hover:text-blue-800 font-medium">Read More →</a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow">
-                                        <div class="flex">
-                                            <div class="w-1/3">
-                                                <img 
-                                                    src="/images/scholarship1.jpg" 
-                                                    alt="Educational Programs" 
-                                                    class="w-full h-32 object-cover"
-                                                />
-                                            </div>
-                                            <div class="w-2/3 p-4">
-                                                <div class="flex items-center mb-2">
-                                                    <span class="inline-block w-2 h-2 bg-purple-500 rounded-full mr-2"></span>
-                                                    <h4 class="font-semibold text-gray-900">Educational Programs</h4>
-                                                </div>
-                                                <p class="text-gray-600 text-sm mb-3 leading-relaxed">
-                                                    New scholarship programs and educational initiatives for our youth. 
-                                                    Investing in the future of our community through quality education.
-                                                </p>
-                                                <div class="flex items-center justify-between">
-                                                    <span class="text-xs text-gray-500">Posted: July 25, 2024</span>
-                                                    <a href="#" class="text-xs text-blue-600 hover:text-blue-800 font-medium">Read More →</a>
+                                                    <div class="h-3 bg-gray-200 rounded animate-pulse w-24"></div>
+                                                    <div class="h-3 bg-gray-200 rounded animate-pulse w-20"></div>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                                
+                                <div v-else-if="news.length === 0" class="text-center py-8">
+                                    <p class="text-gray-500">No news available at the moment.</p>
+                                </div>
+                                <div v-else class="space-y-6">
+                                    <div 
+                                        v-for="(item, index) in news" 
+                                        :key="index"
+                                        class="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+                                    >
+                                        <div class="flex">
+                                            <div class="w-1/3">
+                                                <img 
+                                                    :src="(item.image || '/images/logo.png') + '?t=' + Date.now()" 
+                                                    :alt="item.title" 
+                                                    class="w-full h-32 object-cover"
+                                                    @error="$event.target.src = '/images/logo.png'"
+                                                />
+                                            </div>
+                                            <div class="w-2/3 p-4">
+                                                <div class="flex items-center mb-2">
+                                                    <span class="inline-block w-2 h-2 bg-blue-500 rounded-full mr-2"></span>
+                                                    <h4 class="font-semibold text-gray-900">{{ item.title }}</h4>
+                                                </div>
+                                                <p class="text-gray-600 text-sm mb-3 leading-relaxed">
+                                                    {{ item.excerpt }}
+                                                </p>
+                                                <div class="flex items-center justify-between">
+                                                    <span class="text-xs text-gray-500">Posted: {{ formatDate(item.published_at) }}</span>
+                                                    <a :href="`/news/${item.slug}`" class="text-xs text-blue-600 hover:text-blue-800 font-medium">Read More →</a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
                                 <!-- Administrative Orders and Executive Orders Section -->
                                 <div class="mt-12">
                                     <h3 class="text-2xl font-bold text-gray-900 mb-6">Administrative Orders & Executive Orders</h3>
@@ -675,22 +649,70 @@
                             <div class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg shadow-lg p-6">
                                 <div class="flex items-center justify-between mb-4">
                                     <h3 class="text-lg font-bold text-purple-900">Municipal Calendar</h3>
+                                <button @click="openCalendarPopup" class="focus:outline-none cursor-pointer">
                                     <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                                        <line x1="3" y1="10" x2="21" y2="10"></line>
                                     </svg>
+                                </button>
+                                <div v-if="showCalendarPopup" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                                    <div class="bg-white rounded-lg shadow-lg p-6 w-80">
+                                        <div class="flex justify-between items-center mb-4">
+                                            <button @click="closeCalendarPopup" class="text-gray-600 hover:text-gray-900">&times;</button>
+                                            <div class="flex items-center space-x-4">
+                                                <button @click="prevMonth" class="p-1 rounded hover:bg-gray-200" title="Previous Month">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                                                    </svg>
+                                                </button>
+                                                <h4 class="font-semibold text-gray-900">{{ calendarHeader }}</h4>
+                                                <button @click="nextMonth" class="p-1 rounded hover:bg-gray-200" title="Next Month">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-gray-500 mb-2">
+                                            <div>Sun</div>
+                                            <div>Mon</div>
+                                            <div>Tue</div>
+                                            <div>Wed</div>
+                                            <div>Thu</div>
+                                            <div>Fri</div>
+                                            <div>Sat</div>
+                                        </div>
+                                        <div class="grid grid-cols-7 gap-1 text-center text-sm">
+                                            <template v-for="blank in startDayOfMonth(calendarMonth, calendarYear)" :key="'b' + blank">
+                                                <div></div>
+                                            </template>
+                                            <template v-for="day in daysInMonth(calendarMonth, calendarYear)" :key="'d' + day">
+                                                <button
+                                                    @click="selectDate(day)"
+                                                    class="p-1 rounded hover:bg-purple-200"
+                                                    :class="{'bg-purple-300 text-white': selectedDate && selectedDate.getDate() === day && selectedDate.getMonth() === calendarMonth && selectedDate.getFullYear() === calendarYear}"
+                                                >
+                                                    {{ day }}
+                                                </button>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </div>
                                 </div>
 
                                 <!-- Current Month Header -->
                                 <div class="bg-white rounded-lg p-3 mb-4 shadow-sm">
                                     <div class="flex items-center justify-between">
-                                        <h4 class="font-semibold text-gray-900">August 2024</h4>
+                                        <h4 class="font-semibold text-gray-900">{{ calendarHeader }}</h4>
                                         <div class="flex space-x-1">
-                                            <button class="p-1 text-gray-400 hover:text-gray-600">
+                                            <button @click="prevMonth" class="p-1 text-gray-400 hover:text-gray-600 focus:outline-none">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
                                                 </svg>
                                             </button>
-                                            <button class="p-1 text-gray-400 hover:text-gray-600">
+                                            <button @click="nextMonth" class="p-1 text-gray-400 hover:text-gray-600 focus:outline-none">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                                                 </svg>
@@ -791,14 +813,29 @@
                                 </div>
 
                                 <!-- View All Events Button -->
-                                <div class="mt-4 text-center">
-                                    <button @click="openCalendarPopup" class="inline-flex items-center px-4 py-2 bg-purple-600 text-white text-sm font-medium rounded-lg hover:bg-purple-700 transition-colors">
+                                <div class="text-center mt-4">
+                                    <a href="/events" class="inline-flex items-center px-4 py-2 bg-green-600 text-white text-xs font-medium rounded-lg hover:bg-green-700 transition-colors">
                                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                                            <line x1="3" y1="10" x2="21" y2="10"></line>
                                         </svg>
                                         View All Events
-                                    </button>
+                                    </a>
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Show events near selected date -->
+                    <div v-if="selectedDate" class="mt-6 bg-white rounded-lg shadow-lg p-6">
+                        <h4 class="text-lg font-semibold mb-4">Events Near {{ selectedDate.toLocaleDateString() }}</h4>
+                        <div v-if="eventsNearSelectedDate.length === 0" class="text-gray-500">No events near this date.</div>
+                        <div v-else class="space-y-4">
+                            <div v-for="(event, index) in eventsNearSelectedDate" :key="index" class="border-l-4 border-blue-500 pl-4">
+                                <h5 class="font-semibold text-gray-900">{{ event.title }}</h5>
+                                <p class="text-xs text-gray-600">{{ formatDate(event.start_date) }}</p>
+                                <p class="text-sm text-gray-700">{{ event.excerpt }}</p>
                             </div>
                         </div>
                     </div>
@@ -809,15 +846,203 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted, computed } from 'vue'
+import { usePage } from '@inertiajs/vue3'
 import MunicipalityMap from './MunicipalityMap.vue'
 
+interface Props {
+    events?: any[]
+}
+
+const props = withDefaults(defineProps<Props>(), {
+    events: () => []
+})
+
+const page = usePage()
+const siteSettings = page.props.siteSettings || {}
+
 const selectedArchiveMonth = ref('')
+const news = ref([])
+const events = ref(props.events || [])
+const loading = ref(true)
+const eventsLoading = ref(false) // Set to false since we're getting events from props
+
+// Calendar state
+const today = new Date()
+const calendarMonth = ref(today.getMonth()) // 0-indexed
+const calendarYear = ref(today.getFullYear())
+
+const monthNames = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+]
+
+const calendarHeader = computed(() => {
+    if (selectedDate.value) {
+        const day = selectedDate.value.getDate()
+        return `${monthNames[calendarMonth.value]} ${day}, ${calendarYear.value}`
+    }
+    return `${monthNames[calendarMonth.value]} ${calendarYear.value}`
+})
+
+function prevMonth() {
+    if (calendarMonth.value === 0) {
+        calendarMonth.value = 11
+        calendarYear.value--
+    } else {
+        calendarMonth.value--
+    }
+}
+function nextMonth() {
+    if (calendarMonth.value === 11) {
+        calendarMonth.value = 0
+        calendarYear.value++
+    } else {
+        calendarMonth.value++
+    }
+}
+
+// Dynamic content from site settings
+const contentTitle = computed(() => siteSettings.content_area_title || 'Latest News & Updates')
+const contentSubtitle = computed(() => siteSettings.content_area_subtitle || 'Stay informed with the latest news and announcements from our municipality.')
+
+const fetchNews = async () => {
+    try {
+        const response = await fetch(`/api/news?t=${Date.now()}`)
+        const data = await response.json()
+        news.value = data
+    } catch (error) {
+        console.error('Error fetching news:', error)
+        // Fallback to static news if API fails
+        news.value = [
+            {
+                title: 'Municipal Development Projects',
+                excerpt: 'New infrastructure projects are underway to improve our community facilities. These developments will enhance the quality of life for all residents.',
+                image: '/images/construction.jpg',
+                published_at: '2024-07-30T00:00:00.000000Z'
+            },
+            {
+                title: 'Health Services Enhancement',
+                excerpt: 'Enhanced medical services and facilities are now available at our municipal health center. New equipment and trained staff to serve our community better.',
+                image: '/images/medical.jpg',
+                published_at: '2024-07-28T00:00:00.000000Z'
+            },
+            {
+                title: 'Educational Programs',
+                excerpt: 'New scholarship programs and educational initiatives for our youth. Investing in the future of our community through quality education.',
+                image: '/images/scholarship1.jpg',
+                published_at: '2024-07-25T00:00:00.000000Z'
+            }
+        ]
+    } finally {
+        loading.value = false
+    }
+}
+
+const fetchEvents = async () => {
+    // Only fetch if no events are provided via props
+    if (props.events && props.events.length > 0) {
+        events.value = props.events
+        return
+    }
+    
+    try {
+        const response = await fetch(`/api/events?t=${Date.now()}`)
+        const data = await response.json()
+        events.value = data
+    } catch (error) {
+        console.error('Error fetching events:', error)
+        // Fallback to static events if API fails
+        events.value = [
+            {
+                title: 'Municipal Council Meeting',
+                excerpt: 'Regular session to discuss local ordinances and community development projects.',
+                image: '/images/logo.png',
+                start_date: '2024-08-05T09:00:00.000000Z',
+                location: 'Municipal Hall'
+            },
+            {
+                title: 'Health and Wellness Fair',
+                excerpt: 'Free health check-ups, vaccinations, and wellness activities for all residents.',
+                image: '/images/medical.jpg',
+                start_date: '2024-08-12T08:00:00.000000Z',
+                location: 'Municipal Plaza'
+            },
+            {
+                title: 'Educational Scholarship Program',
+                excerpt: 'Application deadline for municipal scholarship program for deserving students.',
+                image: '/images/scholarship1.jpg',
+                start_date: '2024-08-19T17:00:00.000000Z',
+                location: 'Municipal Office'
+            }
+        ]
+    } finally {
+        eventsLoading.value = false
+    }
+}
+
+const formatDate = (dateString: string) => {
+    const date = new Date(dateString)
+    return date.toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+    })
+}
+
+const formatEventDate = (dateString: string) => {
+    const date = new Date(dateString)
+    return date.toLocaleDateString('en-US', { 
+        weekday: 'short',
+        year: 'numeric', 
+        month: 'short', 
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    })
+}
+
+const showCalendarPopup = ref(false)
 
 const openCalendarPopup = () => {
-    // This function will be implemented later when the calendar popup is created
-    console.log('Calendar popup will be implemented')
+    showCalendarPopup.value = true
 }
+
+const closeCalendarPopup = () => {
+    showCalendarPopup.value = false
+}
+
+// Helper to get number of days in a month
+const daysInMonth = (month: number, year: number) => {
+    return new Date(year, month + 1, 0).getDate()
+}
+
+// Helper to get the day of week the month starts on (0=Sun, 1=Mon, ...)
+const startDayOfMonth = (month: number, year: number) => {
+    return new Date(year, month, 1).getDay()
+}
+
+const selectedDate = ref<Date | null>(new Date())
+
+const selectDate = (day: number) => {
+    calendarMonth.value = calendarMonth.value
+    calendarYear.value = calendarYear.value
+    selectedDate.value = new Date(calendarYear.value, calendarMonth.value, day)
+    closeCalendarPopup()
+}
+
+const eventsNearSelectedDate = computed(() => {
+    if (!selectedDate.value) {
+        return events.value
+    }
+    const selectedMonth = selectedDate.value.getMonth()
+    const selectedYear = selectedDate.value.getFullYear()
+    // Filter events where event date is in the same month and year as selected date
+    return events.value.filter(event => {
+        const eventDate = new Date(event.start_date)
+        return eventDate.getMonth() === selectedMonth && eventDate.getFullYear() === selectedYear
+    })
+})
 
 const navigateToArchive = () => {
     if (selectedArchiveMonth.value) {
@@ -825,4 +1050,9 @@ const navigateToArchive = () => {
         window.location.href = `/archives/${selectedArchiveMonth.value}`
     }
 }
+
+onMounted(() => {
+    fetchNews()
+    fetchEvents()
+})
 </script>

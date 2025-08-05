@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
-import { Link, useForm, usePage } from '@inertiajs/vue3';
-const doc = usePage().props.doc as any;
+import { Link, useForm } from '@inertiajs/vue3';
+
 const form = useForm({
-    title: doc.title,
-    slug: doc.slug,
-    description: doc.description,
-    file: doc.file,
-    published_at: doc.published_at,
-    status: doc.status,
+    title: '',
+    slug: '',
+    description: '',
+    file: '',
+    published_at: '',
+    status: 'draft',
 });
 </script>
 
@@ -16,11 +16,11 @@ const form = useForm({
     <AppLayout>
         <template #header>
             <div class="flex items-center justify-between">
-                <h1 class="text-xl font-bold">Edit Transparency Document</h1>
-                <Link href="/admin/transparencydocs" class="text-blue-600 hover:underline">Back to Transparency Docs</Link>
+                <h1 class="text-xl font-bold">Add Transparency Document</h1>
+                <Link href="/admin/transparency" class="text-blue-600 hover:underline">Back to Transparency Docs</Link>
             </div>
         </template>
-        <form @submit.prevent="form.patch(`/admin/transparencydocs/${doc.id}`)" class="mx-auto mt-8 max-w-2xl space-y-6 rounded bg-white p-8 shadow">
+        <form @submit.prevent="form.post('/admin/transparency')" class="mx-auto mt-8 max-w-2xl space-y-6 rounded bg-white p-8 shadow">
             <div>
                 <label class="mb-1 block font-semibold">Title</label>
                 <input v-model="form.title" type="text" class="w-full rounded border px-3 py-2" required />
@@ -61,7 +61,7 @@ const form = useForm({
                     :disabled="form.processing"
                     class="rounded bg-blue-600 px-6 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
                 >
-                    Update
+                    Create
                 </button>
             </div>
         </form>
