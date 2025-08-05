@@ -1,10 +1,55 @@
 <script setup lang="ts">
+import { ref, onMounted } from 'vue'
 import TopBar from './sections/TopBar.vue'
 import MastHead from './sections/MastHead.vue'
 import AgencyFooter from './sections/AgencyFooter.vue'
 import StandardFooter from './sections/StandardFooter.vue'
 import RightSideBar from './sections/RightSideBar.vue'
 import TheMunicipalityNavBar from './sections/TheMunicipalityNavBar.vue'
+
+// Animation state management
+const isVisible = ref(false)
+const headerVisible = ref(false)
+const earlyVisible = ref(false)
+const spanishVisible = ref(false)
+const americanVisible = ref(false)
+const postIndepVisible = ref(false)
+const modernVisible = ref(false)
+const culturalVisible = ref(false)
+const timelineVisible = ref(false)
+const conclusionVisible = ref(false)
+
+// Intersection Observer for scroll animations
+onMounted(() => {
+  const observerOptions = {
+    threshold: 0.1,
+    rootMargin: '0px 0px -50px 0px'
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const target = entry.target as HTMLElement
+        if (target.classList.contains('header-section')) headerVisible.value = true
+        if (target.classList.contains('early-section')) earlyVisible.value = true
+        if (target.classList.contains('spanish-section')) spanishVisible.value = true
+        if (target.classList.contains('american-section')) americanVisible.value = true
+        if (target.classList.contains('post-indep-section')) postIndepVisible.value = true
+        if (target.classList.contains('modern-section')) modernVisible.value = true
+        if (target.classList.contains('cultural-section')) culturalVisible.value = true
+        if (target.classList.contains('timeline-section')) timelineVisible.value = true
+        if (target.classList.contains('conclusion-section')) conclusionVisible.value = true
+      }
+    })
+  }, observerOptions)
+
+  // Observe sections after component mounts
+  setTimeout(() => {
+    const sections = document.querySelectorAll('.animate-section')
+    sections.forEach(section => observer.observe(section))
+    isVisible.value = true
+  }, 100)
+})
 </script>
 
 <template>
@@ -21,16 +66,25 @@ import TheMunicipalityNavBar from './sections/TheMunicipalityNavBar.vue'
                 <div class="lg:col-span-3">
                     <div class="bg-white rounded-lg shadow-lg p-8">
                         <!-- Page Header -->
-                        <div class="text-center mb-12">
-                            <h1 class="text-4xl font-bold text-gray-900 mb-4">History of Our Municipality</h1>
-                            <p class="text-xl text-gray-600 leading-relaxed max-w-3xl mx-auto">
-                                Discover the rich heritage and remarkable journey of our municipality from its humble beginnings 
+                        <div class="header-section animate-section text-center mb-12">
+                            <h1 :class="[
+                                'text-4xl font-bold text-gray-900 mb-4 transition-all duration-800 transform',
+                                headerVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                            ]">History of Our Municipality</h1>
+                            <p :class="[
+                                'text-xl text-gray-600 leading-relaxed max-w-3xl mx-auto transition-all duration-800 delay-200 transform',
+                                headerVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                            ]">
+                                Discover the rich heritage and remarkable journey of our municipality from its humble beginnings
                                 to the thriving community it is today.
                             </p>
                         </div>
 
                         <!-- Hero Image -->
-                        <div class="mb-12">
+                        <div :class="[
+                            'mb-12 transition-all duration-800 delay-400 transform',
+                            headerVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                        ]">
                             <div class="relative rounded-lg overflow-hidden shadow-xl">
                                 <img 
                                     src="/images/History-image1.webp" 
@@ -47,13 +101,19 @@ import TheMunicipalityNavBar from './sections/TheMunicipalityNavBar.vue'
 
                         <div class="prose max-w-none">
                             <!-- Early Beginnings Section -->
-                            <div class="mb-16">
-                                <h2 class="text-3xl font-bold text-gray-900 mb-8 flex items-center">
+                            <div class="early-section animate-section mb-16">
+                                <h2 :class="[
+                                    'text-3xl font-bold text-gray-900 mb-8 flex items-center transition-all duration-800 transform',
+                                    earlyVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                ]">
                                     <span class="inline-block w-1 h-8 bg-blue-600 mr-4"></span>
                                     Early Beginnings (1800s - 1900s)
                                 </h2>
                                 
-                                <div class="grid md:grid-cols-2 gap-8 mb-8">
+                                <div :class="[
+                                    'grid md:grid-cols-2 gap-8 mb-8 transition-all duration-800 delay-200 transform',
+                                    earlyVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                ]">
                                     <div>
                                         <img 
                                             src="/images/History-image2.jpg" 
@@ -78,7 +138,10 @@ import TheMunicipalityNavBar from './sections/TheMunicipalityNavBar.vue'
                                     </div>
                                 </div>
 
-                                <div class="bg-blue-50 border-l-4 border-blue-500 p-6 rounded-r-lg">
+                                <div :class="[
+                                    'bg-blue-50 border-l-4 border-blue-500 p-6 rounded-r-lg transition-all duration-800 delay-400 transform',
+                                    earlyVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                ]">
                                     <h4 class="text-lg font-semibold text-blue-900 mb-3">Historical Milestone</h4>
                                     <p class="text-blue-800">
                                         <strong>1847:</strong> The first permanent settlement was established by Spanish colonizers, 
@@ -88,13 +151,19 @@ import TheMunicipalityNavBar from './sections/TheMunicipalityNavBar.vue'
                             </div>
 
                             <!-- Spanish Colonial Period -->
-                            <div class="mb-16">
-                                <h2 class="text-3xl font-bold text-gray-900 mb-8 flex items-center">
+                            <div class="spanish-section animate-section mb-16">
+                                <h2 :class="[
+                                    'text-3xl font-bold text-gray-900 mb-8 flex items-center transition-all duration-800 transform',
+                                    spanishVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                ]">
                                     <span class="inline-block w-1 h-8 bg-amber-600 mr-4"></span>
                                     Spanish Colonial Period (1847 - 1898)
                                 </h2>
                                 
-                                <div class="grid md:grid-cols-3 gap-6 mb-8">
+                                <div :class="[
+                                    'grid md:grid-cols-3 gap-6 mb-8 transition-all duration-800 delay-200 transform',
+                                    spanishVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                ]">
                                     <div class="md:col-span-2">
                                         <p class="text-gray-700 leading-relaxed mb-6">
                                             During the Spanish colonial period, our municipality experienced significant transformation. 
@@ -124,7 +193,10 @@ import TheMunicipalityNavBar from './sections/TheMunicipalityNavBar.vue'
                                     </div>
                                 </div>
 
-                                <div class="grid md:grid-cols-2 gap-6">
+                                <div :class="[
+                                    'grid md:grid-cols-2 gap-6 transition-all duration-800 delay-400 transform',
+                                    spanishVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                ]">
                                     <div class="bg-amber-50 p-6 rounded-lg">
                                         <h4 class="text-lg font-semibold text-amber-900 mb-3">Key Developments</h4>
                                         <ul class="text-amber-800 space-y-2">
@@ -159,13 +231,19 @@ import TheMunicipalityNavBar from './sections/TheMunicipalityNavBar.vue'
                             </div>
 
                             <!-- American Period -->
-                            <div class="mb-16">
-                                <h2 class="text-3xl font-bold text-gray-900 mb-8 flex items-center">
+                            <div class="american-section animate-section mb-16">
+                                <h2 :class="[
+                                    'text-3xl font-bold text-gray-900 mb-8 flex items-center transition-all duration-800 transform',
+                                    americanVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                ]">
                                     <span class="inline-block w-1 h-8 bg-red-600 mr-4"></span>
                                     American Period (1898 - 1946)
                                 </h2>
                                 
-                                <div class="grid md:grid-cols-2 gap-8 mb-8">
+                                <div :class="[
+                                    'grid md:grid-cols-2 gap-8 mb-8 transition-all duration-800 delay-200 transform',
+                                    americanVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                ]">
                                     <div class="flex flex-col justify-center">
                                         <p class="text-gray-700 leading-relaxed mb-6">
                                             The arrival of American colonial administration brought significant changes to our 
@@ -194,7 +272,10 @@ import TheMunicipalityNavBar from './sections/TheMunicipalityNavBar.vue'
                                     </div>
                                 </div>
 
-                                <div class="bg-red-50 border border-red-200 rounded-lg p-6">
+                                <div :class="[
+                                    'bg-red-50 border border-red-200 rounded-lg p-6 transition-all duration-800 delay-400 transform',
+                                    americanVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                ]">
                                     <h4 class="text-lg font-semibold text-red-900 mb-4">World War II Memorial</h4>
                                     <p class="text-red-800 mb-4">
                                         We honor the brave men and women of our municipality who fought for freedom during 
@@ -208,20 +289,29 @@ import TheMunicipalityNavBar from './sections/TheMunicipalityNavBar.vue'
                             </div>
 
                             <!-- Post-Independence Era -->
-                            <div class="mb-16">
-                                <h2 class="text-3xl font-bold text-gray-900 mb-8 flex items-center">
+                            <div class="post-indep-section animate-section mb-16">
+                                <h2 :class="[
+                                    'text-3xl font-bold text-gray-900 mb-8 flex items-center transition-all duration-800 transform',
+                                    postIndepVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                ]">
                                     <span class="inline-block w-1 h-8 bg-green-600 mr-4"></span>
                                     Post-Independence Era (1946 - 1980s)
                                 </h2>
                                 
-                                <p class="text-gray-700 leading-relaxed mb-8">
+                                <p :class="[
+                                    'text-gray-700 leading-relaxed mb-8 transition-all duration-800 delay-200 transform',
+                                    postIndepVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                ]">
                                     Following Philippine independence in 1946, our municipality embarked on a journey of 
                                     reconstruction and development. The post-war years were marked by community solidarity 
                                     and determination to rebuild what was lost during the war. Infrastructure projects, 
                                     including roads, bridges, and public buildings, were prioritized to support economic recovery.
                                 </p>
 
-                                <div class="grid md:grid-cols-3 gap-6 mb-8">
+                                <div :class="[
+                                    'grid md:grid-cols-3 gap-6 mb-8 transition-all duration-800 delay-400 transform',
+                                    postIndepVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                ]">
                                     <div class="bg-green-50 p-6 rounded-lg text-center">
                                         <div class="text-3xl font-bold text-green-600 mb-2">1952</div>
                                         <h4 class="font-semibold text-green-900 mb-2">Municipal Hall</h4>
@@ -239,7 +329,10 @@ import TheMunicipalityNavBar from './sections/TheMunicipalityNavBar.vue'
                                     </div>
                                 </div>
 
-                                <p class="text-gray-700 leading-relaxed">
+                                <p :class="[
+                                    'text-gray-700 leading-relaxed transition-all duration-800 delay-600 transform',
+                                    postIndepVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                ]">
                                     The 1960s and 1970s saw significant agricultural development with the introduction of 
                                     modern farming techniques and the Green Revolution. Rice production increased dramatically, 
                                     making our municipality one of the leading rice producers in the province. The establishment 
@@ -248,13 +341,19 @@ import TheMunicipalityNavBar from './sections/TheMunicipalityNavBar.vue'
                             </div>
 
                             <!-- Modern Development -->
-                            <div class="mb-16">
-                                <h2 class="text-3xl font-bold text-gray-900 mb-8 flex items-center">
+                            <div class="modern-section animate-section mb-16">
+                                <h2 :class="[
+                                    'text-3xl font-bold text-gray-900 mb-8 flex items-center transition-all duration-800 transform',
+                                    modernVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                ]">
                                     <span class="inline-block w-1 h-8 bg-purple-600 mr-4"></span>
                                     Modern Development (1990s - Present)
                                 </h2>
                                 
-                                <div class="grid md:grid-cols-2 gap-8 mb-8">
+                                <div :class="[
+                                    'grid md:grid-cols-2 gap-8 mb-8 transition-all duration-800 delay-200 transform',
+                                    modernVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                ]">
                                     <div>
                                         <img 
                                             src="/images/Munispyo2.jpg" 
@@ -277,7 +376,10 @@ import TheMunicipalityNavBar from './sections/TheMunicipalityNavBar.vue'
                                     </div>
                                 </div>
 
-                                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                                <div :class="[
+                                    'grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8 transition-all duration-800 delay-400 transform',
+                                    modernVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                ]">
                                     <div class="bg-purple-50 p-4 rounded-lg text-center">
                                         <div class="text-2xl font-bold text-purple-600 mb-1">1995</div>
                                         <p class="text-purple-800 text-sm font-medium">Digital Infrastructure</p>
@@ -298,13 +400,19 @@ import TheMunicipalityNavBar from './sections/TheMunicipalityNavBar.vue'
                             </div>
 
                             <!-- Cultural Heritage -->
-                            <div class="mb-16">
-                                <h2 class="text-3xl font-bold text-gray-900 mb-8 flex items-center">
+                            <div class="cultural-section animate-section mb-16">
+                                <h2 :class="[
+                                    'text-3xl font-bold text-gray-900 mb-8 flex items-center transition-all duration-800 transform',
+                                    culturalVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                ]">
                                     <span class="inline-block w-1 h-8 bg-orange-600 mr-4"></span>
                                     Cultural Heritage & Traditions
                                 </h2>
                                 
-                                <div class="grid md:grid-cols-3 gap-6 mb-8">
+                                <div :class="[
+                                    'grid md:grid-cols-3 gap-6 mb-8 transition-all duration-800 delay-200 transform',
+                                    culturalVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                ]">
                                     <div class="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-md">
                                         <img 
                                             src="/images/Cultural-image1.webp" 
@@ -340,7 +448,10 @@ import TheMunicipalityNavBar from './sections/TheMunicipalityNavBar.vue'
                                     </div>
                                 </div>
 
-                                <div class="bg-orange-50 border-l-4 border-orange-500 p-6 rounded-r-lg">
+                                <div :class="[
+                                    'bg-orange-50 border-l-4 border-orange-500 p-6 rounded-r-lg transition-all duration-800 delay-400 transform',
+                                    culturalVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                ]">
                                     <h4 class="text-lg font-semibold text-orange-900 mb-3">Living Heritage</h4>
                                     <p class="text-orange-800 leading-relaxed">
                                         Our municipality takes pride in preserving and promoting our cultural heritage. 
@@ -352,10 +463,16 @@ import TheMunicipalityNavBar from './sections/TheMunicipalityNavBar.vue'
                             </div>
 
                             <!-- Timeline Summary -->
-                            <div class="mb-16">
-                                <h2 class="text-3xl font-bold text-gray-900 mb-8 text-center">Historical Timeline</h2>
+                            <div class="timeline-section animate-section mb-16">
+                                <h2 :class="[
+                                    'text-3xl font-bold text-gray-900 mb-8 text-center transition-all duration-800 transform',
+                                    timelineVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                ]">Historical Timeline</h2>
                                 
-                                <div class="relative">
+                                <div :class="[
+                                    'relative transition-all duration-800 delay-200 transform',
+                                    timelineVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                ]">
                                     <!-- Timeline line -->
                                     <div class="absolute left-1/2 transform -translate-x-px h-full w-0.5 bg-gray-300"></div>
                                     
@@ -428,10 +545,15 @@ import TheMunicipalityNavBar from './sections/TheMunicipalityNavBar.vue'
                                         </div>
                                     </div>
                                 </div>
+                                </div>
                             </div>
 
                             <!-- Conclusion -->
-                            <div class="text-center bg-gradient-to-r from-blue-50 to-purple-50 p-8 rounded-lg">
+                            <div class="conclusion-section animate-section">
+                                <div :class="[
+                                    'text-center bg-gradient-to-r from-blue-50 to-purple-50 p-8 rounded-lg transition-all duration-800 transform',
+                                    conclusionVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                ]">
                                 <h2 class="text-3xl font-bold text-gray-900 mb-6">Our Continuing Journey</h2>
                                 <p class="text-xl text-gray-700 leading-relaxed max-w-4xl mx-auto mb-6">
                                     From a small Spanish settlement to a thriving modern municipality, our journey has been 
@@ -450,7 +572,12 @@ import TheMunicipalityNavBar from './sections/TheMunicipalityNavBar.vue'
                 
                 <!-- Right Sidebar -->
                 <div class="lg:col-span-1">
-                    <RightSideBar />
+                    <div :class="[
+                        'sticky top-8 transition-all duration-800 delay-700 transform',
+                        isVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                    ]">
+                        <RightSideBar />
+                    </div>
                 </div>
             </div>
         </div>

@@ -4,10 +4,11 @@ import TopBar from './sections/TopBar.vue'
 import MastHead from './sections/MastHead.vue'
 import TheMunicipalityNavBar from './sections/TheMunicipalityNavBar.vue'
 import RightSideBar from './sections/RightSideBar.vue'
+import AgencyFooter from './sections/AgencyFooter.vue'
+import StandardFooter from './sections/StandardFooter.vue'
 
 // Animation state management
 const isVisible = ref(false)
-const heroVisible = ref(false)
 const missionVisible = ref(false)
 const aboutVisible = ref(false)
 const galleryVisible = ref(false)
@@ -23,7 +24,6 @@ onMounted(() => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
         const target = entry.target as HTMLElement
-        if (target.classList.contains('hero-section')) heroVisible.value = true
         if (target.classList.contains('mission-section')) missionVisible.value = true
         if (target.classList.contains('about-section')) aboutVisible.value = true
         if (target.classList.contains('gallery-section')) galleryVisible.value = true
@@ -73,55 +73,6 @@ const galleryItems = [
   <MastHead />
   <TheMunicipalityNavBar />
 
-  <!-- Enhanced Hero Section -->
-  <div class="relative overflow-hidden bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900">
-    <!-- Animated Background Pattern -->
-    <div class="absolute inset-0 opacity-10">
-      <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent transform -skew-y-12 animate-pulse"></div>
-    </div>
-    
-    <!-- Floating Elements -->
-    <div class="absolute top-20 left-10 w-20 h-20 bg-blue-400 rounded-full opacity-20 animate-bounce" style="animation-delay: 0s;"></div>
-    <div class="absolute top-40 right-20 w-16 h-16 bg-indigo-400 rounded-full opacity-20 animate-bounce" style="animation-delay: 1s;"></div>
-    <div class="absolute bottom-20 left-1/4 w-12 h-12 bg-purple-400 rounded-full opacity-20 animate-bounce" style="animation-delay: 2s;"></div>
-
-    <div class="hero-section animate-section relative py-24 px-4">
-      <div class="container mx-auto text-center">
-        <div class="max-w-4xl mx-auto">
-          <h1 :class="[
-            'text-5xl md:text-7xl font-bold text-white mb-6 transition-all duration-1000 transform',
-            heroVisible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
-          ]">
-            <span class="bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-transparent">
-              Welcome to Our
-            </span>
-            <br>
-            <span class="text-white">Municipality</span>
-          </h1>
-          
-          <p :class="[
-            'text-xl md:text-2xl text-blue-100 mb-8 leading-relaxed transition-all duration-1000 delay-300 transform',
-            heroVisible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
-          ]">
-            Discover the heart of our community where tradition meets progress, 
-            and every citizen's voice matters in shaping our shared future.
-          </p>
-
-          <div :class="[
-            'flex flex-col sm:flex-row gap-4 justify-center transition-all duration-1000 delay-500 transform',
-            heroVisible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
-          ]">
-            <button class="px-8 py-4 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-semibold rounded-full hover:from-blue-600 hover:to-purple-700 transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl">
-              Explore Our Services
-            </button>
-            <button class="px-8 py-4 border-2 border-white text-white font-semibold rounded-full hover:bg-white hover:text-blue-900 transition-all duration-300 backdrop-blur-sm">
-              Learn Our History
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <!-- Main Content Section -->
   <div class="py-20 bg-gradient-to-b from-gray-50 to-white">
@@ -369,6 +320,9 @@ const galleryItems = [
       </div>
     </div>
   </div>
+<AgencyFooter/>
+<StandardFooter/>
+
 </template>
 
 <style scoped>

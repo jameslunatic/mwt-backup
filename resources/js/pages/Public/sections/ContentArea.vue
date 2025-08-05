@@ -280,7 +280,7 @@
                                                      <p class="text-gray-600 text-sm mb-4">Application form for new business permits and renewals.</p>
                                                  </div>
                                              </div>
-                                             <a href="/forms/business-permit-application.pdf" class="inline-flex items-center px-4 py-2 bg-gray-600 text-white text-sm font-medium rounded-lg hover:bg-gray-700 transition-colors w-full justify-center">
+                                             <a href="/forms/business-permit-application.pdf" class="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors w-full justify-center">
                                                 <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                                                 </svg>
@@ -296,7 +296,7 @@
                                                      <p class="text-gray-600 text-sm mb-4">Application form for construction and renovation permits.</p>
                                                  </div>
                                              </div>
-                                             <a href="/forms/building-permit-application.pdf" class="inline-flex items-center px-4 py-2 bg-gray-600 text-white text-sm font-medium rounded-lg hover:bg-gray-700 transition-colors w-full justify-center">
+                                             <a href="/forms/building-permit-application.pdf" class="inline-flex items-center px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors w-full justify-center">
                                                  <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                                                  </svg>
@@ -312,7 +312,7 @@
                                                      <p class="text-gray-600 text-sm mb-4">Declaration form for real property tax assessment.</p>
                                                  </div>
                                              </div>
-                                             <a href="/forms/real-property-tax-declaration.pdf" class="inline-flex items-center px-4 py-2 bg-gray-600 text-white text-sm font-medium rounded-lg hover:bg-gray-700 transition-colors w-full justify-center">
+                                             <a href="/forms/real-property-tax-declaration.pdf" class="inline-flex items-center px-4 py-2 bg-purple-600 text-white text-sm font-medium rounded-lg hover:bg-purple-700 transition-colors w-full justify-center">
                                                 <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                                                 </svg>
@@ -328,7 +328,7 @@
                                                      <p class="text-gray-600 text-sm mb-4">Application form for health certificates and medical clearances.</p>
                                                  </div>
                                              </div>
-                                             <a href="/forms/health-certificate-application.pdf" class="inline-flex items-center px-4 py-2 bg-gray-600 text-white text-sm font-medium rounded-lg hover:bg-gray-700 transition-colors w-full justify-center">
+                                             <a href="/forms/health-certificate-application.pdf" class="inline-flex items-center px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 transition-colors w-full justify-center">
                                                 <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                                                 </svg>
@@ -344,7 +344,7 @@
                                                      <p class="text-gray-600 text-sm mb-4">Application form for municipal scholarship programs.</p>
                                                  </div>
                                              </div>
-                                             <a href="/forms/scholarship-application.pdf" class="inline-flex items-center px-4 py-2 bg-gray-600 text-white text-sm font-medium rounded-lg hover:bg-gray-700 transition-colors w-full justify-center">
+                                             <a href="/forms/scholarship-application.pdf" class="inline-flex items-center px-4 py-2 bg-yellow-600 text-white text-sm font-medium rounded-lg hover:bg-yellow-700 transition-colors w-full justify-center">
                                                 <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                                                 </svg>
@@ -360,7 +360,7 @@
                                                      <p class="text-gray-600 text-sm mb-4">Official form for filing complaints and grievances.</p>
                                                  </div>
                                              </div>
-                                             <a href="/forms/complaint-form.pdf" class="inline-flex items-center px-4 py-2 bg-gray-600 text-white text-sm font-medium rounded-lg hover:bg-gray-700 transition-colors w-full justify-center">
+                                             <a href="/forms/complaint-form.pdf" class="inline-flex items-center px-4 py-2 bg-orange-600 text-white text-sm font-medium rounded-lg hover:bg-orange-700 transition-colors w-full justify-center">
                                                 <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                                                 </svg>
@@ -371,7 +371,7 @@
                                      
                                      <!-- View All Forms Button -->
                                      <div class="text-center mt-8">
-                                         <a href="/DownloadableForms" class="inline-flex items-center px-6 py-3 bg-gray-800 text-white text-sm font-medium rounded-lg hover:bg-gray-900 transition-colors">
+                                         <a href="/forms" class="inline-flex items-center px-6 py-3 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors">
                                              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                                              </svg>
@@ -421,7 +421,7 @@
                                 </a>
 
                                 <!-- Citizen's Charter -->
-                                <a href="/CitizensCharter" class="block w-full">
+                                <a href="/citizens-charter" class="block w-full">
                                     <img 
                                         src="/images/citizens-charter.png" 
                                         alt="Citizen's Charter" 
@@ -434,14 +434,10 @@
                             <!-- Archives Section -->
                             <div class="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg shadow-lg p-6">
                                 <div class="flex items-center justify-between mb-4">
-                                    <a href="/Archives">
-                                        <h3 class="text-lg font-bold text-gray-900">Archives</h3>
-                                    </a>
-                                    <a href="/Archives">
-                                        <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
-                                        </svg>
-                                    </a>
+                                    <h3 class="text-lg font-bold text-gray-900">Archives</h3>
+                                    <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                                    </svg>
                                 </div>
 
                                 <div class="mb-4">
@@ -678,11 +674,10 @@
                             <!-- Municipal Calendar -->
                             <div class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg shadow-lg p-6">
                                 <div class="flex items-center justify-between mb-4">
-                                    <a href="/MunicipalEvents" class="text-lg font-bold text-purple-900">Municipal Calendar</a>
-                                    <a href="/MunicipalEvents">
+                                    <h3 class="text-lg font-bold text-purple-900">Municipal Calendar</h3>
                                     <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                                    </svg></a>
+                                    </svg>
                                 </div>
 
                                 <!-- Current Month Header -->
@@ -709,10 +704,9 @@
                                     <div class="bg-white rounded-lg p-4 shadow-sm border-l-4 border-blue-500">
                                         <div class="flex items-start justify-between">
                                             <div class="flex-1">
-                                                <a href="">
                                                 <div class="flex items-center space-x-2 mb-1">
                                                     <span class="inline-block w-2 h-2 bg-blue-500 rounded-full"></span>
-                                                    <span class="text-xs font-medium text-blue-600">August 7, 2024</span>
+                                                    <span class="text-xs font-medium text-blue-600">August 5, 2024</span>
                                                 </div>
                                                 <h5 class="font-semibold text-gray-900 text-sm mb-1">Municipal Council Meeting</h5>
                                                 <p class="text-xs text-gray-600 mb-2">Regular session to discuss local ordinances and community development projects.</p>
@@ -721,7 +715,7 @@
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                                     </svg>
                                                     <span>9:00 AM - 12:00 PM</span>
-                                                </div></a>
+                                                </div>
                                             </div>
                                             <div class="text-right">
                                                 <span class="inline-block px-2 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded-full">Official</span>
@@ -798,12 +792,12 @@
 
                                 <!-- View All Events Button -->
                                 <div class="mt-4 text-center">
-                                    <a href="/MunicipalEvents" @click="openCalendarPopup" class="inline-flex items-center px-4 py-2 bg-purple-600 text-white text-sm font-medium rounded-lg hover:bg-purple-700 transition-colors">
+                                    <button @click="openCalendarPopup" class="inline-flex items-center px-4 py-2 bg-purple-600 text-white text-sm font-medium rounded-lg hover:bg-purple-700 transition-colors">
                                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                                         </svg>
                                         View All Events
-                                    </a>
+                                    </button>
                                 </div>
                             </div>
                         </div>
