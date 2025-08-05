@@ -10,9 +10,9 @@ const props = defineProps<{
         id: number;
         title: string;
         slug: string;
+        description: string;
         excerpt: string;
         body: string;
-        description: string;
         location: string;
         start_date: string;
         end_date: string;
@@ -25,9 +25,9 @@ const props = defineProps<{
 const form = useForm({
     title: props.event.title,
     slug: props.event.slug,
+    description: props.event.description,
     excerpt: props.event.excerpt,
     body: props.event.body,
-    description: props.event.description,
     location: props.event.location,
     start_date: props.event.start_date,
     end_date: props.event.end_date,
@@ -348,6 +348,7 @@ document.title = `Edit Event: ${props.event.title} - Admin Dashboard`;
                                 </div>
 
                                 <div class="space-y-4">
+
                                     <!-- Featured Image Upload -->
                                     <div>
                                         <PhotoInput 

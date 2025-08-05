@@ -8,9 +8,9 @@ import PhotoInput from '@/components/PhotoInput.vue';
 const form = useForm({
     title: '',
     slug: '',
+    description: '',
     excerpt: '',
     body: '',
-    description: '',
     location: '',
     start_date: '',
     end_date: '',
@@ -331,6 +331,8 @@ document.title = 'Create Event - Admin Dashboard';
                                 </div>
 
                                 <div class="space-y-4">
+
+
                                     <!-- Featured Image Upload -->
                                     <div>
                                         <PhotoInput 
