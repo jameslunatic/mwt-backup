@@ -13,17 +13,18 @@ import BarangayNavBar from './sections/BarangayNavBar.vue';
     <TopBar/>
     <MastHead/>
 
-    <!-- Main Content with Vertical Navigation -->
-    <div class="flex min-h-screen bg-gray-50">
+    <div class="flex bg-gray-50 min-h-screen">
 
-               <BarangayNavBar/>
+<div class="w-1/5 border-r border-gray-200 bg-white">
+       <BarangayNavBar/>
+</div>
 
-        <!-- Main Content Area -->
-        <div class="flex-1 p-8">
-            <div class="max-w-4xl mx-auto">
-                <h1 class="text-3xl font-bold text-gray-900 mb-8">Barangay Binongbong</h1>
-                
-                <!-- Content placeholder -->
+    <!-- Main Content Area -->
+    <div class="w-3/5 px-6 py-10 overflow-y-auto">
+        <div class="max-w-auto mx-auto">
+            <h1 class="text-3xl font-bold text-gray-900 mb-8">Barangay Anayan</h1>
+        
+            <!-- Content placeholder -->
                 <div class="bg-white rounded-lg shadow-lg p-8">
                     <MunicipalityMap/>
 
@@ -336,7 +337,9 @@ import BarangayNavBar from './sections/BarangayNavBar.vue';
             </div>
 
         </div>
-        <RightSideBar/>
+            <div class="w-1/5 border-l border-gray-200 bg-white">
+                <RightSideBar/>
+            </div>
     </div>
 
     

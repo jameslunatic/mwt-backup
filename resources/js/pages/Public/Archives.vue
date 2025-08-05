@@ -293,28 +293,6 @@ const filteredDocuments = computed(() => {
                         </div>
                     </div>
 
-                    <!-- Archive Statistics -->
-                    <div class="bg-white rounded-lg shadow-lg p-8 mb-8">
-                        <h3 class="text-2xl font-bold text-gray-900 mb-6">Archive Statistics</h3>
-                        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
-                            <div class="text-center">
-                                <div class="text-3xl font-bold text-blue-600 mb-2">7</div>
-                                <div class="text-sm text-gray-600">Years of Records</div>
-                            </div>
-                            <div class="text-center">
-                                <div class="text-3xl font-bold text-green-600 mb-2">500+</div>
-                                <div class="text-sm text-gray-600">Documents Stored</div>
-                            </div>
-                            <div class="text-center">
-                                <div class="text-3xl font-bold text-purple-600 mb-2">6</div>
-                                <div class="text-sm text-gray-600">Document Categories</div>
-                            </div>
-                            <div class="text-center">
-                                <div class="text-3xl font-bold text-orange-600 mb-2">24/7</div>
-                                <div class="text-sm text-gray-600">Online Access</div>
-                            </div>
-                        </div>
-                    </div>
 
                     <!-- Contact Information -->
                     <div class="bg-white rounded-lg shadow-lg p-8">

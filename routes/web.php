@@ -76,9 +76,9 @@ Route::get('/NGA-DTINegosyoCenter', function () {
     return Inertia::render('Public/NGA-DTINegosyoCenter');
 })->name('NGA-DTINegosyoCenter');
 
-Route::get('/TransparencyLanding', function () {
-    return Inertia::render('Public/TransparencyLanding');
-})->name('TransparencyLanding');
+Route::get('/TransparencySeal', function () {
+    return Inertia::render('Public/TransparencySeal');
+})->name('TransparencySeal');
 
 Route::get('/CertificateOfRegistration', function () {
     return Inertia::render('Public/CertificateOfRegistration');
@@ -132,9 +132,51 @@ Route::get('/OnlineServices', function () {
     return Inertia::render('Public/OnlineServices');
 })->name('OnlineServices');
 
+Route::get('/DownloadableForms', function () {
+    return Inertia::render('Public/DownloadableForms');
+})->name('DownloadableForms');
+
+Route::get('/MunicipalEvents', function () {
+    return Inertia::render('Public/MunicipalEvents');
+})->name('MunicipalEvents');
+
+Route::get('/AboutUs', function () {
+    return Inertia::render('Public/AboutUs');
+})->name('AboutUs');
+
+Route::get('/NGA', function () {
+    return Inertia::render('Public/NGA');
+})->name('NGA');
+
+Route::get('/TransparencyLanding', function () {
+    return Inertia::render('Public/TransparencyLanding');
+})->name('TransparencyLanding');
+
+Route::get('/Products&Services', function () {
+    return Inertia::render('Public/Products&Services');
+})->name('Products&Services');
+
+Route::get('/Offices', function () {
+    return Inertia::render('Public/Offices');
+})->name('Offices');
+
+Route::get('/OriginFiesta', function () {
+    return Inertia::render('Public/OriginFiesta');
+})->name('OriginFiesta');
+
+Route::get('/OriginFiesta', function () {
+    return Inertia::render('Public/OriginFiesta');
+})->name('OriginFiesta');
+
+Route::get('/HistoryMunicipality', function () {
+    return Inertia::render('Public/HistoryMunicipality');
+})->name('HistoryMunicipality');
+
 Route::get('dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
+
+
 
 // --- Admin CMS Routes ---
 Route::middleware(['auth'])
