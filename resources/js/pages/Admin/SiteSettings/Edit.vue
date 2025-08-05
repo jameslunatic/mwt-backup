@@ -25,6 +25,19 @@ const form = useForm({
   banner_image_1: settings.banner_image_1 || '',
   banner_image_2: settings.banner_image_2 || '',
   banner_image_3: settings.banner_image_3 || '',
+  // Landing page content
+  banner_slide_1_title: settings.banner_slide_1_title || 'Welcome to Camarines Sur',
+  banner_slide_1_subtitle: settings.banner_slide_1_subtitle || 'Discover the beauty of our province',
+  banner_slide_2_title: settings.banner_slide_2_title || 'Progressive Development',
+  banner_slide_2_subtitle: settings.banner_slide_2_subtitle || 'Building a better future for our community',
+  banner_slide_3_title: settings.banner_slide_3_title || 'Rich Culture & Heritage',
+  banner_slide_3_subtitle: settings.banner_slide_3_subtitle || 'Experience our local traditions and history',
+  // Masthead content
+  agency_name: settings.agency_name || 'Municipality of Camarines Sur',
+  agency_tagline: settings.agency_tagline || 'Province of Camarines Sur',
+  // Content area
+  content_area_title: settings.content_area_title || 'Latest News & Updates',
+  content_area_subtitle: settings.content_area_subtitle || 'Stay informed with the latest news and announcements from our municipality.',
 });
 
 const breadcrumbs = [
@@ -144,6 +157,133 @@ const breadcrumbs = [
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Banner Image 3</label>
             <PhotoInput v-model="form.banner_image_3" />
             <div v-if="form.errors.banner_image_3" class="text-red-600 text-sm mt-1">{{ form.errors.banner_image_3 }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Banner Content -->
+      <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+        <h2 class="text-lg font-semibold mb-4 text-gray-900 dark:text-white flex items-center gap-2">
+          <FileText class="h-5 w-5 text-blue-600 dark:text-blue-400" />
+          Banner Content
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Slide 1 -->
+          <div class="space-y-4">
+            <h3 class="font-medium text-gray-900 dark:text-white">Slide 1</h3>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Title</label>
+              <input
+                v-model="form.banner_slide_1_title"
+                type="text"
+                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Subtitle</label>
+              <input
+                v-model="form.banner_slide_1_subtitle"
+                type="text"
+                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              />
+            </div>
+          </div>
+
+          <!-- Slide 2 -->
+          <div class="space-y-4">
+            <h3 class="font-medium text-gray-900 dark:text-white">Slide 2</h3>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Title</label>
+              <input
+                v-model="form.banner_slide_2_title"
+                type="text"
+                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Subtitle</label>
+              <input
+                v-model="form.banner_slide_2_subtitle"
+                type="text"
+                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              />
+            </div>
+          </div>
+
+          <!-- Slide 3 -->
+          <div class="space-y-4">
+            <h3 class="font-medium text-gray-900 dark:text-white">Slide 3</h3>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Title</label>
+              <input
+                v-model="form.banner_slide_3_title"
+                type="text"
+                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Subtitle</label>
+              <input
+                v-model="form.banner_slide_3_subtitle"
+                type="text"
+                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Masthead Content -->
+      <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+        <h2 class="text-lg font-semibold mb-4 text-gray-900 dark:text-white flex items-center gap-2">
+          <Globe class="h-5 w-5 text-blue-600 dark:text-blue-400" />
+          Masthead Content
+        </h2>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Agency Name</label>
+            <input
+              v-model="form.agency_name"
+              type="text"
+              class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Agency Tagline</label>
+            <input
+              v-model="form.agency_tagline"
+              type="text"
+              class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Content Area -->
+      <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+        <h2 class="text-lg font-semibold mb-4 text-gray-900 dark:text-white flex items-center gap-2">
+          <FileText class="h-5 w-5 text-blue-600 dark:text-blue-400" />
+          Content Area
+        </h2>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Content Area Title</label>
+            <input
+              v-model="form.content_area_title"
+              type="text"
+              class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Content Area Subtitle</label>
+            <textarea
+              v-model="form.content_area_subtitle"
+              rows="3"
+              class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+            ></textarea>
           </div>
         </div>
       </div>

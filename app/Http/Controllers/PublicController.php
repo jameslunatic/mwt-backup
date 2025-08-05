@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use App\Models\Models\News;
+use App\Models\Models\Event;
+use App\Helpers\SiteSettingsHelper;
 
 class PublicController extends Controller
 {
@@ -14,6 +17,107 @@ class PublicController extends Controller
         if (!view()->exists("js/pages/{$page}.vue")) {
             abort(404);
         }
-        return Inertia::render($page);
+        
+        // Get site settings for the page
+        $siteSettings = SiteSettingsHelper::getAll();
+        
+        // Get events for the home page
+        $events = null;
+        if ($page === 'Public/Home') {
+            $events = Event::where('status', 'published')
+                ->where('start_date', '>=', now())
+                ->orderBy('start_date')
+                ->limit(5)
+                ->get(['id', 'title', 'slug', 'description', 'excerpt', 'image', 'start_date', 'end_date', 'location']);
+        }
+        
+        return Inertia::render($page, [
+            'siteSettings' => $siteSettings,
+            'events' => $events
+        ]);
+    }
+
+    public function getNews()
+    {
+        $news = News::where('status', 'published')
+            ->orderByDesc('published_at')
+            ->limit(5)
+            ->get(['id', 'title', 'slug', 'excerpt', 'image', 'published_at']);
+        
+        // Add cache-busting headers
+        return response()->json($news)
+            ->header('Cache-Control', 'no-cache, no-store, must-revalidate')
+            ->header('Pragma', 'no-cache')
+            ->header('Expires', '0');
+    }
+
+    public function getEvents()
+    {
+        $events = Event::where('status', 'published')
+            ->where('start_date', '>=', now())
+            ->orderBy('start_date')
+            ->limit(5)
+            ->get(['id', 'title', 'slug', 'description', 'excerpt', 'image', 'start_date', 'end_date', 'location']);
+        
+        // Add cache-busting headers
+        return response()->json($events)
+            ->header('Cache-Control', 'no-cache, no-store, must-revalidate')
+            ->header('Pragma', 'no-cache')
+            ->header('Expires', '0');
+    }
+
+    public function showNews(News $news)
+    {
+        if ($news->status !== 'published') {
+            abort(404);
+        }
+        
+        return Inertia::render('Public/NewsShow', [
+            'news' => $news,
+            'metaTitle' => $news->title,
+            'metaDescription' => $news->excerpt ?? str()->limit(strip_tags($news->body), 150),
+            'metaImage' => $news->image,
+        ]);
+    }
+
+    public function showEvent(Event $event)
+    {
+        if ($event->status !== 'published') {
+            abort(404);
+        }
+        
+        return Inertia::render('Public/EventShow', [
+            'event' => $event,
+            'metaTitle' => $event->title,
+            'metaDescription' => $event->excerpt ?? str()->limit(strip_tags($event->description), 150),
+            'metaImage' => $event->image,
+        ]);
+    }
+
+    public function listNews()
+    {
+        $news = News::where('status', 'published')
+            ->orderByDesc('published_at')
+            ->paginate(12);
+        
+        return Inertia::render('Public/NewsIndex', [
+            'news' => $news,
+            'metaTitle' => 'Latest News & Updates',
+            'metaDescription' => 'Stay updated with the latest news and announcements from the Municipality of Camarines Sur.',
+        ]);
+    }
+
+    public function listEvents()
+    {
+        $events = Event::where('status', 'published')
+            ->where('start_date', '>=', now())
+            ->orderBy('start_date')
+            ->paginate(12);
+        
+        return Inertia::render('Public/EventsIndex', [
+            'events' => $events,
+            'metaTitle' => 'Upcoming Events',
+            'metaDescription' => 'Discover upcoming events and activities in the Municipality of Camarines Sur.',
+        ]);
     }
 }

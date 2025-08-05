@@ -139,6 +139,17 @@ Route::middleware(['auth'])
 // --- Public Site Routes ---
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
+
+// API Routes for public content
+Route::get('/api/news', [App\Http\Controllers\PublicController::class, 'getNews'])->name('api.news');
+Route::get('/api/events', [App\Http\Controllers\PublicController::class, 'getEvents'])->name('api.events');
+
+// Public content routes
+Route::get('/news', [App\Http\Controllers\PublicController::class, 'listNews'])->name('public.news.index');
+Route::get('/news/{news:slug}', [App\Http\Controllers\PublicController::class, 'showNews'])->name('public.news.show');
+Route::get('/events', [App\Http\Controllers\PublicController::class, 'listEvents'])->name('public.events.index');
+Route::get('/events/{event:slug}', [App\Http\Controllers\PublicController::class, 'showEvent'])->name('public.events.show');
+
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';
 

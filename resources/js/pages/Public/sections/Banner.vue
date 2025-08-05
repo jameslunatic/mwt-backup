@@ -57,30 +57,34 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, computed } from 'vue'
+import { usePage } from '@inertiajs/vue3'
+
+const page = usePage()
+const siteSettings = page.props.siteSettings || {}
 
 const currentSlide = ref(0)
 let autoSlideTimer: number | null = null
 
-// Three slides with sample images and content
-const slides = ref([
+// Dynamic slides based on site settings
+const slides = computed(() => [
     {
         id: 1,
-        image: '/images/Munispyo2.jpg', // Replace with your actual image paths
-        title: 'Welcome to Camarines Sur',
-        subtitle: 'Discover the beauty of our province'
+        image: siteSettings.banner_image_1 || '/images/Munispyo2.jpg',
+        title: siteSettings.banner_slide_1_title || 'Welcome to Camarines Sur',
+        subtitle: siteSettings.banner_slide_1_subtitle || 'Discover the beauty of our province'
     },
     {
         id: 2,
-        image: '/images/Museum.jpg', // Replace with your actual image paths
-        title: 'Progressive Development',
-        subtitle: 'Building a better future for our community'
+        image: siteSettings.banner_image_2 || '/images/Museum.jpg',
+        title: siteSettings.banner_slide_2_title || 'Progressive Development',
+        subtitle: siteSettings.banner_slide_2_subtitle || 'Building a better future for our community'
     },
     {
         id: 3,
-        image: '/images/dagat.jpg', // Replace with your actual image paths
-        title: 'Rich Culture & Heritage',
-        subtitle: 'Experience our local traditions and history'
+        image: siteSettings.banner_image_3 || '/images/dagat.jpg',
+        title: siteSettings.banner_slide_3_title || 'Rich Culture & Heritage',
+        subtitle: siteSettings.banner_slide_3_subtitle || 'Experience our local traditions and history'
     }
 ])
 

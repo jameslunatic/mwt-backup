@@ -20,11 +20,11 @@
                             <!-- 3. Line - Same length as the Dept. name (1 or 2 pixels) -->
                             <span class="block h-[1px] bg-gray-400 my-1 w-full max-w-[350px]"></span>
                             <!-- 4. Department Name - Clickable, links to home - Trajan Pro Font - 12 pt -->
-                            <a href="/" class="font-trajan text-[12px] text-gray-900 font-bold hover:underline w-fit">Municipality of Camarines Sur</a>
+                            <a href="/" class="font-trajan text-[12px] text-gray-900 font-bold hover:underline w-fit">{{ agencyName }}</a>
                             <!-- 5. Agency Name - Clickable, links to home - Trajan Pro Font - 24 pt -->
-                            <a href="/" class="font-trajan text-[24px] text-gray-900 font-bold hover:underline w-fit">Municipality of Camarines Sur</a>
+                            <a href="/" class="font-trajan text-[24px] text-gray-900 font-bold hover:underline w-fit">{{ agencyName }}</a>
                             <!-- 6. Tagline - Trajan Pro Font - 12 pt -->
-                            <span class="font-trajan text-[12px] text-gray-600">Province of Camarines Sur</span>
+                            <span class="font-trajan text-[12px] text-gray-600">{{ agencyTagline }}</span>
                         </div>
                     </div>
                     <!-- 7. Clock - should be like this -->
@@ -40,11 +40,19 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, computed } from 'vue'
+import { usePage } from '@inertiajs/vue3'
+
+const page = usePage()
+const siteSettings = page.props.siteSettings || {}
 
 const currentDate = ref('')
 const currentTime = ref('')
 let timer: number | null = null
+
+// Dynamic content from site settings
+const agencyName = computed(() => siteSettings.agency_name || 'Municipality of Camarines Sur')
+const agencyTagline = computed(() => siteSettings.agency_tagline || 'Province of Camarines Sur')
 
 const updateDateTime = () => {
     const now = new Date()

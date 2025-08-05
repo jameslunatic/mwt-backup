@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
+import PhotoInput from '@/components/PhotoInput.vue';
 import { Link, useForm } from '@inertiajs/vue3';
-import { ArrowLeft, Save, Eye, EyeOff, Calendar, FileText, Image, Type, AlignLeft, RotateCcw } from 'lucide-vue-next';
+import { ArrowLeft, Save, Eye, EyeOff, Calendar, FileText, Image, Type, AlignLeft, RotateCcw, Trash2 } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
 
 const props = defineProps<{
@@ -160,19 +161,40 @@ const resetForm = () => {
                             <div v-if="form.errors.excerpt" class="mt-1 text-sm text-red-600">{{ form.errors.excerpt }}</div>
                         </div>
 
-                        <!-- Image URL -->
+                        <!-- Current Image Preview -->
+                        <div v-if="props.news.image" class="mb-4">
+                            <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                <Image class="inline h-4 w-4 mr-1" />
+                                Current Featured Image
+                            </label>
+                            <div class="relative">
+                                <img 
+                                    :src="props.news.image" 
+                                    :alt="props.news.title"
+                                    class="w-full h-48 object-cover rounded-lg border border-gray-200"
+                                    @error="(event) => { const target = event.target as HTMLImageElement; if (target) target.src = '/images/logo.png'; }"
+                                />
+                                <button
+                                    type="button"
+                                    @click="form.image = ''"
+                                    class="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors"
+                                    title="Remove current image"
+                                >
+                                    <Trash2 class="h-4 w-4" />
+                                </button>
+                            </div>
+                            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Click the X button to remove the current image</p>
+                        </div>
+
+                        <!-- Image Upload -->
                         <div>
                             <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                                 <Image class="inline h-4 w-4 mr-1" />
-                                Featured Image URL
+                                {{ props.news.image ? 'Replace Featured Image' : 'Featured Image Upload' }}
                             </label>
-                            <input 
-                                v-model="form.image" 
-                                type="url" 
-                                placeholder="https://example.com/image.jpg"
-                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400" 
-                            />
+                            <PhotoInput v-model="form.image" />
                             <div v-if="form.errors.image" class="mt-1 text-sm text-red-600">{{ form.errors.image }}</div>
+                            <p v-if="props.news.image" class="mt-1 text-xs text-gray-500 dark:text-gray-400">Upload a new image to replace the current one</p>
                         </div>
 
                         <!-- Published Date -->
@@ -298,6 +320,7 @@ const resetForm = () => {
                                 :src="previewContent.image" 
                                 :alt="previewContent.title"
                                 class="h-full w-full object-cover"
+                                @error="(event) => { const target = event.target as HTMLImageElement; if (target) target.src = '/images/logo.png'; }"
                             />
                         </div>
                         <div v-else class="aspect-video rounded-lg bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-700 dark:to-gray-800 flex items-center justify-center">

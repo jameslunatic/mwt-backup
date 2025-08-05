@@ -15,10 +15,25 @@ class NewsFactory extends Factory
             'slug' => Str::slug($title) . '-' . fake()->unique()->numberBetween(1, 10000),
             'excerpt' => fake()->paragraph(2),
             'body' => fake()->paragraphs(5, true),
-            'image' => fake()->imageUrl(640, 480, 'news'),
+            'image' => fake()->randomElement([
+                '/images/construction.jpg',
+                '/images/medical.jpg',
+                '/images/scholarship1.jpg',
+                '/images/businesspermit.webp',
+                '/images/buildingPermit.jpg',
+                '/images/propertyTax.jpg',
+                '/images/logo.png',
+                '/images/mayor.jpg',
+                '/images/MultiPurposeHall.webp',
+                '/images/plaza.webp',
+                '/images/publicMarket.jpg',
+                '/images/Museum.jpg',
+                '/images/dagat.jpg',
+                '/images/Munispyo2.jpg',
+            ]),
             'published_at' => fake()->dateTimeBetween('-1 year', 'now'),
             'author_id' => 1,
-            'status' => fake()->randomElement(['draft', 'published', 'archived']),
+            'status' => fake()->randomElement(['draft', 'published', 'published', 'published', 'archived']),
         ];
     }
 }
