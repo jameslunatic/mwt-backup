@@ -24,15 +24,15 @@ Route::get('/BarangayBinanwaanan', function () {
     return Inertia::render('Public/BarangayBinanwaanan');
 })->name('BarangayBinanwaanan');
 
-Route::get('/barangay-binongbong', function () {
+Route::get('/BarangayBinongbong', function () {
     return Inertia::render('Public/BarangayBinongbong');
 })->name('BarangayBinongbong');
 
-Route::get('/barangay-cadlan', function () {
+Route::get('/BarangayCadlan', function () {
     return Inertia::render('Public/BarangayCadlan');
 })->name('BarangayCadlan');
 
-Route::get('/barangay-caroyroyan', function () {
+Route::get('/BarangayCaroyroyan', function () {
     return Inertia::render('Public/BarangayCaroyroyan');
 })->name('BarangayCaroyroyan');
 

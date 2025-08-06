@@ -365,7 +365,7 @@
                             <!-- Four Content Boxes Section -->
                             <div class="space-y-4">
                                 <!-- Transparency Seal -->
-                                <a href="/transparency-seal" class="block w-full">
+                                <a href="/TransparencySeal" class="block w-full">
                                     <img 
                                         src="/images/transparency-seal.jpg" 
                                         alt="Transparency Seal" 
@@ -375,7 +375,7 @@
                                 </a>
 
                                 <!-- Certificate of Registration -->
-                                <a href="/certificate-registration" class="block w-full">
+                                <a href="/CertificateOfRegistration" class="block w-full">
                                     <img 
                                         src="/images/certificate-registration.jpg" 
                                         alt="Certificate of Registration" 
@@ -385,7 +385,7 @@
                                 </a>
 
                                 <!-- Safety Seal -->
-                                <a href="/safety-seal" class="block w-full">
+                                <a href="/SafetySeal" class="block w-full">
                                     <img 
                                         src="/images/Safety-seal.png" 
                                         alt="Safety Seal" 
@@ -395,7 +395,7 @@
                                 </a>
 
                                 <!-- Citizen's Charter -->
-                                <a href="/citizens-charter" class="block w-full">
+                                <a href="/CitizensCharter" class="block w-full">
                                     <img 
                                         src="/images/citizens-charter.png" 
                                         alt="Citizen's Charter" 

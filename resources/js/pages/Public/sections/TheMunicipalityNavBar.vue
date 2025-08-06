@@ -1,7 +1,7 @@
 <template>
     <div>
         <!-- The Municipality Navigation Bar -->
-        <div class="flex items-center space-x-48 justify-center py-4 bg-gray-50 rounded-lg">
+        <div class="flex flex-wrap items-center gap-4 md:gap-12 lg:gap-48 justify-center py-4 bg-gray-50 rounded-lg">
     <!-- About Us -->
     <Link href="/TheMunicipality" class="px-4 py-2 rounded text-sm font-medium hover:text-blue-600 transition-colors">
         About Us

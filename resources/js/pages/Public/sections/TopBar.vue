@@ -109,7 +109,7 @@
       </div>
   
       <!-- Mobile Menu -->
-      <div v-if="mobileMenuOpen" class="lg:hidden bg-gray-900 text-white py-2 px-4">
+      <div v-if="mobileMenuOpen" class="lg:hidden fixed top-[45px] left-0 w-full bg-gray-900 text-white py-2 px-4 z-50">
         <Link href="/" class="block px-3 py-2 text-xs hover:text-blue-400">Home</Link>
         <Link href="/AboutUs" class="block px-3 py-2 text-xs hover:text-blue-400">About Us</Link>
         <Link href="/Offices" class="block px-3 py-2 text-xs hover:text-blue-400">Offices</Link>
@@ -130,7 +130,5 @@
   };
   </script>
   
-  <style scoped>
-  /* Add media queries or additional styling if needed */
-  </style>
+
   
