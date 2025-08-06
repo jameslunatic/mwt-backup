@@ -172,6 +172,10 @@ Route::get('/HistoryMunicipality', function () {
     return Inertia::render('Public/HistoryMunicipality');
 })->name('HistoryMunicipality');
 
+Route::get('/BarangayLanding', function () {
+    return Inertia::render('Public/BarangayLanding');
+})->name('BarangayLanding');
+
 Route::get('dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');

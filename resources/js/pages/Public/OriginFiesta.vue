@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import TopBar from './sections/TopBar.vue'
 import MastHead from './sections/MastHead.vue'
 import AgencyFooter from './sections/AgencyFooter.vue'
 import StandardFooter from './sections/StandardFooter.vue'
 import RightSideBar from './sections/RightSideBar.vue'
 import TheMunicipalityNavBar from './sections/TheMunicipalityNavBar.vue'
+import BackToTop from './sections/BackToTop.vue'
 
 // Animation state management
 const isVisible = ref(false)
@@ -17,10 +18,12 @@ const galleryVisible = ref(false)
 
 // Intersection Observer for scroll animations
 onMounted(() => {
+
   const observerOptions = {
     threshold: 0.1,
     rootMargin: '0px 0px -50px 0px'
-  }
+
+}
 
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
@@ -42,6 +45,8 @@ onMounted(() => {
     isVisible.value = true
   }, 100)
 })
+
+
 
 // Fiesta gallery items
 const fiestaGallery = [
@@ -453,6 +458,9 @@ const fiestaGallery = [
     
     <AgencyFooter/>
     <StandardFooter/>
+
+    <BackToTop/>
+ 
 </template>
 
 <style scoped>
@@ -505,4 +513,6 @@ html {
     font-size: 3.5rem;
   }
 }
+
+
 </style>

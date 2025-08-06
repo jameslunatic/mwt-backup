@@ -5,6 +5,7 @@ import AgencyFooter from './sections/AgencyFooter.vue';
 import StandardFooter from './sections/StandardFooter.vue';
 import RightSideBar from './sections/RightSideBar.vue';
 import { ref } from 'vue';
+import BackToTop from './sections/BackToTop.vue';
 
 // Reactive data for education programs
 const selectedProgram = ref('all');
@@ -369,4 +370,5 @@ const selectProgram = (programId: string) => {
 
     <AgencyFooter/>
     <StandardFooter/>
+    <BackToTop/>
 </template>

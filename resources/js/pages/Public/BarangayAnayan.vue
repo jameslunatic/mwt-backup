@@ -7,6 +7,8 @@ import RightSideBar from './sections/RightSideBar.vue';
 import { Link } from '@inertiajs/vue3'
 import MunicipalityMap from './sections/MunicipalityMap.vue';
 import BarangayNavBar from './sections/BarangayNavBar.vue';
+import BackToTop from './sections/BackToTop.vue';
+
 </script>
 
 <template>
@@ -354,4 +356,5 @@ import BarangayNavBar from './sections/BarangayNavBar.vue';
     
     <AgencyFooter/>
     <StandardFooter/>
+    <BackToTop/>
 </template>

@@ -5,6 +5,7 @@ import AgencyFooter from './sections/AgencyFooter.vue';
 import StandardFooter from './sections/StandardFooter.vue';
 import RightSideBar from './sections/RightSideBar.vue';
 import { ref } from 'vue';
+import BackToTop from './sections/BackToTop.vue';
 
 // Reactive data for health services
 const selectedService = ref('all');
@@ -291,4 +292,5 @@ const selectService = (serviceId: string) => {
 
     <AgencyFooter/>
     <StandardFooter/>
+    <BackToTop/>
 </template>

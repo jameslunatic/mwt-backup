@@ -26,7 +26,7 @@
                 <button class="text-xs hover:text-blue-400 px-3 py-1 rounded transition-colors">About Us</button></a>
                 <div class="absolute top-full left-0 bg-gray-800 text-white text-xs rounded shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 min-w-[150px] z-50">
                   <Link href="/TheMunicipality" class="block px-4 py-2 hover:bg-gray-700">The Municipality</Link>
-                  <Link href="/BarangayAnayan" class="block px-4 py-2 hover:bg-gray-700">The Barangays</Link>
+                  <Link href="/BarangayLanding" class="block px-4 py-2 hover:bg-gray-700">The Barangays</Link>
                   <a href="/Attractions" class="block px-4 py-2 hover:bg-gray-700">Attractions</a>
                   <a href="/Awards&Recognition" class="block px-4 py-2 hover:bg-gray-700">Awards and Recognition</a>
                 </div>
@@ -53,12 +53,12 @@
               </div>
   
               <div class="relative group">
-                <button class="text-xs hover:text-blue-400 px-3 py-1 rounded transition-colors">Transparency Seal</button>
+                <a href="/TransparencyLanding" class="text-xs hover:text-blue-400 px-3 py-1 rounded transition-colors">Transparency Seal</a>
                 <div class="absolute top-full left-0 bg-gray-800 text-white text-xs rounded shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 min-w-[150px] z-50">
-                  <a href="/TransparencyLanding" class="block px-4 py-2 hover:bg-gray-700">Transparency Seal</a>
+                  <a href="/TransparencySeal" class="block px-4 py-2 hover:bg-gray-700">Transparency Seal</a>
                   <a href="/CertificateOfRegistration" class="block px-4 py-2 hover:bg-gray-700">Certificate of Registration</a>
                   <a href="/SafetySeal" class="block px-4 py-2 hover:bg-gray-700">Safety Seal</a>
-                  <a href="/CitezensCharter" class="block px-4 py-2 hover:bg-gray-700">Citizen's Charter</a>
+                  <a href="/CitizensCharter" class="block px-4 py-2 hover:bg-gray-700">Citizen's Charter</a>
                   <a href="/Archives" class="block px-4 py-2 hover:bg-gray-700">Archives</a>
                 </div>
               </div>

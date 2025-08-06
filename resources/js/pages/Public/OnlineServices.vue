@@ -4,6 +4,7 @@ import MastHead from './sections/MastHead.vue';
 import AgencyFooter from './sections/AgencyFooter.vue';
 import StandardFooter from './sections/StandardFooter.vue';
 import RightSideBar from './sections/RightSideBar.vue';
+import BackToTop from './sections/BackToTop.vue';
 </script>
 
 <template>
@@ -53,9 +54,6 @@ import RightSideBar from './sections/RightSideBar.vue';
 
   </div>
 </section>
-
-
-
 </div>
 <RightSideBar/>
 </div>
@@ -64,4 +62,5 @@ import RightSideBar from './sections/RightSideBar.vue';
 
     <AgencyFooter/>
     <StandardFooter/>
+    <BackToTop/>
 </template>

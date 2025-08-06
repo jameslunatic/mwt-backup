@@ -5,6 +5,7 @@ import AgencyFooter from './sections/AgencyFooter.vue';
 import StandardFooter from './sections/StandardFooter.vue';
 import RightSideBar from './sections/RightSideBar.vue';
 import { ref } from 'vue';
+import BackToTop from './sections/BackToTop.vue';
 
 // Reactive data for transparency documents
 const selectedCategory = ref('all');
@@ -229,4 +230,5 @@ const selectCategory = (categoryId: string) => {
 
     <AgencyFooter/>
     <StandardFooter/>
+    <BackToTop/>
 </template>

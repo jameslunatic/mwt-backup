@@ -5,6 +5,10 @@ import AgencyFooter from './sections/AgencyFooter.vue';
 import StandardFooter from './sections/StandardFooter.vue';
 import RightSideBar from './sections/RightSideBar.vue';
 import { ref } from 'vue';
+import BackToTop from './sections/BackToTop.vue';
+
+
+
 
 // Reactive data for registration documents
 const selectedCategory = ref('all');
@@ -53,6 +57,8 @@ const categories = [
 const selectCategory = (categoryId: string) => {
     selectedCategory.value = categoryId;
 };
+
+
 </script>
 
 <template>
@@ -290,4 +296,7 @@ const selectCategory = (categoryId: string) => {
 
     <AgencyFooter/>
     <StandardFooter/>
+
+    <BackToTop/>
 </template>
+
