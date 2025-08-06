@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  <AppLayout :breadcrumbs="breadcrumbs">
     <template #header>
       <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -150,4 +150,4 @@ const submit = () => {
   })
 }
 </script>
-</create_file>
+

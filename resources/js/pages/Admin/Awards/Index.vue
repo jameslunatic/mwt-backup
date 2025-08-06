@@ -1,7 +1,9 @@
+
+
 <template>
-  <AppLayout>
+  <AppLayout :breadcrumbs="breadcrumbs">
     <template #header>
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-center justify-between p-4">
         <div>
           <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Awards Management</h1>
           <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Manage all awards and recognitions</p>
@@ -9,27 +11,106 @@
       </div>
     </template>
 
-    <div class="mb-6 flex justify-between items-center">
-      <div class="flex-1 max-w-lg">
-        <div class="relative">
-          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <Icon name="search" class="h-5 w-5 text-gray-400" />
+    <!-- Display Board with Stats -->
+    <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+        <div class="flex items-center">
+          <div class="rounded-lg bg-blue-100 p-2 dark:bg-blue-900">
+            <Icon name="award" class="h-5 w-5 text-blue-600 dark:text-blue-400" />
           </div>
-          <input
-            v-model="search"
-            type="text"
-            placeholder="Search awards..."
-            class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-          />
+          <div class="ml-3">
+            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total Awards</p>
+            <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ awards.data.length }}</p>
+          </div>
         </div>
       </div>
-      <Link
-        :href="route('admin.awards.create')"
-        class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700"
-      >
-        <Icon name="plus" class="h-4 w-4 mr-2" />
-        Add Award
-      </Link>
+      
+      <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+        <div class="flex items-center">
+          <div class="rounded-lg bg-green-100 p-2 dark:bg-green-900">
+            <Icon name="user" class="h-5 w-5 text-green-600 dark:text-green-400" />
+          </div>
+          <div class="ml-3">
+            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Individual</p>
+            <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ individualAwardsCount }}</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+        <div class="flex items-center">
+          <div class="rounded-lg bg-purple-100 p-2 dark:bg-purple-900">
+            <Icon name="building" class="h-5 w-5 text-purple-600 dark:text-purple-400" />
+          </div>
+          <div class="ml-3">
+            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Organization</p>
+            <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ organizationAwardsCount }}</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+        <div class="flex items-center">
+          <div class="rounded-lg bg-indigo-100 p-2 dark:bg-indigo-900">
+            <Icon name="office-building" class="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+          </div>
+          <div class="ml-3">
+            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Department</p>
+            <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ departmentAwardsCount }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters and Search -->
+    <div class="mb-6 rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex flex-1 items-center gap-4">
+          <div class="relative flex-1 max-w-md">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <Icon name="search" class="h-5 w-5 text-gray-400" />
+            </div>
+            <input
+              v-model="search"
+              type="text"
+              placeholder="Search awards..."
+              class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+            />
+          </div>
+          
+          <div class="flex items-center gap-2">
+            <select
+              v-model="categoryFilter"
+              class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+            >
+              <option value="all">All Categories</option>
+              <option value="individual">Individual</option>
+              <option value="organization">Organization</option>
+              <option value="department">Department</option>
+            </select>
+          </div>
+          
+          <div class="flex items-center gap-2">
+            <select
+              v-model="sortBy"
+              class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+            >
+              <option value="latest">Latest First</option>
+              <option value="oldest">Oldest First</option>
+              <option value="title">Title A-Z</option>
+              <option value="date">Date Awarded</option>
+            </select>
+          </div>
+        </div>
+        
+        <Link
+          :href="route('admin.awards.create')"
+          class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700"
+        >
+          <Icon name="plus" class="h-4 w-4 mr-2" />
+          Add Award
+        </Link>
+      </div>
     </div>
 
     <div class="bg-white shadow overflow-hidden sm:rounded-md">
@@ -132,7 +213,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref, watch, computed } from 'vue'
 import { router, Link } from '@inertiajs/vue3'
 import AppLayout from '@/layouts/AppLayout.vue'
 import Pagination from '@/components/Pagination.vue'
@@ -157,13 +238,7 @@ interface PaginationLink {
 
 interface AwardsData {
   data: Award[]
-  links: {
-    first: string
-    last: string
-    prev: string | null
-    next: string | null
-    links: PaginationLink[]
-  }
+  links: PaginationLink[]
 }
 
 const props = defineProps<{
@@ -174,11 +249,67 @@ const props = defineProps<{
 }>()
 
 const search = ref(props.filters.search || '')
+const categoryFilter = ref('all')
+const sortBy = ref('latest')
 
-watch(search, (value) => {
+// Computed properties for display board stats
+const individualAwardsCount = computed(() => 
+  props.awards.data.filter((award: Award) => award.category === 'individual').length
+)
+
+const organizationAwardsCount = computed(() => 
+  props.awards.data.filter((award: Award) => award.category === 'organization').length
+)
+
+const departmentAwardsCount = computed(() => 
+  props.awards.data.filter((award: Award) => award.category === 'department').length
+)
+
+// Filtered and sorted awards
+const filteredAwards = computed(() => {
+  let filtered = props.awards.data
+  
+  // Apply category filter
+  if (categoryFilter.value !== 'all') {
+    filtered = filtered.filter((award: Award) => award.category === categoryFilter.value)
+  }
+  
+  // Apply search filter
+  if (search.value) {
+    filtered = filtered.filter((award: Award) => 
+      award.title.toLowerCase().includes(search.value.toLowerCase()) ||
+      award.recipient.toLowerCase().includes(search.value.toLowerCase())
+    )
+  }
+  
+  // Apply sorting
+  filtered.sort((a: Award, b: Award) => {
+    switch (sortBy.value) {
+      case 'latest':
+        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      case 'oldest':
+        return new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+      case 'title':
+        return a.title.localeCompare(b.title)
+      case 'date':
+        return new Date(b.date_awarded).getTime() - new Date(a.date_awarded).getTime()
+      default:
+        return 0
+    }
+  })
+  
+  return filtered
+})
+
+watch([search, categoryFilter, sortBy], ([searchValue, categoryValue, sortValue]) => {
+  const params: any = {}
+  if (searchValue) params.search = searchValue
+  if (categoryValue !== 'all') params.category = categoryValue
+  if (sortValue !== 'latest') params.sort = sortValue
+  
   router.get(
     route('admin.awards.index'),
-    { search: value },
+    params,
     { preserveState: true, preserveScroll: true }
   )
 })

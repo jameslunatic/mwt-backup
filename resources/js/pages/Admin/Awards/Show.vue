@@ -1,7 +1,7 @@
 <template>
   <AppLayout>
     <template #header>
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-center justify-between py-4">
         <div>
           <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Award Details</h1>
           <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">View award information</p>
@@ -135,4 +135,4 @@ const formatRelativeDate = (date: string) => {
   return `${Math.floor(diffInDays / 30)} months ago`
 }
 </script>
-</create_file>
+

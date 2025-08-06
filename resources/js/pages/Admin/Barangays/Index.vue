@@ -125,7 +125,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { router, Link } from '@inertiajs/vue3'
-import AdminLayout from '@/layouts/AdminLayout.vue'
+import AdminLayout from '@/layouts/AppLayout.vue'
 import Pagination from '@/components/Pagination.vue'
 import Icon from '@/components/Icon.vue'
 
@@ -149,13 +149,7 @@ interface PaginationLink {
 
 interface BarangaysData {
   data: Barangay[]
-  links: {
-    first: string
-    last: string
-    prev: string | null
-    next: string | null
-    links: PaginationLink[]
-  }
+  links: PaginationLink[]
 }
 
 const props = defineProps<{
