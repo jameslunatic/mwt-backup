@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
-import { Link, usePage } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import { 
     Plus, 
     Search, 
@@ -23,6 +23,9 @@ const search = ref('');
 const statusFilter = ref('all');
 const categoryFilter = ref('all');
 const sortBy = ref('latest');
+
+const showDeleteModal = ref(false);
+const downloadToDelete = ref<any>(null);
 
 const breadcrumbs = [
     { title: 'Dashboard', href: '/admin' },
@@ -144,6 +147,31 @@ function cleanLabel(label: string): string {
         .replace(/\b(Previous|Next)\b.*\b\1\b/i, '$1')
         .trim();
     return text;
+}
+
+function confirmDelete(download: any) {
+    downloadToDelete.value = download;
+    showDeleteModal.value = true;
+}
+
+function handleDelete() {
+    if (downloadToDelete.value) {
+        router.delete(`/admin/downloads/${downloadToDelete.value.id}`, {
+            onSuccess: () => {
+                showDeleteModal.value = false;
+                downloadToDelete.value = null;
+            },
+            onError: () => {
+                showDeleteModal.value = false;
+                downloadToDelete.value = null;
+            },
+        });
+    }
+}
+
+function cancelDelete() {
+    showDeleteModal.value = false;
+    downloadToDelete.value = null;
 }
 </script>
 
@@ -363,7 +391,7 @@ function cleanLabel(label: string): string {
                                 </div>
                                 
                                 <button
-                                    @click="$inertia.delete(`/admin/downloads/${download.id}`)"
+                                    @click="confirmDelete(download)"
                                     class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900"
                                 >
                                     <Trash2 class="h-3 w-3" />
@@ -396,6 +424,37 @@ function cleanLabel(label: string): string {
             </template>
         </div>
     </AppLayout>
+
+    <!-- Delete Confirmation Modal -->
+    <div v-if="showDeleteModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+        <div class="mx-4 w-full max-w-md rounded-lg bg-white p-6 shadow-xl dark:bg-gray-800">
+            <div class="flex items-center gap-3">
+                <div class="flex h-10 w-10 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30">
+                    <Trash2 class="h-5 w-5 text-red-600 dark:text-red-400" />
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Delete Download</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">
+                        Are you sure you want to delete "{{ downloadToDelete?.title }}"? This action cannot be undone.
+                    </p>
+                </div>
+            </div>
+            <div class="mt-6 flex gap-3">
+                <button
+                    @click="cancelDelete"
+                    class="flex-1 rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
+                >
+                    Cancel
+                </button>
+                <button
+                    @click="handleDelete"
+                    class="flex-1 rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700"
+                >
+                    Delete
+                </button>
+            </div>
+        </div>
+    </div>
 </template>
 
 <style scoped>

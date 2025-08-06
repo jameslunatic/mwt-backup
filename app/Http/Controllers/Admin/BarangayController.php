@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Models\Barangay;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
-use App\Models\Models\Barangay;
 
 class BarangayController extends Controller
 {
@@ -36,17 +36,21 @@ class BarangayController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'captain' => 'required|string|max:255',
-            'contact_number' => 'required|string|max:20',
-            'email' => 'required|email|max:255',
-            'address' => 'required|string',
-            'population' => 'required|integer|min:0',
+            'description' => 'nullable|string',
+            'captain' => 'nullable|string|max:255',
+            'contact_number' => 'nullable|string|max:20',
+            'email' => 'nullable|email|max:255',
+            'address' => 'nullable|string',
+            'population' => 'nullable|integer',
+            'land_area' => 'nullable|string|max:50',
+            'coordinates' => 'nullable|string|max:255',
+            'is_active' => 'boolean',
         ]);
 
         Barangay::create($validated);
 
         return redirect()->route('admin.barangays.index')
-            ->with('flash.success', 'Barangay created successfully.');
+            ->with('success', 'Barangay created successfully.');
     }
 
     /**
@@ -76,17 +80,21 @@ class BarangayController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'captain' => 'required|string|max:255',
-            'contact_number' => 'required|string|max:20',
-            'email' => 'required|email|max:255',
-            'address' => 'required|string',
-            'population' => 'required|integer|min:0',
+            'description' => 'nullable|string',
+            'captain' => 'nullable|string|max:255',
+            'contact_number' => 'nullable|string|max:20',
+            'email' => 'nullable|email|max:255',
+            'address' => 'nullable|string',
+            'population' => 'nullable|integer',
+            'land_area' => 'nullable|string|max:50',
+            'coordinates' => 'nullable|string|max:255',
+            'is_active' => 'boolean',
         ]);
 
         $barangay->update($validated);
 
         return redirect()->route('admin.barangays.index')
-            ->with('flash.success', 'Barangay updated successfully.');
+            ->with('success', 'Barangay updated successfully.');
     }
 
     /**
@@ -97,6 +105,7 @@ class BarangayController extends Controller
         $barangay->delete();
 
         return redirect()->route('admin.barangays.index')
-            ->with('flash.success', 'Barangay deleted successfully.');
+            ->with('success', 'Barangay deleted successfully.');
     }
 }
+

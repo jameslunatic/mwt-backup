@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
-import { Link, usePage } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import { 
     Plus, 
     Search, 
@@ -17,9 +17,55 @@ import {
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
-const departments = usePage().props.departments as any;
+interface Department {
+    id: number;
+    name: string;
+    head?: string;
+    description?: string;
+    status: string;
+    logo?: string;
+    contact_info?: {
+        phone?: string;
+        email?: string;
+        address?: string;
+    };
+}
+
+interface DepartmentsResponse {
+    data: Department[];
+    links?: any[];
+}
+
+const departments = usePage().props.departments as DepartmentsResponse;
 const search = ref('');
 const statusFilter = ref('all');
+const showDeleteModal = ref(false);
+const departmentToDelete = ref<Department | null>(null);
+
+const confirmDelete = (department: Department) => {
+    departmentToDelete.value = department;
+    showDeleteModal.value = true;
+};
+
+const deleteDepartment = () => {
+    if (departmentToDelete.value) {
+        router.delete(`/admin/departments/${departmentToDelete.value.id}`, {
+            onSuccess: () => {
+                showDeleteModal.value = false;
+                departmentToDelete.value = null;
+            },
+            onError: () => {
+                showDeleteModal.value = false;
+                departmentToDelete.value = null;
+            },
+        });
+    }
+};
+
+const cancelDelete = () => {
+    showDeleteModal.value = false;
+    departmentToDelete.value = null;
+};
 
 const breadcrumbs = [
     { title: 'Dashboard', href: '/admin' },
@@ -32,7 +78,7 @@ const filteredDepartments = computed(() => {
 
     // Search filter
     if (search.value) {
-        filtered = filtered.filter((dept: any) => 
+        filtered = filtered.filter((dept: Department) => 
             dept.name.toLowerCase().includes(search.value.toLowerCase()) ||
             dept.head?.toLowerCase().includes(search.value.toLowerCase()) ||
             dept.description?.toLowerCase().includes(search.value.toLowerCase())
@@ -41,7 +87,7 @@ const filteredDepartments = computed(() => {
 
     // Status filter
     if (statusFilter.value !== 'all') {
-        filtered = filtered.filter((dept: any) => dept.status === statusFilter.value);
+        filtered = filtered.filter((dept: Department) => dept.status === statusFilter.value);
     }
 
     return filtered;
@@ -50,8 +96,8 @@ const filteredDepartments = computed(() => {
 // Statistics
 const stats = computed(() => {
     const total = departments.data?.length || 0;
-    const active = departments.data?.filter((dept: any) => dept.status === 'active').length || 0;
-    const inactive = departments.data?.filter((dept: any) => dept.status === 'inactive').length || 0;
+    const active = departments.data?.filter((dept: Department) => dept.status === 'active').length || 0;
+    const inactive = departments.data?.filter((dept: Department) => dept.status === 'inactive').length || 0;
     
     return { total, active, inactive };
 });
@@ -263,7 +309,7 @@ function cleanLabel(label: string): string {
                                 Edit
                             </Link>
                             <button
-                                @click="$inertia.delete(`/admin/departments/${department.id}`)"
+                                @click="confirmDelete(department)"
                                 class="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20"
                             >
                                 <Trash2 class="h-3 w-3" />
@@ -293,19 +339,50 @@ function cleanLabel(label: string): string {
             </template>
         </div>
     </AppLayout>
+
+    <!-- Delete Confirmation Modal -->
+    <div v-if="showDeleteModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+        <div class="mx-4 w-full max-w-md rounded-lg bg-white p-6 shadow-xl dark:bg-gray-800">
+            <div class="flex items-center gap-3">
+                <div class="flex h-10 w-10 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30">
+                    <Trash2 class="h-5 w-5 text-red-600 dark:text-red-400" />
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Delete Department</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">
+                        Are you sure you want to delete "{{ departmentToDelete?.name }}"? This action cannot be undone.
+                    </p>
+                </div>
+            </div>
+            <div class="mt-6 flex gap-3">
+                <button
+                    @click="cancelDelete"
+                    class="flex-1 rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
+                >
+                    Cancel
+                </button>
+                <button
+                    @click="deleteDepartment"
+                    class="flex-1 rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700"
+                >
+                    Delete
+                </button>
+            </div>
+        </div>
+    </div>
 </template>
 
 <style scoped>
 .line-clamp-1 {
     display: -webkit-box;
-    -webkit-line-clamp: 1;
+    
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
 
 .line-clamp-3 {
     display: -webkit-box;
-    -webkit-line-clamp: 3;
+    
     -webkit-box-orient: vertical;
     overflow: hidden;
 }

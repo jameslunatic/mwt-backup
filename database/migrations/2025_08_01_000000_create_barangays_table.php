@@ -14,11 +14,15 @@ return new class extends Migration
         Schema::create('barangays', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->string('captain');
-            $table->string('contact_number');
-            $table->string('email');
-            $table->text('address');
-            $table->integer('population')->default(0);
+            $table->text('description')->nullable();
+            $table->string('captain')->nullable();
+            $table->string('contact_number')->nullable();
+            $table->string('email')->nullable();
+            $table->text('address')->nullable();
+            $table->integer('population')->nullable();
+            $table->string('land_area')->nullable();
+            $table->string('coordinates')->nullable();
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
     }
