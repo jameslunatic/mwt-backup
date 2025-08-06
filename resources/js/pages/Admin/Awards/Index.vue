@@ -3,12 +3,20 @@
 <template>
   <AppLayout :breadcrumbs="breadcrumbs">
     <template #header>
-      <div class="flex items-center justify-between p-4">
+      <div class="flex items-center justify-between pt-4">
         <div>
           <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Awards Management</h1>
           <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Manage all awards and recognitions</p>
         </div>
+        <Link
+          :href="route('admin.awards.create')"
+          class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-white transition-all hover:bg-blue-700 hover:shadow-lg dark:bg-blue-500 dark:hover:bg-blue-600"
+        >
+          <Icon name="plus" class="h-4 w-4" />
+          Add Award
+        </Link>
       </div>
+             
     </template>
 
     <!-- Display Board with Stats -->
@@ -103,13 +111,6 @@
           </div>
         </div>
         
-        <Link
-          :href="route('admin.awards.create')"
-          class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700"
-        >
-          <Icon name="plus" class="h-4 w-4 mr-2" />
-          Add Award
-        </Link>
       </div>
     </div>
 
@@ -247,6 +248,11 @@ const props = defineProps<{
     search: string
   }
 }>()
+
+const breadcrumbs = [
+  { title: 'Dashboard', href: route('admin.dashboard') },
+  { title: 'Awards', href: route('admin.awards.index') },
+]
 
 const search = ref(props.filters.search || '')
 const categoryFilter = ref('all')
