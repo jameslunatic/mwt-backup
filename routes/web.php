@@ -136,6 +136,10 @@ Route::middleware(['auth'])
     
     // Redirect /admin/transparencydocs to /admin/transparency
     Route::redirect('transparencydocs', 'transparency');
+
+    Route::get('components-demo', function () {
+        return Inertia::render('Admin/ComponentsDemo');
+    })->name('admin.components-demo');
     });
 
 // --- Public Site Routes ---

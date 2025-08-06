@@ -720,95 +720,18 @@
                                 </div>
 
                                 <!-- Upcoming Events -->
-                                <div class="space-y-3">
-                                    <div class="bg-white rounded-lg p-4 shadow-sm border-l-4 border-blue-500">
-                                        <div class="flex items-start justify-between">
-                                            <div class="flex-1">
-                                                <div class="flex items-center space-x-2 mb-1">
-                                                    <span class="inline-block w-2 h-2 bg-blue-500 rounded-full"></span>
-                                                    <span class="text-xs font-medium text-blue-600">August 5, 2024</span>
-                                                </div>
-                                                <h5 class="font-semibold text-gray-900 text-sm mb-1">Municipal Council Meeting</h5>
-                                                <p class="text-xs text-gray-600 mb-2">Regular session to discuss local ordinances and community development projects.</p>
-                                                <div class="flex items-center space-x-2 text-xs text-gray-500">
-                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                                    </svg>
-                                                    <span>9:00 AM - 12:00 PM</span>
-                                                </div>
-                                            </div>
-                                            <div class="text-right">
-                                                <span class="inline-block px-2 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded-full">Official</span>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="bg-white rounded-lg p-4 shadow-sm border-l-4 border-green-500">
-                                        <div class="flex items-start justify-between">
-                                            <div class="flex-1">
-                                                <div class="flex items-center space-x-2 mb-1">
-                                                    <span class="inline-block w-2 h-2 bg-green-500 rounded-full"></span>
-                                                    <span class="text-xs font-medium text-green-600">August 12, 2024</span>
-                                                </div>
-                                                <h5 class="font-semibold text-gray-900 text-sm mb-1">Health and Wellness Fair</h5>
-                                                <p class="text-xs text-gray-600 mb-2">Free health check-ups, vaccinations, and wellness activities for all residents.</p>
-                                                <div class="flex items-center space-x-2 text-xs text-gray-500">
-                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                                    </svg>
-                                                    <span>8:00 AM - 4:00 PM</span>
-                                                </div>
-                                            </div>
-                                            <div class="text-right">
-                                                <span class="inline-block px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full">Community</span>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="bg-white rounded-lg p-4 shadow-sm border-l-4 border-purple-500">
-                                        <div class="flex items-start justify-between">
-                                            <div class="flex-1">
-                                                <div class="flex items-center space-x-2 mb-1">
-                                                    <span class="inline-block w-2 h-2 bg-purple-500 rounded-full"></span>
-                                                    <span class="text-xs font-medium text-purple-600">August 19, 2024</span>
-                                                </div>
-                                                <h5 class="font-semibold text-gray-900 text-sm mb-1">Educational Scholarship Program</h5>
-                                                <p class="text-xs text-gray-600 mb-2">Application deadline for municipal scholarship program for deserving students.</p>
-                                                <div class="flex items-center space-x-2 text-xs text-gray-500">
-                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                                    </svg>
-                                                    <span>Deadline: 5:00 PM</span>
-                                                </div>
-                                            </div>
-                                            <div class="text-right">
-                                                <span class="inline-block px-2 py-1 text-xs font-medium bg-purple-100 text-purple-800 rounded-full">Education</span>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="bg-white rounded-lg p-4 shadow-sm border-l-4 border-orange-500">
-                                        <div class="flex items-start justify-between">
-                                            <div class="flex-1">
-                                                <div class="flex items-center space-x-2 mb-1">
-                                                    <span class="inline-block w-2 h-2 bg-orange-500 rounded-full"></span>
-                                                    <span class="text-xs font-medium text-orange-600">August 26, 2024</span>
-                                                </div>
-                                                <h5 class="font-semibold text-gray-900 text-sm mb-1">Infrastructure Project Groundbreaking</h5>
-                                                <p class="text-xs text-gray-600 mb-2">Ceremony for the new municipal road improvement project in Barangay San Jose.</p>
-                                                <div class="flex items-center space-x-2 text-xs text-gray-500">
-                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                                    </svg>
-                                                    <span>10:00 AM - 11:30 AM</span>
-                                                </div>
-                                            </div>
-                                            <div class="text-right">
-                                                <span class="inline-block px-2 py-1 text-xs font-medium bg-orange-100 text-orange-800 rounded-full">Infrastructure</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
+                               <!-- Show events near selected date -->
+                    <div v-if="selectedDate" class="mt-6 bg-white rounded-lg shadow-lg p-6">
+                        <h4 class="text-lg font-semibold mb-4">Events Near {{ selectedDate.toLocaleDateString() }}</h4>
+                        <div v-if="eventsNearSelectedDate.length === 0" class="text-gray-500">No events near this date.</div>
+                        <div v-else class="space-y-4">
+                            <div v-for="(event, index) in eventsNearSelectedDate" :key="index" class="border-l-4 border-blue-500 pl-4">
+                                <h5 class="font-semibold text-gray-900">{{ event.title }}</h5>
+                                <p class="text-xs text-gray-600">{{ formatDate(event.start_date) }}</p>
+                                <p class="text-sm text-gray-700">{{ event.excerpt }}</p>
+                            </div>
+                        </div>
+                    </div>
 
                                 <!-- View All Events Button -->
                                 <div class="text-center mt-4">
@@ -825,18 +748,7 @@
                             </div>
                         </div>
                     </div>
-                    <!-- Show events near selected date -->
-                    <div v-if="selectedDate" class="mt-6 bg-white rounded-lg shadow-lg p-6">
-                        <h4 class="text-lg font-semibold mb-4">Events Near {{ selectedDate.toLocaleDateString() }}</h4>
-                        <div v-if="eventsNearSelectedDate.length === 0" class="text-gray-500">No events near this date.</div>
-                        <div v-else class="space-y-4">
-                            <div v-for="(event, index) in eventsNearSelectedDate" :key="index" class="border-l-4 border-blue-500 pl-4">
-                                <h5 class="font-semibold text-gray-900">{{ event.title }}</h5>
-                                <p class="text-xs text-gray-600">{{ formatDate(event.start_date) }}</p>
-                                <p class="text-sm text-gray-700">{{ event.excerpt }}</p>
-                            </div>
-                        </div>
-                    </div>
+                    
                 </div>
             </div>
         </div>
@@ -913,7 +825,7 @@ const fetchNews = async () => {
         console.error('Error fetching news:', error)
         // Fallback to static news if API fails
         news.value = [
-            {
+           {
                 title: 'Municipal Development Projects',
                 excerpt: 'New infrastructure projects are underway to improve our community facilities. These developments will enhance the quality of life for all residents.',
                 image: '/images/construction.jpg',

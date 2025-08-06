@@ -25,6 +25,8 @@ import {
     Info
 } from 'lucide-vue-next';
 import { ref, computed, onMounted, onUnmounted } from 'vue';
+import BaseButton from '@/components/BaseButton.vue';
+import NotificationsButton from '@/components/NotificationsButton.vue';
 
 // Set page title
 document.title = 'Dashboard - Admin Panel';
@@ -305,11 +307,7 @@ const getIconComponent = (iconName: string) => {
                     <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Welcome back! Here's what's happening with your municipality today.</p>
                 </div>
                 <div class="flex items-center gap-3">
-                    <button class="relative inline-flex items-center gap-2 rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600">
-                        <Bell class="h-4 w-4" />
-                        Notifications
-                        <span class="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-red-500"></span>
-                    </button>
+                    <NotificationsButton />
                     <Link
                         href="/admin/settings"
                         class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600"
