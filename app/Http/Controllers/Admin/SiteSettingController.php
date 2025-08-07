@@ -44,7 +44,7 @@ class SiteSettingController extends Controller
         ]);
     }
 
-    public function edit()
+    public function edit(SiteSetting $siteSetting)
     {
         // Get all site settings and convert to a single settings object
         $siteSettings = SiteSettingsHelper::getAll();
@@ -54,7 +54,7 @@ class SiteSettingController extends Controller
         ]);
     }
 
-    public function update(UpdateSiteSettingRequest $request): RedirectResponse
+    public function update(UpdateSiteSettingRequest $request, SiteSetting $siteSetting): RedirectResponse
     {
         $data = $request->validated();
         

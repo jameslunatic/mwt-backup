@@ -24,9 +24,65 @@ import {
     AlertCircle,
     Info
 } from 'lucide-vue-next';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
+import BaseButton from '@/components/BaseButton.vue';
+import NotificationsButton from '@/components/NotificationsButton.vue';
 
 // Set page title
 document.title = 'Dashboard - Admin Panel';
+
+// Reactive time and date
+const currentTime = ref(new Date());
+let timeInterval: number | null = null;
+
+// Update time every second
+const updateTime = () => {
+    currentTime.value = new Date();
+};
+
+// Start interval on mount
+onMounted(() => {
+    updateTime();
+    timeInterval = window.setInterval(updateTime, 1000);
+});
+
+// Clean up interval on unmount
+onUnmounted(() => {
+    if (timeInterval) {
+        clearInterval(timeInterval);
+    }
+});
+
+// Computed properties for formatted date and time
+const formattedDate = computed(() => {
+    return currentTime.value.toLocaleDateString('en-US', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+    });
+});
+
+const formattedTime = computed(() => {
+    return currentTime.value.toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+    });
+});
+
+// Dynamic greeting based on time of day
+const greeting = computed(() => {
+    const hour = currentTime.value.getHours();
+    if (hour < 12) {
+        return 'Good morning';
+    } else if (hour < 17) {
+        return 'Good afternoon';
+    } else {
+        return 'Good evening';
+    }
+});
 
 // Define props interface for backend data
 interface Props {
@@ -251,11 +307,7 @@ const getIconComponent = (iconName: string) => {
                     <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Welcome back! Here's what's happening with your municipality today.</p>
                 </div>
                 <div class="flex items-center gap-3">
-                    <button class="relative inline-flex items-center gap-2 rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600">
-                        <Bell class="h-4 w-4" />
-                        Notifications
-                        <span class="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-red-500"></span>
-                    </button>
+                    <NotificationsButton />
                     <Link
                         href="/admin/settings"
                         class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600"
@@ -272,8 +324,14 @@ const getIconComponent = (iconName: string) => {
             <div class="rounded-2xl bg-gradient-to-r from-blue-600 to-purple-600 p-8 text-white shadow-lg">
                 <div class="flex items-center justify-between">
                     <div>
-                        <h2 class="text-2xl font-bold">Good morning, Administrator!</h2>
-<p class="mt-2 text-blue-100">You have {{ systemAlerts.length }} new notifications and {{ props.stats.events + props.stats.news }} pending tasks today.</p>
+                        <h2 class="text-2xl font-bold">{{ greeting }}, Administrator!</h2>
+                       
+                        <p class="mt-1 text-blue-100">
+                            You have {{ systemAlerts.length }} new notifications and {{ props.stats.events + props.stats.news }} pending tasks today.
+                        </p>
+                         <p class="mt-1 text-sm text-blue-100">
+                            {{ formattedDate }} at {{ formattedTime }}
+                        </p>
                     </div>
                     <div class="hidden md:block">
                         <div class="flex items-center gap-4">
