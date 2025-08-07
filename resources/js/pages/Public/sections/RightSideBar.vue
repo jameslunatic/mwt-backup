@@ -1,3 +1,4 @@
+
 <template>
     <!-- Right Sidebar -->
     <div class="w-full space-y-6">

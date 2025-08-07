@@ -8,6 +8,7 @@ import RightSideBar from './sections/RightSideBar.vue'
 import TheMunicipalityNavBar from './sections/TheMunicipalityNavBar.vue'
 import BackToTop from './sections/BackToTop.vue'
 
+
 // Animation state management
 const isVisible = ref(false)
 const originsVisible = ref(false)
@@ -15,6 +16,7 @@ const patronVisible = ref(false)
 const traditionsVisible = ref(false)
 const modernVisible = ref(false)
 const galleryVisible = ref(false)
+const missionVisible = ref(false)
 
 // Intersection Observer for scroll animations
 onMounted(() => {
@@ -34,6 +36,7 @@ onMounted(() => {
         if (target.classList.contains('traditions-section')) traditionsVisible.value = true
         if (target.classList.contains('modern-section')) modernVisible.value = true
         if (target.classList.contains('gallery-section')) galleryVisible.value = true
+        if (target.classList.contains('mission-section')) missionVisible.value = true
       }
     })
   }, observerOptions)
@@ -84,33 +87,55 @@ const fiestaGallery = [
 
 
     <!-- Fiesta Content Area -->
-    <div class="py-16 bg-gray-50">
+    <div class="py-16 bg-gradient-to-b from-gray-50 to-white">
         <div class="container mx-auto px-4">
             <div class="grid lg:grid-cols-4 gap-8">
                 <!-- Main Content Area -->
                 <div class="lg:col-span-3">
                     <div class="bg-white rounded-lg shadow-lg p-8">
                         <!-- Page Header -->
-                        <div class="text-center mb-12">
-                            <h1 class="text-4xl font-bold text-gray-900 mb-4">The Sacred Origins of Our Annual Fiesta</h1>
-                            <p class="text-xl text-gray-600 leading-relaxed max-w-3xl mx-auto">
+                        <div class="origins-section animate-section text-center mb-12">
+                            <h1 class="text-4xl font-bold text-gray-900 mb-4" 
+                                :class="[
+                                'text-3xl font-bold text-gray-900 items-center transition-all duration-800 transform',
+                                originsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                ]">The Sacred Origins of Our Annual Fiesta</h1>
+
+                            <p class="text-xl text-gray-600 leading-relaxed max-w-3xl mx-auto"
+                                :class="[
+                                'items-center transition-all duration-600 delay-200 transform',
+                                originsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                ]">
                                 A journey through time exploring the deep-rooted traditions, spiritual significance, 
                                 and cultural heritage that define our community's most cherished celebration.
                             </p>
+
+                            
                         </div>
 
                         <!-- Hero Image -->
-                        <div class="mb-12">
-                            <div class="relative rounded-lg overflow-hidden shadow-xl">
+                        <div class="origins-section animate-section mb-12">
+                            <div class=" mb-16 relative rounded-lg overflow-hidden shadow-xl" :class="[
+                                'text-3xl font-bold text-gray-900 flex items-center transition-all duration-800 delay-400 transform',
+                                originsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                ]">
                                 <img 
+                                
                                     src="/images/Cultural-image1.webp" 
                                     alt="Traditional fiesta celebration" 
                                     class="w-full h-96 object-cover"
                                 />
                                 <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
                                 <div class="absolute bottom-6 left-6 text-white">
-                                    <h3 class="text-2xl font-bold mb-2">A Celebration of Faith and Community</h3>
-                                    <p class="text-lg opacity-90">Centuries of tradition brought to life</p>
+                                    <h3 class="text-2xl font-bold mb-2" >
+                                        A Celebration of Faith and Community
+                                    </h3>
+                                    <p class="text-lg opacity-90" :class="[
+                                        'items-center transition-all duration-800 delay-200 transform',
+                                        originsVisible ? 'translate-y-0 opacity-100' : 'translate-y-12 opacity-0'
+                                        ]">
+                                        Centuries of tradition brought to life
+                                    </p>
                                 </div>
                             </div>
                         </div>
@@ -449,9 +474,13 @@ const fiestaGallery = [
                 </div>
                 
                 <!-- Right Sidebar -->
-                <div class="lg:col-span-1">
+                    <div :class="[
+                        'sticky top-8 transition-all duration-800 delay-700 transform',
+                        isVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                    ]">
                     <RightSideBar />
-                </div>
+                    </div>
+                
             </div>
         </div>
     </div>

@@ -12,8 +12,6 @@ const isVisible = ref(false)
 const missionVisible = ref(false)
 const aboutVisible = ref(false)
 const galleryVisible = ref(false)
-
-// Back to Top button state
 const showBackToTop = ref(false)
 
 const handleScroll = () => {
@@ -96,11 +94,11 @@ const galleryItems = [
 
 
   <!-- Main Content Section -->
-  <div class="py-20 bg-gradient-to-b from-gray-50 to-white">
+  <div class="py-16 bg-gradient-to-b from-gray-50 to-white">
     <div class="container mx-auto px-4">
-      <div class="grid lg:grid-cols-3 gap-12">
+      <div class="grid lg:grid-cols-4 gap-8">
         <!-- Main Content (2 columns) -->
-        <div class="lg:col-span-2 space-y-16">
+        <div class="lg:col-span-3">
           
           <!-- Enhanced Mission and Vision -->
           <div class="mission-section animate-section">
@@ -111,10 +109,6 @@ const galleryItems = [
               ]">
                 Our Foundation
               </h2>
-              <div :class="[
-                'w-24 h-1 bg-gradient-to-r from-blue-500 to-purple-500 mx-auto transition-all duration-800 delay-200 transform',
-                missionVisible ? 'scale-x-100 opacity-100' : 'scale-x-0 opacity-0'
-              ]"></div>
             </div>
 
             <div class="grid md:grid-cols-2 gap-8">
@@ -333,7 +327,7 @@ const galleryItems = [
         <div class="lg:col-span-1">
           <div :class="[
             'sticky top-8 transition-all duration-800 delay-700 transform',
-            isVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                        isVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
           ]">
             <RightSideBar />
           </div>
