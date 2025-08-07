@@ -16,7 +16,7 @@ const headerVisible = ref(false)
 const imageVisible = ref(false)
 const BarangayTitleVisible = ref(false)
 const SKTitleVisible = ref(false)
-const KapitanVisible = ref(false)
+const KapVisible = ref(false)
 const CouncilRow1Visible = ref(false)
 const CouncilRow2Visible = ref(false)
 const CouncilRow3Visible = ref(false)
@@ -61,7 +61,7 @@ const observerOptions = {
         if (target.classList.contains('image-section')) imageVisible.value = true
         if (target.classList.contains('BarangayTitleVisible-section')) BarangayTitleVisible.value = true
         if (target.classList.contains('SKtitle-section')) SKTitleVisible.value = true
-        if (target.classList.contains('Kapitan-section')) KapitanVisible.value = true
+        if (target.classList.contains('Kap-section')) KapVisible.value = true
         if (target.classList.contains('CouncilRow1Visible-section')) CouncilRow1Visible.value = true
         if (target.classList.contains('CouncilRow2Visible-section')) CouncilRow2Visible.value = true
         if (target.classList.contains('CouncilRow3Visible-section')) CouncilRow3Visible.value = true
@@ -248,11 +248,7 @@ onUnmounted(() => {
             <!-- Barangay Officials Section -->
             <div class="py-8">
                 <!-- Barangay Captain -->
-                <div class="flex justify-center mb-8 KapitanVisible-section animate-section" 
-                        :class="[
-                        'transition-all duration-800 transform',
-                        KapitanVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
-                        ]">
+                <div class="flex justify-center mb-8 BarangayTitleVisible-section animate-section">
                     <div class="text-center">
                         <div class="w-60 h-60 bg-gray-200  mx-auto mb-4 flex items-center justify-center shadow-lg">
                             <img 
@@ -424,10 +420,10 @@ onUnmounted(() => {
             </div>
 
             <!-- Title of SK Officials -->
-            <div class="h-[55px] bg-gray-900 text-white flex items-center justify-center font-semibold rounded-md shadow-sm tracking-wide SKTitleVisible-section animate-section" 
+            <div class="h-[55px] bg-gray-900 text-white flex items-center justify-center font-semibold rounded-md shadow-sm tracking-wide BarangayTitleVisible-section animate-section" 
                         :class="[
                         'transition-all duration-800 transform',
-                        SKTitleVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                        BarangayTitleVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
                         ]">
                 Sangguniang Kabataan Officials
             </div>
@@ -435,10 +431,10 @@ onUnmounted(() => {
                        <!-- Sangguniang Kabataan Officials Section -->
                        <div class="py-8">
                 <!-- Sk Chairman) -->
-                <div class="flex justify-center mb-8 ChairmanVisible-section animate-section" 
+                <div class="flex justify-center mb-8 BarangayVisible-section animate-section" 
                     :class="[
                         'transition-all duration-800 transform',
-                        ChairmanVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                        BarangayTitleVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
                         ]">
                     <div class="text-center">
                         <div class="w-60 h-60 bg-gray-200  mx-auto mb-4 flex items-center justify-center shadow-lg">
@@ -456,7 +452,7 @@ onUnmounted(() => {
                 <!-- Barangay Councilors -->
                 <div class="grid grid-cols-3 gap-6 max-w-4xl mx-auto">
                     <!-- Councilor 1 -->
-                    <div class="text-center SKRow1Visible-section animate-section" .
+                    <div class="text-center SKRow1Visible-section animate-section" 
                         :class="[
                         'transition-all duration-800 transform',
                         SKRow1Visible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'

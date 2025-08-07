@@ -60,6 +60,5 @@ import BackToTop from './sections/BackToTop.vue';
 
     <AgencyFooter/>
     <StandardFooter/>
-    <RightSideBar/>
     <BackToTop/>
 </template>
