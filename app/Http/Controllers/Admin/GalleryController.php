@@ -21,7 +21,13 @@ class GalleryController extends Controller
 
     public function create()
     {
-        return Inertia::render('Admin/Gallery/Create');
+        $albums = \App\Models\Models\Album::where('status', 'published')
+            ->orderBy('title')
+            ->get(['id', 'title', 'slug']);
+            
+        return Inertia::render('Admin/Gallery/Create', [
+            'albums' => $albums,
+        ]);
     }
 
     public function store(StoreGalleryRequest $request): RedirectResponse
@@ -43,8 +49,13 @@ class GalleryController extends Controller
 
     public function edit(Gallery $gallery)
     {
+        $albums = \App\Models\Models\Album::where('status', 'published')
+            ->orderBy('title')
+            ->get(['id', 'title', 'slug']);
+            
         return Inertia::render('Admin/Gallery/Edit', [
             'gallery' => $gallery,
+            'albums' => $albums,
         ]);
     }
 

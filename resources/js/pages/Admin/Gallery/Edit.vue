@@ -16,6 +16,7 @@ import { ref, computed, watch } from 'vue';
 
 const props = defineProps<{
     gallery: any;
+    albums: Array<{id: number, title: string, slug: string}>;
 }>();
 
 const form = useForm({
@@ -25,6 +26,8 @@ const form = useForm({
     image: props.gallery.image || '',  // URL string for existing image
     published_at: props.gallery.published_at || '',
     status: props.gallery.status || 'draft',
+    album_id: props.gallery.album_id || null,
+    file: null as File | null,
 });
 
 const file = ref<File | null>(null);
@@ -89,10 +92,22 @@ const previewContent = computed(() => {
 
 async function submit() {
     if (file.value) {
-        form.setData('file', file.value);
+        form.file = file.value;
+    } else {
+        form.file = null;
     }
     await form.patch(`/admin/gallery/${props.gallery.id}`, { forceFormData: true });
 }
+
+const handleFileChange = (event: Event) => {
+    const target = event.target as HTMLInputElement;
+    const files = target.files;
+    if (files && files.length > 0) {
+        const selectedFile = files[0];
+        file.value = selectedFile;
+        form.file = selectedFile;
+    }
+};
 </script>
 
 <template>
@@ -215,10 +230,7 @@ async function submit() {
                             <input 
                                 type="file" 
                                 accept="image/*" 
-                                @change="e => {
-                                  const input = e.target as HTMLInputElement;
-                                  if (input?.files && input.files[0]) file.value = input.files[0];
-                                }"
+                                @change="handleFileChange"
                                 class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                             />
                             <div v-if="form.errors.file" class="mt-1 text-sm text-red-600">{{ form.errors.file }}</div>
@@ -241,6 +253,25 @@ async function submit() {
                                 class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white" 
                             />
                             <div v-if="form.errors.published_at" class="mt-1 text-sm text-red-600">{{ form.errors.published_at }}</div>
+                        </div>
+
+                        <!-- Album Selection -->
+                        <div>
+                            <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Album</label>
+                            <select
+                                v-model="form.album_id"
+                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                            >
+                                <option :value="null">None</option>
+                                <option
+                                    v-for="album in albums"
+                                    :key="album.id"
+                                    :value="album.id"
+                                >
+                                    {{ album.title }}
+                                </option>
+                            </select>
+                            <div v-if="form.errors.album_id" class="mt-1 text-sm text-red-600">{{ form.errors.album_id }}</div>
                         </div>
 
                         <!-- Status -->

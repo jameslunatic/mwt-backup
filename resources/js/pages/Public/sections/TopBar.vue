@@ -4,7 +4,7 @@
                 <div class="h-[45px] bg-gray-900 text-white">
             <div class="container mx-auto h-full px-4">
                 <div class="flex h-full items-center justify-between">
-                    <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-4 flex-shrink-0">
                         <img 
                             src="/images/logo.png" 
                             alt="Agency Logo" 

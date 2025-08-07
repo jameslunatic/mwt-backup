@@ -9,19 +9,37 @@ import {
     FileText, 
     Calendar, 
     Eye, 
-    EyeOff
+    EyeOff,
+    Tag,
+    Folder,
+    UploadCloud,
+    X
 } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
 
-import PhotoInput from '@/components/PhotoInput.vue';
+import MultiImageUpload from '@/components/MultiImageUpload.vue';
+
+interface Album {
+    id: number;
+    name: string;
+}
+
+const props = defineProps<{
+    albums: Album[];
+}>();
 
 const form = useForm({
     title: '',
     slug: '',
     description: '',
     image: '',
+    images: [],
+    thumbnails: {},
+    category: '',
+    tags: [],
     published_at: '',
     status: 'draft',
+    album_id: null,
 });
 
 const showPreview = ref(false);
@@ -49,15 +67,100 @@ const updateSlug = () => {
     }
 };
 
+const imageData = ref({
+  mainImage: '',
+  additionalImages: []
+});
+
 const previewContent = computed(() => {
     return {
         title: form.title || 'Image Title',
         description: form.description || 'Image description will appear here...',
         status: form.status,
         published_at: form.published_at ? new Date(form.published_at).toLocaleDateString() : 'Not published yet',
-        image: form.image || null
+        image: imageData.value.mainImage || null,
+        images: imageData.value.additionalImages.filter(img => img),
+        category: form.category || 'Uncategorized',
+        tags: form.tags || []
     };
 });
+
+const handleImageUpdate = (newImages: any) => {
+  imageData.value = newImages;
+  form.image = newImages.mainImage;
+  form.images = newImages.additionalImages.filter((img: string) => img);
+};
+
+// Drag and Drop reactive variables
+const isDragging = ref(false);
+const hasError = ref(false);
+const uploadedImages = ref<Array<{file: File, preview: string, name: string, size: number}>>([]);
+
+// Drag and Drop Handlers
+const handleDragEnter = (e: DragEvent) => {
+  e.preventDefault();
+  isDragging.value = true;
+  hasError.value = false;
+};
+
+const handleDragOver = (e: DragEvent) => {
+  e.preventDefault();
+  isDragging.value = true;
+};
+
+const handleDragLeave = (e: DragEvent) => {
+  if (e.currentTarget === e.target) {
+    isDragging.value = false;
+  }
+};
+
+const handleDrop = (e: DragEvent) => {
+  e.preventDefault();
+  isDragging.value = false;
+  const files = e.dataTransfer?.files;
+  if (files) {
+    processFiles(Array.from(files));
+  }
+};
+
+const handleFileSelect = (e: Event) => {
+  const target = e.target as HTMLInputElement;
+  const files = target.files;
+  if (files) {
+    processFiles(Array.from(files));
+  }
+};
+
+const processFiles = (files: File[]) => {
+  hasError.value = false;
+
+  const validFiles = files.filter(file => {
+    if (!file.type.startsWith('image/')) {
+      return false;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      return false;
+    }
+    return true;
+  });
+
+  validFiles.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      uploadedImages.value.push({
+        file,
+        preview: e.target?.result as string,
+        name: file.name,
+        size: file.size
+      });
+    };
+    reader.readAsDataURL(file);
+  });
+};
+
+const removeImage = (index: number) => {
+  uploadedImages.value.splice(index, 1);
+};
 </script>
 
 <template>
@@ -147,13 +250,65 @@ const previewContent = computed(() => {
                             <div v-if="form.errors.description" class="mt-1 text-sm text-red-600">{{ form.errors.description }}</div>
                         </div>
 
-                        <!-- Image Upload -->
+                        <!-- Enhanced Image Upload with Drag & Drop -->
                         <div>
                             <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                                 <Image class="inline h-4 w-4 mr-1" />
                                 Image Upload *
                             </label>
-                            <PhotoInput v-model="form.image" />
+                            
+                            <!-- Drag & Drop Zone -->
+                            <div 
+                                class="border-2 border-dashed rounded-lg p-8 text-center transition-all duration-200"
+                                :class="{ 'border-blue-500 bg-blue-50 dark:border-blue-400 dark:bg-blue-900/20 scale-105': isDragging, 'border-red-500 bg-red-50 dark:border-red-400 dark:bg-red-900/20': hasError }"
+                                @dragenter.prevent="handleDragEnter"
+                                @dragover.prevent="handleDragOver"
+                                @dragleave.prevent="handleDragLeave"
+                                @drop.prevent="handleDrop"
+                            >
+                                <div class="space-y-4">
+                                    <UploadCloud class="mx-auto h-12 w-12 text-gray-400" :class="{ 'text-blue-500': isDragging }" />
+                                    <div class="text-sm text-gray-600 dark:text-gray-400">
+                                        <label class="relative cursor-pointer rounded-md font-medium text-blue-600 hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300">
+                                            <span>Upload files</span>
+                                            <input
+                                                type="file"
+                                                multiple
+                                                accept="image/*"
+                                                @change="handleFileSelect"
+                                                class="sr-only"
+                                            />
+                                        </label>
+                                        <span class="pl-1">or drag and drop</span>
+                                    </div>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400">PNG, JPG, GIF, WebP up to 10MB each</p>
+                                </div>
+                            </div>
+
+                            <!-- Image Preview Grid -->
+                            <div v-if="uploadedImages.length > 0" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-4">
+                                <div
+                                    v-for="(image, index) in uploadedImages"
+                                    :key="index"
+                                    class="relative group aspect-square rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-800"
+                                >
+                                    <img
+                                        :src="image.preview"
+                                        :alt="image.name"
+                                        class="w-full h-full object-cover"
+                                    />
+                                    <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                        <button
+                                            type="button"
+                                            class="text-white hover:text-red-400 transition-colors"
+                                            @click="removeImage(index)"
+                                        >
+                                            <X class="h-5 w-5" />
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
                             <div v-if="form.errors.image" class="mt-1 text-sm text-red-600">{{ form.errors.image }}</div>
                         </div>
 
@@ -169,6 +324,24 @@ const previewContent = computed(() => {
                                 class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white" 
                             />
                             <div v-if="form.errors.published_at" class="mt-1 text-sm text-red-600">{{ form.errors.published_at }}</div>
+                        </div>
+
+                        <!-- Album Selection -->
+                        <div>
+                            <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                <Folder class="inline h-4 w-4 mr-1" />
+                                Album
+                            </label>
+                            <select 
+                                v-model="form.album_id" 
+                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                            >
+                                <option value="">No Album</option>
+                                <option v-for="album in albums" :key="album.id" :value="album.id">
+                                    {{ album.name }}
+                                </option>
+                            </select>
+                            <div v-if="form.errors.album_id" class="mt-1 text-sm text-red-600">{{ form.errors.album_id }}</div>
                         </div>
 
                         <!-- Status -->
