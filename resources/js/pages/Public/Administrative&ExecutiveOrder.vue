@@ -4,6 +4,7 @@ import MastHead from './sections/MastHead.vue';
 import AgencyFooter from './sections/AgencyFooter.vue';
 import StandardFooter from './sections/StandardFooter.vue';
 import RightSideBar from './sections/RightSideBar.vue';
+import BackToTop from './sections/BackToTop.vue';
 </script>
 
 <template>
@@ -11,13 +12,13 @@ import RightSideBar from './sections/RightSideBar.vue';
     <MastHead/>
 
 
-  <div class="grid lg:grid-cols-4 gap-8">
+  <div class="grid lg:grid-cols-4 gap-6 px-4 md:px-6 lg:px-8 gap-2 md:gap-6">
     <div class="lg:col-span-3">
-        <nav class="bg-gray-800 py-2 flex items-center justify-center">
-          <a href="/Administrative&ExecutiveOrder" class="bg-gray-800 hover:bg-gray-700 text-white font-semibold py-2 px-60 rounded transition-colors duration-300">
+        <nav class="bg-gray-800 py-2 flex flex-wrap justify-center">
+          <a href="/Administrative&ExecutiveOrder" class="bg-gray-800 hover:bg-gray-700 text-white font-semibold py-2 px-6 md:px-10 lg:px-16 rounded transition-colors duration-300 text-sm md:text-base">
             Administrative Order
     </a>
-    <a href="/Executive&AdministrativeOrder" class="bg-gray-800 hover:bg-gray-700 text-white font-semibold py-2 px-60 rounded transition-colors duration-300">
+    <a href="/Executive&AdministrativeOrder" class="bg-gray-800 hover:bg-gray-700 text-white font-semibold py-2 px-6 md:px-10 lg:px-16 rounded transition-colors duration-300 text-sm md:text-base">
       Executive Order
     </a>
   </nav>
@@ -107,11 +108,15 @@ import RightSideBar from './sections/RightSideBar.vue';
 </section>
 
 </div>
-  <RightSideBar/>
+
+      <div class="lg:col-span-1">
+          <RightSideBar />
+      </div>
   </div>
  
 
         
     <AgencyFooter/>
     <StandardFooter/>
+    <BackToTop/>
 </template>

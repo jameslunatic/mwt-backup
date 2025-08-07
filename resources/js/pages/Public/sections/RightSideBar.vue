@@ -1,100 +1,101 @@
+
 <template>
-<!-- Right Sidebar (1 column) -->
-<div class="lg:col-span-1">
-    <div class="space-y-6">
-        <!-- Four Content Boxes Section -->
-        <div class="space-y-4">
-            <!-- Transparency Seal -->
-            <a href="/TransparencyLanding" class="block w-full">
-                <img 
-                    src="/images/transparency-seal.jpg" 
-                    alt="Transparency Seal" 
-                    class="w-68 h-68"
-                    onerror="this.src='/images/placeholder-seal.jpg'"
-                />
-            </a>
-
-            <!-- Certificate of Registration -->
-            <a href="/CertificateOfRegistration" class="block w-full">
-                <img 
-                    src="/images/certificate-registration.jpg" 
-                    alt="Certificate of Registration" 
-                    class="w-68"
-                    onerror="this.src='/images/placeholder-certificate.jpg'"
-                />
-            </a>
-
-            <!-- Safety Seal -->
-            <a href="/SafetySeal" class="block w-full">
-                <img 
-                    src="/images/Safety-seal.png" 
-                    alt="Safety Seal" 
-                    class="w-68"
-                    onerror="this.src='/images/placeholder-safety.jpg'"
-                />
-            </a>
-
-            <!-- Citizen's Charter -->
-            <a href="/CitizensCharter" class="block w-full">
-                <img 
-                    src="/images/citizens-charter.png" 
-                    alt="Citizen's Charter" 
-                    class="w-68"
-                    onerror="this.src='/images/placeholder-charter.jpg'"
-                />
-            </a>
+    <!-- Right Sidebar -->
+    <div class="w-full space-y-6">
+      <!-- Four Content Boxes Section -->
+      <div class="space-y-4">
+        <!-- Item Card Component -->
+        <a href="/TransparencySeal" class="block w-full">
+          <img 
+            src="/images/transparency-seal.jpg" 
+            alt="Transparency Seal"
+            class="w-full object-cover rounded-lg shadow-md"
+            onerror="this.src='/images/placeholder-seal.jpg'"
+          />
+        </a>
+  
+        <a href="/CertificateOfRegistration" class="block w-full">
+          <img 
+            src="/images/certificate-registration.jpg" 
+            alt="Certificate of Registration"
+            class="w-full object-cover rounded-lg shadow-md"
+            onerror="this.src='/images/placeholder-certificate.jpg'"
+          />
+        </a>
+  
+        <a href="/SafetySeal" class="block w-full">
+          <img 
+            src="/images/Safety-seal.png" 
+            alt="Safety Seal"
+            class="w-full object-cover rounded-lg shadow-md"
+            onerror="this.src='/images/placeholder-safety.jpg'"
+          />
+        </a>
+  
+        <a href="/CitizensCharter" class="block w-full">
+          <img 
+            src="/images/citizens-charter.png" 
+            alt="Citizen's Charter"
+            class="w-full object-cover rounded-lg shadow-md"
+            onerror="this.src='/images/placeholder-charter.jpg'"
+          />
+        </a>
+      </div>
+  
+      <!-- Archives Dropdown -->
+      <div class="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg shadow-lg p-6">
+        <div class="flex items-center justify-between mb-4">
+          <a href="/Archives">
+            <h3 class="text-lg font-bold text-gray-900">Archives</h3>
+          </a>
+          <a href="/Archives">
+            <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10">
+              </path>
+            </svg>
+          </a>
         </div>
-
-        <!-- Archives Dropdown -->
-        <div class="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg shadow-lg p-6">
-            <div class="flex items-center justify-between mb-4">
-                <a href="/Archives">
-                <h3 class="text-lg font-bold text-gray-900">Archives</h3>
-                </a>
-            <a href="/Archives">
-                <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
-                </svg>
-            </a>
-            </div>
-
-            <div class="mb-4">
-                <label for="archive-month" class="block text-sm font-medium text-gray-700 mb-2">Select Year</label>
-                <select 
-                    id="archive-month" 
-                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-500 focus:border-gray-500 text-sm"
-                >
-                    <option value="">Choose a year...</option>
-                    <option value="2024">2024 (7)</option>
-                    <option value="2023">2023 (4)</option>
-                    <option value="2024">2022 (3)</option>
-                    <option value="2024">2021 (3)</option>
-                    <option value="2024">2020 (3)</option>
-                    <option value="2024">2019 (3)</option>
-                    <option value="2024">2018 (4)</option>
-                </select>
-            </div>
-
-            <div class="bg-white rounded-lg p-4 shadow-sm">
-                <div class="flex items-center justify-between mb-2">
-                    <h4 class="font-semibold text-gray-900 text-sm">Recent Archives</h4>
-                </div>
-                <div class="space-y-2">
-                    <div class="flex items-center justify-between text-xs">
-                        <span class="text-gray-600">December 2024</span>
-                        <span class="text-gray-500">15 documents</span>
-                    </div>
-                    <div class="flex items-center justify-between text-xs">
-                        <span class="text-gray-600">November 2024</span>
-                        <span class="text-gray-500">23 documents</span>
-                    </div>
-                    <div class="flex items-center justify-between text-xs">
-                        <span class="text-gray-600">October 2024</span>
-                        <span class="text-gray-500">18 documents</span>
-                    </div>
-                </div>
-            </div>
+  
+        <!-- Dropdown -->
+        <div class="mb-4">
+          <label for="archive-month" class="block text-sm font-medium text-gray-700 mb-2">Select Year</label>
+          <select 
+            id="archive-month"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-500 text-sm"
+          >
+            <option value="">Choose a year...</option>
+            <option value="2024">2024 (7)</option>
+            <option value="2023">2023 (4)</option>
+            <option value="2022">2022 (3)</option>
+            <option value="2021">2021 (3)</option>
+            <option value="2020">2020 (3)</option>
+            <option value="2019">2019 (3)</option>
+            <option value="2018">2018 (4)</option>
+          </select>
         </div>
+  
+        <!-- Recent Archives -->
+        <div class="bg-white rounded-lg p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="font-semibold text-gray-900 text-sm">Recent Archives</h4>
+          </div>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-gray-600">December 2024</span>
+              <span class="text-gray-500">15 documents</span>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-gray-600">November 2024</span>
+              <span class="text-gray-500">23 documents</span>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-gray-600">October 2024</span>
+              <span class="text-gray-500">18 documents</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-</div>
-</template>
+  </template>
+  

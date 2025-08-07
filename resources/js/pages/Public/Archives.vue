@@ -1,10 +1,32 @@
 <script setup lang="ts">
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import TopBar from './sections/TopBar.vue';
 import MastHead from './sections/MastHead.vue';
 import AgencyFooter from './sections/AgencyFooter.vue';
 import StandardFooter from './sections/StandardFooter.vue';
 import RightSideBar from './sections/RightSideBar.vue';
-import { ref, computed } from 'vue';
+
+
+const showBackToTop = ref(false)
+const handleScroll = () => {
+  if (window.scrollY > 400) {
+    showBackToTop.value = true
+  } else {
+    showBackToTop.value = false
+  }
+}
+const scrollToTop = () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+// Intersection Observer for scroll animations
+onMounted(() => {
+  window.addEventListener('scroll', handleScroll)
+
+  const observerOptions = {
+    threshold: 0.1,
+    rootMargin: '0px 0px -50px 0px'
+}},)
 
 // Type definitions
 interface ArchiveDocument {
@@ -139,6 +161,10 @@ const filteredDocuments = computed(() => {
     
     return documents;
 });
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScroll)
+})
 </script>
 
 <template>
@@ -293,28 +319,6 @@ const filteredDocuments = computed(() => {
                         </div>
                     </div>
 
-                    <!-- Archive Statistics -->
-                    <div class="bg-white rounded-lg shadow-lg p-8 mb-8">
-                        <h3 class="text-2xl font-bold text-gray-900 mb-6">Archive Statistics</h3>
-                        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
-                            <div class="text-center">
-                                <div class="text-3xl font-bold text-blue-600 mb-2">7</div>
-                                <div class="text-sm text-gray-600">Years of Records</div>
-                            </div>
-                            <div class="text-center">
-                                <div class="text-3xl font-bold text-green-600 mb-2">500+</div>
-                                <div class="text-sm text-gray-600">Documents Stored</div>
-                            </div>
-                            <div class="text-center">
-                                <div class="text-3xl font-bold text-purple-600 mb-2">6</div>
-                                <div class="text-sm text-gray-600">Document Categories</div>
-                            </div>
-                            <div class="text-center">
-                                <div class="text-3xl font-bold text-orange-600 mb-2">24/7</div>
-                                <div class="text-sm text-gray-600">Online Access</div>
-                            </div>
-                        </div>
-                    </div>
 
                     <!-- Contact Information -->
                     <div class="bg-white rounded-lg shadow-lg p-8">
@@ -346,47 +350,7 @@ const filteredDocuments = computed(() => {
                 <div class="lg:col-span-1">
                     <div class="space-y-6">
                         <!-- Four Content Boxes Section -->
-                        <div class="space-y-4">
-                            <!-- Transparency Seal -->
-                            <a href="/TransparencyLanding" class="block w-full">
-                                <img 
-                                    src="/images/transparency-seal.jpg" 
-                                    alt="Transparency Seal" 
-                                    class="w-68 h-68"
-                                    onerror="this.src='/images/placeholder-seal.jpg'"
-                                />
-                            </a>
-
-                            <!-- Certificate of Registration -->
-                            <a href="/CertificateOfRegistration" class="block w-full">
-                                <img 
-                                    src="/images/certificate-registration.jpg" 
-                                    alt="Certificate of Registration" 
-                                    class="w-68"
-                                    onerror="this.src='/images/placeholder-certificate.jpg'"
-                                />
-                            </a>
-
-                            <!-- Safety Seal -->
-                            <a href="/SafetySeal" class="block w-full">
-                                <img 
-                                    src="/images/Safety-seal.png" 
-                                    alt="Safety Seal" 
-                                    class="w-68"
-                                    onerror="this.src='/images/placeholder-safety.jpg'"
-                                />
-                            </a>
-
-                            <!-- Citizen's Charter -->
-                            <a href="/CitizensCharter" class="block w-full">
-                                <img 
-                                    src="/images/citizens-charter.png" 
-                                    alt="Citizen's Charter" 
-                                    class="w-68"
-                                    onerror="this.src='/images/placeholder-charter.jpg'"
-                                />
-                            </a>
-                        </div>
+                        <RightSideBar/>
                     </div>
                 </div>
             </div>
@@ -395,4 +359,30 @@ const filteredDocuments = computed(() => {
 
     <AgencyFooter/>
     <StandardFooter/>
+
+      <!-- Back to Top Button -->
+  <transition name="fade">
+    <button
+      v-if="showBackToTop"
+      @click="scrollToTop"
+      class="fixed bottom-8 right-8 z-50 p-3 bg-blue-600 text-white rounded-full shadow-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-transform transform hover:scale-110"
+      aria-label="Go to top"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+      </svg>
+    </button>
+  </transition>
 </template>
+
+<style scope>
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+</style>

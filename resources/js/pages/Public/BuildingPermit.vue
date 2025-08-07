@@ -4,6 +4,7 @@ import MastHead from './sections/MastHead.vue';
 import AgencyFooter from './sections/AgencyFooter.vue';
 import StandardFooter from './sections/StandardFooter.vue';
 import RightSideBar from './sections/RightSideBar.vue';
+import BackToTop from './sections/BackToTop.vue';
 </script>
 
 <template>
@@ -14,6 +15,7 @@ import RightSideBar from './sections/RightSideBar.vue';
         <div class="container mx-auto px-4">
             <div class="grid lg:grid-cols-4 gap-8">
                 <div class="lg:col-span-3">
+
                      <!-- Building Permit Header -->
                     <div class="bg-white rounded-lg shadow-lg p-8 mb-8">
                         <h2 class="text-3xl font-bold text-gray-900 mb-6">Business Application</h2>
@@ -35,7 +37,6 @@ import RightSideBar from './sections/RightSideBar.vue';
                             </div>
                             </a>
                         </div>
-
                 </div> 
                 <RightSideBar/>
             </div>
@@ -45,5 +46,6 @@ import RightSideBar from './sections/RightSideBar.vue';
 
     <AgencyFooter/>
     <StandardFooter/>
+    <BackToTop/>
 
 </template>

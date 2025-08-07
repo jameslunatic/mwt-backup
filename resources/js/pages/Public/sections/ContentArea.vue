@@ -343,7 +343,7 @@
                                      
                                      <!-- View All Forms Button -->
                                      <div class="text-center mt-8">
-                                         <a href="/forms" class="inline-flex items-center px-6 py-3 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors">
+                                         <a href="/DownloadableForms" class="inline-flex items-center px-6 py-3 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors">
                                              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                                              </svg>
@@ -363,7 +363,7 @@
                             <!-- Four Content Boxes Section -->
                             <div class="space-y-4">
                                 <!-- Transparency Seal -->
-                                <a href="/transparency-seal" class="block w-full">
+                                <a href="/TransparencySeal" class="block w-full">
                                     <img 
                                         src="/images/transparency-seal.jpg" 
                                         alt="Transparency Seal" 
@@ -373,7 +373,7 @@
                                 </a>
 
                                 <!-- Certificate of Registration -->
-                                <a href="/certificate-registration" class="block w-full">
+                                <a href="/CertificateOfRegistration" class="block w-full">
                                     <img 
                                         src="/images/certificate-registration.jpg" 
                                         alt="Certificate of Registration" 
@@ -383,7 +383,7 @@
                                 </a>
 
                                 <!-- Safety Seal -->
-                                <a href="/safety-seal" class="block w-full">
+                                <a href="/SafetySeal" class="block w-full">
                                     <img 
                                         src="/images/Safety-seal.png" 
                                         alt="Safety Seal" 
@@ -393,7 +393,7 @@
                                 </a>
 
                                 <!-- Citizen's Charter -->
-                                <a href="/citizens-charter" class="block w-full">
+                                <a href="/CitizensCharter" class="block w-full">
                                     <img 
                                         src="/images/citizens-charter.png" 
                                         alt="Citizen's Charter" 
@@ -458,7 +458,7 @@
                                 </div>
 
                                 <div class="mt-4 text-center">
-                                    <a href="/archives" class="inline-flex items-center px-4 py-2 bg-gray-600 text-white text-sm font-medium rounded-lg hover:bg-gray-700 transition-colors">
+                                    <a href="/Archives" class="inline-flex items-center px-4 py-2 bg-gray-600 text-white text-sm font-medium rounded-lg hover:bg-gray-700 transition-colors">
                                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
                                         </svg>

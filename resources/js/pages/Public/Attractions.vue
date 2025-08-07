@@ -3,6 +3,7 @@ import TopBar from './sections/TopBar.vue';
 import MastHead from './sections/MastHead.vue';
 import AgencyFooter from './sections/AgencyFooter.vue';
 import StandardFooter from './sections/StandardFooter.vue';
+import BackToTop from './sections/BackToTop.vue';
 </script>
 
 <template>
@@ -69,19 +70,52 @@ import StandardFooter from './sections/StandardFooter.vue';
     </div>
   </section>
 
-  <!-- Call to Action section -->
-  <section class="py-8 text-center bg-gradient-to-r from-blue-700 to-blue-500 text-white">
-    <h2 class="text-3xl md:text-4xl font-bold">Explore and Have Fun in Our Town!</h2>
-    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 mt-12">
-        <img src="/images/Gallery-image1.jpg" alt="" class="w-full h-70 object-cover rounded-s hover:scale-120 hover:shadow-2xl transition-transform duration-300" />
-        <img src="/images/Gallery-image2.jpg" alt="" class="w-full h-70 object-cover rounded-s hover:scale-120 hover:shadow-2xl transition-transform duration-300" />
-        <img src="/images/Gallery-image3.jpg" alt="" class="w-full h-70 object-cover rounded-s hover:scale-120 hover:shadow-2xl transition-transform duration-300" />
-        <img src="/images/Gallery-image4.jpg" alt="" class="w-full h-70 object-cover rounded-s hover:scale-120 hover:shadow-2xl transition-transform duration-300" />
-        <img src="/images/Gallery-image5.jpg" alt="" class="w-full h-70 object-cover rounded-s hover:scale-120 hover:shadow-2xl transition-transform duration-300" />
-        <img src="/images/Gallery-image6.jpg" alt="" class="w-full h-70 object-cover rounded-s hover:scale-120 hover:shadow-2xl transition-transform duration-300" />
+<!-- Call to Action section -->
+<section class="py-8 text-center bg-gradient-to-r from-blue-700 to-blue-500 text-white overflow-hidden">
+  <h2 class="text-3xl md:text-4xl font-bold">Explore and Have Fun in Our Town!</h2>
+
+  <!-- Slider container -->
+  <div class="relative mt-12 w-full overflow-hidden">
+    <div
+      class="flex animate-slide gap-4"
+    >
+      <!-- Repeat images twice for infinite loop effect -->
+      <img src="/images/Gallery-image1.jpg" alt="" class="w-80 h-60 object-cover rounded hover:scale-120 hover:shadow-2xl transition-transform duration-300" />
+      <img src="/images/Gallery-image2.jpg" alt="" class="w-80 h-60 object-cover rounded hover:scale-120 hover:shadow-2xl transition-transform duration-300" />
+      <img src="/images/Gallery-image3.jpg" alt="" class="w-80 h-60 object-cover rounded hover:scale-120 hover:shadow-2xl transition-transform duration-300" />
+      <img src="/images/Gallery-image4.jpg" alt="" class="w-80 h-60 object-cover rounded hover:scale-120 hover:shadow-2xl transition-transform duration-300" />
+      <img src="/images/Gallery-image5.jpg" alt="" class="w-80 h-60 object-cover rounded hover:scale-120 hover:shadow-2xl transition-transform duration-300" />
+      <img src="/images/Gallery-image6.jpg" alt="" class="w-80 h-60 object-cover rounded hover:scale-120 hover:shadow-2xl transition-transform duration-300" />
+
+      <!-- Duplicate for looping -->
+      <img src="/images/Gallery-image1.jpg" alt="" class="w-80 h-60 object-cover rounded hover:scale-120 hover:shadow-2xl transition-transform duration-300" />
+      <img src="/images/Gallery-image2.jpg" alt="" class="w-80 h-60 object-cover rounded hover:scale-120 hover:shadow-2xl transition-transform duration-300" />
+      <img src="/images/Gallery-image3.jpg" alt="" class="w-80 h-60 object-cover rounded hover:scale-120 hover:shadow-2xl transition-transform duration-300" />
+      <img src="/images/Gallery-image4.jpg" alt="" class="w-80 h-60 object-cover rounded hover:scale-120 hover:shadow-2xl transition-transform duration-300" />
+      <img src="/images/Gallery-image5.jpg" alt="" class="w-80 h-60 object-cover rounded hover:scale-120 hover:shadow-2xl transition-transform duration-300" />
+      <img src="/images/Gallery-image6.jpg" alt="" class="w-80 h-60 object-cover rounded hover:scale-120 hover:shadow-2xl transition-transform duration-300" />
     </div>
-  </section>
+  </div>
+</section>
+
+
+
 
   <AgencyFooter />
   <StandardFooter />
+  <BackToTop/>
 </template>
+
+<style scoped>
+@keyframes slide {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+.animate-slide {
+  animation: slide 20s linear infinite;
+}
+</style>
