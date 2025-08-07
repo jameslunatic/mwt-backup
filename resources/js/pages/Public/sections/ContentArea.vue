@@ -1,3 +1,275 @@
+<script setup lang="ts">
+import { ref, onMounted, onUnmounted, computed } from 'vue'
+import { usePage } from '@inertiajs/vue3'
+import MunicipalityMap from './MunicipalityMap.vue'
+
+interface Props {
+    events?: any[]
+}
+
+const props = withDefaults(defineProps<Props>(), {
+    events: () => []
+})
+
+const page = usePage()
+const siteSettings = page.props.siteSettings || {}
+
+const selectedArchiveMonth = ref('')
+const news = ref([])
+const events = ref(props.events || [])
+const loading = ref(true)
+const eventsLoading = ref(false) // Set to false since we're getting events from props
+
+// Calendar state
+const today = new Date()
+const calendarMonth = ref(today.getMonth()) // 0-indexed
+const calendarYear = ref(today.getFullYear())
+
+const monthNames = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+]
+
+const calendarHeader = computed(() => {
+    if (selectedDate.value) {
+        const day = selectedDate.value.getDate()
+        return `${monthNames[calendarMonth.value]} ${day}, ${calendarYear.value}`
+    }
+    return `${monthNames[calendarMonth.value]} ${calendarYear.value}`
+})
+
+function prevMonth() {
+    if (calendarMonth.value === 0) {
+        calendarMonth.value = 11
+        calendarYear.value--
+    } else {
+        calendarMonth.value--
+    }
+}
+function nextMonth() {
+    if (calendarMonth.value === 11) {
+        calendarMonth.value = 0
+        calendarYear.value++
+    } else {
+        calendarMonth.value++
+    }
+}
+
+// Dynamic content from site settings
+const contentTitle = computed(() => siteSettings.content_area_title || 'Latest News & Updates')
+const contentSubtitle = computed(() => siteSettings.content_area_subtitle || 'Stay informed with the latest news and announcements from our municipality.')
+
+const fetchNews = async () => {
+    try {
+        const response = await fetch(`/api/news?t=${Date.now()}`)
+        const data = await response.json()
+        news.value = data
+    } catch (error) {
+        console.error('Error fetching news:', error)
+        // Fallback to static news if API fails
+        news.value = [
+            {
+                title: 'Municipal Development Projects',
+                excerpt: 'New infrastructure projects are underway to improve our community facilities. These developments will enhance the quality of life for all residents.',
+                image: '/images/construction.jpg',
+                published_at: '2024-07-30T00:00:00.000000Z'
+            },
+            {
+                title: 'Health Services Enhancement',
+                excerpt: 'Enhanced medical services and facilities are now available at our municipal health center. New equipment and trained staff to serve our community better.',
+                image: '/images/medical.jpg',
+                published_at: '2024-07-28T00:00:00.000000Z'
+            },
+            {
+                title: 'Educational Programs',
+                excerpt: 'New scholarship programs and educational initiatives for our youth. Investing in the future of our community through quality education.',
+                image: '/images/scholarship1.jpg',
+                published_at: '2024-07-25T00:00:00.000000Z'
+            }
+        ]
+    } finally {
+        loading.value = false
+    }
+}
+
+const fetchEvents = async () => {
+    // Only fetch if no events are provided via props
+    if (props.events && props.events.length > 0) {
+        events.value = props.events
+        return
+    }
+    
+    try {
+        const response = await fetch(`/api/events?t=${Date.now()}`)
+        const data = await response.json()
+        events.value = data
+    } catch (error) {
+        console.error('Error fetching events:', error)
+        // Fallback to static events if API fails
+        events.value = [
+            {
+                title: 'Municipal Council Meeting',
+                excerpt: 'Regular session to discuss local ordinances and community development projects.',
+                image: '/images/logo.png',
+                start_date: '2024-08-05T09:00:00.000000Z',
+                location: 'Municipal Hall'
+            },
+            {
+                title: 'Health and Wellness Fair',
+                excerpt: 'Free health check-ups, vaccinations, and wellness activities for all residents.',
+                image: '/images/medical.jpg',
+                start_date: '2024-08-12T08:00:00.000000Z',
+                location: 'Municipal Plaza'
+            },
+            {
+                title: 'Educational Scholarship Program',
+                excerpt: 'Application deadline for municipal scholarship program for deserving students.',
+                image: '/images/scholarship1.jpg',
+                start_date: '2024-08-19T17:00:00.000000Z',
+                location: 'Municipal Office'
+            }
+        ]
+    } finally {
+        eventsLoading.value = false
+    }
+}
+
+const formatDate = (dateString: string) => {
+    const date = new Date(dateString)
+    return date.toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+    })
+}
+
+const formatEventDate = (dateString: string) => {
+    const date = new Date(dateString)
+    return date.toLocaleDateString('en-US', { 
+        weekday: 'short',
+        year: 'numeric', 
+        month: 'short', 
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    })
+}
+
+const showCalendarPopup = ref(false)
+
+const openCalendarPopup = () => {
+    showCalendarPopup.value = true
+}
+
+const closeCalendarPopup = () => {
+    showCalendarPopup.value = false
+}
+
+// Helper to get number of days in a month
+const daysInMonth = (month: number, year: number) => {
+    return new Date(year, month + 1, 0).getDate()
+}
+
+// Helper to get the day of week the month starts on (0=Sun, 1=Mon, ...)
+const startDayOfMonth = (month: number, year: number) => {
+    return new Date(year, month, 1).getDay()
+}
+
+const selectedDate = ref<Date | null>(new Date())
+
+const selectDate = (day: number) => {
+    calendarMonth.value = calendarMonth.value
+    calendarYear.value = calendarYear.value
+    selectedDate.value = new Date(calendarYear.value, calendarMonth.value, day)
+    closeCalendarPopup()
+}
+
+const eventsNearSelectedDate = computed(() => {
+    if (!selectedDate.value) {
+        return events.value
+    }
+    const selectedMonth = selectedDate.value.getMonth()
+    const selectedYear = selectedDate.value.getFullYear()
+    // Filter events where event date is in the same month and year as selected date
+    return events.value.filter(event => {
+        const eventDate = new Date(event.start_date)
+        return eventDate.getMonth() === selectedMonth && eventDate.getFullYear() === selectedYear
+    })
+})
+
+const navigateToArchive = () => {
+    if (selectedArchiveMonth.value) {
+        // Navigate to the selected archive month
+        window.location.href = `/archives/${selectedArchiveMonth.value}`
+    }
+}
+
+// Animation state management
+const isVisible = ref(false)
+const headerVisible = ref(false)
+const earlyVisible = ref(false)
+const spanishVisible = ref(false)
+const americanVisible = ref(false)
+const postIndepVisible = ref(false)
+const modernVisible = ref(false)
+const culturalVisible = ref(false)
+const timelineVisible = ref(false)
+const conclusionVisible = ref(false)
+const showBackToTop = ref(false)
+
+const handleScroll = () => {
+  if (window.scrollY > 400) {
+    showBackToTop.value = true
+  } else {
+    showBackToTop.value = false
+  }
+}
+
+const scrollToTop = () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+
+// Intersection Observer for scroll animations
+onMounted(() => {
+    window.addEventListener('scroll', handleScroll)
+
+const observerOptions = {
+  threshold: 0.1,
+  rootMargin: '0px 0px -50px 0px'
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const target = entry.target as HTMLElement
+        if (target.classList.contains('header-section')) headerVisible.value = true
+        if (target.classList.contains('early-section')) earlyVisible.value = true
+        if (target.classList.contains('spanish-section')) spanishVisible.value = true
+        if (target.classList.contains('american-section')) americanVisible.value = true
+        if (target.classList.contains('post-indep-section')) postIndepVisible.value = true
+        if (target.classList.contains('modern-section')) modernVisible.value = true
+        if (target.classList.contains('cultural-section')) culturalVisible.value = true
+        if (target.classList.contains('timeline-section')) timelineVisible.value = true
+        if (target.classList.contains('conclusion-section')) conclusionVisible.value = true
+      }
+    })
+  }, observerOptions)
+
+  // Observe sections after component mounts
+  setTimeout(() => {
+    const sections = document.querySelectorAll('.animate-section')
+    sections.forEach(section => observer.observe(section))
+    isVisible.value = true
+  }, 100)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScroll)
+})
+
+</script>
+
 <template>
     <div class="ContentArea">
         <!-- 4. Content Area - Two Column Layout -->
@@ -8,33 +280,52 @@
                 <div class="grid lg:grid-cols-4 gap-8">
                     <!-- Main Content Area -->
                     <div class="lg:col-span-3">
-                        <div class="bg-white rounded-lg shadow-lg p-8">
-                            <h2 class="text-3xl font-bold text-gray-900 mb-6">Welcome to Municipality of Camarines Sur</h2>
+                        <div class="bg-white rounded-lg shadow-lg p-8 header-section animate-section" >
+                            <h2 class="text-3xl font-bold text-gray-900 mb-6" :class="[
+                                'transition-all duration-800 transform',
+                                headerVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                            ]">Welcome to Municipality of Camarines Sur</h2>
                             
-                            <div class="prose max-w-none">
-                                <p class="text-gray-600 mb-6 leading-relaxed">
+                            <div class="prose max-w-none about-section animate-section">
+                                <p class="text-gray-600 mb-6 leading-relaxed" :class="[
+                                'transition-all duration-800 transform',
+                                headerVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                            ]">
                                     Welcome to the official website of the Municipality of Camarines Sur. We are committed to providing 
                                     efficient and transparent public service to our constituents. Our municipality is dedicated to 
                                     fostering sustainable development, preserving our rich cultural heritage, and improving the quality 
                                     of life for all our residents.
                                 </p>
                                 
-                                <div class="grid md:grid-cols-2 gap-6 mb-8">
-                                    <div class="bg-blue-50 p-6 rounded-lg">
-                                        <h3 class="text-xl font-semibold text-blue-900 mb-3">Our Mission</h3>
-                                        <p class="text-blue-800">
-                                            To provide excellent public service and promote sustainable development for a progressive 
-                                            and resilient community.
-                                        </p>
-                                    </div>
-                                    <div class="bg-green-50 p-6 rounded-lg">
-                                        <h3 class="text-xl font-semibold text-green-900 mb-3">Our Vision</h3>
-                                        <p class="text-green-800">
-                                            A model municipality known for good governance, economic prosperity, and environmental 
-                                            sustainability.
-                                        </p>
-                                    </div>
-                                </div>
+                                <!-- Mission Card -->
+              <div :class="[
+                'group relative overflow-hidden rounded-2xl transition-all duration-700 delay-300 transform hover:scale-105',
+                missionVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+              ]">
+                <div class="absolute inset-0 bg-gradient-to-br from-blue-500 to-blue-700 opacity-90"></div>
+                <div class="absolute inset-0 bg-black opacity-0 group-hover:opacity-10 transition-opacity duration-300"></div>
+                
+                <!-- Glassmorphism overlay -->
+                <div class="relative backdrop-blur-sm bg-white/10 border border-white/20 rounded-2xl p-8 h-full">
+                  <div class="flex items-center mb-6">
+                    <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mr-4">
+                      <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                      </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white">Our Mission</h3>
+                  </div>
+                  
+                  <p class="text-blue-50 leading-relaxed text-lg">
+                    To provide excellent public service and promote sustainable development for a progressive 
+                    and resilient community, ensuring the welfare and prosperity of all our constituents.
+                  </p>
+
+                  <!-- Decorative elements -->
+                  <div class="absolute top-4 right-4 w-20 h-20 border border-white/20 rounded-full opacity-50"></div>
+                  <div class="absolute bottom-4 left-4 w-16 h-16 border border-white/20 rounded-full opacity-30"></div>
+                </div>
+              </div>
                                 
                                 <!-- News Section -->
                                 <h3 class="text-2xl font-bold text-gray-900 mb-4">{{ contentTitle }}</h3>
@@ -846,214 +1137,3 @@
 </div>
 </template>
 
-<script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
-import { usePage } from '@inertiajs/vue3'
-import MunicipalityMap from './MunicipalityMap.vue'
-
-interface Props {
-    events?: any[]
-}
-
-const props = withDefaults(defineProps<Props>(), {
-    events: () => []
-})
-
-const page = usePage()
-const siteSettings = page.props.siteSettings || {}
-
-const selectedArchiveMonth = ref('')
-const news = ref([])
-const events = ref(props.events || [])
-const loading = ref(true)
-const eventsLoading = ref(false) // Set to false since we're getting events from props
-
-// Calendar state
-const today = new Date()
-const calendarMonth = ref(today.getMonth()) // 0-indexed
-const calendarYear = ref(today.getFullYear())
-
-const monthNames = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
-]
-
-const calendarHeader = computed(() => {
-    if (selectedDate.value) {
-        const day = selectedDate.value.getDate()
-        return `${monthNames[calendarMonth.value]} ${day}, ${calendarYear.value}`
-    }
-    return `${monthNames[calendarMonth.value]} ${calendarYear.value}`
-})
-
-function prevMonth() {
-    if (calendarMonth.value === 0) {
-        calendarMonth.value = 11
-        calendarYear.value--
-    } else {
-        calendarMonth.value--
-    }
-}
-function nextMonth() {
-    if (calendarMonth.value === 11) {
-        calendarMonth.value = 0
-        calendarYear.value++
-    } else {
-        calendarMonth.value++
-    }
-}
-
-// Dynamic content from site settings
-const contentTitle = computed(() => siteSettings.content_area_title || 'Latest News & Updates')
-const contentSubtitle = computed(() => siteSettings.content_area_subtitle || 'Stay informed with the latest news and announcements from our municipality.')
-
-const fetchNews = async () => {
-    try {
-        const response = await fetch(`/api/news?t=${Date.now()}`)
-        const data = await response.json()
-        news.value = data
-    } catch (error) {
-        console.error('Error fetching news:', error)
-        // Fallback to static news if API fails
-        news.value = [
-            {
-                title: 'Municipal Development Projects',
-                excerpt: 'New infrastructure projects are underway to improve our community facilities. These developments will enhance the quality of life for all residents.',
-                image: '/images/construction.jpg',
-                published_at: '2024-07-30T00:00:00.000000Z'
-            },
-            {
-                title: 'Health Services Enhancement',
-                excerpt: 'Enhanced medical services and facilities are now available at our municipal health center. New equipment and trained staff to serve our community better.',
-                image: '/images/medical.jpg',
-                published_at: '2024-07-28T00:00:00.000000Z'
-            },
-            {
-                title: 'Educational Programs',
-                excerpt: 'New scholarship programs and educational initiatives for our youth. Investing in the future of our community through quality education.',
-                image: '/images/scholarship1.jpg',
-                published_at: '2024-07-25T00:00:00.000000Z'
-            }
-        ]
-    } finally {
-        loading.value = false
-    }
-}
-
-const fetchEvents = async () => {
-    // Only fetch if no events are provided via props
-    if (props.events && props.events.length > 0) {
-        events.value = props.events
-        return
-    }
-    
-    try {
-        const response = await fetch(`/api/events?t=${Date.now()}`)
-        const data = await response.json()
-        events.value = data
-    } catch (error) {
-        console.error('Error fetching events:', error)
-        // Fallback to static events if API fails
-        events.value = [
-            {
-                title: 'Municipal Council Meeting',
-                excerpt: 'Regular session to discuss local ordinances and community development projects.',
-                image: '/images/logo.png',
-                start_date: '2024-08-05T09:00:00.000000Z',
-                location: 'Municipal Hall'
-            },
-            {
-                title: 'Health and Wellness Fair',
-                excerpt: 'Free health check-ups, vaccinations, and wellness activities for all residents.',
-                image: '/images/medical.jpg',
-                start_date: '2024-08-12T08:00:00.000000Z',
-                location: 'Municipal Plaza'
-            },
-            {
-                title: 'Educational Scholarship Program',
-                excerpt: 'Application deadline for municipal scholarship program for deserving students.',
-                image: '/images/scholarship1.jpg',
-                start_date: '2024-08-19T17:00:00.000000Z',
-                location: 'Municipal Office'
-            }
-        ]
-    } finally {
-        eventsLoading.value = false
-    }
-}
-
-const formatDate = (dateString: string) => {
-    const date = new Date(dateString)
-    return date.toLocaleDateString('en-US', { 
-        year: 'numeric', 
-        month: 'long', 
-        day: 'numeric' 
-    })
-}
-
-const formatEventDate = (dateString: string) => {
-    const date = new Date(dateString)
-    return date.toLocaleDateString('en-US', { 
-        weekday: 'short',
-        year: 'numeric', 
-        month: 'short', 
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-    })
-}
-
-const showCalendarPopup = ref(false)
-
-const openCalendarPopup = () => {
-    showCalendarPopup.value = true
-}
-
-const closeCalendarPopup = () => {
-    showCalendarPopup.value = false
-}
-
-// Helper to get number of days in a month
-const daysInMonth = (month: number, year: number) => {
-    return new Date(year, month + 1, 0).getDate()
-}
-
-// Helper to get the day of week the month starts on (0=Sun, 1=Mon, ...)
-const startDayOfMonth = (month: number, year: number) => {
-    return new Date(year, month, 1).getDay()
-}
-
-const selectedDate = ref<Date | null>(new Date())
-
-const selectDate = (day: number) => {
-    calendarMonth.value = calendarMonth.value
-    calendarYear.value = calendarYear.value
-    selectedDate.value = new Date(calendarYear.value, calendarMonth.value, day)
-    closeCalendarPopup()
-}
-
-const eventsNearSelectedDate = computed(() => {
-    if (!selectedDate.value) {
-        return events.value
-    }
-    const selectedMonth = selectedDate.value.getMonth()
-    const selectedYear = selectedDate.value.getFullYear()
-    // Filter events where event date is in the same month and year as selected date
-    return events.value.filter(event => {
-        const eventDate = new Date(event.start_date)
-        return eventDate.getMonth() === selectedMonth && eventDate.getFullYear() === selectedYear
-    })
-})
-
-const navigateToArchive = () => {
-    if (selectedArchiveMonth.value) {
-        // Navigate to the selected archive month
-        window.location.href = `/archives/${selectedArchiveMonth.value}`
-    }
-}
-
-onMounted(() => {
-    fetchNews()
-    fetchEvents()
-})
-</script>
