@@ -21,7 +21,8 @@ import MultiImageUpload from '@/components/MultiImageUpload.vue';
 
 interface Album {
     id: number;
-    name: string;
+    title: string;
+    slug: string;
 }
 
 const props = defineProps<{
@@ -338,7 +339,7 @@ const removeImage = (index: number) => {
                             >
                                 <option value="">No Album</option>
                                 <option v-for="album in albums" :key="album.id" :value="album.id">
-                                    {{ album.name }}
+                                    {{ album.title }}
                                 </option>
                             </select>
                             <div v-if="form.errors.album_id" class="mt-1 text-sm text-red-600">{{ form.errors.album_id }}</div>

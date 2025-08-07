@@ -154,9 +154,14 @@ const breadcrumbs = [
                     <div class="space-y-2">
                         <PhotoInput
                             v-model="form.photo"
-                            label="Photo"
+                            label="Profile Photo"
                             placeholder="Enter photo URL, upload an image, or paste from clipboard"
                             :error="form.errors.photo"
+                            aspect-ratio="1/1"
+                            accept="image/png,image/jpeg,image/webp"
+                            :required="true"
+                            help-text="Recommended size: 400x400px (1:1 aspect ratio)"
+                            @error="(message) => { form.errors.photo = message }"
                         />
                     </div>
                     

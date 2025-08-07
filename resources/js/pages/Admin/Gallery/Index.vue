@@ -144,6 +144,30 @@ const cleanLabel = (label: string): string => {
         .trim();
     return text;
 };
+
+// Helper method to get the correct image URL
+const getImageUrl = (path: string | null): string => {
+    if (!path) return '';
+    // If the shits already a full URL, return as is
+    if (path.startsWith('http') || path.startsWith('https') || path.startsWith('data:')) {
+        return path;
+    }
+    // If the shit starts with /, ensure it's properly prefixed with the base URL
+    if (path.startsWith('/')) {
+        return path;
+    }
+    // Otherwise the shit, assume it's a relative path from the public directory
+    return `/${path.replace(/^\//, '')}`;
+};
+
+// Handle image loading errors
+const handleImageError = (event: Event) => {
+    const img = event.target as HTMLImageElement;
+    // Set a fallback image or hide the image
+    img.style.display = 'none';
+    // You could also set a placeholder image here if desired
+    // img.src = '/images/placeholder-image.jpg';
+};
 </script>
 
 <template>
@@ -283,14 +307,40 @@ const cleanLabel = (label: string): string => {
                         :key="gallery.id"
                         class="group relative overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-all hover:shadow-md dark:border-gray-700 dark:bg-gray-800"
                     >
-                        <!-- Image -->
-                        <div class="aspect-square overflow-hidden">
-                            <img
-                                v-if="gallery.image"
-                                :src="gallery.image"
-                                :alt="gallery.title"
-                                class="h-full w-full object-cover transition-transform group-hover:scale-105"
-                            />
+                        <!-- Images Grid -->
+                        <div class="relative aspect-square overflow-hidden">
+                            <!-- Main Image -->
+                            <div v-if="gallery.image" class="h-full w-full">
+                                <img
+                                    :src="getImageUrl(gallery.image)"
+                                    :alt="gallery.title"
+                                    class="h-full w-full object-cover transition-transform group-hover:scale-105"
+                                    @error="handleImageError"
+                                />
+                                <!-- Image Count Badge -->
+                                <div v-if="gallery.images && gallery.images.length > 0" class="absolute right-2 top-2 rounded-full bg-black/60 px-2 py-1 text-xs font-medium text-white backdrop-blur-sm">
+                                    +{{ gallery.images.length }} more
+                                </div>
+                            </div>
+                            <!-- Additional Images Grid -->
+                            <div v-else-if="gallery.images && gallery.images.length > 0" class="grid h-full w-full grid-cols-2 grid-rows-2 gap-1">
+                                <div 
+                                    v-for="(img, index) in gallery.images.slice(0, 4)" 
+                                    :key="index"
+                                    class="relative overflow-hidden"
+                                >
+                                    <img
+                                        :src="img"
+                                        :alt="`${gallery.title} ${index + 1}`"
+                                        class="h-full w-full object-cover"
+                                    />
+                                    <!-- Show remaining images count -->
+                                    <div v-if="index === 3 && gallery.images.length > 4" class="absolute inset-0 flex items-center justify-center bg-black/50 text-white">
+                                        +{{ gallery.images.length - 4 }} more
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Fallback when no images -->
                             <div v-else class="flex h-full w-full items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-700 dark:to-gray-800">
                                 <Image class="h-12 w-12 text-gray-400" />
                             </div>
@@ -412,6 +462,8 @@ const cleanLabel = (label: string): string => {
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
+    line-clamp: 2;
+    display: -webkit-box;
     overflow: hidden;
 }
 
@@ -419,6 +471,8 @@ const cleanLabel = (label: string): string => {
     display: -webkit-box;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
+    line-clamp: 3;
+    display: -webkit-box;
     overflow: hidden;
 }
 </style>

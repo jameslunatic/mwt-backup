@@ -125,8 +125,13 @@ function generateSlug() {
                 <PhotoInput
                     v-model="form.logo"
                     label="Department Logo"
-                    placeholder="Enter logo URL, upload an image, or paste from clipboard"
+                    placeholder="Enter logo URL, upload, or paste from clipboard"
                     :error="form.errors.logo"
+                    aspect-ratio="1/1"
+                    accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                    :required="false"
+                    help-text="Recommended size: 400x400px (1:1 aspect ratio). SVG, PNG, JPG, or WebP"
+                    @error="(message) => { form.errors.logo = message }"
                 />
             </div>
 

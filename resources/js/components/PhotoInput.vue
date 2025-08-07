@@ -16,6 +16,10 @@ interface Props {
     placeholder?: string;
     error?: string;
     required?: boolean;
+    aspectRatio?: string; // e.g., '16/9', '1/1', '4/3'
+    accept?: string; // MIME types for file input
+    maxSize?: number; // Max file size in MB
+    helpText?: string; // Help text to show below the input
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -23,11 +27,19 @@ const props = withDefaults(defineProps<Props>(), {
     label: 'Photo',
     placeholder: 'Enter photo URL or upload an image',
     error: '',
-    required: false
+    required: false,
+    aspectRatio: '16/9',
+    accept: 'image/*',
+    maxSize: 10, // 10MB
+    helpText: ''
 });
 
 const emit = defineEmits<{
     'update:modelValue': [value: string];
+    'error': [message: string];
+    'upload:start': [file: File];
+    'upload:complete': [url: string];
+    'upload:error': [error: Error];
 }>();
 
 const inputMode = ref<'url' | 'upload' | 'clipboard'>('url');
@@ -39,8 +51,17 @@ const showClipboardMessage = ref(false);
 
 const photoUrl = computed({
     get: () => props.modelValue,
-    set: (value) => emit('update:modelValue', value)
+    set: (value) => {
+        emit('update:modelValue', value);
+        // Reset file input when URL is set directly
+        if (fileInput.value) {
+            fileInput.value.value = '';
+        }
+    }
 });
+
+// Track if we have a valid photo
+const hasPhoto = computed(() => !!photoUrl.value);
 
 const inputClasses = computed(() => {
     const baseClasses = 'w-full rounded-lg border bg-white px-3 py-2 text-sm focus:outline-none dark:bg-gray-700 dark:text-white dark:placeholder-gray-400';
@@ -55,9 +76,45 @@ function handleFileUpload(event: Event) {
     const target = event.target as HTMLInputElement;
     const file = target.files?.[0];
     
-    if (file) {
-        uploadFile(file);
+    if (!file) return;
+    
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+        emit('error', 'Please select a valid image file');
+        return;
     }
+    
+    // Validate file size (convert MB to bytes)
+    const maxSizeBytes = props.maxSize * 1024 * 1024;
+    if (file.size > maxSizeBytes) {
+        emit('error', `File is too large. Maximum size is ${props.maxSize}MB`);
+        return;
+    }
+    
+    emit('upload:start', file);
+    uploadFile(file);
+}
+
+// Handle image load errors
+function handleImageError(event: Event) {
+    const img = event.target as HTMLImageElement;
+    img.style.display = 'none';
+    // Show a placeholder when image fails to load
+    const placeholder = document.createElement('div');
+    placeholder.className = 'h-full w-full flex items-center justify-center bg-gray-100 dark:bg-gray-700 text-gray-400 text-xs text-center p-2';
+    placeholder.innerHTML = 'Unable to load image';
+    placeholder.setAttribute('aria-live', 'polite');
+    img.parentNode?.insertBefore(placeholder, img);
+    img.remove();
+    
+    // Emit error event
+    emit('error', 'Failed to load image. The URL may be invalid or the image may have been removed.');
+}
+
+// Handle successful image load
+function handleImageLoad(event: Event) {
+    const img = event.target as HTMLImageElement;
+    img.style.display = 'block';
 }
 
 function uploadFile(file: File) {
@@ -66,11 +123,25 @@ function uploadFile(file: File) {
         return;
     }
 
+    // If it's a local file, create a preview URL
+    if (file instanceof File) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            photoUrl.value = e.target?.result as string;
+        };
+        reader.readAsDataURL(file);
+    }
+
     isUploading.value = true;
     
     // Create FormData for file upload
     const formData = new FormData();
     formData.append('photo', file);
+    
+    // Add file info to form data
+    formData.append('file_name', file.name);
+    formData.append('file_size', file.size.toString());
+    formData.append('file_type', file.type);
     
     // Upload to server
     fetch('/admin/media/upload', {
@@ -78,20 +149,35 @@ function uploadFile(file: File) {
         body: formData,
         headers: {
             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
-        }
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        // Important for tracking upload progress in the future
+        // signal: AbortSignal.timeout(30000) // 30 second timeout
     })
-    .then(response => response.json())
+    .then(async response => {
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.message || 'Upload failed');
+        }
+        return response.json();
+    })
     .then(data => {
-        if (data.success) {
+        if (data.success && data.url) {
+            // Only update the URL if the upload was successful
             photoUrl.value = data.url;
             inputMode.value = 'url';
         } else {
-            alert('Upload failed: ' + data.message);
+            throw new Error(data.message || 'Upload failed');
         }
     })
     .catch(error => {
         console.error('Upload error:', error);
-        alert('Upload failed. Please try again.');
+        alert(error.message || 'Upload failed. Please try again.');
+        // Don't clear the preview if there was an error
+        if (!photoUrl.value && fileInput.value) {
+            fileInput.value.value = '';
+        }
     })
     .finally(() => {
         isUploading.value = false;
@@ -150,6 +236,8 @@ function clearPhoto() {
     if (fileInput.value) {
         fileInput.value.value = '';
     }
+    // Reset to URL input mode when clearing
+    inputMode.value = 'url';
 }
 
 // Trigger file input
@@ -286,18 +374,29 @@ function triggerFileInput() {
         </div>
 
         <!-- Photo Preview -->
-        <div v-if="photoUrl" class="space-y-2">
+        <div v-if="hasPhoto" class="space-y-2">
             <div class="relative inline-block">
-                <img
-                    :src="photoUrl"
-                    :alt="label"
-                    class="h-20 w-20 rounded-lg object-cover border border-gray-200 dark:border-gray-600"
-                    @error="$event.target.style.display = 'none'"
-                />
+                <div 
+                    :class="[
+                        'overflow-hidden rounded-lg border border-gray-200 dark:border-gray-600',
+                        aspectRatio === '1/1' ? 'aspect-square' : 
+                        aspectRatio === '4/3' ? 'aspect-[4/3]' : 'aspect-video'
+                    ]"
+                >
+                    <img
+                        :src="photoUrl"
+                        :alt="label || 'Preview image'"
+                        class="h-full w-full object-cover"
+                        @error="handleImageError"
+                        @load="handleImageLoad"
+                        :aria-describedby="`${$attrs.id}-help`"
+                    />
+                </div>
                 <button
                     type="button"
                     @click="clearPhoto"
-                    class="absolute -top-2 -right-2 rounded-full bg-red-500 p-1 text-white hover:bg-red-600"
+                    class="absolute -top-2 -right-2 rounded-full bg-red-500 p-1 text-white hover:bg-red-600 transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+                    :aria-label="`Remove ${label || 'image'}`"
                 >
                     <X class="h-3 w-3" />
                 </button>
@@ -305,10 +404,15 @@ function triggerFileInput() {
         </div>
 
         <!-- Error Message -->
-        <div v-if="error" class="flex items-center gap-2 text-sm text-red-600">
-            <AlertCircle class="h-4 w-4" />
-            {{ error }}
+        <div v-if="error" class="mt-1 flex items-start gap-2 text-sm text-red-600 dark:text-red-400">
+            <AlertCircle class="mt-0.5 h-4 w-4 flex-shrink-0" />
+            <span>{{ error }}</span>
         </div>
+        
+        <!-- Help Text -->
+        <p v-if="helpText" :id="`${$attrs.id}-help`" class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            {{ helpText }}
+        </p>
 
         <!-- Clipboard Success Message -->
         <div

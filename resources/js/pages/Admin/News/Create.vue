@@ -139,15 +139,24 @@ const previewContent = computed(() => {
                             <div v-if="form.errors.excerpt" class="mt-1 text-sm text-red-600">{{ form.errors.excerpt }}</div>
                         </div>
 
-                        <!-- Image URL -->
-                       <div>
-    <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-        <Image class="inline h-4 w-4 mr-1" />
-        Featured Image Upload
-    </label>
-    <PhotoInput v-model="form.image" />
-    <div v-if="form.errors.image" class="mt-1 text-sm text-red-600">{{ form.errors.image }}</div>
-</div>
+                        <!-- Featured Image -->
+                        <div>
+                            <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                <Image class="inline h-4 w-4 mr-1" />
+                                Featured Image
+                            </label>
+                            <PhotoInput
+                                v-model="form.image"
+                                label="Featured Image"
+                                placeholder="Enter image URL, upload, or paste from clipboard"
+                                :error="form.errors.image"
+                                aspect-ratio="16/9"
+                                accept="image/png,image/jpeg,image/webp"
+                                :required="false"
+                                help-text="Recommended size: 1200x675px (16:9 aspect ratio)"
+                                @error="(message) => { form.errors.image = message }"
+                            />
+                        </div>
 
                         <!-- Published Date -->
                         <div>
