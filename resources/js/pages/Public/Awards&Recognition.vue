@@ -5,6 +5,7 @@ import AgencyFooter from './sections/AgencyFooter.vue';
 import StandardFooter from './sections/StandardFooter.vue';
 import RightSideBar from './sections/RightSideBar.vue';
 import { ref } from 'vue';
+import BackToTop from './sections/BackToTop.vue';
 
 // Type definitions
 interface Award {
@@ -347,4 +348,5 @@ const toggleYear = (year: number) => {
     </div>
     <AgencyFooter/>
     <StandardFooter/>
+    <BackToTop/>
 </template>

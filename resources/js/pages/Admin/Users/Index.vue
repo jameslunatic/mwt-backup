@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
-import { Link, usePage } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import { 
     Plus, 
     Search, 
@@ -13,10 +13,8 @@ import {
     Trash2,
     Calendar,
     CheckCircle,
-    AlertCircle,
-    XCircle,
-    Mail,
-    Phone
+    Phone,
+    Mail
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
@@ -24,7 +22,9 @@ const users = usePage().props.users as any;
 const search = ref('');
 const roleFilter = ref('all');
 const statusFilter = ref('all');
-const sortBy = ref('name');
+const sortBy = ref('latest');
+const showDeleteModal = ref(false);
+const userToDelete = ref<any>(null);
 
 const breadcrumbs = [
     { title: 'Dashboard', href: '/admin' },
@@ -131,6 +131,31 @@ function cleanLabel(label: string): string {
         .trim();
     return text;
 }
+
+const confirmDelete = (user: any) => {
+    userToDelete.value = user;
+    showDeleteModal.value = true;
+};
+
+const deleteUser = () => {
+    if (userToDelete.value) {
+        router.delete(`/admin/users/${userToDelete.value.id}`, {
+            onSuccess: () => {
+                showDeleteModal.value = false;
+                userToDelete.value = null;
+            },
+            onError: () => {
+                showDeleteModal.value = false;
+                userToDelete.value = null;
+            },
+        });
+    }
+};
+
+const cancelDelete = () => {
+    showDeleteModal.value = false;
+    userToDelete.value = null;
+};
 </script>
 
 <template>
@@ -346,7 +371,7 @@ function cleanLabel(label: string): string {
                                 </div>
                                 
                                 <button
-                                    @click="$inertia.delete(`/admin/users/${user.id}`)"
+                                    @click="confirmDelete(user)"
                                     class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900"
                                 >
                                     <Trash2 class="h-3 w-3" />
@@ -377,6 +402,37 @@ function cleanLabel(label: string): string {
                     </nav>
                 </div>
             </template>
+        </div>
+
+        <!-- Delete Confirmation Modal -->
+        <div v-if="showDeleteModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+            <div class="mx-4 w-full max-w-md rounded-lg bg-white p-6 shadow-xl dark:bg-gray-800">
+                <div class="flex items-center gap-3">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30">
+                        <Trash2 class="h-5 w-5 text-red-600 dark:text-red-400" />
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Delete User</h3>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">
+                            Are you sure you want to delete "{{ userToDelete?.name }}"? This action cannot be undone.
+                        </p>
+                    </div>
+                </div>
+                <div class="mt-6 flex gap-3">
+                    <button
+                        @click="cancelDelete"
+                        class="flex-1 rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        @click="deleteUser"
+                        class="flex-1 rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700"
+                    >
+                        Delete
+                    </button>
+                </div>
+            </div>
         </div>
     </AppLayout>
 </template>

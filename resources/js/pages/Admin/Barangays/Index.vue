@@ -98,7 +98,7 @@
                                                 View
                                             </Link>
                                             <button
-                                                @click="deleteBarangay(barangay.id)"
+                                                @click="confirmDelete(barangay)"
                                                 class="text-red-600 hover:text-red-900"
                                             >
                                                 Delete
@@ -116,6 +116,39 @@
                 </div>
             </div>
         </div>
+
+        <!-- Delete Confirmation Modal -->
+        <div v-if="showDeleteModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+            <div class="mx-4 w-full max-w-md rounded-lg bg-white p-6 shadow-xl dark:bg-gray-800">
+                <div class="flex items-center gap-3">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30">
+                        <svg class="h-5 w-5 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Delete Barangay</h3>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">
+                            Are you sure you want to delete "{{ barangayToDelete?.name }}"? This action cannot be undone.
+                        </p>
+                    </div>
+                </div>
+                <div class="mt-6 flex gap-3">
+                    <button
+                        @click="cancelDelete"
+                        class="flex-1 rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        @click="deleteBarangay"
+                        class="flex-1 rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700"
+                    >
+                        Delete
+                    </button>
+                </div>
+            </div>
+        </div>
     </AppLayout>
 </template>
 
@@ -123,7 +156,7 @@
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
 import Pagination from '@/components/ui/pagination/Pagination.vue';
-import { defineProps } from 'vue';
+import { ref } from 'vue';
 
 const props = defineProps({
     barangays: {
@@ -132,9 +165,31 @@ const props = defineProps({
     },
 });
 
-const deleteBarangay = (id) => {
-    if (confirm('Are you sure you want to delete this barangay?')) {
-        router.delete(route('admin.barangays.destroy', id));
+const showDeleteModal = ref(false);
+const barangayToDelete = ref(null);
+
+const confirmDelete = (barangay) => {
+    barangayToDelete.value = barangay;
+    showDeleteModal.value = true;
+};
+
+const deleteBarangay = () => {
+    if (barangayToDelete.value) {
+        router.delete(route('admin.barangays.destroy', barangayToDelete.value.id), {
+            onSuccess: () => {
+                showDeleteModal.value = false;
+                barangayToDelete.value = null;
+            },
+            onError: () => {
+                showDeleteModal.value = false;
+                barangayToDelete.value = null;
+            },
+        });
     }
+};
+
+const cancelDelete = () => {
+    showDeleteModal.value = false;
+    barangayToDelete.value = null;
 };
 </script>

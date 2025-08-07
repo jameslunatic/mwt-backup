@@ -1,34 +1,37 @@
 <script setup lang="ts">
+import { ref } from 'vue';
 import TopBar from './sections/TopBar.vue';
 import MastHead from './sections/MastHead.vue';
 import AgencyFooter from './sections/AgencyFooter.vue';
 import StandardFooter from './sections/StandardFooter.vue';
 import RightSideBar from './sections/RightSideBar.vue';
-import { Link } from '@inertiajs/vue3'
 import MunicipalityMap from './sections/MunicipalityMap.vue';
+import BackToTop from './sections/BackToTop.vue';
+import { Link } from '@inertiajs/vue3'
 import BarangayNavBar from './sections/BarangayNavBar.vue';
+
+const mobileMenuOpen = ref(false);
+const toggleMobileMenu = () => {
+  mobileMenuOpen.value = !mobileMenuOpen.value;
+};
 </script>
 
 <template>
-    <TopBar/>
-    <MastHead/>
-
-    <!-- Main Content with Vertical Navigation -->
-    <div class="flex min-h-screen bg-gray-50">
-
-               <BarangayNavBar/>
-
-        <!-- Main Content Area -->
-        <div class="flex-1 p-8">
-            <div class="max-w-4xl mx-auto">
-                <h1 class="text-3xl font-bold text-gray-900 mb-8">Barangay Cadlan</h1>
-                
-                <!-- Content placeholder -->
-                <div class="bg-white rounded-lg shadow-lg p-8">
-                    <MunicipalityMap/>
-
-                    <!-- Barangay Cadlan Description -->
-                    <br/>
+    <TopBar />
+    <MastHead />
+  
+    <!-- Container -->
+    <div class="flex flex-col lg:flex-row bg-gray-50 min-h-screen">
+        <BarangayNavBar/>
+  
+      <!-- Main Content Area -->
+      <div class="w-full lg:w-3/5 px-6 py-10 overflow-y-auto">
+        <!-- Your content here -->
+        <h1 class="text-3xl font-bold mb-6">Barangay Cadlan</h1>
+        <div class="bg-white rounded-lg shadow-lg p-6">
+          <MunicipalityMap />
+          <!-- Description here -->
+          <br/>
                     <h2>The Location of Barangay Binanwaanan is right beside the San Pablo Church, main road of San Pedro Highway. This Barangay is the 2nd largest barangay in terms of square kilometers estimated 1.4726 kilometers and 3rd in terms of Population.</h2>
                     <br/>
                     <h2>
@@ -45,11 +48,9 @@ import BarangayNavBar from './sections/BarangayNavBar.vue';
                             alt="Health Services Enhancement" 
                             class="w-140 h-80 object-cover"
                             />
-                    </div>  
-                </div>
-            </div>
-            
-            <!-- Title of Barangay Officials -->
+                    </div>
+                    
+                                <!-- Title of Barangay Officials -->
             <div class="h-[55px] bg-gray-900 text-white flex items-center justify-center font-semibold rounded-md shadow-sm tracking-wide">
                 Barangay Officials
             </div>
@@ -334,12 +335,29 @@ import BarangayNavBar from './sections/BarangayNavBar.vue';
                     </div>
                 </div>
             </div>
-
         </div>
-        <RightSideBar/>
+      </div>
+  
+      <!-- Right Sidebar -->
+      <div class="hidden lg:block w-1/5 border-l border-gray-200 bg-white">
+        <RightSideBar />
+      </div>
     </div>
+  
+    <AgencyFooter />
+    <StandardFooter />
+    <BackToTop />
+  </template>
 
-    
-    <AgencyFooter/>
-    <StandardFooter/>
-</template>
+<style>
+.slide-down-enter-active,
+.slide-down-leave-active {
+  transition: all 0.3s ease;
+}
+.slide-down-enter-from,
+.slide-down-leave-to {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+</style>
+
