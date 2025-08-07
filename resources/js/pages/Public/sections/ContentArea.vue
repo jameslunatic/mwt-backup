@@ -50,7 +50,11 @@
                                                     :src="(item.image || '/images/logo.png') + '?t=' + Date.now()" 
                                                     :alt="item.title" 
                                                     class="w-full h-32 object-cover"
+<<<<<<< HEAD
                                                     @error="handleImageError"
+=======
+                                                    @error="$event.target.src = '/images/logo.png'"
+>>>>>>> 64bfca7a01f78ffe80709d4718a33aa3ac0c0b67
                                                 />
                                             </div>
                                             <div class="w-2/3 p-4">
