@@ -18,31 +18,31 @@ import BackToTop from './sections/BackToTop.vue';
 
 <!-- Navigation Bar for Online Services -->
 <section class="bg-white shadow-inner py-12">
-  <h1 class="text-center text-4xl font-extrabold text-gray-800 mb-10">About Us</h1>
+  <h1 class="text-center text-4xl font-extrabold text-gray-800 mb-10">Barangays</h1>
 
   <div class="max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 px-6">
     
-    <a href="/TheMunicipality" class="group bg-gray-100 p-6 rounded-xl shadow-md hover:shadow-xl hover:bg-gray-200 transition-all duration-300 flex flex-col items-center text-center">
+    <a href="/BarangayAnayan" class="group bg-gray-100 p-6 rounded-xl shadow-md hover:shadow-xl hover:bg-gray-200 transition-all duration-300 flex flex-col items-center text-center">
         <img src="/icons/capitol.png" alt="Business Icon" class="w-10 h-10 mb-4 group-hover:scale-110 transition" />
       <h2 class="text-lg font-semibold text-gray-800">Barangay Anayan</h2>
     </a>
 
-    <a href="/BarangayLanding" class="group bg-gray-100 p-6 rounded-xl shadow-md hover:shadow-xl hover:bg-gray-200 transition-all duration-300 flex flex-col items-center text-center">
+    <a href="/BarangayBinanwaanan" class="group bg-gray-100 p-6 rounded-xl shadow-md hover:shadow-xl hover:bg-gray-200 transition-all duration-300 flex flex-col items-center text-center">
         <img src="/icons/people.png" alt="Business Icon" class="w-10 h-10 mb-4 group-hover:scale-110 transition" />
       <h2 class="text-lg font-semibold text-gray-800">Barangay Binanwaanan</h2>
     </a>
 
-    <a href="/Attractions" class="group bg-gray-100 p-6 rounded-xl shadow-md hover:shadow-xl hover:bg-gray-200 transition-all duration-300 flex flex-col items-center text-center">
+    <a href="/BarangayBinongbong" class="group bg-gray-100 p-6 rounded-xl shadow-md hover:shadow-xl hover:bg-gray-200 transition-all duration-300 flex flex-col items-center text-center">
         <img src="/icons/tourist-attraction.png" alt="Business Icon" class="w-10 h-10 mb-4 group-hover:scale-110 transition" />
       <h2 class="text-lg font-semibold text-gray-800">Binongbong</h2>
     </a>
 
-    <a href="/Awards&Recognition" class="group bg-gray-100 p-6 rounded-xl shadow-md hover:shadow-xl hover:bg-gray-200 transition-all duration-300 flex flex-col items-center text-center">
+    <a href="/BarangayCadlan" class="group bg-gray-100 p-6 rounded-xl shadow-md hover:shadow-xl hover:bg-gray-200 transition-all duration-300 flex flex-col items-center text-center">
         <img src="/icons/award.png" alt="Business Icon" class="w-10 h-10 mb-4 group-hover:scale-110 transition" />
       <h2 class="text-lg font-semibold text-gray-800">Barangay Cadlan</h2>
     </a>
 
-    <a href="/Awards&Recognition" class="group bg-gray-100 p-6 rounded-xl shadow-md hover:shadow-xl hover:bg-gray-200 transition-all duration-300 flex flex-col items-center text-center">
+    <a href="/BarangayCaroyroyan" class="group bg-gray-100 p-6 rounded-xl shadow-md hover:shadow-xl hover:bg-gray-200 transition-all duration-300 flex flex-col items-center text-center">
         <img src="/icons/award.png" alt="Business Icon" class="w-10 h-10 mb-4 group-hover:scale-110 transition" />
       <h2 class="text-lg font-semibold text-gray-800">Barangay Caroyroyan</h2>
     </a>
