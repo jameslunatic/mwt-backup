@@ -1,10 +1,81 @@
 
+<script setup lang="ts">
+import { ref, onMounted, onUnmounted } from 'vue';
+
+const isVisible = ref(false)
+const rightsidebarVisible = ref(false)
+const transparencyVisible = ref(false)
+const registrationVisible = ref(false)
+const safetysealVisible = ref(false)
+const citizenVisible = ref(false)
+const archivesVisible = ref(false)
+const showBackToTop = ref(false)
+
+const handleScroll = () => {
+  if (window.scrollY > 400) {
+    showBackToTop.value = true
+  } else {
+    showBackToTop.value = false
+  }
+}
+
+const scrollToTop = () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+
+// Intersection Observer for scroll animations
+onMounted(() => {
+    window.addEventListener('scroll', handleScroll)
+
+const observerOptions = {
+  threshold: 0.1,
+  rootMargin: '0px 0px -50px 0px'
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const target = entry.target as HTMLElement
+        if (target.classList.contains('header-section')) rightsidebarVisible.value = true
+        if (target.classList.contains('transparency-section')) transparencyVisible.value = true
+        if (target.classList.contains('registration-section')) registrationVisible.value = true
+        if (target.classList.contains('safetyseal-section')) safetysealVisible.value = true
+        if (target.classList.contains('citizen-section')) citizenVisible.value = true
+        if (target.classList.contains('archives-section')) archivesVisible.value = true
+      }
+    })
+  }, observerOptions)
+
+  // Observe sections after component mounts
+  setTimeout(() => {
+    const sections = document.querySelectorAll('.animate-section')
+    sections.forEach(section => observer.observe(section))
+    isVisible.value = true
+  }, 100)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScroll)
+})
+</script>
+
+
 <template>
     <!-- Right Sidebar -->
-    <div class="w-full space-y-6">
+    <div class="w-full space-y-6"
+    :class="[
+            'transition-all duration-800 delay-1000 transform',
+            transparencyVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+            ]">
       <!-- Four Content Boxes Section -->
       <div class="space-y-4">
         <!-- Item Card Component -->
+         <div class="transparency-section animate-section"
+         :class="[
+            'transition-all duration-800 delay-200 transform',
+            transparencyVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+            ]">
         <a href="/TransparencySeal" class="block w-full">
           <img 
             src="/images/transparency-seal.jpg" 
@@ -12,8 +83,13 @@
             class="w-full object-cover rounded-lg shadow-md"
             onerror="this.src='/images/placeholder-seal.jpg'"
           />
-        </a>
+        </a></div>
   
+        <div class="registration-section animate-section"
+        :class="[
+            'transition-all duration-800 delay-400 transform',
+            registrationVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+            ]">
         <a href="/CertificateOfRegistration" class="block w-full">
           <img 
             src="/images/certificate-registration.jpg" 
@@ -21,8 +97,13 @@
             class="w-full object-cover rounded-lg shadow-md"
             onerror="this.src='/images/placeholder-certificate.jpg'"
           />
-        </a>
+        </a></div>
   
+        <div class="safetyseal-section animate-section"
+        :class="[
+            'transition-all duration-800 delay-600 transform',
+            safetysealVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+            ]">
         <a href="/SafetySeal" class="block w-full">
           <img 
             src="/images/Safety-seal.png" 
@@ -30,8 +111,13 @@
             class="w-full object-cover rounded-lg shadow-md"
             onerror="this.src='/images/placeholder-safety.jpg'"
           />
-        </a>
+        </a></div>
   
+        <div class="citizen-section animate-section"
+        :class="[
+            'transition-all duration-800 delay-800 transform',
+            citizenVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+            ]">
         <a href="/CitizensCharter" class="block w-full">
           <img 
             src="/images/citizens-charter.png" 
@@ -43,7 +129,11 @@
       </div>
   
       <!-- Archives Dropdown -->
-      <div class="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg shadow-lg p-6">
+      <div class="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg shadow-lg p-6 archives-section animate-section"
+      :class="[
+            'transition-all duration-800 delay-400 transform',
+            archivesVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+            ]">
         <div class="flex items-center justify-between mb-4">
           <a href="/Archives">
             <h3 class="text-lg font-bold text-gray-900">Archives</h3>
@@ -96,6 +186,7 @@
           </div>
         </div>
       </div>
+    </div>
     </div>
   </template>
   

@@ -1,10 +1,63 @@
 <script setup lang="ts">
+import { ref, onMounted, onUnmounted } from 'vue';
 import TopBar from './sections/TopBar.vue';
 import MastHead from './sections/MastHead.vue';
 import AgencyFooter from './sections/AgencyFooter.vue';
 import StandardFooter from './sections/StandardFooter.vue';
 import RightSideBar from './sections/RightSideBar.vue';
 import BackToTop from './sections/BackToTop.vue';
+
+const isVisible = ref(false)
+const headerVisible = ref(false)
+const logoVisible = ref(false)
+const missionVisible = ref(false)
+const visionVisible = ref(false)
+const showBackToTop = ref(false)
+
+const handleScroll = () => {
+  if (window.scrollY > 400) {
+    showBackToTop.value = true
+  } else {
+    showBackToTop.value = false
+  }
+}
+
+const scrollToTop = () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+onMounted(() => {
+    window.addEventListener('scroll', handleScroll)
+
+const observerOptions = {
+  threshold: 0.1,
+  rootMargin: '0px 0px -50px 0px'
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const target = entry.target as HTMLElement
+        if (target.classList.contains('header-section')) headerVisible.value = true
+        if (target.classList.contains('logo-section')) logoVisible.value = true
+        if (target.classList.contains('mission-section')) missionVisible.value = true
+        if (target.classList.contains('vision-section')) visionVisible.value = true
+      }
+    })
+  }, observerOptions)
+
+  // Observe sections after component mounts
+  setTimeout(() => {
+    const sections = document.querySelectorAll('.animate-section')
+    sections.forEach(section => observer.observe(section))
+    isVisible.value = true
+  }, 100)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScroll)
+})
+
 </script>
 
 <template>
@@ -20,21 +73,42 @@ import BackToTop from './sections/BackToTop.vue';
                 <div class="flex-1 bg-white rounded-lg shadow-lg p-8 mb-8">
                     <!-- Page Header -->
                     <div class="text-center mb-12">
-                        <img src="/images/BFP.png" alt="BFP Logo" class="mx-auto mb-4 w-46 h-46 object-cover">
-                        <h1 class="text-4xl font-bold text-gray-900 mb-4">
+                      <div class="logo-section animate-section"
+                      :class="[
+                          'transition-all duration-800 delay-200 transform',
+                          logoVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                          ]">
+                        <img src="/images/BFP.png" alt="BFP Logo" class="mx-auto mb-4 w-46 h-46 object-cover"></div>
+                        <h1 class="text-4xl font-bold text-gray-900 mb-4 header-section animate-section"
+                        :class="[
+                          'transition-all duration-800 delay-400 transform',
+                          headerVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                          ]">
                             Bureau of Fire Protection (BFP)
                         </h1>
-                        <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                        <p class="text-xl text-gray-600 max-w-3xl mx-auto"
+                        :class="[
+                          'transition-all duration-800 delay-600 transform',
+                          headerVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                          ]">
                             Protect and Serve
                         </p>
                     </div>
 
                     <!-- Description Section -->
                     <div class="bg-white rounded-lg shadow-lg p-8 mb-8">
-                        <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center header-section animate-section"
+                        :class="[
+                          'transition-all duration-800 delay-400 transform',
+                          headerVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                          ]">
                             About Bureau of Fire Protection (BFP)
                         </h2>
-                        <div class="prose max-w-none text-gray-700 leading-relaxed">
+                        <div class="prose max-w-none text-gray-700 leading-relaxed"
+                          :class="[
+                          'transition-all duration-800 delay-800 transform',
+                          headerVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                          ]">
                             <p class="mb-4">
                                 The BFP is responsible for ensuring public safety through the prevention or suppression of all destructive 
                                 fires on buildings, houses, and other similar structure, forests, and land transportation vehicles and 
@@ -52,22 +126,42 @@ import BackToTop from './sections/BackToTop.vue';
                     </div>
 
                     <!-- Mission and Vision Section -->
-                    <div class="bg-white rounded-lg shadow-lg p-8 mb-8">
-                        <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                    <div class="bg-white rounded-lg shadow-lg p-8 mb-8 ">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center mission-section animate-section"
+                        :class="[
+                          'transition-all duration-800 delay-200 transform',
+                          missionVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                          ]">
                             Mission and Vision
                         </h2>
-                        <div class="grid md:grid-cols-2 gap-8">
+                        <div class="grid md:grid-cols-2 gap-8 mission-section animate-section">
                             <div class="bg-blue-50 rounded-lg p-6">
-                                <h3 class="text-xl font-bold text-blue-900 mb-4">Mission</h3>
-                                <p class="text-blue-800 leading-relaxed">
+                                <h3 class="text-xl font-bold text-blue-900 mb-4 mission-section animate-section"
+                                :class="[
+                          'transition-all duration-800 delay-400 transform',
+                          missionVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                          ]">Mission</h3>
+                                <p class="text-blue-800 leading-relaxed mission-section animate-section"
+                                :class="[
+                          'transition-all duration-800 delay-600 transform',
+                          missionVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                          ]">
                                     To deliver credible, transparent, and accessible elections through the effective and efficient 
                                     implementation of electoral laws and the use of appropriate technology, ensuring the sovereign 
                                     will of the Filipino people is expressed through the ballot.
                                 </p>
                             </div>
-                            <div class="bg-green-50 rounded-lg p-6">
-                                <h3 class="text-xl font-bold text-green-900 mb-4">Vision</h3>
-                                <p class="text-green-800 leading-relaxed">
+                            <div class="bg-green-50 rounded-lg p-6 vision-section animate-section">
+                                <h3 class="text-xl font-bold text-green-900 mb-4"
+                                :class="[
+                          'transition-all duration-800 delay-400 transform',
+                          missionVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                          ]">Vision</h3>
+                                <p class="text-green-800 leading-relaxed"
+                                :class="[
+                          'transition-all duration-800 delay-600 transform',
+                          missionVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                          ]">
                                     To be the leading electoral management body in Asia, recognized for excellence in democratic 
                                     governance and electoral integrity, contributing to the strengthening of democracy in the Philippines.
                                 </p>
@@ -263,7 +357,7 @@ import BackToTop from './sections/BackToTop.vue';
                 </div>
 
                 <!-- Right Sidebar -->
-                <div class="lg:w-80 flex-shrink-0">
+                <div class="lg:w-80 flex-shrink-0 "  >
                     <RightSideBar/>
                 </div>
             </div>

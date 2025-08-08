@@ -207,14 +207,16 @@ const navigateToArchive = () => {
 // Animation state management
 const isVisible = ref(false)
 const headerVisible = ref(false)
-const earlyVisible = ref(false)
-const spanishVisible = ref(false)
-const americanVisible = ref(false)
-const postIndepVisible = ref(false)
-const modernVisible = ref(false)
-const culturalVisible = ref(false)
-const timelineVisible = ref(false)
-const conclusionVisible = ref(false)
+const administrativeVisible = ref(false)
+const rightsidebarVisible = ref(false)
+const missionVisible = ref(false)
+const administrativeOrdersVisible = ref(false)
+const executiveOrdersVisible = ref(false)
+const onlineServicesVisible = ref(false)
+const archiveVisible = ref(false)
+const formsVisible = ref(false)
+const hoursVisible = ref(false)
+const calendarVisible = ref(false)
 const showBackToTop = ref(false)
 
 const handleScroll = () => {
@@ -244,14 +246,16 @@ const observerOptions = {
       if (entry.isIntersecting) {
         const target = entry.target as HTMLElement
         if (target.classList.contains('header-section')) headerVisible.value = true
-        if (target.classList.contains('early-section')) earlyVisible.value = true
-        if (target.classList.contains('spanish-section')) spanishVisible.value = true
-        if (target.classList.contains('american-section')) americanVisible.value = true
-        if (target.classList.contains('post-indep-section')) postIndepVisible.value = true
-        if (target.classList.contains('modern-section')) modernVisible.value = true
-        if (target.classList.contains('cultural-section')) culturalVisible.value = true
-        if (target.classList.contains('timeline-section')) timelineVisible.value = true
-        if (target.classList.contains('conclusion-section')) conclusionVisible.value = true
+        if (target.classList.contains('administrative-section')) administrativeVisible.value = true
+        if (target.classList.contains('mission-section')) missionVisible.value = true
+        if (target.classList.contains('rightsidebar-section')) rightsidebarVisible.value = true
+        if (target.classList.contains('administrativeOrders-section')) administrativeOrdersVisible.value = true
+        if (target.classList.contains('executiveOrders-section')) executiveOrdersVisible.value = true
+        if (target.classList.contains('onlineServices-section')) onlineServicesVisible.value = true
+        if (target.classList.contains('archive-section')) archiveVisible.value = true
+        if (target.classList.contains('forms-section')) formsVisible.value = true
+        if (target.classList.contains('hours-section')) hoursVisible.value = true
+        if (target.classList.contains('calendar-section')) calendarVisible.value = true
       }
     })
   }, observerOptions)
@@ -288,7 +292,7 @@ onUnmounted(() => {
                             
                             <div class="prose max-w-none about-section animate-section">
                                 <p class="text-gray-600 mb-6 leading-relaxed" :class="[
-                                'transition-all duration-800 transform',
+                                'transition-all duration-800 delay-200 transform',
                                 headerVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
                             ]">
                                     Welcome to the official website of the Municipality of Camarines Sur. We are committed to providing 
@@ -297,9 +301,13 @@ onUnmounted(() => {
                                     of life for all our residents.
                                 </p>
                                 
-                                <!-- Mission Card -->
+
+                                <!-- Enhanced Mission and Vision -->
+          <div class="mission-section animate-section">
+            <div class="grid md:grid-cols-2 gap-8">
+              <!-- Mission Card -->
               <div :class="[
-                'group relative overflow-hidden rounded-2xl transition-all duration-700 delay-300 transform hover:scale-105',
+                'group relative overflow-hidden rounded-2xl transition-all duration-800 delay-300 transform hover:scale-105',
                 missionVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
               ]">
                 <div class="absolute inset-0 bg-gradient-to-br from-blue-500 to-blue-700 opacity-90"></div>
@@ -326,6 +334,38 @@ onUnmounted(() => {
                   <div class="absolute bottom-4 left-4 w-16 h-16 border border-white/20 rounded-full opacity-30"></div>
                 </div>
               </div>
+              
+              <!-- Vision Card -->
+              <div :class="[
+                'group relative overflow-hidden rounded-2xl transition-all duration-800 delay-500 transform hover:scale-105',
+                missionVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+              ]">
+                <div class="absolute inset-0 bg-gradient-to-br from-green-500 to-emerald-700 opacity-90"></div>
+                
+                <!-- Glassmorphism overlay -->
+                <div class="relative backdrop-blur-sm bg-white/10 border border-white/20 rounded-2xl p-8 h-full">
+                  <div class="flex items-center mb-6">
+                    <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mr-4">
+                      <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                      </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white">Our Vision</h3>
+                  </div>
+                  
+                  <p class="text-green-50 leading-relaxed text-lg">
+                    A model municipality known for good governance, economic prosperity, environmental 
+                    sustainability, and inclusive growth that uplifts the quality of life for all residents.
+                  </p>
+
+                  <!-- Decorative elements -->
+                  <div class="absolute top-4 right-4 w-20 h-20 border border-white/20 rounded-full opacity-50"></div>
+                  <div class="absolute bottom-4 left-4 w-16 h-16 border border-white/20 rounded-full opacity-30"></div>
+                </div>
+              </div>
+            </div>
+          </div>
                                 
                                 <!-- News Section -->
                                 <h3 class="text-2xl font-bold text-gray-900 mb-4">{{ contentTitle }}</h3>
@@ -381,16 +421,30 @@ onUnmounted(() => {
                                 </div>
 
                                 <!-- Administrative Orders and Executive Orders Section -->
-                                <div class="mt-12">
-                                    <h3 class="text-2xl font-bold text-gray-900 mb-6">Administrative Orders & Executive Orders</h3>
+                            <div class="mt-12">
+                                <div class="administrative-section animate-section">
+                                    <h3 class="text-2xl font-bold text-gray-900 mb-6"
+                                            :class="[
+                                            'transition-all duration-800 transform',
+                                            administrativeVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                            ]">Administrative Orders & Executive Orders</h3>
+                                </div>
                                     <div class="grid md:grid-cols-2 gap-6">
                                         <!-- Administrative Orders -->
                                         <div class="bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200 rounded-lg p-6">
                                             <div class="flex items-center mb-4">
-                                                <h4 class="text-lg font-bold text-blue-900">Administrative Orders</h4>
+                                                <h4 class="text-lg font-bold text-blue-900 administrativeOrders-section animate-section"
+                                                        :class="[
+                                                        'transition-all duration-800 delay-200 transform',
+                                                        administrativeOrdersVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                                        ]">Administrative Orders</h4>
                                             </div>
-                                            <div class="space-y-3">
-                                                <div class="bg-white rounded-lg p-4 shadow-sm">
+                                            <div class="space-y-3 administrativeOrders-section animate-section">
+                                                <div class="bg-white rounded-lg p-4 shadow-sm"
+                                                        :class="[
+                                                        'transition-all duration-800 delay-400 transform',
+                                                        administrativeOrdersVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                                        ]">
                                                     <div class="flex justify-between items-start mb-2">
                                                         <h5 class="font-semibold text-gray-900 text-sm">AO No. 2024-001</h5>
                                                         <span class="text-xs text-gray-500">July 30, 2024</span>
@@ -398,15 +452,23 @@ onUnmounted(() => {
                                                     <p class="text-gray-600 text-xs mb-2">Guidelines for Municipal Infrastructure Development Projects</p>
                                                     <a href="#" class="text-xs text-blue-600 hover:text-blue-800 font-medium">View Document →</a>
                                                 </div>
-                                                <div class="bg-white rounded-lg p-4 shadow-sm">
-                                                    <div class="flex justify-between items-start mb-2">
+                                                <div class="bg-white rounded-lg p-4 shadow-sm"
+                                                        :class="[
+                                                        'transition-all duration-800 delay-600 transform',
+                                                        administrativeOrdersVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                                        ]">
+                                                    <div class="flex justify-between items-start mb-2 ">
                                                         <h5 class="font-semibold text-gray-900 text-sm">AO No. 2024-002</h5>
                                                         <span class="text-xs text-gray-500">April 25, 2024</span>
                                                     </div>
                                                     <p class="text-gray-600 text-xs mb-2">Implementation of Enhanced Health Services Program</p>
                                                     <a href="#" class="text-xs text-blue-600 hover:text-blue-800 font-medium">View Document →</a>
                                                 </div>
-                                                <div class="bg-white rounded-lg p-4 shadow-sm">
+                                                <div class="bg-white rounded-lg p-4 shadow-sm"
+                                                        :class="[
+                                                        'transition-all duration-800 delay-800 transform',
+                                                        administrativeOrdersVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                                        ]">
                                                     <div class="flex justify-between items-start mb-2">
                                                         <h5 class="font-semibold text-gray-900 text-sm">AO No. 2024-003</h5>
                                                         <span class="text-xs text-gray-500">February 20, 2024</span>
@@ -418,12 +480,20 @@ onUnmounted(() => {
                                         </div>
                                         
                                         <!-- Executive Orders -->
-                                        <div class="bg-gradient-to-br from-green-50 to-green-100 border border-green-200 rounded-lg p-6">
+                                        <div class="bg-gradient-to-br from-green-50 to-green-100 border border-green-200 rounded-lg p-6 executiveOrders-section animate-section"  >
                                             <div class="flex items-center mb-4">
-                                                <h4 class="text-lg font-bold text-green-900">Executive Orders</h4>
+                                                <h4 class="text-lg font-bold text-green-900"
+                                                    :class="[
+                                                    'transition-all duration-800 delay-200 transform',
+                                                    executiveOrdersVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                                    ]">Executive Orders</h4>
                                             </div>
                                             <div class="space-y-3">
-                                                <div class="bg-white rounded-lg p-4 shadow-sm">
+                                                <div class="bg-white rounded-lg p-4 shadow-sm"
+                                                    :class="[
+                                                    'transition-all duration-800 delay-400 transform',
+                                                    executiveOrdersVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                                    ]">
                                                     <div class="flex justify-between items-start mb-2">
                                                         <h5 class="font-semibold text-gray-900 text-sm">EO No. 2024-001</h5>
                                                         <span class="text-xs text-gray-500">July 28, 2024</span>
@@ -431,7 +501,11 @@ onUnmounted(() => {
                                                     <p class="text-gray-600 text-xs mb-2">Declaration of State of Calamity in Affected Areas</p>
                                                     <a href="#" class="text-xs text-green-600 hover:text-green-800 font-medium">View Document →</a>
                                                 </div>
-                                                <div class="bg-white rounded-lg p-4 shadow-sm">
+                                                <div class="bg-white rounded-lg p-4 shadow-sm"
+                                                    :class="[
+                                                    'transition-all duration-800 delay-600 transform',
+                                                    executiveOrdersVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                                    ]">
                                                     <div class="flex justify-between items-start mb-2">
                                                         <h5 class="font-semibold text-gray-900 text-sm">EO No. 2024-002</h5>
                                                         <span class="text-xs text-gray-500">March 22, 2024</span>
@@ -439,7 +513,11 @@ onUnmounted(() => {
                                                     <p class="text-gray-600 text-xs mb-2">Establishment of Municipal Task Force for COVID-19 Response</p>
                                                     <a href="#" class="text-xs text-green-600 hover:text-green-800 font-medium">View Document →</a>
                                                 </div>
-                                                <div class="bg-white rounded-lg p-4 shadow-sm">
+                                                <div class="bg-white rounded-lg p-4 shadow-sm"
+                                                    :class="[
+                                                    'transition-all duration-800 delay-800 transform',
+                                                    executiveOrdersVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                                    ]">
                                                     <div class="flex justify-between items-start mb-2">
                                                         <h5 class="font-semibold text-gray-900 text-sm">EO No. 2024-003</h5>
                                                         <span class="text-xs text-gray-500">January 18, 2024</span>
@@ -452,7 +530,11 @@ onUnmounted(() => {
                                     </div>
                                     
                                     <!-- View All Orders Button -->
-                                    <div class="text-center mt-8">
+                                    <div class="text-center mt-8 executiveOrders-section animate-section"
+                                                    :class="[
+                                                    'transition-all duration-800 delay-1200 transform',
+                                                    executiveOrdersVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                                    ]">
                                         <a href="/Administrative&ExecutiveOrder" class="inline-flex items-center px-6 py-3 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors">
                                             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
@@ -463,15 +545,27 @@ onUnmounted(() => {
                                 </div>
                                 
                                 <!-- Online Services Section -->
-                                <div class="mt-12">
-                                    <h3 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                                <div class="mt-12 onlineServices-section animate-section" >
+                                    <h3 class="text-2xl font-bold text-gray-900 mb-6 flex items-center"
+                                        :class="[
+                                        'transition-all duration-800 delay-200 transform',
+                                        onlineServicesVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">
                                         Online Services
                                     </h3>
-                                    <p class="text-gray-600 mb-8">Access our most popular government services online. Fast, secure, and convenient.</p>
+                                    <p class="text-gray-600 mb-8"
+                                        :class="[
+                                        'transition-all duration-800 delay-300 transform',
+                                        onlineServicesVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">Access our most popular government services online. Fast, secure, and convenient.</p>
                                     <div class="grid md:grid-cols-3 gap-6">
                                                                                  <!-- Service 1: Business Permits -->
                                          <a href="/BusinessPermit" class="group">
-                                             <div class="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-all duration-300 group-hover:scale-105">
+                                             <div class="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-all duration-300 group-hover:scale-105"
+                                             :class="[
+                                            'transition-all duration-800 delay-400 transform',
+                                            onlineServicesVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                            ]">
                                                  <div class="h-48 bg-gradient-to-br from-blue-50 to-blue-100 flex items-center justify-center">
                                                      <img 
                                                          src="/images/businesspermit.webp" 
@@ -488,7 +582,11 @@ onUnmounted(() => {
                                          
                                          <!-- Service 2: Building Permits -->
                                          <a href="/BuildingPermit" class="group">
-                                             <div class="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-all duration-300 group-hover:scale-105">
+                                             <div class="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-all duration-300 group-hover:scale-105"
+                                             :class="[
+                                            'transition-all duration-800 delay-600 transform',
+                                            onlineServicesVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                            ]">
                                                  <div class="h-48 bg-gradient-to-br from-green-50 to-green-100 flex items-center justify-center">
                                                      <img 
                                                          src="/images/buildingPermit.jpg" 
@@ -505,7 +603,11 @@ onUnmounted(() => {
                                          
                                          <!-- Service 3: Real Property Tax -->
                                          <a href="/RealPropertyTax" class="group">
-                                             <div class="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-all duration-300 group-hover:scale-105">
+                                             <div class="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-all duration-300 group-hover:scale-105"
+                                                :class="[
+                                                'transition-all duration-800 delay-800 transform',
+                                                onlineServicesVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                                ]">
                                                  <div class="h-48 bg-gradient-to-br from-purple-50 to-purple-100 flex items-center justify-center">
                                                      <img 
                                                          src="/images/propertyTax.jpg" 
@@ -522,7 +624,11 @@ onUnmounted(() => {
                                     </div>
                                     
                                                                          <!-- View All Services Button -->
-                                     <div class="text-center mt-8">
+                                     <div class="text-center mt-8"
+                                        :class="[
+                                        'transition-all duration-800 delay-1000 transform',
+                                        onlineServicesVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">
                                          <a href="/OnlineServices" class="inline-flex items-center px-6 py-3 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
                                              View All Online Services
                                          </a>
@@ -530,15 +636,27 @@ onUnmounted(() => {
                                  </div>
                                  
                         <!-- Downloadable Forms Section -->
-                                 <div class="mt-12">
-                                     <h3 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                                 <div class="mt-12 forms-section animate-section">
+                                     <h3 class="text-2xl font-bold text-gray-900 mb-6 flex items-center"
+                                        :class="[
+                                        'transition-all duration-800 delay-200 transform',
+                                        formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">
                                          Downloadable Forms
                                      </h3>
-                                     <p class="text-gray-600 mb-8">Download official forms and documents. No need to visit the office - get everything you need right here.</p>
+                                     <p class="text-gray-600 mb-8"
+                                        :class="[
+                                        'transition-all duration-800 delay-300 transform',
+                                        formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">Download official forms and documents. No need to visit the office - get everything you need right here.</p>
                                      
                                      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                                          <!-- Business Permit Application -->
-                                         <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all duration-300">
+                                         <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all duration-300"
+                                            :class="[
+                                            'transition-all duration-800 delay-400 transform',
+                                            formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                            ]">
                                              <div class="flex items-start justify-between mb-4">
                                                  <div class="flex-1">
                                                      <h4 class="text-lg font-semibold text-gray-900 mb-2">Business Permit Application</h4>
@@ -554,7 +672,11 @@ onUnmounted(() => {
                                          </div>
                                          
                                          <!-- Building Permit Application -->
-                                         <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all duration-300">
+                                         <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all duration-300"
+                                            :class="[
+                                            'transition-all duration-800 delay-600 transform',
+                                            formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                            ]">
                                              <div class="flex items-start justify-between mb-4">
                                                  <div class="flex-1">
                                                      <h4 class="text-lg font-semibold text-gray-900 mb-2">Building Permit Application</h4>
@@ -570,7 +692,11 @@ onUnmounted(() => {
                                          </div>
                                          
                                          <!-- Real Property Tax Declaration -->
-                                         <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all duration-300">
+                                         <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all duration-300"
+                                            :class="[
+                                            'transition-all duration-800 delay-800 transform',
+                                            formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                            ]">
                                              <div class="flex items-start justify-between mb-4">
                                                  <div class="flex-1">
                                                      <h4 class="text-lg font-semibold text-gray-900 mb-2">Real Property Tax Declaration</h4>
@@ -586,7 +712,11 @@ onUnmounted(() => {
                                          </div>
                                          
                                          <!-- Health Certificate Application -->
-                                         <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all duration-300">
+                                         <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all duration-300"
+                                            :class="[
+                                            'transition-all duration-800 delay-1000 transform',
+                                            formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                            ]">
                                              <div class="flex items-start justify-between mb-4">
                                                  <div class="flex-1">
                                                      <h4 class="text-lg font-semibold text-gray-900 mb-2">Health Certificate Application</h4>
@@ -602,7 +732,11 @@ onUnmounted(() => {
                                          </div>
                                          
                                          <!-- Scholarship Application -->
-                                         <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all duration-300">
+                                         <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all duration-300"
+                                            :class="[
+                                            'transition-all duration-800 delay-1200 transform',
+                                            formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                            ]">
                                              <div class="flex items-start justify-between mb-4">
                                                  <div class="flex-1">
                                                      <h4 class="text-lg font-semibold text-gray-900 mb-2">Scholarship Application</h4>
@@ -618,7 +752,11 @@ onUnmounted(() => {
                                          </div>
                                          
                                          <!-- Complaint Form -->
-                                         <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all duration-300">
+                                         <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all duration-300"
+                                            :class="[
+                                            'transition-all duration-800 delay-1400 transform',
+                                            formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                            ]">
                                              <div class="flex items-start justify-between mb-4">
                                                  <div class="flex-1">
                                                      <h4 class="text-lg font-semibold text-gray-900 mb-2">Complaint Form</h4>
@@ -635,7 +773,11 @@ onUnmounted(() => {
                                      </div>
                                      
                                      <!-- View All Forms Button -->
-                                     <div class="text-center mt-8">
+                                     <div class="text-center mt-8"
+                                        :class="[
+                                            'transition-all duration-800 delay-1600 transform',
+                                            formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                            ]">
                                          <a href="/DownloadableForms" class="inline-flex items-center px-6 py-3 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors">
                                              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
@@ -654,7 +796,11 @@ onUnmounted(() => {
                         <div class="space-y-6">
                             
                             <!-- Four Content Boxes Section -->
-                            <div class="space-y-4">
+                            <div class="space-x-4 rightsidebar-section animate-section" 
+                                 :class="[
+                                 'transition-all duration-800 delay-700 transform',
+                                 rightsidebarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                 ]">
                                 <!-- Transparency Seal -->
                                 <a href="/TransparencySeal" class="block w-full">
                                     <img 
@@ -666,7 +812,11 @@ onUnmounted(() => {
                                 </a>
 
                                 <!-- Certificate of Registration -->
-                                <a href="/CertificateOfRegistration" class="block w-full">
+                                <a href="/CertificateOfRegistration" class="block w-full"  
+                                        :class="[
+                                        'transition-all duration-800 delay-800 transform',
+                                        rightsidebarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">
                                     <img 
                                         src="/images/certificate-registration.jpg" 
                                         alt="Certificate of Registration" 
@@ -676,7 +826,11 @@ onUnmounted(() => {
                                 </a>
 
                                 <!-- Safety Seal -->
-                                <a href="/SafetySeal" class="block w-full">
+                                <a href="/SafetySeal" class="block w-full"
+                                        :class="[
+                                        'transition-all duration-800 delay-900 transform',
+                                        rightsidebarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">
                                     <img 
                                         src="/images/Safety-seal.png" 
                                         alt="Safety Seal" 
@@ -686,7 +840,11 @@ onUnmounted(() => {
                                 </a>
 
                                 <!-- Citizen's Charter -->
-                                <a href="/CitizensCharter" class="block w-full">
+                                <a href="/CitizensCharter" class="block w-full"
+                                        :class="[
+                                        'transition-all duration-800 delay-1000 transform',
+                                        rightsidebarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">
                                     <img 
                                         src="/images/citizens-charter.png" 
                                         alt="Citizen's Charter" 
@@ -697,7 +855,11 @@ onUnmounted(() => {
                             </div>
 
                             <!-- Archives Section -->
-                            <div class="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg shadow-lg p-6">
+                            <div class="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg shadow-lg p-6 archive-section animate-section"
+                                        :class="[
+                                        'transition-all duration-800 delay-400 transform',
+                                        archiveVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">
                                 <div class="flex items-center justify-between mb-4">
                                     <h3 class="text-lg font-bold text-gray-900">Archives</h3>
                                     <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -918,7 +1080,11 @@ onUnmounted(() => {
 
 
                             <!-- Office Hours -->
-                            <div class="bg-white rounded-lg shadow-lg p-6">
+                            <div class="bg-white rounded-lg shadow-lg p-6 hours-section animate-section"
+                                 :class="[
+                                 'transition-all duration-800 delay-200 transform',
+                                 hoursVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                 ]">
                                 <h3 class="text-lg font-bold text-gray-900 mb-4">Office Hours</h3>
                                 <div class="space-y-2 text-sm">
                                     <div class="flex justify-between">
@@ -937,10 +1103,20 @@ onUnmounted(() => {
                             </div>
 
                             <!-- Municipal Calendar -->
-                            <div class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg shadow-lg p-6">
+                            <div class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg shadow-lg p-6 calendar-section animate-section"
+                                 
+                                >
                                 <div class="flex items-center justify-between mb-4">
-                                    <h3 class="text-lg font-bold text-purple-900">Municipal Calendar</h3>
-                                <button @click="openCalendarPopup" class="focus:outline-none cursor-pointer">
+                                    <h3 class="text-lg font-bold text-purple-900"
+                                        :class="[
+                                        'transition-all duration-800 delay-200 transform',
+                                        calendarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">Municipal Calendar</h3>
+                                <button @click="openCalendarPopup" class="focus:outline-none cursor-pointer"
+                                        :class="[
+                                        'transition-all duration-800 delay-400 transform',
+                                        calendarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">
                                     <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                                         <line x1="16" y1="2" x2="16" y2="6"></line>
@@ -994,7 +1170,11 @@ onUnmounted(() => {
                                 </div>
 
                                 <!-- Current Month Header -->
-                                <div class="bg-white rounded-lg p-3 mb-4 shadow-sm">
+                                <div class="bg-white rounded-lg p-3 mb-4 shadow-sm"
+                                        :class="[
+                                        'transition-all duration-800 delay-600 transform',
+                                        calendarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">
                                     <div class="flex items-center justify-between">
                                         <h4 class="font-semibold text-gray-900">{{ calendarHeader }}</h4>
                                         <div class="flex space-x-1">
@@ -1014,7 +1194,11 @@ onUnmounted(() => {
 
                                 <!-- Upcoming Events -->
                                 <div class="space-y-3">
-                                    <div class="bg-white rounded-lg p-4 shadow-sm border-l-4 border-blue-500">
+                                    <div class="bg-white rounded-lg p-4 shadow-sm border-l-4 border-blue-500"
+                                        :class="[
+                                        'transition-all duration-800 delay-800 transform',
+                                        calendarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">
                                         <div class="flex items-start justify-between">
                                             <div class="flex-1">
                                                 <div class="flex items-center space-x-2 mb-1">
@@ -1036,7 +1220,11 @@ onUnmounted(() => {
                                         </div>
                                     </div>
 
-                                    <div class="bg-white rounded-lg p-4 shadow-sm border-l-4 border-green-500">
+                                    <div class="bg-white rounded-lg p-4 shadow-sm border-l-4 border-green-500"
+                                        :class="[
+                                        'transition-all duration-800 delay-1000 transform',
+                                        calendarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">
                                         <div class="flex items-start justify-between">
                                             <div class="flex-1">
                                                 <div class="flex items-center space-x-2 mb-1">
@@ -1058,7 +1246,11 @@ onUnmounted(() => {
                                         </div>
                                     </div>
 
-                                    <div class="bg-white rounded-lg p-4 shadow-sm border-l-4 border-purple-500">
+                                    <div class="bg-white rounded-lg p-4 shadow-sm border-l-4 border-purple-500"
+                                        :class="[
+                                        'transition-all duration-800 delay-1200 transform',
+                                        calendarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">
                                         <div class="flex items-start justify-between">
                                             <div class="flex-1">
                                                 <div class="flex items-center space-x-2 mb-1">
@@ -1080,7 +1272,11 @@ onUnmounted(() => {
                                         </div>
                                     </div>
 
-                                    <div class="bg-white rounded-lg p-4 shadow-sm border-l-4 border-orange-500">
+                                    <div class="bg-white rounded-lg p-4 shadow-sm border-l-4 border-orange-500"
+                                        :class="[
+                                        'transition-all duration-800 delay-1400 transform',
+                                        calendarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">
                                         <div class="flex items-start justify-between">
                                             <div class="flex-1">
                                                 <div class="flex items-center space-x-2 mb-1">
@@ -1104,7 +1300,11 @@ onUnmounted(() => {
                                 </div>
 
                                 <!-- View All Events Button -->
-                                <div class="text-center mt-4">
+                                <div class="text-center mt-4"
+                                        :class="[
+                                        'transition-all duration-800 delay-1600 transform',
+                                        calendarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">
                                     <a href="/events" class="inline-flex items-center px-4 py-2 bg-green-600 text-white text-xs font-medium rounded-lg hover:bg-green-700 transition-colors">
                                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
@@ -1118,18 +1318,6 @@ onUnmounted(() => {
                             </div>
                         </div>
                     </div>
-                    <!-- Show events near selected date -->
-                    <div v-if="selectedDate" class="mt-6 bg-white rounded-lg shadow-lg p-6">
-                        <h4 class="text-lg font-semibold mb-4">Events Near {{ selectedDate.toLocaleDateString() }}</h4>
-                        <div v-if="eventsNearSelectedDate.length === 0" class="text-gray-500">No events near this date.</div>
-                        <div v-else class="space-y-4">
-                            <div v-for="(event, index) in eventsNearSelectedDate" :key="index" class="border-l-4 border-blue-500 pl-4">
-                                <h5 class="font-semibold text-gray-900">{{ event.title }}</h5>
-                                <p class="text-xs text-gray-600">{{ formatDate(event.start_date) }}</p>
-                                <p class="text-sm text-gray-700">{{ event.excerpt }}</p>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>
@@ -1137,3 +1325,75 @@ onUnmounted(() => {
 </div>
 </template>
 
+
+<style scoped>
+/* Custom animations */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.3); }
+  50% { box-shadow: 0 0 40px rgba(59, 130, 246, 0.6); }
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+/* Glassmorphism effects */
+.backdrop-blur-sm {
+  backdrop-filter: blur(8px);
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Custom gradient text */
+.bg-clip-text {
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* Enhanced hover effects */
+.group:hover .group-hover\:scale-110 {
+  transform: scale(1.1);
+}
+
+.group:hover .group-hover\:opacity-100 {
+  opacity: 1;
+}
+
+.group:hover .group-hover\:translate-y-0 {
+  transform: translateY(0);
+}
+
+/* Responsive improvements */
+@media (max-width: 768px) {
+  .text-5xl {
+    font-size: 2.5rem;
+  }
+  
+  .text-7xl {
+    font-size: 3.5rem;
+  }
+}
+
+/* Back to Top button transitions */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+</style>
