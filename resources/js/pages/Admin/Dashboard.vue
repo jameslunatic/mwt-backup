@@ -155,90 +155,12 @@ const dashboardStats = [
     },
 ];
 
-const quickActions = [
-    {
-        title: 'Create Event',
-        description: 'Add new event',
-        href: '/admin/events/create',
-        icon: Plus,
-        color: 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400'
-    },
-    {
-        title: 'Add News',
-        description: 'Publish article',
-        href: '/admin/news/create',
-        icon: Plus,
-        color: 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400'
-    },
-    {
-        title: 'Add Official',
-        description: 'Create profile',
-        href: '/admin/officials/create',
-        icon: Plus,
-        color: 'bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400'
-    },
-    {
-        title: 'Upload Media',
-        description: 'Add to gallery',
-        href: '/admin/gallery/create',
-        icon: Plus,
-        color: 'bg-pink-100 text-pink-600 dark:bg-pink-900/30 dark:text-pink-400'
-    },
-    {
-        title: 'Add Department',
-        description: 'Create department',
-        href: '/admin/departments/create',
-        icon: Plus,
-        color: 'bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400'
-    },
-    {
-        title: 'Upload Document',
-        description: 'Add transparency doc',
-        href: '/admin/transparency/create',
-        icon: Plus,
-        color: 'bg-teal-100 text-teal-600 dark:bg-teal-900/30 dark:text-teal-400'
-    }
+const recentActivities = [
+    { title: 'New Event Created', description: 'Summer Festival 2024', time: '2 hours ago', type: 'event' },
+    { title: 'News Article Published', description: 'Municipal Budget Update', time: '4 hours ago', type: 'news' },
+    { title: 'Official Profile Updated', description: 'Mayor John Smith', time: '1 day ago', type: 'official' },
+    { title: 'New Department Added', description: 'Digital Services', time: '2 days ago', type: 'department' },
 ];
-
-const getStatusIcon = (status: string) => {
-    switch (status) {
-        case 'success': return CheckCircle;
-        case 'warning': return AlertCircle;
-        case 'info': return Info;
-        default: return Info;
-    }
-};
-
-const getStatusColor = (status: string) => {
-    switch (status) {
-        case 'success': return 'text-green-600 dark:text-green-400';
-        case 'warning': return 'text-yellow-600 dark:text-yellow-400';
-        case 'info': return 'text-blue-600 dark:text-blue-400';
-        default: return 'text-gray-600 dark:text-gray-400';
-    }
-};
-
-const getAlertColor = (type: string) => {
-    switch (type) {
-        case 'success': return 'border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-900/20';
-        case 'warning': return 'border-yellow-200 bg-yellow-50 dark:border-yellow-800 dark:bg-yellow-900/20';
-        case 'info': return 'border-blue-200 bg-blue-50 dark:border-blue-800 dark:bg-blue-900/20';
-        default: return 'border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800';
-    }
-};
-
-const getIconComponent = (iconName: string) => {
-    switch (iconName) {
-        case 'Calendar': return Calendar;
-        case 'FileText': return FileText;
-        case 'Users': return Users;
-        case 'Building': return Building;
-        case 'Image': return Image;
-        case 'Download': return Download;
-        case 'Gavel': return Gavel;
-        default: return Info;
-    }
-};
 </script>
 
 <template>
@@ -247,18 +169,13 @@ const getIconComponent = (iconName: string) => {
         <template #header>
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Dashboard</h1>
-                    <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Welcome back! Here's what's happening with your municipality today.</p>
+                    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Dashboard</h1>
+                    <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Welcome to your municipality administration panel</p>
                 </div>
                 <div class="flex items-center gap-3">
-                    <button class="relative inline-flex items-center gap-2 rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600">
-                        <Bell class="h-4 w-4" />
-                        Notifications
-                        <span class="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-red-500"></span>
-                    </button>
                     <Link
                         href="/admin/settings"
-                        class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600"
+                        class="inline-flex items-center gap-2 rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
                     >
                         <Settings class="h-4 w-4" />
                         Settings
@@ -293,56 +210,42 @@ const getIconComponent = (iconName: string) => {
             <!-- Stats Grid -->
             <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                 <div
-v-for="stat in dashboardStats"
+                    v-for="stat in stats"
                     :key="stat.name"
-                    class="group relative overflow-hidden rounded-2xl border border-gray-200 bg-white p-6 shadow-sm transition-all duration-300 hover:shadow-lg hover:scale-105 dark:border-gray-700 dark:bg-gray-800"
+                    class="group relative overflow-hidden rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-all hover:shadow-md dark:border-gray-700 dark:bg-gray-800"
                 >
                     <Link :href="stat.href" class="block">
                         <div class="flex items-center justify-between">
-                            <div class="flex-1">
+                            <div>
                                 <p class="text-sm font-medium text-gray-600 dark:text-gray-400">{{ stat.name }}</p>
-                                <div class="mt-2 flex items-baseline gap-2">
-                                    <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ stat.value }}</p>
-                                    <span 
-                                        :class="[
-                                            'text-sm font-medium',
-                                            stat.changeType === 'positive' ? 'text-green-600 dark:text-green-400' : 
-                                            stat.changeType === 'negative' ? 'text-red-600 dark:text-red-400' : 
-                                            'text-gray-600 dark:text-gray-400'
-                                        ]"
-                                    >
-                                        {{ stat.change }}
-                                    </span>
-                                </div>
+                                <p class="mt-2 text-3xl font-bold text-gray-900 dark:text-white">{{ stat.value }}</p>
                             </div>
-                            <div :class="['flex h-14 w-14 items-center justify-center rounded-xl shadow-lg', stat.color]">
-                                <component :is="stat.icon" class="h-7 w-7 text-white" />
+                            <div :class="['flex h-12 w-12 items-center justify-center rounded-lg', stat.color]">
+                                <component :is="stat.icon" class="h-6 w-6 text-white" />
                             </div>
                         </div>
-                        <div class="mt-4 flex items-center justify-between">
-                            <div class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
-                                <TrendingUp class="h-4 w-4" />
-                                <span>View Details</span>
-                            </div>
-                            <ArrowUpRight class="h-4 w-4 text-gray-400 transition-transform group-hover:translate-x-1 group-hover:translate-y-[-1px]" />
+                        <div class="mt-4 flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+                            <TrendingUp class="h-4 w-4" />
+                            <span>View Details</span>
                         </div>
                     </Link>
                 </div>
             </div>
 
-            <!-- Main Content Grid -->
-            <div class="grid gap-8 lg:grid-cols-3">
-                <!-- Quick Actions -->
-                <div class="lg:col-span-2">
-                    <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                        <div class="mb-6 flex items-center justify-between">
-                            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Quick Actions</h2>
-                            <Link 
-                                href="/admin"
-                                class="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
-                            >
-                                View All
-                            </Link>
+            <!-- Quick Actions -->
+            <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Quick Actions</h2>
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <Link
+                        href="/admin/events/create"
+                        class="flex items-center gap-3 rounded-lg border border-gray-200 p-4 transition-colors hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700"
+                    >
+                        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900/30">
+                            <Plus class="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-900 dark:text-white">Create Event</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Add new event</p>
                         </div>
                         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                             <Link
@@ -387,43 +290,36 @@ v-for="stat in dashboardStats"
                                 <span class="text-sm font-medium text-green-600 dark:text-green-400">{{ quickStats.uptime }}</span>
                             </div>
                         </div>
-                    </div>
+                    </Link>
                 </div>
             </div>
 
             <!-- Recent Activity -->
-            <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                <div class="mb-6 flex items-center justify-between">
-                    <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Recent Activity</h2>
-                    <Link 
-                        href="/admin/activity"
-                        class="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
-                    >
-                        View All Activity
-                    </Link>
-                </div>
+            <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Recent Activity</h2>
                 <div class="space-y-4">
                     <div
                         v-for="activity in recentActivities"
                         :key="activity.title"
-                        class="group flex items-center gap-4 rounded-xl border border-gray-100 p-4 transition-all duration-200 hover:border-gray-200 hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700"
+                        class="flex items-center gap-4 rounded-lg border border-gray-100 p-4 dark:border-gray-600"
                     >
-                        <div :class="['flex h-12 w-12 items-center justify-center rounded-xl', activity.color]">
-                            <component :is="getIconComponent(activity.icon)" class="h-6 w-6 text-white" />
+                        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-gray-100 dark:bg-gray-700">
+                            <component
+                                :is="
+                                    activity.type === 'event'
+                                        ? Calendar
+                                        : activity.type === 'news'
+                                          ? FileText
+                                          : activity.type === 'official'
+                                            ? Users
+                                            : Building
+                                "
+                                class="h-5 w-5 text-gray-600 dark:text-gray-400"
+                            />
                         </div>
                         <div class="flex-1">
-                            <div class="flex items-center gap-2">
-                                <p class="font-medium text-gray-900 dark:text-white">{{ activity.title }}</p>
-                                <component 
-                                    :is="getStatusIcon(activity.status)" 
-                                    :class="['h-4 w-4', getStatusColor(activity.status)]" 
-                                />
-                            </div>
+                            <p class="font-medium text-gray-900 dark:text-white">{{ activity.title }}</p>
                             <p class="text-sm text-gray-600 dark:text-gray-400">{{ activity.description }}</p>
-                            <div class="mt-1 flex items-center gap-2 text-xs text-gray-500 dark:text-gray-500">
-                                <Clock class="h-3 w-3" />
-                                {{ activity.time }}
-                            </div>
                         </div>
                         <div class="flex items-center gap-2 opacity-0 transition-opacity group-hover:opacity-100">
                             <button class="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-300">

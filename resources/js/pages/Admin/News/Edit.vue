@@ -10,99 +10,22 @@ const props = defineProps<{
 }>();
 
 const form = useForm({
-    title: props.news.title,
-    slug: props.news.slug,
-    excerpt: props.news.excerpt,
-    body: props.news.body,
-    image: props.news.image,
-    published_at: props.news.published_at,
-    status: props.news.status,
+    title: news.title,
+    slug: news.slug,
+    excerpt: news.excerpt,
+    body: news.body,
+    image: news.image,
+    published_at: news.published_at ? news.published_at.substring(0, 16) : '',
+    status: news.status,
 });
-
-const showPreview = ref(false);
-const previewMode = ref('edit');
-
-const breadcrumbs = [
-    { title: 'Dashboard', href: '/admin' },
-    { title: 'News Management', href: '/admin/news' },
-    { title: 'Edit Article', href: '#' },
-];
-
-// Auto-generate slug from title
-const autoSlug = computed(() => {
-    return form.title
-        .toLowerCase()
-        .replace(/[^a-z0-9\s-]/g, '')
-        .replace(/\s+/g, '-')
-        .replace(/-+/g, '-')
-        .trim();
-});
-
-const updateSlug = () => {
-    if (!form.slug || form.slug === autoSlug.value) {
-        form.slug = autoSlug.value;
-    }
-};
-
-const previewContent = computed(() => {
-    return {
-        title: form.title || 'Article Title',
-        excerpt: form.excerpt || 'Article excerpt will appear here...',
-        body: form.body || 'Article content will appear here...',
-        status: form.status,
-        published_at: form.published_at ? new Date(form.published_at).toLocaleDateString() : 'Not published yet',
-        image: form.image || null
-    };
-});
-
-const resetForm = () => {
-    form.title = props.news.title;
-    form.slug = props.news.slug;
-    form.excerpt = props.news.excerpt;
-    form.body = props.news.body;
-    form.image = props.news.image;
-    form.published_at = props.news.published_at;
-    form.status = props.news.status;
-};
 </script>
 
 <template>
-    <AppLayout :breadcrumbs="breadcrumbs">
+    <AppLayout>
         <template #header>
-            <div class="flex items-center justify-between py-4">
-                <div class="flex items-center gap-4">
-                    <Link 
-                        href="/admin/news" 
-                        class="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
-                    >
-                        <ArrowLeft class="h-4 w-4" />
-                        Back to News
-                    </Link>
-                    <div>
-                        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Edit News Article</h1>
-                        <p class="text-sm text-gray-600 dark:text-gray-400">Update article details and content</p>
-                    </div>
-                </div>
-                
-                <div class="flex items-center gap-2">
-                    <button
-                        type="button"
-                        @click="resetForm"
-                        class="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
-                    >
-                        <RotateCcw class="h-4 w-4" />
-                        Reset
-                    </button>
-                    <button
-                        type="button"
-                        @click="showPreview = !showPreview"
-                        class="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
-                    >
-                        <Eye v-if="!showPreview" class="h-4 w-4" />
-                        <EyeOff v-else class="h-4 w-4" />
-                        {{ showPreview ? 'Hide Preview' : 'Show Preview' }}
-                    </button>
-                </div>
+            <div class="flex items-center justify-between">
+                <h1 class="text-xl font-bold">Edit News</h1>
+                <Link href="/admin/news" class="text-blue-600 hover:underline">Back to News</Link>
             </div>
         </template>
 

@@ -1,10 +1,65 @@
 <script setup lang="ts">
+import { ref, onMounted, onUnmounted } from 'vue';
 import TopBar from './sections/TopBar.vue';
 import MastHead from './sections/MastHead.vue';
 import AgencyFooter from './sections/AgencyFooter.vue';
 import StandardFooter from './sections/StandardFooter.vue';
 import RightSideBar from './sections/RightSideBar.vue';
 import BackToTop from './sections/BackToTop.vue';
+
+const isVisible = ref(false)
+const headerVisible = ref(false)
+const missionVisible = ref(false)
+const visionVisible = ref(false)
+const servicesVisible = ref(false)
+const chartVisible = ref(false)
+const showBackToTop = ref(false)
+
+const handleScroll = () => {
+  if (window.scrollY > 400) {
+    showBackToTop.value = true
+  } else {
+    showBackToTop.value = false
+  }
+}
+
+const scrollToTop = () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+onMounted(() => {
+    window.addEventListener('scroll', handleScroll)
+
+const observerOptions = {
+  threshold: 0.1,
+  rootMargin: '0px 0px -50px 0px'
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const target = entry.target as HTMLElement
+        if (target.classList.contains('header-section')) headerVisible.value = true
+        if (target.classList.contains('mission-section')) missionVisible.value = true
+        if (target.classList.contains('vision-section')) visionVisible.value = true
+        if (target.classList.contains('services-section')) servicesVisible.value = true
+        if (target.classList.contains('chart-section')) chartVisible.value = true
+      }
+    })
+  }, observerOptions)
+
+  // Observe sections after component mounts
+  setTimeout(() => {
+    const sections = document.querySelectorAll('.animate-section')
+    sections.forEach(section => observer.observe(section))
+    isVisible.value = true
+  }, 100)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScroll)
+})
+
 </script>
 
 <template>
@@ -17,24 +72,44 @@ import BackToTop from './sections/BackToTop.vue';
             <!-- Two Column Layout -->
             <div class="flex flex-col lg:flex-row gap-8">
                 <!-- Main Content Area -->
-                <div class="flex-1  bg-white rounded-lg shadow-lg p-8 mb-8">
+                <div class="flex-1  bg-white rounded-lg shadow-lg p-8 mb-8 header-section animate-section">
                     <!-- Page Header -->
                     <div class="text-center mb-12">
-                      <img src="/images/DepEd.svg" alt="BFP Logo" class="mx-auto mb-4 w-46 h-46 object-cover">
-                        <h1 class="text-4xl font-bold text-gray-900 mb-4">
+                      <img src="/images/DepEd.svg" alt="BFP Logo" class="mx-auto mb-4 w-46 h-46 object-cover "
+                      :class="[
+                          'transition-all duration-800 delay-200 transform',
+                          headerVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                          ]">
+                        <h1 class="text-4xl font-bold text-gray-900 mb-4"
+                        :class="[
+                          'transition-all duration-800 delay-400 transform',
+                          headerVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                          ]">
                             Department of Education (DepEd)
                         </h1>
-                        <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                        <p class="text-xl text-gray-600 max-w-3xl mx-auto"
+                        :class="[
+                          'transition-all duration-800 delay-600 transform',
+                          headerVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                          ]">
                             MAKA-DIYOS, MAKA-TAO, MAKAKALIKASAN AT MAKABANSA.
                         </p>
                     </div>
 
                     <!-- Description Section -->
                     <div class="bg-white rounded-lg shadow-lg p-8 mb-8">
-                        <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center"
+                        :class="[
+                          'transition-all duration-800 delay-400 transform',
+                          headerVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                          ]">
                             About Department of Education
                         </h2>
-                        <div class="prose max-w-none text-gray-700 leading-relaxed">
+                        <div class="prose max-w-none text-gray-700 leading-relaxed"
+                        :class="[
+                          'transition-all duration-800 delay-600 transform',
+                          headerVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                          ]">
                             <p class="mb-4">
                               The Department of Education (DepEd) is the executive department of the Philippine government responsible for 
                               ensuring access to, promoting equity in, and improving the quality of basic education. Its mandate covers both 
@@ -56,12 +131,20 @@ import BackToTop from './sections/BackToTop.vue';
 
                     <!-- Mission and Vision Section -->
                     <div class="bg-white rounded-lg shadow-lg p-8 mb-8">
-                        <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center mission-section animate-section"
+                        :class="[
+                          'transition-all duration-800 delay-200 transform',
+                          missionVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                          ]">
                             Mission and Vision
                         </h2>
                         <div class="grid md:grid-cols-2 gap-8">
                             <div class="bg-blue-50 rounded-lg p-6">
-                                <h3 class="text-xl font-bold text-blue-900 mb-4">Mission</h3>
+                                <h3 class="text-xl font-bold text-blue-900 mb-4 mission-section animate-section"
+                                :class="[
+                                  'transition-all duration-800 delay-200 transform',
+                                  missionVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                  ]">Mission</h3>
                                 <p class="text-blue-800 leading-relaxed">
                                     To deliver credible, transparent, and accessible elections through the effective and efficient 
                                     implementation of electoral laws and the use of appropriate technology, ensuring the sovereign 

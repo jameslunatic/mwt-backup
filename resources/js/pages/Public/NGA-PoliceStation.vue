@@ -131,21 +131,43 @@ onUnmounted(() => {
 
                     <!-- Mission and Vision Section -->
                     <div class="bg-white rounded-lg shadow-lg p-8 mb-8">
-                        <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center mission-section animate-section"
+                        :class="[
+                          'transition-all duration-800 delay-200 transform',
+                          missionVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                          ]">
                             Mission and Vision
                         </h2>
                         <div class="grid md:grid-cols-2 gap-8">
-                            <div class="bg-blue-50 rounded-lg p-6">
-                                <h3 class="text-xl font-bold text-blue-900 mb-4">Mission</h3>
-                                <p class="text-blue-800 leading-relaxed">
+                            <div class="bg-blue-50 rounded-lg p-6"
+                            >
+                                <h3 class="text-xl font-bold text-blue-900 mb-4"
+                                :class="[
+                          'transition-all duration-800 delay-600 transform',
+                          missionVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                          ]">Mission</h3>
+                                <p class="text-blue-800 leading-relaxed"
+                                :class="[
+                          'transition-all duration-800 delay-800 transform',
+                          missionVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                          ]">
                                     To deliver credible, transparent, and accessible elections through the effective and efficient 
                                     implementation of electoral laws and the use of appropriate technology, ensuring the sovereign 
                                     will of the Filipino people is expressed through the ballot.
                                 </p>
                             </div>
-                            <div class="bg-green-50 rounded-lg p-6">
-                                <h3 class="text-xl font-bold text-green-900 mb-4">Vision</h3>
-                                <p class="text-green-800 leading-relaxed">
+                            <div class="bg-green-50 rounded-lg p-6 vision-section animate-section"
+                              >
+                                <h3 class="text-xl font-bold text-green-900 mb-4"
+                                :class="[
+                            'transition-all duration-800 delay-600 transform',
+                            visionVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                            ]">Vision</h3>
+                                <p class="text-green-800 leading-relaxed"
+                                :class="[
+                            'transition-all duration-800 delay-800 transform',
+                            visionVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                            ]">
                                     To be the leading electoral management body in Asia, recognized for excellence in democratic 
                                     governance and electoral integrity, contributing to the strengthening of democracy in the Philippines.
                                 </p>
@@ -154,14 +176,22 @@ onUnmounted(() => {
                     </div>
 
 <!-- Services Section -->
-<div class="bg-white rounded-lg shadow-lg p-8 mb-8">
-  <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+<div class="bg-white rounded-lg shadow-lg p-8 mb-8 services-section animate-section">
+  <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center"
+  :class="[
+    'transition-all duration-800 delay-200 transform',
+    servicesVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+    ]">
     Services Offered
   </h2>
 
   <div class="space-y-4">
     <!-- Service Box -->
-    <div class="flex items-start bg-gray-50 rounded-lg p-4 hover:shadow-md transition">
+    <div class="flex items-start bg-gray-50 rounded-lg p-4 hover:shadow-md transition"
+    :class="[
+    'transition-all duration-800 delay-400 transform',
+    servicesVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+    ]">
       <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mr-4">
         <svg class="w-6 h-6 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -176,7 +206,11 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <div class="flex items-start bg-gray-50 rounded-lg p-4 hover:shadow-md transition">
+    <div class="flex items-start bg-gray-50 rounded-lg p-4 hover:shadow-md transition"
+    :class="[
+    'transition-all duration-800 delay-600 transform',
+    servicesVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+    ]">
       <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mr-4">
         <svg class="w-6 h-6 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -191,7 +225,11 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <div class="flex items-start bg-gray-50 rounded-lg p-4 hover:shadow-md transition">
+    <div class="flex items-start bg-gray-50 rounded-lg p-4 hover:shadow-md transition"
+    :class="[
+    'transition-all duration-800 delay-800 transform',
+    servicesVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+    ]">
       <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mr-4">
         <svg class="w-6 h-6 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -206,7 +244,11 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <div class="flex items-start bg-gray-50 rounded-lg p-4 hover:shadow-md transition">
+    <div class="flex items-start bg-gray-50 rounded-lg p-4 hover:shadow-md transition"
+    :class="[
+    'transition-all duration-800 delay-1000 transform',
+    servicesVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+    ]">
       <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mr-4">
         <svg class="w-6 h-6 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -221,7 +263,11 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <div class="flex items-start bg-gray-50 rounded-lg p-4 hover:shadow-md transition">
+    <div class="flex items-start bg-gray-50 rounded-lg p-4 hover:shadow-md transition"
+    :class="[
+    'transition-all duration-800 delay-1200 transform',
+    servicesVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+    ]">
       <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mr-4">
         <svg class="w-6 h-6 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -236,7 +282,11 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <div class="flex items-start bg-gray-50 rounded-lg p-4 hover:shadow-md transition">
+    <div class="flex items-start bg-gray-50 rounded-lg p-4 hover:shadow-md transition"
+    :class="[
+    'transition-all duration-800 delay-1400 transform',
+    servicesVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+    ]">
       <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mr-4">
         <svg class="w-6 h-6 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -256,7 +306,11 @@ onUnmounted(() => {
 
 
 <!-- Organizational Chart Box -->
-<div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+<div class="bg-white rounded-lg shadow-lg p-6 mb-6 chart-section animate-section"
+:class="[
+    'transition-all duration-800 delay-400 transform',
+    chartVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+    ]">
 
     <!-- Title -->
     <h2 class="text-2xl font-bold text-gray-900 mb-4 text-center">

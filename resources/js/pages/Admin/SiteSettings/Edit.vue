@@ -1,14 +1,7 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
-import { 
-  ArrowLeft, Save, Globe, Mail, Facebook, Image, FileText, ImageIcon
-} from 'lucide-vue-next';
-
-import PhotoInput from '@/components/PhotoInput.vue';
-
 const settings = usePage().props.settings as any;
-
 const form = useForm({
   site_title: settings.site_title || '',
   site_description: settings.site_description || '',
