@@ -22,7 +22,7 @@ class TransparencyDoc extends Model
      */
     public function tags()
     {
-        return $this->belongsToMany(Tag::class);
+        return $this->belongsToMany(Tag::class, 'transparency_doc_tag');
     }
 
     /**

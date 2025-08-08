@@ -18,29 +18,62 @@ import {
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
+import type { PageProps as InertiaPageProps } from '@inertiajs/core';
+
+type DocumentStatus = 'draft' | 'published' | 'archived' | string;
+type SortBy = 'latest' | 'oldest' | 'title' | 'status';
+
 interface TransparencyDoc {
     id: number;
     title: string;
     description?: string;
     file_url?: string;
+    file_path?: string;
+    file_size?: number;
+    mime_type?: string;
     published_at: string;
-    status: string;
+    status: DocumentStatus;
     category?: string;
+    created_at?: string;
+    updated_at?: string;
+}
+
+interface PaginationLink {
+    url: string | null;
+    label: string;
+    active: boolean;
 }
 
 interface Pagination<T> {
     data: T[];
-    prev_page_url?: string | null;
-    next_page_url?: string | null;
-    links?: any[];
+    current_page: number;
+    first_page_url: string;
+    from: number;
+    last_page: number;
+    last_page_url: string;
+    links: PaginationLink[];
+    next_page_url: string | null;
+    path: string;
+    per_page: number;
+    prev_page_url: string | null;
+    to: number;
+    total: number;
 }
 
-const { props } = usePage();
-const transparencyDocs = props.transparencyDocs as Pagination<TransparencyDoc>;
-const search = ref('');
-const statusFilter = ref('all');
-const categoryFilter = ref('all');
-const sortBy = ref('latest');
+interface PageProps extends InertiaPageProps {
+    transparencyDocs: Pagination<TransparencyDoc>;
+    [key: string]: unknown; // Allow other props
+}
+
+const page = usePage<PageProps>();
+const transparencyDocs = computed(() => page.props.transparencyDocs);
+const docs = computed(() => transparencyDocs.value?.data || []);
+
+// Reactive references
+const search = ref<string>('');
+const statusFilter = ref<string>('all');
+const categoryFilter = ref<string>('all');
+const sortBy = ref<SortBy>('latest');
 
 const breadcrumbs = [
     { title: 'Dashboard', href: '/admin' },
@@ -50,11 +83,11 @@ const breadcrumbs = [
 
 // Filter and sort documents
 const filteredDocs = computed(() => {
-    let filtered = transparencyDocs.data || [];
+    let filtered = [...docs.value]; 
 
     // Search filter
     if (search.value) {
-        filtered = filtered.filter((doc: any) => 
+        filtered = filtered.filter((doc: TransparencyDoc) => 
             doc.title.toLowerCase().includes(search.value.toLowerCase()) ||
             doc.description?.toLowerCase().includes(search.value.toLowerCase()) ||
             doc.category?.toLowerCase().includes(search.value.toLowerCase())
@@ -63,20 +96,24 @@ const filteredDocs = computed(() => {
 
     // Status filter
     if (statusFilter.value !== 'all') {
-        filtered = filtered.filter((doc: any) => doc.status === statusFilter.value);
+        filtered = filtered.filter((doc: TransparencyDoc) => doc.status === statusFilter.value);
     }
 
     // Category filter
     if (categoryFilter.value !== 'all') {
-        filtered = filtered.filter((doc: any) => doc.category === categoryFilter.value);
+        filtered = filtered.filter((doc: TransparencyDoc) => doc.category === categoryFilter.value);
     }
 
-    // Sort
-    filtered.sort((a: any, b: any) => {
+    // Sort with proper null checks for dates
+    filtered.sort((a: TransparencyDoc, b: TransparencyDoc) => {
         if (sortBy.value === 'latest') {
-            return new Date(b.published_at || b.created_at).getTime() - new Date(a.published_at || a.created_at).getTime();
+            const dateA = new Date(a.published_at || a.created_at || 0).getTime();
+            const dateB = new Date(b.published_at || b.created_at || 0).getTime();
+            return dateB - dateA;
         } else if (sortBy.value === 'oldest') {
-            return new Date(a.published_at || a.created_at).getTime() - new Date(b.published_at || b.created_at).getTime();
+            const dateA = new Date(a.published_at || a.created_at || 0).getTime();
+            const dateB = new Date(b.published_at || b.created_at || 0).getTime();
+            return dateA - dateB;
         } else if (sortBy.value === 'title') {
             return a.title.localeCompare(b.title);
         }
@@ -88,17 +125,17 @@ const filteredDocs = computed(() => {
 
 // Statistics
 const stats = computed(() => {
-    const total = transparencyDocs.data?.length || 0;
-    const published = transparencyDocs.data?.filter((doc: any) => doc.status === 'published').length || 0;
-    const draft = transparencyDocs.data?.filter((doc: any) => doc.status === 'draft').length || 0;
-    const archived = transparencyDocs.data?.filter((doc: any) => doc.status === 'archived').length || 0;
+    const total = transparencyDocs.value?.data.length || 0;
+    const published = transparencyDocs.value?.data.filter((doc: TransparencyDoc) => doc.status === 'published').length || 0;
+    const draft = transparencyDocs.value?.data.filter((doc: TransparencyDoc) => doc.status === 'draft').length || 0;
+    const archived = transparencyDocs.value?.data.filter((doc: TransparencyDoc) => doc.status === 'archived').length || 0;
     
     return { total, published, draft, archived };
 });
 
 // Get unique categories
 const categories = computed(() => {
-    const cats = transparencyDocs.data?.map((doc: any) => doc.category).filter(Boolean) || [];
+    const cats = transparencyDocs.value?.data.map((doc: TransparencyDoc) => doc.category).filter(Boolean) || [];
     return [...new Set(cats)];
 });
 
@@ -128,60 +165,136 @@ function getStatusIcon(status: string) {
     }
 }
 
-function formatDate(dateString: string) {
-    if (!dateString) return '-';
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric'
-    });
+function formatDate(dateString?: string) {
+    if (!dateString) return 'N/A';
+    try {
+        const date = new Date(dateString);
+        return isNaN(date.getTime()) 
+            ? 'Invalid date' 
+            : date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+            });
+    } catch (e) {
+        return 'Invalid date';
+    }
 }
 
 function cleanLabel(label: string): string {
     const text = label
-        .replace(/&laquo;|«/gi, 'Previous')
-        .replace(/&raquo;|»/gi, 'Next')
-        .replace(/<[^>]*>/g, '')
-        .replace(/\b(Previous|Next)\b.*\b\1\b/i, '$1')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
         .trim();
     return text;
 }
+
+function getFileExtension(url: string): string {
+    try {
+        const urlObj = new URL(url);
+        const pathname = urlObj.pathname;
+        const filename = pathname.split('/').pop() || '';
+        const extension = filename.split('.').pop()?.toLowerCase() || '';
+        return extension;
+    } catch (e) {
+        const parts = url.split('.');
+        return parts.length > 1 ? parts.pop()?.toLowerCase() || '' : '';
+    }
+}
+
+function getFileTypeTag(extension: string): string {
+    const docTypes = ['doc', 'docx', 'odt'];
+    const pdfTypes = ['pdf'];
+    const imageTypes = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+    const sheetTypes = ['xls', 'xlsx', 'csv', 'ods'];
+    
+    if (docTypes.includes(extension)) return 'document';
+    if (pdfTypes.includes(extension)) return 'pdf';
+    if (imageTypes.includes(extension)) return 'image';
+    if (sheetTypes.includes(extension)) return 'spreadsheet';
+    return 'file';
+}
+
+function getFileNameFromUrl(url: string): { name: string, type: string, extension: string } {
+    try {
+        const urlObj = new URL(url);
+        const pathname = urlObj.pathname;
+        const fullName = pathname.split('/').pop() || url;
+        const extension = getFileExtension(url);
+        const name = fullName.replace(`.${extension}`, '');
+        const type = getFileTypeTag(extension);
+        
+        return { name, type, extension };
+    } catch (e) {
+        const fullName = url.split('/').pop() || url;
+        const extension = getFileExtension(url);
+        const name = fullName.replace(`.${extension}`, '');
+        const type = getFileTypeTag(extension);
+        
+        return { name, type, extension };
+    }
+}
+
+function isValidUrl(url: string): boolean {
+    try {
+        new URL(url);
+        return true;
+    } catch (e) {
+        return false;
+    }
+}
+
+// Methods
+const confirmDelete = (doc: TransparencyDoc) => {
+    if (confirm(`Are you sure you want to delete "${doc.title}"? This action cannot be undone.`)) {
+        // Use Inertia's router for the delete request
+        const url = `/admin/transparency/${doc.id}`;
+        const options = {
+            method: 'DELETE',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+            }
+        };
+        
+        fetch(url, options)
+            .then(response => {
+                if (response.redirected) {
+                    window.location.href = response.url;
+                } else if (response.ok) {
+                    window.location.reload();
+                }
+            })
+            .catch(error => {
+                console.error('Error deleting document:', error);
+                alert('An error occurred while deleting the document. Please try again.');
+            });
+    }
+};
 </script>
 
 <template>
     <AppLayout :breadcrumbs="breadcrumbs">
         <template #header>
-            <!-- Breadcrumb -->
-            <nav class="flex py-2" aria-label="Breadcrumb">
-                <ol class="inline-flex items-center space-x-1 md:space-x-3">
-                    <li v-for="(item, index) in breadcrumbs" :key="index" class="inline-flex items-center">
-                        <Link v-if="index < breadcrumbs.length - 1" :href="item.href" class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white">
-                            <template v-if="index === 0">
-                                <svg class="w-3 h-3 mr-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
-                                    <path d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L4 10.414V18a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-7.586l.293.293a1 1 0 0 0 1.414-1.414Z"/>
-                                </svg>
-                            </template>
-                            {{ item.title }}
-                            <svg v-if="index < breadcrumbs.length - 1" class="w-3 h-3 mx-1 text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 6 10">
-                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"/>
-                            </svg>
-                        </Link>
-                        <span v-else class="ml-1 text-sm font-medium text-gray-500 md:ml-2 dark:text-gray-400">{{ item.title }}</span>
-                    </li>
-                </ol>
-            </nav>
-            
             <!-- Page header with title and action button -->
-            <div class="flex items-center justify-between pt-4">
-                <div>
-                    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Transparency Documents</h1>
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 py-4">
+                <div class="flex-1 min-w-0">
+                    <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white leading-tight">Transparency Documents</h1>
                     <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Manage all transparency documents and public records</p>
                 </div>
-                <Link :href="route('admin.transparencydocs.create')" class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">
-                    <Plus class="w-4 h-4 mr-2" />
-                    Add Document
-                </Link>
+                <div class="flex-shrink-0">
+                    <Link 
+                        :href="route('admin.transparencydocs.create')" 
+                        class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-600 transition-colors duration-200"
+                        aria-label="Add new transparency document"
+                    >
+                        <Plus class="w-4 h-4 mr-2" aria-hidden="true" />
+                        <span>Add Document</span>
+                    </Link>
+                </div>
             </div>
         </template>
 
@@ -246,7 +359,8 @@ function cleanLabel(label: string): string {
                             v-model="search"
                             type="text"
                             placeholder="Search documents by title, description, or category..."
-                            class="w-full rounded-lg border border-gray-300 bg-gray-50 pl-10 pr-4 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+                            class="w-full rounded-lg border border-gray-300 bg-gray-50 pl-10 pr-4 py-2 text-sm transition-all duration-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 dark:focus:border-blue-500 dark:focus:ring-blue-500/20"
+                            aria-label="Search documents"
                         />
                     </div>
                     
@@ -254,7 +368,8 @@ function cleanLabel(label: string): string {
                         <Filter class="h-4 w-4 text-gray-400" />
                         <select
                             v-model="statusFilter"
-                            class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                            class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm transition-all duration-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none hover:border-gray-400 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:border-gray-500 dark:focus:border-blue-500 dark:focus:ring-blue-500/20"
+                            aria-label="Filter by status"
                         >
                             <option value="all">All Status</option>
                             <option value="published">Published</option>
@@ -266,7 +381,8 @@ function cleanLabel(label: string): string {
                     <div v-if="categories.length > 0" class="flex items-center gap-2">
                         <select
                             v-model="categoryFilter"
-                            class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                            class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm transition-all duration-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none hover:border-gray-400 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:border-gray-500 dark:focus:border-blue-500 dark:focus:ring-blue-500/20"
+                            aria-label="Filter by category"
                         >
                             <option value="all">All Categories</option>
                             <option v-for="category in categories" :key="category" :value="category">
@@ -280,7 +396,7 @@ function cleanLabel(label: string): string {
                     <span class="text-sm text-gray-600 dark:text-gray-400">Sort by:</span>
                     <select
                         v-model="sortBy"
-                        class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                        class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm transition-all duration-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none hover:border-gray-400 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:border-gray-500 dark:focus:border-blue-500 dark:focus:ring-blue-500/20"
                     >
                         <option value="latest">Latest First</option>
                         <option value="oldest">Oldest First</option>
@@ -348,10 +464,49 @@ function cleanLabel(label: string): string {
                                     <span class="font-medium">Category:</span>
                                     <span>{{ doc.category }}</span>
                                 </div>
-                                <div v-if="doc.file_url" class="flex items-center gap-2">
-                                    <Download class="h-4 w-4" />
-                                    <span class="font-medium">File:</span>
-                                    <span class="line-clamp-1">{{ doc.file_url.split('/').pop() }}</span>
+                                <div v-if="doc.file_url" class="flex items-start gap-2">
+                                    <div class="mt-0.5 flex-shrink-0">
+                                        <span v-if="!isValidUrl(doc.file_url)" class="inline-flex h-4 w-4 items-center justify-center rounded bg-red-100 text-xs font-medium text-red-800 dark:bg-red-900 dark:text-red-200" title="Invalid URL">
+                                            <XCircle class="h-3 w-3" />
+                                        </span>
+                                        <Download v-else class="h-4 w-4 text-gray-500 dark:text-gray-400" />
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="flex flex-wrap items-center gap-1">
+                                            <span class="font-medium">File: </span>
+                                            <span v-if="!isValidUrl(doc.file_url)" class="text-sm text-red-600 dark:text-red-400">Invalid URL</span>
+                                            <template v-else>
+                                                <a 
+                                                    :href="doc.file_url" 
+                                                    target="_blank" 
+                                                    rel="noopener noreferrer"
+                                                    class="text-blue-600 hover:underline dark:text-blue-400 break-all"
+                                                    :title="doc.file_url"
+                                                >
+                                                    {{ getFileNameFromUrl(doc.file_url).name }}
+                                                </a>
+                                                <span 
+                                                    v-if="getFileNameFromUrl(doc.file_url).type"
+                                                    :class="[
+                                                        'ml-1 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium',
+                                                        getFileNameFromUrl(doc.file_url).type === 'pdf' ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200' :
+                                                        getFileNameFromUrl(doc.file_url).type === 'document' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' :
+                                                        getFileNameFromUrl(doc.file_url).type === 'image' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' :
+                                                        getFileNameFromUrl(doc.file_url).type === 'spreadsheet' ? 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200' :
+                                                        'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200'
+                                                    ]"
+                                                >
+                                                    {{ getFileNameFromUrl(doc.file_url).type }}
+                                                </span>
+                                                <span class="text-xs text-gray-500 dark:text-gray-400">
+                                                    .{{ getFileNameFromUrl(doc.file_url).extension }}
+                                                </span>
+                                            </template>
+                                        </div>
+                                        <div v-if="!isValidUrl(doc.file_url)" class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                                            {{ doc.file_url }}
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                             
@@ -360,14 +515,16 @@ function cleanLabel(label: string): string {
                                 <div class="flex items-center gap-1">
                                     <Link
                                         :href="`/admin/transparency/${doc.id}/edit`"
-                                        class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-blue-600 transition-colors hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-900"
+                                        class="inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-medium text-blue-600 transition-all duration-200 hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:ring-offset-1 dark:text-blue-400 dark:hover:bg-blue-900/30 dark:focus:ring-offset-gray-900"
+                                        aria-label="Edit document"
                                     >
                                         <Edit class="h-3 w-3" />
                                         Edit
                                     </Link>
                                     <Link
                                         :href="`/admin/transparency/${doc.id}`"
-                                        class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-green-600 transition-colors hover:bg-green-50 dark:text-green-400 dark:hover:bg-green-900"
+                                        class="inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-medium text-green-600 transition-all duration-200 hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:ring-offset-1 dark:text-green-400 dark:hover:bg-green-900/30 dark:focus:ring-offset-gray-900"
+                                        aria-label="View document"
                                     >
                                         <Eye class="h-3 w-3" />
                                         View
@@ -375,8 +532,9 @@ function cleanLabel(label: string): string {
                                 </div>
                                 
                                 <button
-                                    @click="$inertia.delete(`/admin/transparency/${doc.id}`)"
-                                    class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900"
+                                    @click="confirmDelete(doc)"
+                                    class="inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-medium text-red-600 transition-all duration-200 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:ring-offset-1 dark:text-red-400 dark:hover:bg-red-900/30 dark:focus:ring-offset-gray-900"
+                                    aria-label="Delete document"
                                 >
                                     <Trash2 class="h-3 w-3" />
                                     Delete
@@ -387,11 +545,11 @@ function cleanLabel(label: string): string {
                 </div>
                 
                 <!-- Pagination -->
-                <div v-if="transparencyDocs.links && transparencyDocs.links.length > 3" class="mt-8 flex justify-center">
+                <div v-if="transparencyDocs?.links && transparencyDocs.links.length > 3" class="mt-8 flex justify-center">
                     <nav class="flex items-center gap-1">
                         <Link
-                            v-for="link in transparencyDocs.links"
-                            :key="link.url"
+                            v-for="(link, index) in transparencyDocs.links"
+                            :key="index"
                             :href="link.url || '#'"
                             :class="[
                                 'inline-flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors',

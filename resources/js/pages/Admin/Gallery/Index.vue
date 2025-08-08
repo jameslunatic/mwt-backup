@@ -2,7 +2,7 @@
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { 
-    Image, 
+    Image as ImageIcon,
     Edit, 
     Eye, 
     Filter, 
@@ -18,12 +18,49 @@ import {
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
-const galleries = usePage().props.galleries as any;
+interface Gallery {
+    id: number;
+    title: string;
+    description?: string;
+    image?: string;
+    images?: string[];
+    status: string;
+    published_at?: string;
+    created_at: string;
+    updated_at: string;
+}
+
+import { PageProps as InertiaPageProps } from '@inertiajs/core';
+
+interface PaginationLink {
+    url: string | null;
+    label: string;
+    active: boolean;
+}
+
+interface PageProps extends InertiaPageProps {
+    galleries: {
+        data: Gallery[];
+        links: PaginationLink[];
+    };
+    name: string;
+    quote: any;
+    auth: any;
+    ziggy: any;
+    sidebarOpen: boolean;
+}
+
+const page = usePage<PageProps>();
+const galleries = computed(() => ({
+    data: page.props.galleries?.data || [],
+    links: page.props.galleries?.links || []
+}));
+
 const searchQuery = ref('');
 const statusFilter = ref('all');
 const sortBy = ref('latest');
 const showDeleteModal = ref(false);
-const galleryToDelete = ref<any>(null);
+const galleryToDelete = ref<Gallery | null>(null);
 
 const breadcrumbs = [
     { title: 'Dashboard', href: '/admin' },
@@ -31,12 +68,12 @@ const breadcrumbs = [
 ];
 
 // Filter and sort galleries
-const filteredGalleries = computed(() => {
-    let filtered = galleries.data || [];
+const filteredGalleries = computed<Gallery[]>(() => {
+    let filtered = [...(galleries.value.data || [])];
 
     // Search filter
     if (searchQuery.value) {
-        filtered = filtered.filter((gallery: any) => 
+        filtered = filtered.filter(gallery => 
             gallery.title.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
             gallery.description?.toLowerCase().includes(searchQuery.value.toLowerCase())
         );
@@ -44,11 +81,11 @@ const filteredGalleries = computed(() => {
 
     // Status filter
     if (statusFilter.value !== 'all') {
-        filtered = filtered.filter((gallery: any) => gallery.status === statusFilter.value);
+        filtered = filtered.filter(gallery => gallery.status === statusFilter.value);
     }
 
     // Sort
-    filtered.sort((a: any, b: any) => {
+    filtered.sort((a, b) => {
         if (sortBy.value === 'latest') {
             return new Date(b.published_at || b.created_at).getTime() - new Date(a.published_at || a.created_at).getTime();
         } else if (sortBy.value === 'oldest') {
@@ -64,10 +101,10 @@ const filteredGalleries = computed(() => {
 
 // Statistics
 const stats = computed(() => {
-    const total = galleries.data?.length || 0;
-    const published = galleries.data?.filter((gallery: any) => gallery.status === 'published').length || 0;
-    const draft = galleries.data?.filter((gallery: any) => gallery.status === 'draft').length || 0;
-    const archived = galleries.data?.filter((gallery: any) => gallery.status === 'archived').length || 0;
+    const total = galleries.value.data?.length || 0;
+    const published = galleries.value.data?.filter(gallery => gallery.status === 'published').length || 0;
+    const draft = galleries.value.data?.filter(gallery => gallery.status === 'draft').length || 0;
+    const archived = galleries.value.data?.filter(gallery => gallery.status === 'archived').length || 0;
     
     return { total, published, draft, archived };
 });
@@ -110,7 +147,7 @@ const formatDate = (dateString: string) => {
     });
 };
 
-const confirmDelete = (gallery: any) => {
+const confirmDelete = (gallery: Gallery) => {
     galleryToDelete.value = gallery;
     showDeleteModal.value = true;
 };
@@ -136,37 +173,54 @@ const cancelDelete = () => {
 };
 
 const cleanLabel = (label: string): string => {
+    if (!label) return '';
     const text = label
         .replace(/&laquo;|«/gi, 'Previous')
         .replace(/&raquo;|»/gi, 'Next')
         .replace(/<[^>]*>/g, '')
         .replace(/\b(Previous|Next)\b.*\b\1\b/i, '$1')
         .trim();
-    return text;
+    return text || '';
 };
 
 // Helper method to get the correct image URL
 const getImageUrl = (path: string | null): string => {
     if (!path) return '';
-    // If the shits already a full URL, return as is
+    
+    // If it's already a full URL or data URI, return as is
     if (path.startsWith('http') || path.startsWith('https') || path.startsWith('data:')) {
         return path;
     }
-    // If the shit starts with /, ensure it's properly prefixed with the base URL
-    if (path.startsWith('/')) {
-        return path;
+    
+    // If it starts with /storage, it's a Laravel storage file
+    if (path.startsWith('storage/')) {
+        return `/${path}`;
     }
-    // Otherwise the shit, assume it's a relative path from the public directory
+    
+    // If it's a relative path without storage, assume it's in the public directory
     return `/${path.replace(/^\//, '')}`;
 };
 
 // Handle image loading errors
-const handleImageError = (event: Event) => {
+const handleImageError = (event: Event, galleryItem: Gallery) => {
     const img = event.target as HTMLImageElement;
-    // Set a fallback image or hide the image
-    img.style.display = 'none';
-    // You could also set a placeholder image here if desired
-    // img.src = '/images/placeholder-image.jpg';
+    
+    if (galleryItem?.images?.[0] && galleryItem.images[0] !== img.src) {
+        // Try the first image from the images array
+        img.src = getImageUrl(galleryItem.images[0]);
+    } else {
+        // Fallback to a placeholder
+        img.src = 'https://via.placeholder.com/400x300?text=Image+Not+Found';
+        img.onerror = null; // Prevent infinite loop if the placeholder fails
+        
+        // Add error class for styling
+        img.classList.add('object-contain', 'p-4', 'bg-gray-100');
+    }
+};
+
+// Create a handler for image error events
+const getImageErrorHandler = (galleryItem: Gallery) => {
+    return (event: Event) => handleImageError(event, galleryItem);
 };
 </script>
 
@@ -294,7 +348,7 @@ const handleImageError = (event: Event) => {
         <div class="space-y-4">
             <template v-if="filteredGalleries.length === 0">
                 <div class="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 py-12 dark:border-gray-600 dark:bg-gray-800">
-                    <Image class="mb-4 h-12 w-12 text-gray-400" />
+                    <ImageIcon class="mb-4 h-12 w-12 text-gray-400" />
                     <h3 class="mb-2 text-lg font-medium text-gray-900 dark:text-white">No gallery images found</h3>
                     <p class="mb-4 text-center text-gray-600 dark:text-gray-400">
                         {{ searchQuery || statusFilter !== 'all' ? 'Try adjusting your search or filters.' : 'Get started by adding your first gallery image.' }}
@@ -324,7 +378,7 @@ const handleImageError = (event: Event) => {
                                     :src="getImageUrl(gallery.image)"
                                     :alt="gallery.title"
                                     class="h-full w-full object-cover transition-transform group-hover:scale-105"
-                                    @error="handleImageError"
+                                    @error="getImageErrorHandler(gallery)($event)"
                                 />
                                 <!-- Image Count Badge -->
                                 <div v-if="gallery.images && gallery.images.length > 0" class="absolute right-2 top-2 rounded-full bg-black/60 px-2 py-1 text-xs font-medium text-white backdrop-blur-sm">
@@ -339,9 +393,10 @@ const handleImageError = (event: Event) => {
                                     class="relative overflow-hidden"
                                 >
                                     <img
-                                        :src="img"
+                                        :src="getImageUrl(img)"
                                         :alt="`${gallery.title} ${index + 1}`"
                                         class="h-full w-full object-cover"
+                                        @error="getImageErrorHandler(gallery)($event)"
                                     />
                                     <!-- Show remaining images count -->
                                     <div v-if="index === 3 && gallery.images.length > 4" class="absolute inset-0 flex items-center justify-center bg-black/50 text-white">
@@ -414,20 +469,30 @@ const handleImageError = (event: Event) => {
                 <!-- Pagination -->
                 <div v-if="galleries.links && galleries.links.length > 3" class="mt-8 flex justify-center">
                     <nav class="flex items-center gap-1">
-                <Link
-                    v-for="link in galleries.links"
-                    :key="link.url"
-                    :href="link.url || '#'"
-                            :class="[
-                                'inline-flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors',
-                                link.active
-                                    ? 'bg-blue-600 text-white dark:bg-blue-500'
-                                    : 'text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700',
-                                !link.url ? 'pointer-events-none opacity-50' : ''
-                            ]"
-                        >
-                            {{ cleanLabel(link.label) }}
-                </Link>
+                        <template v-for="(link, index) in galleries.links" :key="index">
+                            <Link
+                                v-if="link.url !== null"
+                                :href="link.url"
+                                :class="{
+                                    'bg-blue-50 text-blue-600': link.active,
+                                    'text-gray-500 hover:text-gray-700': !link.active,
+                                    'rounded-l-md': index === 0,
+                                    'rounded-r-md': index === galleries.links.length - 1
+                                }"
+                                class="relative inline-flex items-center border border-gray-300 bg-white px-4 py-2 text-sm font-medium focus:z-10"
+                                v-html="cleanLabel(link.label)"
+                            />
+                            <span
+                                v-else
+                                :class="{
+                                    'text-gray-300 cursor-not-allowed': true,
+                                    'rounded-l-md': index === 0,
+                                    'rounded-r-md': index === galleries.links.length - 1
+                                }"
+                                class="relative inline-flex items-center border border-gray-300 bg-white px-4 py-2 text-sm font-medium"
+                                v-html="cleanLabel(link.label)"
+                            />
+                        </template>
                     </nav>
                 </div>
             </template>

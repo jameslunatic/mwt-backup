@@ -17,7 +17,7 @@ class Tag extends Model
      */
     public function transparencyDocs()
     {
-        return $this->belongsToMany(TransparencyDoc::class);
+        return $this->belongsToMany(TransparencyDoc::class, 'transparency_doc_tag');
     }
 
     /**

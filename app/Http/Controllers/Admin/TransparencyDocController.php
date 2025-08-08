@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Models\TransparencyDoc;
 use App\Http\Requests\Admin\StoreTransparencyDocRequest;
 use App\Http\Requests\Admin\UpdateTransparencyDocRequest;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Illuminate\Http\RedirectResponse;
 
@@ -28,6 +29,13 @@ class TransparencyDocController extends Controller
     {
         $data = $request->validated();
         $tags = $request->input('tags', []);
+        
+        // Handle file upload
+        if ($request->hasFile('file')) {
+            $file = $request->file('file');
+            $path = $file->store('public/documents');
+            $data['file'] = str_replace('public/', 'storage/', $path);
+        }
         
         $document = TransparencyDoc::create($data);
         $document->syncTags($tags);
@@ -57,6 +65,24 @@ class TransparencyDocController extends Controller
     {
         $data = $request->validated();
         $tags = $request->input('tags', []);
+        
+        // Handle file upload if a new file is provided
+        if ($request->hasFile('file')) {
+            // Delete the old file if it exists
+            if ($transparencyDoc->file && Storage::exists(str_replace('storage/', 'public/', $transparencyDoc->file))) {
+                Storage::delete(str_replace('storage/', 'public/', $transparencyDoc->file));
+            }
+            
+            $file = $request->file('file');
+            $path = $file->store('public/documents');
+            $data['file'] = str_replace('public/', 'storage/', $path);
+        } elseif (isset($data['remove_file'])) {
+            // Handle file removal if requested
+            if ($transparencyDoc->file && Storage::exists(str_replace('storage/', 'public/', $transparencyDoc->file))) {
+                Storage::delete(str_replace('storage/', 'public/', $transparencyDoc->file));
+                $data['file'] = null;
+            }
+        }
         
         $transparencyDoc->update($data);
         $transparencyDoc->syncTags($tags);

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, useForm } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 
 interface Breadcrumb {
     title: string;
@@ -13,6 +13,7 @@ interface FormData {
     slug: string;
     description: string;
     file: File | null;
+    category: string;
     published_at: string;
     status: string;
     tags: string[];
@@ -33,6 +34,7 @@ const form = useForm({
     slug: '',
     description: '',
     file: null as File | null,
+    category: '',
     published_at: new Date().toISOString().split('T')[0],
     status: 'draft',
     tags: [] as string[],
@@ -69,8 +71,37 @@ const handleFileChange = (event: Event): void => {
     }
 };
 
+const getFileExtension = (filename: string): string => {
+    return filename.split('.').pop()?.toLowerCase() || '';
+};
+
+const getFileType = (filename: string): string => {
+    const ext = getFileExtension(filename);
+    const docTypes = ['doc', 'docx', 'odt'];
+    const pdfTypes = ['pdf'];
+    const sheetTypes = ['xls', 'xlsx', 'csv', 'ods'];
+    const imageTypes = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+    
+    if (pdfTypes.includes(ext)) return 'pdf';
+    if (docTypes.includes(ext)) return 'document';
+    if (sheetTypes.includes(ext)) return 'spreadsheet';
+    if (imageTypes.includes(ext)) return 'image';
+    return 'file';
+};
+
 // Helper function to safely access form data
 const formData = form as unknown as FormData;
+
+// Auto-generate slug from title
+watch(() => formData.title, (newTitle: string) => {
+    if (newTitle && !formData.slug) {
+        formData.slug = newTitle
+            .toLowerCase()
+            .replace(/[^\w\s-]/g, '')
+            .replace(/[\s_-]+/g, '-')
+            .replace(/^-+|-+$/g, '');
+    }
+});
 </script>
 
 <template>
@@ -134,16 +165,46 @@ const formData = form as unknown as FormData;
 
                         <!-- File Upload -->
                         <div class="mb-6">
-                            <label class="block text-sm font-medium text-gray-700">Document File</label>
-                            <div class="mt-1 flex items-center">
-                                <input
-                                    type="file"
-                                    @change="handleFileChange"
-                                    class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
-                                    accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
-                                />
+                            <label for="file" class="block text-sm font-medium text-gray-700">Document File</label>
+                            <div class="mt-1">
+                                <div class="flex items-center">
+                                    <input
+                                        id="file"
+                                        type="file"
+                                        @change="handleFileChange"
+                                        class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                                        accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp"
+                                    />
+                                </div>
+                                <p class="mt-2 text-sm text-gray-500">
+                                    Upload a document (PDF, Word, Excel, etc.) up to 10MB
+                                </p>
+                                <p v-if="form.errors.file" class="mt-1 text-sm text-red-600">{{ form.errors.file }}</p>
+                                
+                                <!-- File Preview -->
+                                <div v-if="formData.file" class="mt-4 p-3 border rounded-md bg-gray-50">
+                                    <p class="text-sm font-medium text-gray-700">Selected File:</p>
+                                    <div class="mt-2 flex items-center">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+                                            :class="{
+                                                'bg-red-100 text-red-800': getFileType(formData.file.name) === 'pdf',
+                                                'bg-blue-100 text-blue-800': getFileType(formData.file.name) === 'document',
+                                                'bg-green-100 text-green-800': getFileType(formData.file.name) === 'image',
+                                                'bg-purple-100 text-purple-800': getFileType(formData.file.name) === 'spreadsheet',
+                                                'bg-gray-100 text-gray-800': getFileType(formData.file.name) === 'file'
+                                            }"
+                                        >
+                                            {{ getFileType(formData.file.name) }}
+                                        </span>
+                                        <span class="ml-2 text-sm text-gray-600 truncate">
+                                            {{ formData.file.name }}
+                                        </span>
+                                        <span class="ml-2 text-xs text-gray-500">
+                                            ({{ Math.round(formData.file.size / 1024) }} KB)
+                                        </span>
+                                    </div>
+                                </div>
                             </div>
-                            <p v-if="form.errors.file" class="mt-1 text-sm text-red-600">{{ form.errors.file }}</p>
                         </div>
 
                         <!-- Tags -->

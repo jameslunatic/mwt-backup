@@ -19,8 +19,9 @@ class StoreTransparencyDocRequest extends FormRequest
             'description' => ['nullable', 'string'],
             'file' => [
                 'required',
-                'url',
-                'max:2048'
+                'file',
+                'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,odt,ods,odp',
+                'max:10240' // 10MB
             ],
             'category' => ['nullable', 'string', 'max:255'],
             'published_at' => ['nullable', 'date'],
