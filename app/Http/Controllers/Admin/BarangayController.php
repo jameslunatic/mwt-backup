@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Models\Barangay;
+use App\Models\Barangay;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
