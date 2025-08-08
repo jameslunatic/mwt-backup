@@ -178,13 +178,22 @@ const handleImageError = (event: Event) => {
                     <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Gallery Management</h1>
                     <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Manage and organize your municipality's photo gallery</p>
                 </div>
-                <Link
-                    href="/admin/gallery/create"
-                    class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-white transition-all hover:bg-blue-700 hover:shadow-lg dark:bg-blue-500 dark:hover:bg-blue-600"
-                >
-                    <Plus class="h-4 w-4" />
-                    Add Image
-                </Link>
+                <div class="flex items-center gap-3">
+                    <Link
+                        href="/admin/albums/create"
+                        class="inline-flex items-center gap-2 rounded-lg sm:text-sm bg-green-600 px-4 py-2 text-white transition-all hover:bg-green-700 hover:shadow-lg dark:bg-green-500 dark:hover:bg-green-600"
+                    >
+                        <Plus class="h-4 w-4" />
+                        Create Album
+                    </Link>
+                    <Link
+                        href="/admin/gallery/create"
+                        class="inline-flex items-center gap-2 rounded-lg sm:text-sm bg-blue-600 px-4 py-2 text-white transition-all hover:bg-blue-700 hover:shadow-lg dark:bg-blue-500 dark:hover:bg-blue-600"
+                    >
+                        <Plus class="h-4 w-4" />
+                        Add Image
+                    </Link>
+                </div>
             </div>
         </template>
 

@@ -202,30 +202,37 @@ Route::middleware(['auth'])
         // Photo Upload Route
         Route::post('media/upload', [App\Http\Controllers\Admin\MediaController::class, 'uploadPhoto'])->name('media.upload');
         
-    // Resource controllers (implemented)
-    Route::resources([
-        'news' => 'App\\Http\\Controllers\\Admin\\NewsController',
-        'events' => 'App\\Http\\Controllers\\Admin\\EventController',
-        'gallery' => 'App\\Http\\Controllers\\Admin\\GalleryController',
-        'officials' => 'App\\Http\\Controllers\\Admin\\OfficialController',
-        'departments' => 'App\\Http\\Controllers\\Admin\\DepartmentController',
-        'downloads' => 'App\\Http\\Controllers\\Admin\\DownloadController',
-        'bids' => 'App\\Http\\Controllers\\Admin\\BidController',
-        'transparency' => 'App\\Http\\Controllers\\Admin\\TransparencyDocController',
-        'pages' => 'App\\Http\\Controllers\\Admin\\PageController',
-        'users' => 'App\\Http\\Controllers\\Admin\\UserController',
-        'media' => 'App\\Http\\Controllers\\Admin\\MediaController',
-        'barangays' => 'App\\Http\\Controllers\\Admin\\BarangayController',
-        'awards' => 'App\\Http\\Controllers\\Admin\\AwardsController',
-        //'settings' => 'App\\Http\\Controllers\\Admin\\SettingController',
-    ]);
-    
-    // Redirect /admin/transparencydocs to /admin/transparency
-    Route::redirect('transparencydocs', 'transparency');
+        // Resource controllers
+        Route::resources([
+            'news' => 'App\\Http\\Controllers\\Admin\\NewsController',
+            'events' => 'App\\Http\\Controllers\\Admin\\EventController',
+            'gallery' => 'App\\Http\\Controllers\\Admin\\GalleryController',
+            'officials' => 'App\\Http\\Controllers\\Admin\\OfficialController',
+            'departments' => 'App\\Http\\Controllers\\Admin\\DepartmentController',
+            'downloads' => 'App\\Http\\Controllers\\Admin\\DownloadController',
+            'bids' => 'App\\Http\\Controllers\\Admin\\BidController',
+            'transparencydocs' => 'App\\Http\\Controllers\\Admin\\TransparencyDocController',
+            'pages' => 'App\\Http\\Controllers\\Admin\\PageController',
+            'users' => 'App\\Http\\Controllers\\Admin\\UserController',
+            'media' => 'App\\Http\\Controllers\\Admin\\MediaController',
+            'barangays' => 'App\\Http\\Controllers\\Admin\\BarangayController',
+            'awards' => 'App\\Http\\Controllers\\Admin\\AwardsController',
+            'albums' => 'App\\Http\\Controllers\\Admin\\AlbumController',
+        ]);
 
-    Route::get('components-demo', function () {
-        return Inertia::render('Admin/ComponentsDemo');
-    })->name('admin.components-demo');
+        // Album Images Routes
+        Route::delete('albums/{album}/images/{image}', [App\Http\Controllers\Admin\AlbumController::class, 'destroyImage'])
+            ->name('albums.images.destroy');
+            
+        Route::put('albums/{album}/set-cover/{image}', [App\Http\Controllers\Admin\AlbumController::class, 'setAsCover'])
+            ->name('albums.set-cover');
+    
+        // Redirect /admin/transparency to /admin/transparencydocs for consistency
+        Route::redirect('transparency', 'transparencydocs');
+
+        Route::get('components-demo', function () {
+            return Inertia::render('Admin/ComponentsDemo');
+        })->name('admin.components-demo');
     });
 
 // --- Public Site Routes ---

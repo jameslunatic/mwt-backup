@@ -17,7 +17,11 @@ class StoreTransparencyDocRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', 'unique:transparency_docs,slug'],
             'description' => ['nullable', 'string'],
-            'file' => ['required', 'string', 'max:255'],
+            'file' => [
+                'required',
+                'url',
+                'max:2048'
+            ],
             'category' => ['nullable', 'string', 'max:255'],
             'published_at' => ['nullable', 'date'],
         ];

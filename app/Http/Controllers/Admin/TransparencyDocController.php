@@ -27,13 +27,18 @@ class TransparencyDocController extends Controller
     public function store(StoreTransparencyDocRequest $request): RedirectResponse
     {
         $data = $request->validated();
-        TransparencyDoc::create($data);
-        return redirect()->route('admin.transparencydocs.index')->with('success', 'Transparency document created successfully.');
+        $tags = $request->input('tags', []);
+        
+        $document = TransparencyDoc::create($data);
+        $document->syncTags($tags);
+        
+        return redirect()->route('admin.transparencydocs.index')
+            ->with('success', 'Transparency document created successfully.');
     }
 
     public function show(TransparencyDoc $transparencyDoc)
     {
-        return Inertia::render('Admin/TransparencyDocs/Show', [
+        return Inertia::render('Admin/Transparency/Show', [
             'transparencyDoc' => $transparencyDoc,
             'metaTitle' => $transparencyDoc->title,
             'metaDescription' => str()->limit(strip_tags($transparencyDoc->description), 150),
@@ -43,7 +48,7 @@ class TransparencyDocController extends Controller
 
     public function edit(TransparencyDoc $transparencyDoc)
     {
-        return Inertia::render('Admin/TransparencyDocs/Edit', [
+        return Inertia::render('Admin/Transparency/Edit', [
             'transparencyDoc' => $transparencyDoc,
         ]);
     }
@@ -51,8 +56,13 @@ class TransparencyDocController extends Controller
     public function update(UpdateTransparencyDocRequest $request, TransparencyDoc $transparencyDoc): RedirectResponse
     {
         $data = $request->validated();
+        $tags = $request->input('tags', []);
+        
         $transparencyDoc->update($data);
-        return redirect()->route('admin.transparencydocs.index')->with('success', 'Transparency document updated successfully.');
+        $transparencyDoc->syncTags($tags);
+        
+        return redirect()->route('admin.transparencydocs.index')
+            ->with('success', 'Transparency document updated successfully.');
     }
 
     public function destroy(TransparencyDoc $transparencyDoc): RedirectResponse

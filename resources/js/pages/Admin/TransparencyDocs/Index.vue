@@ -44,7 +44,8 @@ const sortBy = ref('latest');
 
 const breadcrumbs = [
     { title: 'Dashboard', href: '/admin' },
-    { title: 'Transparency Management', href: '#' },
+    { title: 'Transparency', href: route('admin.transparencydocs.index') },
+    { title: 'Documents', href: '#' },
 ];
 
 // Filter and sort documents
@@ -151,16 +152,34 @@ function cleanLabel(label: string): string {
 <template>
     <AppLayout :breadcrumbs="breadcrumbs">
         <template #header>
-            <div class="flex items-center justify-between py-4">
+            <!-- Breadcrumb -->
+            <nav class="flex py-2" aria-label="Breadcrumb">
+                <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                    <li v-for="(item, index) in breadcrumbs" :key="index" class="inline-flex items-center">
+                        <Link v-if="index < breadcrumbs.length - 1" :href="item.href" class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white">
+                            <template v-if="index === 0">
+                                <svg class="w-3 h-3 mr-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L4 10.414V18a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-7.586l.293.293a1 1 0 0 0 1.414-1.414Z"/>
+                                </svg>
+                            </template>
+                            {{ item.title }}
+                            <svg v-if="index < breadcrumbs.length - 1" class="w-3 h-3 mx-1 text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 6 10">
+                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"/>
+                            </svg>
+                        </Link>
+                        <span v-else class="ml-1 text-sm font-medium text-gray-500 md:ml-2 dark:text-gray-400">{{ item.title }}</span>
+                    </li>
+                </ol>
+            </nav>
+            
+            <!-- Page header with title and action button -->
+            <div class="flex items-center justify-between pt-4">
                 <div>
-                    <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Transparency Management</h1>
-                    <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Manage transparency documents and public records</p>
+                    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Transparency Documents</h1>
+                    <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Manage all transparency documents and public records</p>
                 </div>
-                <Link
-                    href="/admin/transparency/create"
-                    class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-white transition-all hover:bg-blue-700 hover:shadow-lg dark:bg-blue-500 dark:hover:bg-blue-600"
-                >
-                    <Plus class="h-4 w-4" />
+                <Link :href="route('admin.transparencydocs.create')" class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">
+                    <Plus class="w-4 h-4 mr-2" />
                     Add Document
                 </Link>
             </div>

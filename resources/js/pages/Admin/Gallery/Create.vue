@@ -32,7 +32,6 @@ const props = defineProps<{
 const form = useForm({
     title: '',
     slug: '',
-    description: '',
     image: '',
     images: [],
     thumbnails: {},
@@ -76,7 +75,6 @@ const imageData = ref({
 const previewContent = computed(() => {
     return {
         title: form.title || 'Image Title',
-        description: form.description || 'Image description will appear here...',
         status: form.status,
         published_at: form.published_at ? new Date(form.published_at).toLocaleDateString() : 'Not published yet',
         image: imageData.value.mainImage || null,
@@ -234,21 +232,6 @@ const removeImage = (index: number) => {
                             />
                             <div v-if="form.errors.slug" class="mt-1 text-sm text-red-600">{{ form.errors.slug }}</div>
                             <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Leave empty to auto-generate from title</p>
-                        </div>
-
-                        <!-- Description -->
-                        <div>
-                            <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                                <FileText class="inline h-4 w-4 mr-1" />
-                                Description
-                            </label>
-                            <textarea 
-                                v-model="form.description" 
-                                rows="3"
-                                placeholder="Describe the image..."
-                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
-                            ></textarea>
-                            <div v-if="form.errors.description" class="mt-1 text-sm text-red-600">{{ form.errors.description }}</div>
                         </div>
 
                         <!-- Enhanced Image Upload with Drag & Drop -->
@@ -429,8 +412,7 @@ const removeImage = (index: number) => {
                         <!-- Image Title -->
                         <h1 class="text-2xl font-bold text-gray-900 dark:text-white">{{ previewContent.title }}</h1>
 
-                        <!-- Description -->
-                        <p v-if="previewContent.description" class="text-gray-600 dark:text-gray-400">{{ previewContent.description }}</p>
+
                     </div>
                 </div>
             </div>

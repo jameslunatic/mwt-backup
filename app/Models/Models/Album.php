@@ -26,6 +26,11 @@ class Album extends Model
     {
         return $this->hasMany(Gallery::class);
     }
+    
+    public function images()
+    {
+        return $this->hasMany(AlbumImage::class);
+    }
 
     public function getRouteKeyName()
     {
