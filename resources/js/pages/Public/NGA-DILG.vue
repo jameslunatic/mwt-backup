@@ -4,6 +4,7 @@ import MastHead from './sections/MastHead.vue';
 import AgencyFooter from './sections/AgencyFooter.vue';
 import StandardFooter from './sections/StandardFooter.vue';
 import RightSideBar from './sections/RightSideBar.vue';
+import BackToTop from './sections/BackToTop.vue';
 </script>
 
 <template>
@@ -16,9 +17,10 @@ import RightSideBar from './sections/RightSideBar.vue';
             <!-- Two Column Layout -->
             <div class="flex flex-col lg:flex-row gap-8">
                 <!-- Main Content Area -->
-                <div class="flex-1">
+                <div class="flex-1  bg-white rounded-lg shadow-lg p-8 mb-8">
                     <!-- Page Header -->
                     <div class="text-center mb-12">
+                      <img src="/images/DILG.svg" alt="BFP Logo" class="mx-auto mb-4 w-46 h-46 object-cover">
                         <h1 class="text-4xl font-bold text-gray-900 mb-4">
                             Department Interior and Local Government (DILG) Operation Office
                         </h1>
@@ -282,4 +284,5 @@ import RightSideBar from './sections/RightSideBar.vue';
 
     <AgencyFooter/>
     <StandardFooter/>
+    <BackToTop/>
 </template>

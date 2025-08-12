@@ -3,51 +3,347 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 const settings = usePage().props.settings as any;
 const form = useForm({
-    site_title: settings.site_title,
-    logo: settings.logo,
-    contact: settings.contact,
-    links: settings.links,
+  site_title: settings.site_title || '',
+  site_description: settings.site_description || '',
+  site_keywords: settings.site_keywords || '',
+  logo: settings.logo || '',
+  contact_email: settings.contact_email || '',
+  contact_phone: settings.contact_phone || '',
+  contact_address: settings.contact_address || '',
+  social_facebook: settings.social_facebook || '',
+  social_twitter: settings.social_twitter || '',
+  social_instagram: settings.social_instagram || '',
+  og_image: settings.og_image || '',
+  footer_text: settings.footer_text || '',
+  banner_image_1: settings.banner_image_1 || '',
+  banner_image_2: settings.banner_image_2 || '',
+  banner_image_3: settings.banner_image_3 || '',
+  // Landing page content
+  banner_slide_1_title: settings.banner_slide_1_title || 'Welcome to Camarines Sur',
+  banner_slide_1_subtitle: settings.banner_slide_1_subtitle || 'Discover the beauty of our province',
+  banner_slide_2_title: settings.banner_slide_2_title || 'Progressive Development',
+  banner_slide_2_subtitle: settings.banner_slide_2_subtitle || 'Building a better future for our community',
+  banner_slide_3_title: settings.banner_slide_3_title || 'Rich Culture & Heritage',
+  banner_slide_3_subtitle: settings.banner_slide_3_subtitle || 'Experience our local traditions and history',
+  // Masthead content
+  agency_name: settings.agency_name || 'Municipality of Camarines Sur',
+  agency_tagline: settings.agency_tagline || 'Province of Camarines Sur',
+  // Content area
+  content_area_title: settings.content_area_title || 'Latest News & Updates',
+  content_area_subtitle: settings.content_area_subtitle || 'Stay informed with the latest news and announcements from our municipality.',
 });
+
+const breadcrumbs = [
+  { title: 'Dashboard', href: '/admin' },
+  { title: 'Site Settings', href: '/admin/sitesettings' },
+  { title: 'Edit Settings', href: '#' },
+];
 </script>
 
 <template>
-    <AppLayout>
-        <template #header>
-            <div class="flex items-center justify-between">
-                <h1 class="text-xl font-bold">Edit Site Settings</h1>
-                <Link href="/admin/sitesettings" class="text-blue-600 hover:underline">Back to Settings</Link>
-            </div>
-        </template>
-        <form @submit.prevent="form.patch('/admin/sitesettings')" class="mx-auto mt-8 max-w-2xl space-y-6 rounded bg-white p-8 shadow">
+  <AppLayout :breadcrumbs="breadcrumbs">
+    <template #header>
+      <div class="flex items-center justify-between py-4">
+        <div class="flex items-center gap-4">
+          <Link
+            href="/admin/sitesettings"
+            class="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+          >
+            <ArrowLeft class="h-4 w-4" />
+            Back to Settings
+          </Link>
+          <div>
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Edit Site Settings</h1>
+            <p class="text-sm text-gray-600 dark:text-gray-400">Update your website configuration and branding</p>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <form @submit.prevent="form.patch('/admin/sitesettings')" class="space-y-6 max-w-4xl mx-auto">
+      <!-- General Info -->
+      <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+        <h2 class="text-lg font-semibold mb-4 text-gray-900 dark:text-white">General Information</h2>
+        <div class="space-y-4">
+          <div>
+            <label for="site_title" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Site Title <span class="text-red-500">*</span></label>
+            <input
+              id="site_title"
+              v-model="form.site_title"
+              type="text"
+              required
+              placeholder="Municipality of Camarines Sur"
+              class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+            />
+            <div v-if="form.errors.site_title" class="text-red-600 text-sm mt-1">{{ form.errors.site_title }}</div>
+          </div>
+
+          <div>
+            <label for="site_description" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Site Description</label>
+            <textarea
+              id="site_description"
+              v-model="form.site_description"
+              rows="3"
+              placeholder="Official website of the municipality"
+              class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+            ></textarea>
+            <div v-if="form.errors.site_description" class="text-red-600 text-sm mt-1">{{ form.errors.site_description }}</div>
+          </div>
+
+          <div>
+            <label for="site_keywords" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Site Keywords</label>
+            <input
+              id="site_keywords"
+              v-model="form.site_keywords"
+              type="text"
+              placeholder="municipality, government, local"
+              class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+            />
+            <div v-if="form.errors.site_keywords" class="text-red-600 text-sm mt-1">{{ form.errors.site_keywords }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Branding (with PhotoInput for logo and og_image) -->
+      <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+        <h2 class="text-lg font-semibold mb-4 text-gray-900 dark:text-white flex items-center gap-2">
+          <Image class="h-5 w-5 text-blue-600 dark:text-blue-400" />
+          Branding
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Logo</label>
+            <PhotoInput v-model="form.logo" />
+            <div v-if="form.errors.logo" class="text-red-600 text-sm mt-1">{{ form.errors.logo }}</div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Open Graph Image</label>
+            <PhotoInput v-model="form.og_image" />
+            <div v-if="form.errors.og_image" class="text-red-600 text-sm mt-1">{{ form.errors.og_image }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Banner Images -->
+      <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+        <h2 class="text-lg font-semibold mb-4 text-gray-900 dark:text-white flex items-center gap-2">
+          <ImageIcon class="h-5 w-5 text-blue-600 dark:text-blue-400" />
+          Banner Images
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Banner Image 1</label>
+            <PhotoInput v-model="form.banner_image_1" />
+            <div v-if="form.errors.banner_image_1" class="text-red-600 text-sm mt-1">{{ form.errors.banner_image_1 }}</div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Banner Image 2</label>
+            <PhotoInput v-model="form.banner_image_2" />
+            <div v-if="form.errors.banner_image_2" class="text-red-600 text-sm mt-1">{{ form.errors.banner_image_2 }}</div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Banner Image 3</label>
+            <PhotoInput v-model="form.banner_image_3" />
+            <div v-if="form.errors.banner_image_3" class="text-red-600 text-sm mt-1">{{ form.errors.banner_image_3 }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Banner Content -->
+      <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+        <h2 class="text-lg font-semibold mb-4 text-gray-900 dark:text-white flex items-center gap-2">
+          <FileText class="h-5 w-5 text-blue-600 dark:text-blue-400" />
+          Banner Content
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Slide 1 -->
+          <div class="space-y-4">
+            <h3 class="font-medium text-gray-900 dark:text-white">Slide 1</h3>
             <div>
-                <label class="mb-1 block font-semibold">Site Title</label>
-                <input v-model="form.site_title" type="text" class="w-full rounded border px-3 py-2" required />
-                <div v-if="form.errors.site_title" class="text-sm text-red-600">{{ form.errors.site_title }}</div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Title</label>
+              <input
+                v-model="form.banner_slide_1_title"
+                type="text"
+                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              />
             </div>
             <div>
-                <label class="mb-1 block font-semibold">Logo URL</label>
-                <input v-model="form.logo" type="text" class="w-full rounded border px-3 py-2" />
-                <div v-if="form.errors.logo" class="text-sm text-red-600">{{ form.errors.logo }}</div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Subtitle</label>
+              <input
+                v-model="form.banner_slide_1_subtitle"
+                type="text"
+                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              />
+            </div>
+          </div>
+
+          <!-- Slide 2 -->
+          <div class="space-y-4">
+            <h3 class="font-medium text-gray-900 dark:text-white">Slide 2</h3>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Title</label>
+              <input
+                v-model="form.banner_slide_2_title"
+                type="text"
+                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              />
             </div>
             <div>
-                <label class="mb-1 block font-semibold">Contact</label>
-                <input v-model="form.contact" type="text" class="w-full rounded border px-3 py-2" />
-                <div v-if="form.errors.contact" class="text-sm text-red-600">{{ form.errors.contact }}</div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Subtitle</label>
+              <input
+                v-model="form.banner_slide_2_subtitle"
+                type="text"
+                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              />
+            </div>
+          </div>
+
+          <!-- Slide 3 -->
+          <div class="space-y-4">
+            <h3 class="font-medium text-gray-900 dark:text-white">Slide 3</h3>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Title</label>
+              <input
+                v-model="form.banner_slide_3_title"
+                type="text"
+                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              />
             </div>
             <div>
-                <label class="mb-1 block font-semibold">Links (JSON or comma-separated)</label>
-                <textarea v-model="form.links" class="w-full rounded border px-3 py-2" rows="3"></textarea>
-                <div v-if="form.errors.links" class="text-sm text-red-600">{{ form.errors.links }}</div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Subtitle</label>
+              <input
+                v-model="form.banner_slide_3_subtitle"
+                type="text"
+                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              />
             </div>
-            <div class="flex justify-end">
-                <button
-                    type="submit"
-                    :disabled="form.processing"
-                    class="rounded bg-blue-600 px-6 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
-                >
-                    Update
-                </button>
-            </div>
-        </form>
-    </AppLayout>
+          </div>
+        </div>
+      </div>
+
+      <!-- Masthead Content -->
+      <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+        <h2 class="text-lg font-semibold mb-4 text-gray-900 dark:text-white flex items-center gap-2">
+          <Globe class="h-5 w-5 text-blue-600 dark:text-blue-400" />
+          Masthead Content
+        </h2>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Agency Name</label>
+            <input
+              v-model="form.agency_name"
+              type="text"
+              class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Agency Tagline</label>
+            <input
+              v-model="form.agency_tagline"
+              type="text"
+              class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Content Area -->
+      <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+        <h2 class="text-lg font-semibold mb-4 text-gray-900 dark:text-white flex items-center gap-2">
+          <FileText class="h-5 w-5 text-blue-600 dark:text-blue-400" />
+          Content Area
+        </h2>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Content Area Title</label>
+            <input
+              v-model="form.content_area_title"
+              type="text"
+              class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Content Area Subtitle</label>
+            <textarea
+              v-model="form.content_area_subtitle"
+              rows="3"
+              class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Info -->
+      <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+        <h2 class="text-lg font-semibold mb-4 text-gray-900 dark:text-white flex items-center gap-2">
+          <Mail class="h-5 w-5 text-blue-600 dark:text-blue-400" />
+          Contact Information
+        </h2>
+
+        <div class="space-y-4">
+          <div>
+            <label for="contact_email" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Contact Email</label>
+            <input
+              id="contact_email"
+              v-model="form.contact_email"
+              type="email"
+              placeholder="info@municipality.gov.ph"
+              class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+            />
+            <div v-if="form.errors.contact_email" class="text-red-600 text-sm mt-1">{{ form.errors.contact_email }}</div>
+          </div>
+
+          <div>
+            <label for="contact_phone" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Contact Phone</label>
+            <input
+              id="contact_phone"
+              v-model="form.contact_phone"
+              type="tel"
+              placeholder="+63 123 456 7890"
+              class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+            />
+            <div v-if="form.errors.contact_phone" class="text-red-600 text-sm mt-1">{{ form.errors.contact_phone }}</div>
+          </div>
+
+          <div>
+            <label for="contact_address" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Contact Address</label>
+            <textarea
+              id="contact_address"
+              v-model="form.contact_address"
+              rows="3"
+              placeholder="Municipal Hall, Main Street, City"
+              class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+            ></textarea>
+            <div v-if="form.errors.contact_address" class="text-red-600 text-sm mt-1">{{ form.errors.contact_address }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <div class="flex justify-end gap-3 max-w-4xl mx-auto">
+        <Link
+          href="/admin/sitesettings"
+          class="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-6 py-3 text-gray-700 transition-all hover:bg-gray-50 hover:shadow-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
+        >
+          Cancel
+        </Link>
+        <button
+          type="submit"
+          :disabled="form.processing"
+          class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-white transition-all hover:bg-blue-700 hover:shadow-lg disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-600"
+        >
+          <Save class="h-4 w-4" />
+          {{ form.processing ? 'Saving...' : 'Save Settings' }}
+        </button>
+      </div>
+    </form>
+  </AppLayout>
 </template>

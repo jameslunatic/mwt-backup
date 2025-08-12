@@ -1,12 +1,12 @@
 <template>
     <div class="masthead">
         
-<!-- 2. Mast Head - 140px height -->
+<!-- Mast Head -->
         <div class="h-[140px] bg-white border-b border-gray-200">
             <div class="container mx-auto h-full px-4">
                 <div class="flex h-full items-center justify-between">
                     <div class="flex items-center space-x-3">
-                        <!-- 1. Agency Logo - Links to home - 100 pixels (height) -->
+                        <!-- Agency Logo  -->
                         <a href="/">
                             <img 
                                 src="/images/logo.png" 
@@ -15,24 +15,25 @@
                             />
                         </a>
                         <div class="flex flex-col">
-                            <!-- 2. Republic of the Philippines - Trajan Pro Font - 14 pt -->
+                            <!--  Republic of the Philippines -->
                             <span class="font-trajan uppercase text-[14px] leading-tight text-gray-700">Republic of the Philippines</span>
-                            <!-- 3. Line - Same length as the Dept. name (1 or 2 pixels) -->
+                            
                             <span class="block h-[1px] bg-gray-400 my-1 w-full max-w-[350px]"></span>
                             <!-- 4. Department Name - Clickable, links to home - Trajan Pro Font - 12 pt -->
-                            <a href="/" class="font-trajan text-[12px] text-gray-900 font-bold hover:underline w-fit">Municipality of Camarines Sur</a>
+                            <a href="/" class="font-trajan text-[12px] text-gray-900 font-bold hover:underline w-fit">{{ agencyName }}</a>
                             <!-- 5. Agency Name - Clickable, links to home - Trajan Pro Font - 24 pt -->
-                            <a href="/" class="font-trajan text-[24px] text-gray-900 font-bold hover:underline w-fit">Municipality of Camarines Sur</a>
+                            <a href="/" class="font-trajan text-[24px] text-gray-900 font-bold hover:underline w-fit">{{ agencyName }}</a>
                             <!-- 6. Tagline - Trajan Pro Font - 12 pt -->
-                            <span class="font-trajan text-[12px] text-gray-600">Province of Camarines Sur</span>
+                            <span class="font-trajan text-[12px] text-gray-600">{{ agencyTagline }}</span>
                         </div>
                     </div>
-                    <!-- 7. Clock - should be like this -->
-                    <div class="flex flex-col items-end">
-                        <span class="font-trajan text-xs text-gray-500 mt-1">Philippine Standard Time</span>
-                        <span class="font-trajan text-[15px] text-gray-700"> {{ currentDate }}</span>
-                        <span class="font-trajan text-[18px] text-gray-700"> {{ currentTime }}</span>
-                    </div>
+
+                    <!-- Clock  -->
+                    <div class="flex flex-col items-end text-right md:items-end">
+    <span class="font-trajan text-[10px] sm:text-xs text-gray-500 mt-1">Philippine Standard Time</span>
+    <span class="font-trajan text-[12px] sm:text-sm md:text-base text-gray-700">{{ currentDate }}</span>
+    <span class="font-trajan text-[14px] sm:text-lg md:text-xl text-gray-700">{{ currentTime }}</span>
+</div>
                 </div>
             </div>
         </div>
@@ -40,11 +41,19 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, computed } from 'vue'
+import { usePage } from '@inertiajs/vue3'
+
+const page = usePage()
+const siteSettings = page.props.siteSettings || {}
 
 const currentDate = ref('')
 const currentTime = ref('')
 let timer: number | null = null
+
+// Dynamic content from site settings
+const agencyName = computed(() => siteSettings.agency_name || 'Municipality of Camarines Sur')
+const agencyTagline = computed(() => siteSettings.agency_tagline || 'Province of Camarines Sur')
 
 const updateDateTime = () => {
     const now = new Date()

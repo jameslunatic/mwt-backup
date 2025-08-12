@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
-import { Link, usePage } from '@inertiajs/vue3';
-import { Eye, Pencil, Trash2 } from 'lucide-vue-next';
+import { Link, router, usePage } from '@inertiajs/vue3';
+import { Eye, Pencil, Trash2, Plus, Search, Filter, Calendar, Clock, TrendingUp, FileText } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 const news = usePage().props.news as any;
 const search = ref('');
+const statusFilter = ref('all');
+const sortBy = ref('latest');
+const showDeleteModal = ref(false);
+const newsToDelete = ref<any>(null);
 
 const breadcrumbs = [
     { title: 'Dashboard', href: '/admin' },
@@ -24,7 +28,54 @@ function cleanLabel(label: string) {
         .replace(/&raquo;|»/g, 'Next')
         .replace(/<[^>]+>/g, '')
         .trim();
+    return text;
 }
+
+function getStatusColor(status: string) {
+    switch (status) {
+        case 'published': return 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900 dark:text-green-200 dark:border-green-700';
+        case 'draft': return 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900 dark:text-yellow-200 dark:border-yellow-700';
+        case 'archived': return 'bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700';
+        default: return 'bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700';
+    }
+}
+
+function formatDate(dateString: string) {
+    if (!dateString) return '-';
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'short', 
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+}
+
+const confirmDelete = (newsItem: any) => {
+    newsToDelete.value = newsItem;
+    showDeleteModal.value = true;
+};
+
+const deleteNews = () => {
+    if (newsToDelete.value) {
+        router.delete(`/admin/news/${newsToDelete.value.id}`, {
+            onSuccess: () => {
+                showDeleteModal.value = false;
+                newsToDelete.value = null;
+            },
+            onError: () => {
+                showDeleteModal.value = false;
+                newsToDelete.value = null;
+            },
+        });
+    }
+};
+
+const cancelDelete = () => {
+    showDeleteModal.value = false;
+    newsToDelete.value = null;
+};
 </script>
 
 <template>
@@ -152,5 +203,52 @@ function cleanLabel(label: string) {
                 </div>
             </template>
         </div>
+
+        <!-- Delete Confirmation Modal -->
+        <div v-if="showDeleteModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+            <div class="mx-4 w-full max-w-md rounded-lg bg-white p-6 shadow-xl dark:bg-gray-800">
+                <div class="flex items-center gap-3">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30">
+                        <Trash2 class="h-5 w-5 text-red-600 dark:text-red-400" />
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Delete News Article</h3>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">
+                            Are you sure you want to delete "{{ newsToDelete?.title }}"? This action cannot be undone.
+                        </p>
+                    </div>
+                </div>
+                <div class="mt-6 flex gap-3">
+                    <button
+                        @click="cancelDelete"
+                        class="flex-1 rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        @click="deleteNews"
+                        class="flex-1 rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700"
+                    >
+                        Delete
+                    </button>
+                </div>
+            </div>
+        </div>
     </AppLayout>
 </template>
+
+<style scoped>
+.line-clamp-2 {
+    display: -webkit-box;
+    
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.line-clamp-3 {
+    display: -webkit-box;
+    
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+</style>

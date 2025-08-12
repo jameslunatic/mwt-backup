@@ -4,7 +4,57 @@ import MastHead from './sections/MastHead.vue';
 import AgencyFooter from './sections/AgencyFooter.vue';
 import StandardFooter from './sections/StandardFooter.vue';
 import RightSideBar from './sections/RightSideBar.vue';
-import { ref } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
+import BackToTop from './sections/BackToTop.vue';
+
+const isVisible = ref(false)
+const headerVisible = ref(false)
+const contentVisible = ref(false)
+const showBackToTop = ref(false)
+
+const handleScroll = () => {
+  if (window.scrollY > 400) {
+    showBackToTop.value = true
+  } else {
+    showBackToTop.value = false
+  }
+}
+
+const scrollToTop = () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+
+// Intersection Observer for scroll animations
+onMounted(() => {
+    window.addEventListener('scroll', handleScroll)
+
+const observerOptions = {
+  threshold: 0.1,
+  rootMargin: '0px 0px -50px 0px'
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const target = entry.target as HTMLElement
+        if (target.classList.contains('header-section')) headerVisible.value = true
+        if (target.classList.contains('content-section')) contentVisible.value = true
+      }
+    })
+  }, observerOptions)
+
+  // Observe sections after component mounts
+  setTimeout(() => {
+    const sections = document.querySelectorAll('.animate-section')
+    sections.forEach(section => observer.observe(section))
+    isVisible.value = true
+  }, 100)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScroll)
+})
 
 // Type definitions
 interface Award {
@@ -228,10 +278,18 @@ const toggleYear = (year: number) => {
                 <div class="flex-1">
                     <!-- Page Header -->
                     <div class="text-center mb-12">
-                        <h1 class="text-4xl font-bold text-gray-900 mb-4">
+                        <h1 class="text-4xl font-bold text-gray-900 mb-4 header-section animate-section"
+                            :class="[
+                            'transition-all duration-800 delay-300 transform',
+                            headerVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                            ]">
                             Awards & Recognition
                         </h1>
-                        <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                        <p class="text-xl text-gray-800 max-w-3xl mx-auto"
+                            :class="[
+                            'transition-all duration-800 delay-500 transform',
+                            headerVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                            ]">
                             Celebrating the achievements and excellence of our municipality through various recognitions and awards received over the years.
                         </p>
                     </div>
@@ -248,7 +306,7 @@ const toggleYear = (year: number) => {
                                     <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                     </svg>
-                                    <span class="text-xl font-bold">{{ year }} Awards & Recognition</span>
+                                    <span class="text-xl font-bold header-section animate-section">{{ year }} Awards & Recognition</span>
                                 </div>
                                 <svg 
                                     class="w-5 h-5 transition-transform duration-200"
@@ -313,29 +371,6 @@ const toggleYear = (year: number) => {
                             </div>
                         </div>
                     </div>
-
-                    <!-- Statistics Section -->
-                    <div class="mt-16 bg-white rounded-lg shadow-lg p-8">
-                        <h2 class="text-2xl font-bold text-gray-900 mb-6 text-center">Awards Statistics</h2>
-                        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-                            <div class="text-center">
-                                <div class="text-3xl font-bold text-blue-600 mb-2">12</div>
-                                <div class="text-sm text-gray-600">Total Awards</div>
-                            </div>
-                            <div class="text-center">
-                                <div class="text-3xl font-bold text-green-600 mb-2">4</div>
-                                <div class="text-sm text-gray-600">Years of Excellence</div>
-                            </div>
-                            <div class="text-center">
-                                <div class="text-3xl font-bold text-purple-600 mb-2">8</div>
-                                <div class="text-sm text-gray-600">Categories</div>
-                            </div>
-                            <div class="text-center">
-                                <div class="text-3xl font-bold text-orange-600 mb-2">100%</div>
-                                <div class="text-sm text-gray-600">Success Rate</div>
-                            </div>
-                        </div>
-                    </div>
                 </div>
 
                 <!-- Right Sidebar -->
@@ -347,4 +382,5 @@ const toggleYear = (year: number) => {
     </div>
     <AgencyFooter/>
     <StandardFooter/>
+    <BackToTop/>
 </template>

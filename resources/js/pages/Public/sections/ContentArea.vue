@@ -1,131 +1,450 @@
+<script setup lang="ts">
+import { ref, onMounted, onUnmounted, computed } from 'vue'
+import { usePage } from '@inertiajs/vue3'
+import MunicipalityMap from './MunicipalityMap.vue'
+
+interface Props {
+    events?: any[]
+}
+
+const props = withDefaults(defineProps<Props>(), {
+    events: () => []
+})
+
+const page = usePage()
+const siteSettings = page.props.siteSettings || {}
+
+const selectedArchiveMonth = ref('')
+const news = ref([])
+const events = ref(props.events || [])
+const loading = ref(true)
+const eventsLoading = ref(false) // Set to false since we're getting events from props
+
+// Calendar state
+const today = new Date()
+const calendarMonth = ref(today.getMonth()) // 0-indexed
+const calendarYear = ref(today.getFullYear())
+
+const monthNames = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+]
+
+const calendarHeader = computed(() => {
+    if (selectedDate.value) {
+        const day = selectedDate.value.getDate()
+        return `${monthNames[calendarMonth.value]} ${day}, ${calendarYear.value}`
+    }
+    return `${monthNames[calendarMonth.value]} ${calendarYear.value}`
+})
+
+function prevMonth() {
+    if (calendarMonth.value === 0) {
+        calendarMonth.value = 11
+        calendarYear.value--
+    } else {
+        calendarMonth.value--
+    }
+}
+function nextMonth() {
+    if (calendarMonth.value === 11) {
+        calendarMonth.value = 0
+        calendarYear.value++
+    } else {
+        calendarMonth.value++
+    }
+}
+
+// Dynamic content from site settings
+const contentTitle = computed(() => siteSettings.content_area_title || 'Latest News & Updates')
+const contentSubtitle = computed(() => siteSettings.content_area_subtitle || 'Stay informed with the latest news and announcements from our municipality.')
+
+const fetchNews = async () => {
+    try {
+        const response = await fetch(`/api/news?t=${Date.now()}`)
+        const data = await response.json()
+        news.value = data
+    } catch (error) {
+        console.error('Error fetching news:', error)
+        // Fallback to static news if API fails
+        news.value = [
+            {
+                title: 'Municipal Development Projects',
+                excerpt: 'New infrastructure projects are underway to improve our community facilities. These developments will enhance the quality of life for all residents.',
+                image: '/images/construction.jpg',
+                published_at: '2024-07-30T00:00:00.000000Z'
+            },
+            {
+                title: 'Health Services Enhancement',
+                excerpt: 'Enhanced medical services and facilities are now available at our municipal health center. New equipment and trained staff to serve our community better.',
+                image: '/images/medical.jpg',
+                published_at: '2024-07-28T00:00:00.000000Z'
+            },
+            {
+                title: 'Educational Programs',
+                excerpt: 'New scholarship programs and educational initiatives for our youth. Investing in the future of our community through quality education.',
+                image: '/images/scholarship1.jpg',
+                published_at: '2024-07-25T00:00:00.000000Z'
+            }
+        ]
+    } finally {
+        loading.value = false
+    }
+}
+
+const fetchEvents = async () => {
+    // Only fetch if no events are provided via props
+    if (props.events && props.events.length > 0) {
+        events.value = props.events
+        return
+    }
+    
+    try {
+        const response = await fetch(`/api/events?t=${Date.now()}`)
+        const data = await response.json()
+        events.value = data
+    } catch (error) {
+        console.error('Error fetching events:', error)
+        // Fallback to static events if API fails
+        events.value = [
+            {
+                title: 'Municipal Council Meeting',
+                excerpt: 'Regular session to discuss local ordinances and community development projects.',
+                image: '/images/logo.png',
+                start_date: '2024-08-05T09:00:00.000000Z',
+                location: 'Municipal Hall'
+            },
+            {
+                title: 'Health and Wellness Fair',
+                excerpt: 'Free health check-ups, vaccinations, and wellness activities for all residents.',
+                image: '/images/medical.jpg',
+                start_date: '2024-08-12T08:00:00.000000Z',
+                location: 'Municipal Plaza'
+            },
+            {
+                title: 'Educational Scholarship Program',
+                excerpt: 'Application deadline for municipal scholarship program for deserving students.',
+                image: '/images/scholarship1.jpg',
+                start_date: '2024-08-19T17:00:00.000000Z',
+                location: 'Municipal Office'
+            }
+        ]
+    } finally {
+        eventsLoading.value = false
+    }
+}
+
+const formatDate = (dateString: string) => {
+    const date = new Date(dateString)
+    return date.toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+    })
+}
+
+const formatEventDate = (dateString: string) => {
+    const date = new Date(dateString)
+    return date.toLocaleDateString('en-US', { 
+        weekday: 'short',
+        year: 'numeric', 
+        month: 'short', 
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    })
+}
+
+const showCalendarPopup = ref(false)
+
+const openCalendarPopup = () => {
+    showCalendarPopup.value = true
+}
+
+const closeCalendarPopup = () => {
+    showCalendarPopup.value = false
+}
+
+// Helper to get number of days in a month
+const daysInMonth = (month: number, year: number) => {
+    return new Date(year, month + 1, 0).getDate()
+}
+
+// Helper to get the day of week the month starts on (0=Sun, 1=Mon, ...)
+const startDayOfMonth = (month: number, year: number) => {
+    return new Date(year, month, 1).getDay()
+}
+
+const selectedDate = ref<Date | null>(new Date())
+
+const selectDate = (day: number) => {
+    calendarMonth.value = calendarMonth.value
+    calendarYear.value = calendarYear.value
+    selectedDate.value = new Date(calendarYear.value, calendarMonth.value, day)
+    closeCalendarPopup()
+}
+
+const eventsNearSelectedDate = computed(() => {
+    if (!selectedDate.value) {
+        return events.value
+    }
+    const selectedMonth = selectedDate.value.getMonth()
+    const selectedYear = selectedDate.value.getFullYear()
+    // Filter events where event date is in the same month and year as selected date
+    return events.value.filter(event => {
+        const eventDate = new Date(event.start_date)
+        return eventDate.getMonth() === selectedMonth && eventDate.getFullYear() === selectedYear
+    })
+})
+
+const navigateToArchive = () => {
+    if (selectedArchiveMonth.value) {
+        // Navigate to the selected archive month
+        window.location.href = `/archives/${selectedArchiveMonth.value}`
+    }
+}
+
+// Animation state management
+const isVisible = ref(false)
+const headerVisible = ref(false)
+const administrativeVisible = ref(false)
+const rightsidebarVisible = ref(false)
+const missionVisible = ref(false)
+const administrativeOrdersVisible = ref(false)
+const executiveOrdersVisible = ref(false)
+const onlineServicesVisible = ref(false)
+const archiveVisible = ref(false)
+const formsVisible = ref(false)
+const hoursVisible = ref(false)
+const calendarVisible = ref(false)
+const showBackToTop = ref(false)
+
+const handleScroll = () => {
+  if (window.scrollY > 400) {
+    showBackToTop.value = true
+  } else {
+    showBackToTop.value = false
+  }
+}
+
+const scrollToTop = () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+
+// Intersection Observer for scroll animations
+onMounted(() => {
+    window.addEventListener('scroll', handleScroll)
+
+const observerOptions = {
+  threshold: 0.1,
+  rootMargin: '0px 0px -50px 0px'
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const target = entry.target as HTMLElement
+        if (target.classList.contains('header-section')) headerVisible.value = true
+        if (target.classList.contains('administrative-section')) administrativeVisible.value = true
+        if (target.classList.contains('mission-section')) missionVisible.value = true
+        if (target.classList.contains('rightsidebar-section')) rightsidebarVisible.value = true
+        if (target.classList.contains('administrativeOrders-section')) administrativeOrdersVisible.value = true
+        if (target.classList.contains('executiveOrders-section')) executiveOrdersVisible.value = true
+        if (target.classList.contains('onlineServices-section')) onlineServicesVisible.value = true
+        if (target.classList.contains('archive-section')) archiveVisible.value = true
+        if (target.classList.contains('forms-section')) formsVisible.value = true
+        if (target.classList.contains('hours-section')) hoursVisible.value = true
+        if (target.classList.contains('calendar-section')) calendarVisible.value = true
+      }
+    })
+  }, observerOptions)
+
+  // Observe sections after component mounts
+  setTimeout(() => {
+    const sections = document.querySelectorAll('.animate-section')
+    sections.forEach(section => observer.observe(section))
+    isVisible.value = true
+  }, 100)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScroll)
+})
+
+</script>
+
 <template>
     <div class="ContentArea">
-                <!-- 4. Content Area - Two Column Layout -->
+        <!-- 4. Content Area - Two Column Layout -->
+        <div class="py-16 bg-gray-50">
+                <!-- Content Area  -->
                 <div class="py-16 bg-gray-50">
             <div class="container mx-auto px-4">
                 <div class="grid lg:grid-cols-4 gap-8">
-                    <!-- Main Content Area (3 columns) -->
+                    <!-- Main Content Area -->
                     <div class="lg:col-span-3">
-                        <div class="bg-white rounded-lg shadow-lg p-8">
-                            <h2 class="text-3xl font-bold text-gray-900 mb-6">Welcome to Municipality of Camarines Sur</h2>
+                        <div class="bg-white rounded-lg shadow-lg p-8 header-section animate-section" >
+                            <h2 class="text-3xl font-bold text-gray-900 mb-6" :class="[
+                                'transition-all duration-800 transform',
+                                headerVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                            ]">Welcome to Municipality of Camarines Sur</h2>
                             
-                            <div class="prose max-w-none">
-                                <p class="text-gray-600 mb-6 leading-relaxed">
+                            <div class="prose max-w-none about-section animate-section">
+                                <p class="text-gray-600 mb-6 leading-relaxed" :class="[
+                                'transition-all duration-800 delay-200 transform',
+                                headerVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                            ]">
                                     Welcome to the official website of the Municipality of Camarines Sur. We are committed to providing 
                                     efficient and transparent public service to our constituents. Our municipality is dedicated to 
                                     fostering sustainable development, preserving our rich cultural heritage, and improving the quality 
                                     of life for all our residents.
                                 </p>
                                 
-                                <div class="grid md:grid-cols-2 gap-6 mb-8">
-                                    <div class="bg-blue-50 p-6 rounded-lg">
-                                        <h3 class="text-xl font-semibold text-blue-900 mb-3">Our Mission</h3>
-                                        <p class="text-blue-800">
-                                            To provide excellent public service and promote sustainable development for a progressive 
-                                            and resilient community.
-                                        </p>
-                                    </div>
-                                    <div class="bg-green-50 p-6 rounded-lg">
-                                        <h3 class="text-xl font-semibold text-green-900 mb-3">Our Vision</h3>
-                                        <p class="text-green-800">
-                                            A model municipality known for good governance, economic prosperity, and environmental 
-                                            sustainability.
-                                        </p>
+
+                                <!-- Enhanced Mission and Vision -->
+          <div class="mission-section animate-section">
+            <div class="grid md:grid-cols-2 gap-8">
+              <!-- Mission Card -->
+              <div :class="[
+                'group relative overflow-hidden rounded-2xl transition-all duration-800 delay-300 transform hover:scale-105',
+                missionVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+              ]">
+                <div class="absolute inset-0 bg-gradient-to-br from-blue-500 to-blue-700 opacity-90"></div>
+                <div class="absolute inset-0 bg-black opacity-0 group-hover:opacity-10 transition-opacity duration-300"></div>
+                
+                <!-- Glassmorphism overlay -->
+                <div class="relative backdrop-blur-sm bg-white/10 border border-white/20 rounded-2xl p-8 h-full">
+                  <div class="flex items-center mb-6">
+                    <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mr-4">
+                      <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                      </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white">Our Mission</h3>
+                  </div>
+                  
+                  <p class="text-blue-50 leading-relaxed text-lg">
+                    To provide excellent public service and promote sustainable development for a progressive 
+                    and resilient community, ensuring the welfare and prosperity of all our constituents.
+                  </p>
+
+                  <!-- Decorative elements -->
+                  <div class="absolute top-4 right-4 w-20 h-20 border border-white/20 rounded-full opacity-50"></div>
+                  <div class="absolute bottom-4 left-4 w-16 h-16 border border-white/20 rounded-full opacity-30"></div>
+                </div>
+              </div>
+              
+              <!-- Vision Card -->
+              <div :class="[
+                'group relative overflow-hidden rounded-2xl transition-all duration-800 delay-500 transform hover:scale-105',
+                missionVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+              ]">
+                <div class="absolute inset-0 bg-gradient-to-br from-green-500 to-emerald-700 opacity-90"></div>
+                
+                <!-- Glassmorphism overlay -->
+                <div class="relative backdrop-blur-sm bg-white/10 border border-white/20 rounded-2xl p-8 h-full">
+                  <div class="flex items-center mb-6">
+                    <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mr-4">
+                      <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                      </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white">Our Vision</h3>
+                  </div>
+                  
+                  <p class="text-green-50 leading-relaxed text-lg">
+                    A model municipality known for good governance, economic prosperity, environmental 
+                    sustainability, and inclusive growth that uplifts the quality of life for all residents.
+                  </p>
+
+                  <!-- Decorative elements -->
+                  <div class="absolute top-4 right-4 w-20 h-20 border border-white/20 rounded-full opacity-50"></div>
+                  <div class="absolute bottom-4 left-4 w-16 h-16 border border-white/20 rounded-full opacity-30"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+                                
+                                <!-- News Section -->
+                                <h3 class="text-2xl font-bold text-gray-900 mb-4">{{ contentTitle }}</h3>
+                                <div v-if="loading" class="space-y-6">
+                                    <div class="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm">
+                                        <div class="flex">
+                                            <div class="w-1/3 bg-gray-200 animate-pulse h-32"></div>
+                                            <div class="w-2/3 p-4">
+                                                <div class="h-4 bg-gray-200 rounded animate-pulse mb-2"></div>
+                                                <div class="h-3 bg-gray-200 rounded animate-pulse mb-3"></div>
+                                                <div class="h-3 bg-gray-200 rounded animate-pulse mb-3"></div>
+                                                <div class="flex items-center justify-between">
+                                                    <div class="h-3 bg-gray-200 rounded animate-pulse w-24"></div>
+                                                    <div class="h-3 bg-gray-200 rounded animate-pulse w-20"></div>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
-                                
-                                <h3 class="text-2xl font-bold text-gray-900 mb-4">Latest News & Updates</h3>
-                                <div class="space-y-6">
-                                    <div class="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                                <div v-else-if="news.length === 0" class="text-center py-8">
+                                    <p class="text-gray-500">No news available at the moment.</p>
+                                </div>
+                                <div v-else class="space-y-6">
+                                    <div 
+                                        v-for="(item, index) in news" 
+                                        :key="index"
+                                        class="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+                                    >
                                         <div class="flex">
                                             <div class="w-1/3">
                                                 <img 
-                                                    src="/images/construction.jpg" 
-                                                    alt="Municipal Development Projects" 
+                                                    :src="(item.image || '/images/logo.png') + '?t=' + Date.now()" 
+                                                    :alt="item.title" 
                                                     class="w-full h-32 object-cover"
+                                                    @error="$event.target.src = '/images/logo.png'"
                                                 />
                                             </div>
                                             <div class="w-2/3 p-4">
                                                 <div class="flex items-center mb-2">
                                                     <span class="inline-block w-2 h-2 bg-blue-500 rounded-full mr-2"></span>
-                                                    <h4 class="font-semibold text-gray-900">Municipal Development Projects</h4>
+                                                    <h4 class="font-semibold text-gray-900">{{ item.title }}</h4>
                                                 </div>
                                                 <p class="text-gray-600 text-sm mb-3 leading-relaxed">
-                                                    New infrastructure projects are underway to improve our community facilities. 
-                                                    These developments will enhance the quality of life for all residents.
+                                                    {{ item.excerpt }}
                                                 </p>
                                                 <div class="flex items-center justify-between">
-                                                    <span class="text-xs text-gray-500">Posted: July 30, 2024</span>
-                                                    <a href="#" class="text-xs text-blue-600 hover:text-blue-800 font-medium">Read More →</a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow">
-                                        <div class="flex">
-                                            <div class="w-1/3">
-                                                <img 
-                                                    src="/images/medical.jpg" 
-                                                    alt="Health Services Enhancement" 
-                                                    class="w-full h-32 object-cover"
-                                                />
-                                            </div>
-                                            <div class="w-2/3 p-4">
-                                                <div class="flex items-center mb-2">
-                                                    <span class="inline-block w-2 h-2 bg-green-500 rounded-full mr-2"></span>
-                                                    <h4 class="font-semibold text-gray-900">Health Services Enhancement</h4>
-                                                </div>
-                                                <p class="text-gray-600 text-sm mb-3 leading-relaxed">
-                                                    Enhanced medical services and facilities are now available at our municipal health center. 
-                                                    New equipment and trained staff to serve our community better.
-                                                </p>
-                                                <div class="flex items-center justify-between">
-                                                    <span class="text-xs text-gray-500">Posted: July 28, 2024</span>
-                                                    <a href="#" class="text-xs text-blue-600 hover:text-blue-800 font-medium">Read More →</a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow">
-                                        <div class="flex">
-                                            <div class="w-1/3">
-                                                <img 
-                                                    src="/images/scholarship1.jpg" 
-                                                    alt="Educational Programs" 
-                                                    class="w-full h-32 object-cover"
-                                                />
-                                            </div>
-                                            <div class="w-2/3 p-4">
-                                                <div class="flex items-center mb-2">
-                                                    <span class="inline-block w-2 h-2 bg-purple-500 rounded-full mr-2"></span>
-                                                    <h4 class="font-semibold text-gray-900">Educational Programs</h4>
-                                                </div>
-                                                <p class="text-gray-600 text-sm mb-3 leading-relaxed">
-                                                    New scholarship programs and educational initiatives for our youth. 
-                                                    Investing in the future of our community through quality education.
-                                                </p>
-                                                <div class="flex items-center justify-between">
-                                                    <span class="text-xs text-gray-500">Posted: July 25, 2024</span>
-                                                    <a href="#" class="text-xs text-blue-600 hover:text-blue-800 font-medium">Read More →</a>
+                                                    <span class="text-xs text-gray-500">Posted: {{ formatDate(item.published_at) }}</span>
+                                                    <a :href="`/news/${item.slug}`" class="text-xs text-blue-600 hover:text-blue-800 font-medium">Read More →</a>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                                
+
                                 <!-- Administrative Orders and Executive Orders Section -->
-                                <div class="mt-12">
-                                    <h3 class="text-2xl font-bold text-gray-900 mb-6">Administrative Orders & Executive Orders</h3>
+                            <div class="mt-12">
+                                <div class="administrative-section animate-section">
+                                    <h3 class="text-2xl font-bold text-gray-900 mb-6"
+                                            :class="[
+                                            'transition-all duration-800 transform',
+                                            administrativeVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                            ]">Administrative Orders & Executive Orders</h3>
+                                </div>
                                     <div class="grid md:grid-cols-2 gap-6">
                                         <!-- Administrative Orders -->
                                         <div class="bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200 rounded-lg p-6">
                                             <div class="flex items-center mb-4">
-                                                <h4 class="text-lg font-bold text-blue-900">Administrative Orders</h4>
+                                                <h4 class="text-lg font-bold text-blue-900 administrativeOrders-section animate-section"
+                                                        :class="[
+                                                        'transition-all duration-800 delay-200 transform',
+                                                        administrativeOrdersVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                                        ]">Administrative Orders</h4>
                                             </div>
-                                            <div class="space-y-3">
-                                                <div class="bg-white rounded-lg p-4 shadow-sm">
+                                            <div class="space-y-3 administrativeOrders-section animate-section">
+                                                <div class="bg-white rounded-lg p-4 shadow-sm"
+                                                        :class="[
+                                                        'transition-all duration-800 delay-400 transform',
+                                                        administrativeOrdersVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                                        ]">
                                                     <div class="flex justify-between items-start mb-2">
                                                         <h5 class="font-semibold text-gray-900 text-sm">AO No. 2024-001</h5>
                                                         <span class="text-xs text-gray-500">July 30, 2024</span>
@@ -133,15 +452,23 @@
                                                     <p class="text-gray-600 text-xs mb-2">Guidelines for Municipal Infrastructure Development Projects</p>
                                                     <a href="#" class="text-xs text-blue-600 hover:text-blue-800 font-medium">View Document →</a>
                                                 </div>
-                                                <div class="bg-white rounded-lg p-4 shadow-sm">
-                                                    <div class="flex justify-between items-start mb-2">
+                                                <div class="bg-white rounded-lg p-4 shadow-sm"
+                                                        :class="[
+                                                        'transition-all duration-800 delay-600 transform',
+                                                        administrativeOrdersVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                                        ]">
+                                                    <div class="flex justify-between items-start mb-2 ">
                                                         <h5 class="font-semibold text-gray-900 text-sm">AO No. 2024-002</h5>
                                                         <span class="text-xs text-gray-500">April 25, 2024</span>
                                                     </div>
                                                     <p class="text-gray-600 text-xs mb-2">Implementation of Enhanced Health Services Program</p>
                                                     <a href="#" class="text-xs text-blue-600 hover:text-blue-800 font-medium">View Document →</a>
                                                 </div>
-                                                <div class="bg-white rounded-lg p-4 shadow-sm">
+                                                <div class="bg-white rounded-lg p-4 shadow-sm"
+                                                        :class="[
+                                                        'transition-all duration-800 delay-800 transform',
+                                                        administrativeOrdersVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                                        ]">
                                                     <div class="flex justify-between items-start mb-2">
                                                         <h5 class="font-semibold text-gray-900 text-sm">AO No. 2024-003</h5>
                                                         <span class="text-xs text-gray-500">February 20, 2024</span>
@@ -153,12 +480,20 @@
                                         </div>
                                         
                                         <!-- Executive Orders -->
-                                        <div class="bg-gradient-to-br from-green-50 to-green-100 border border-green-200 rounded-lg p-6">
+                                        <div class="bg-gradient-to-br from-green-50 to-green-100 border border-green-200 rounded-lg p-6 executiveOrders-section animate-section"  >
                                             <div class="flex items-center mb-4">
-                                                <h4 class="text-lg font-bold text-green-900">Executive Orders</h4>
+                                                <h4 class="text-lg font-bold text-green-900"
+                                                    :class="[
+                                                    'transition-all duration-800 delay-200 transform',
+                                                    executiveOrdersVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                                    ]">Executive Orders</h4>
                                             </div>
                                             <div class="space-y-3">
-                                                <div class="bg-white rounded-lg p-4 shadow-sm">
+                                                <div class="bg-white rounded-lg p-4 shadow-sm"
+                                                    :class="[
+                                                    'transition-all duration-800 delay-400 transform',
+                                                    executiveOrdersVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                                    ]">
                                                     <div class="flex justify-between items-start mb-2">
                                                         <h5 class="font-semibold text-gray-900 text-sm">EO No. 2024-001</h5>
                                                         <span class="text-xs text-gray-500">July 28, 2024</span>
@@ -166,7 +501,11 @@
                                                     <p class="text-gray-600 text-xs mb-2">Declaration of State of Calamity in Affected Areas</p>
                                                     <a href="#" class="text-xs text-green-600 hover:text-green-800 font-medium">View Document →</a>
                                                 </div>
-                                                <div class="bg-white rounded-lg p-4 shadow-sm">
+                                                <div class="bg-white rounded-lg p-4 shadow-sm"
+                                                    :class="[
+                                                    'transition-all duration-800 delay-600 transform',
+                                                    executiveOrdersVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                                    ]">
                                                     <div class="flex justify-between items-start mb-2">
                                                         <h5 class="font-semibold text-gray-900 text-sm">EO No. 2024-002</h5>
                                                         <span class="text-xs text-gray-500">March 22, 2024</span>
@@ -174,7 +513,11 @@
                                                     <p class="text-gray-600 text-xs mb-2">Establishment of Municipal Task Force for COVID-19 Response</p>
                                                     <a href="#" class="text-xs text-green-600 hover:text-green-800 font-medium">View Document →</a>
                                                 </div>
-                                                <div class="bg-white rounded-lg p-4 shadow-sm">
+                                                <div class="bg-white rounded-lg p-4 shadow-sm"
+                                                    :class="[
+                                                    'transition-all duration-800 delay-800 transform',
+                                                    executiveOrdersVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                                    ]">
                                                     <div class="flex justify-between items-start mb-2">
                                                         <h5 class="font-semibold text-gray-900 text-sm">EO No. 2024-003</h5>
                                                         <span class="text-xs text-gray-500">January 18, 2024</span>
@@ -187,8 +530,12 @@
                                     </div>
                                     
                                     <!-- View All Orders Button -->
-                                    <div class="text-center mt-8">
-                                        <a href="#" class="inline-flex items-center px-6 py-3 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors">
+                                    <div class="text-center mt-8 executiveOrders-section animate-section"
+                                                    :class="[
+                                                    'transition-all duration-800 delay-1200 transform',
+                                                    executiveOrdersVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                                    ]">
+                                        <a href="/Administrative&ExecutiveOrder" class="inline-flex items-center px-6 py-3 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors">
                                             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                                             </svg>
@@ -198,15 +545,27 @@
                                 </div>
                                 
                                 <!-- Online Services Section -->
-                                <div class="mt-12">
-                                    <h3 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                                <div class="mt-12 onlineServices-section animate-section" >
+                                    <h3 class="text-2xl font-bold text-gray-900 mb-6 flex items-center"
+                                        :class="[
+                                        'transition-all duration-800 delay-200 transform',
+                                        onlineServicesVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">
                                         Online Services
                                     </h3>
-                                    <p class="text-gray-600 mb-8">Access our most popular government services online. Fast, secure, and convenient.</p>
+                                    <p class="text-gray-600 mb-8"
+                                        :class="[
+                                        'transition-all duration-800 delay-300 transform',
+                                        onlineServicesVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">Access our most popular government services online. Fast, secure, and convenient.</p>
                                     <div class="grid md:grid-cols-3 gap-6">
                                                                                  <!-- Service 1: Business Permits -->
-                                         <a href="/online-services/business-permits" class="group">
-                                             <div class="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-all duration-300 group-hover:scale-105">
+                                         <a href="/BusinessPermit" class="group">
+                                             <div class="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-all duration-300 group-hover:scale-105"
+                                             :class="[
+                                            'transition-all duration-800 delay-400 transform',
+                                            onlineServicesVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                            ]">
                                                  <div class="h-48 bg-gradient-to-br from-blue-50 to-blue-100 flex items-center justify-center">
                                                      <img 
                                                          src="/images/businesspermit.webp" 
@@ -222,8 +581,12 @@
                                          </a>
                                          
                                          <!-- Service 2: Building Permits -->
-                                         <a href="/online-services/building-permits" class="group">
-                                             <div class="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-all duration-300 group-hover:scale-105">
+                                         <a href="/BuildingPermit" class="group">
+                                             <div class="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-all duration-300 group-hover:scale-105"
+                                             :class="[
+                                            'transition-all duration-800 delay-600 transform',
+                                            onlineServicesVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                            ]">
                                                  <div class="h-48 bg-gradient-to-br from-green-50 to-green-100 flex items-center justify-center">
                                                      <img 
                                                          src="/images/buildingPermit.jpg" 
@@ -239,8 +602,12 @@
                                          </a>
                                          
                                          <!-- Service 3: Real Property Tax -->
-                                         <a href="/online-services/property-tax" class="group">
-                                             <div class="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-all duration-300 group-hover:scale-105">
+                                         <a href="/RealPropertyTax" class="group">
+                                             <div class="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-all duration-300 group-hover:scale-105"
+                                                :class="[
+                                                'transition-all duration-800 delay-800 transform',
+                                                onlineServicesVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                                ]">
                                                  <div class="h-48 bg-gradient-to-br from-purple-50 to-purple-100 flex items-center justify-center">
                                                      <img 
                                                          src="/images/propertyTax.jpg" 
@@ -257,23 +624,39 @@
                                     </div>
                                     
                                                                          <!-- View All Services Button -->
-                                     <div class="text-center mt-8">
-                                         <a href="/online-services" class="inline-flex items-center px-6 py-3 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
+                                     <div class="text-center mt-8"
+                                        :class="[
+                                        'transition-all duration-800 delay-1000 transform',
+                                        onlineServicesVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">
+                                         <a href="/OnlineServices" class="inline-flex items-center px-6 py-3 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
                                              View All Online Services
                                          </a>
                                      </div>
                                  </div>
                                  
                         <!-- Downloadable Forms Section -->
-                                 <div class="mt-12">
-                                     <h3 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                                 <div class="mt-12 forms-section animate-section">
+                                     <h3 class="text-2xl font-bold text-gray-900 mb-6 flex items-center"
+                                        :class="[
+                                        'transition-all duration-800 delay-200 transform',
+                                        formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">
                                          Downloadable Forms
                                      </h3>
-                                     <p class="text-gray-600 mb-8">Download official forms and documents. No need to visit the office - get everything you need right here.</p>
+                                     <p class="text-gray-600 mb-8"
+                                        :class="[
+                                        'transition-all duration-800 delay-300 transform',
+                                        formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">Download official forms and documents. No need to visit the office - get everything you need right here.</p>
                                      
                                      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                                          <!-- Business Permit Application -->
-                                         <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all duration-300">
+                                         <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all duration-300"
+                                            :class="[
+                                            'transition-all duration-800 delay-400 transform',
+                                            formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                            ]">
                                              <div class="flex items-start justify-between mb-4">
                                                  <div class="flex-1">
                                                      <h4 class="text-lg font-semibold text-gray-900 mb-2">Business Permit Application</h4>
@@ -289,7 +672,11 @@
                                          </div>
                                          
                                          <!-- Building Permit Application -->
-                                         <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all duration-300">
+                                         <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all duration-300"
+                                            :class="[
+                                            'transition-all duration-800 delay-600 transform',
+                                            formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                            ]">
                                              <div class="flex items-start justify-between mb-4">
                                                  <div class="flex-1">
                                                      <h4 class="text-lg font-semibold text-gray-900 mb-2">Building Permit Application</h4>
@@ -305,7 +692,11 @@
                                          </div>
                                          
                                          <!-- Real Property Tax Declaration -->
-                                         <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all duration-300">
+                                         <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all duration-300"
+                                            :class="[
+                                            'transition-all duration-800 delay-800 transform',
+                                            formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                            ]">
                                              <div class="flex items-start justify-between mb-4">
                                                  <div class="flex-1">
                                                      <h4 class="text-lg font-semibold text-gray-900 mb-2">Real Property Tax Declaration</h4>
@@ -321,7 +712,11 @@
                                          </div>
                                          
                                          <!-- Health Certificate Application -->
-                                         <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all duration-300">
+                                         <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all duration-300"
+                                            :class="[
+                                            'transition-all duration-800 delay-1000 transform',
+                                            formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                            ]">
                                              <div class="flex items-start justify-between mb-4">
                                                  <div class="flex-1">
                                                      <h4 class="text-lg font-semibold text-gray-900 mb-2">Health Certificate Application</h4>
@@ -337,7 +732,11 @@
                                          </div>
                                          
                                          <!-- Scholarship Application -->
-                                         <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all duration-300">
+                                         <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all duration-300"
+                                            :class="[
+                                            'transition-all duration-800 delay-1200 transform',
+                                            formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                            ]">
                                              <div class="flex items-start justify-between mb-4">
                                                  <div class="flex-1">
                                                      <h4 class="text-lg font-semibold text-gray-900 mb-2">Scholarship Application</h4>
@@ -353,7 +752,11 @@
                                          </div>
                                          
                                          <!-- Complaint Form -->
-                                         <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all duration-300">
+                                         <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all duration-300"
+                                            :class="[
+                                            'transition-all duration-800 delay-1400 transform',
+                                            formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                            ]">
                                              <div class="flex items-start justify-between mb-4">
                                                  <div class="flex-1">
                                                      <h4 class="text-lg font-semibold text-gray-900 mb-2">Complaint Form</h4>
@@ -370,8 +773,12 @@
                                      </div>
                                      
                                      <!-- View All Forms Button -->
-                                     <div class="text-center mt-8">
-                                         <a href="/forms" class="inline-flex items-center px-6 py-3 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors">
+                                     <div class="text-center mt-8"
+                                        :class="[
+                                            'transition-all duration-800 delay-1600 transform',
+                                            formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                            ]">
+                                         <a href="/DownloadableForms" class="inline-flex items-center px-6 py-3 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors">
                                              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                                              </svg>
@@ -389,9 +796,13 @@
                         <div class="space-y-6">
                             
                             <!-- Four Content Boxes Section -->
-                            <div class="space-y-4">
+                            <div class="space-x-4 rightsidebar-section animate-section" 
+                                 :class="[
+                                 'transition-all duration-800 delay-700 transform',
+                                 rightsidebarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                 ]">
                                 <!-- Transparency Seal -->
-                                <a href="/transparency-seal" class="block w-full">
+                                <a href="/TransparencySeal" class="block w-full">
                                     <img 
                                         src="/images/transparency-seal.jpg" 
                                         alt="Transparency Seal" 
@@ -401,7 +812,11 @@
                                 </a>
 
                                 <!-- Certificate of Registration -->
-                                <a href="/certificate-registration" class="block w-full">
+                                <a href="/CertificateOfRegistration" class="block w-full"  
+                                        :class="[
+                                        'transition-all duration-800 delay-800 transform',
+                                        rightsidebarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">
                                     <img 
                                         src="/images/certificate-registration.jpg" 
                                         alt="Certificate of Registration" 
@@ -411,7 +826,11 @@
                                 </a>
 
                                 <!-- Safety Seal -->
-                                <a href="/safety-seal" class="block w-full">
+                                <a href="/SafetySeal" class="block w-full"
+                                        :class="[
+                                        'transition-all duration-800 delay-900 transform',
+                                        rightsidebarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">
                                     <img 
                                         src="/images/Safety-seal.png" 
                                         alt="Safety Seal" 
@@ -421,7 +840,11 @@
                                 </a>
 
                                 <!-- Citizen's Charter -->
-                                <a href="/citizens-charter" class="block w-full">
+                                <a href="/CitizensCharter" class="block w-full"
+                                        :class="[
+                                        'transition-all duration-800 delay-1000 transform',
+                                        rightsidebarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">
                                     <img 
                                         src="/images/citizens-charter.png" 
                                         alt="Citizen's Charter" 
@@ -432,7 +855,11 @@
                             </div>
 
                             <!-- Archives Section -->
-                            <div class="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg shadow-lg p-6">
+                            <div class="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg shadow-lg p-6 archive-section animate-section"
+                                        :class="[
+                                        'transition-all duration-800 delay-400 transform',
+                                        archiveVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">
                                 <div class="flex items-center justify-between mb-4">
                                     <h3 class="text-lg font-bold text-gray-900">Archives</h3>
                                     <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -486,7 +913,7 @@
                                 </div>
 
                                 <div class="mt-4 text-center">
-                                    <a href="/archives" class="inline-flex items-center px-4 py-2 bg-gray-600 text-white text-sm font-medium rounded-lg hover:bg-gray-700 transition-colors">
+                                    <a href="/Archives" class="inline-flex items-center px-4 py-2 bg-gray-600 text-white text-sm font-medium rounded-lg hover:bg-gray-700 transition-colors">
                                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
                                         </svg>
@@ -653,7 +1080,11 @@
 
 
                             <!-- Office Hours -->
-                            <div class="bg-white rounded-lg shadow-lg p-6">
+                            <div class="bg-white rounded-lg shadow-lg p-6 hours-section animate-section"
+                                 :class="[
+                                 'transition-all duration-800 delay-200 transform',
+                                 hoursVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                 ]">
                                 <h3 class="text-lg font-bold text-gray-900 mb-4">Office Hours</h3>
                                 <div class="space-y-2 text-sm">
                                     <div class="flex justify-between">
@@ -672,25 +1103,87 @@
                             </div>
 
                             <!-- Municipal Calendar -->
-                            <div class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg shadow-lg p-6">
+                            <div class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg shadow-lg p-6 calendar-section animate-section"
+                                 
+                                >
                                 <div class="flex items-center justify-between mb-4">
-                                    <h3 class="text-lg font-bold text-purple-900">Municipal Calendar</h3>
+                                    <h3 class="text-lg font-bold text-purple-900"
+                                        :class="[
+                                        'transition-all duration-800 delay-200 transform',
+                                        calendarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">Municipal Calendar</h3>
+                                <button @click="openCalendarPopup" class="focus:outline-none cursor-pointer"
+                                        :class="[
+                                        'transition-all duration-800 delay-400 transform',
+                                        calendarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">
                                     <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                                        <line x1="3" y1="10" x2="21" y2="10"></line>
                                     </svg>
+                                </button>
+                                <div v-if="showCalendarPopup" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                                    <div class="bg-white rounded-lg shadow-lg p-6 w-80">
+                                        <div class="flex justify-between items-center mb-4">
+                                            <button @click="closeCalendarPopup" class="text-gray-600 hover:text-gray-900">&times;</button>
+                                            <div class="flex items-center space-x-4">
+                                                <button @click="prevMonth" class="p-1 rounded hover:bg-gray-200" title="Previous Month">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                                                    </svg>
+                                                </button>
+                                                <h4 class="font-semibold text-gray-900">{{ calendarHeader }}</h4>
+                                                <button @click="nextMonth" class="p-1 rounded hover:bg-gray-200" title="Next Month">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-gray-500 mb-2">
+                                            <div>Sun</div>
+                                            <div>Mon</div>
+                                            <div>Tue</div>
+                                            <div>Wed</div>
+                                            <div>Thu</div>
+                                            <div>Fri</div>
+                                            <div>Sat</div>
+                                        </div>
+                                        <div class="grid grid-cols-7 gap-1 text-center text-sm">
+                                            <template v-for="blank in startDayOfMonth(calendarMonth, calendarYear)" :key="'b' + blank">
+                                                <div></div>
+                                            </template>
+                                            <template v-for="day in daysInMonth(calendarMonth, calendarYear)" :key="'d' + day">
+                                                <button
+                                                    @click="selectDate(day)"
+                                                    class="p-1 rounded hover:bg-purple-200"
+                                                    :class="{'bg-purple-300 text-white': selectedDate && selectedDate.getDate() === day && selectedDate.getMonth() === calendarMonth && selectedDate.getFullYear() === calendarYear}"
+                                                >
+                                                    {{ day }}
+                                                </button>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </div>
                                 </div>
 
                                 <!-- Current Month Header -->
-                                <div class="bg-white rounded-lg p-3 mb-4 shadow-sm">
+                                <div class="bg-white rounded-lg p-3 mb-4 shadow-sm"
+                                        :class="[
+                                        'transition-all duration-800 delay-600 transform',
+                                        calendarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">
                                     <div class="flex items-center justify-between">
-                                        <h4 class="font-semibold text-gray-900">August 2024</h4>
+                                        <h4 class="font-semibold text-gray-900">{{ calendarHeader }}</h4>
                                         <div class="flex space-x-1">
-                                            <button class="p-1 text-gray-400 hover:text-gray-600">
+                                            <button @click="prevMonth" class="p-1 text-gray-400 hover:text-gray-600 focus:outline-none">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
                                                 </svg>
                                             </button>
-                                            <button class="p-1 text-gray-400 hover:text-gray-600">
+                                            <button @click="nextMonth" class="p-1 text-gray-400 hover:text-gray-600 focus:outline-none">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                                                 </svg>
@@ -701,7 +1194,11 @@
 
                                 <!-- Upcoming Events -->
                                 <div class="space-y-3">
-                                    <div class="bg-white rounded-lg p-4 shadow-sm border-l-4 border-blue-500">
+                                    <div class="bg-white rounded-lg p-4 shadow-sm border-l-4 border-blue-500"
+                                        :class="[
+                                        'transition-all duration-800 delay-800 transform',
+                                        calendarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">
                                         <div class="flex items-start justify-between">
                                             <div class="flex-1">
                                                 <div class="flex items-center space-x-2 mb-1">
@@ -723,7 +1220,11 @@
                                         </div>
                                     </div>
 
-                                    <div class="bg-white rounded-lg p-4 shadow-sm border-l-4 border-green-500">
+                                    <div class="bg-white rounded-lg p-4 shadow-sm border-l-4 border-green-500"
+                                        :class="[
+                                        'transition-all duration-800 delay-1000 transform',
+                                        calendarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">
                                         <div class="flex items-start justify-between">
                                             <div class="flex-1">
                                                 <div class="flex items-center space-x-2 mb-1">
@@ -745,7 +1246,11 @@
                                         </div>
                                     </div>
 
-                                    <div class="bg-white rounded-lg p-4 shadow-sm border-l-4 border-purple-500">
+                                    <div class="bg-white rounded-lg p-4 shadow-sm border-l-4 border-purple-500"
+                                        :class="[
+                                        'transition-all duration-800 delay-1200 transform',
+                                        calendarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">
                                         <div class="flex items-start justify-between">
                                             <div class="flex-1">
                                                 <div class="flex items-center space-x-2 mb-1">
@@ -767,7 +1272,11 @@
                                         </div>
                                     </div>
 
-                                    <div class="bg-white rounded-lg p-4 shadow-sm border-l-4 border-orange-500">
+                                    <div class="bg-white rounded-lg p-4 shadow-sm border-l-4 border-orange-500"
+                                        :class="[
+                                        'transition-all duration-800 delay-1400 transform',
+                                        calendarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">
                                         <div class="flex items-start justify-between">
                                             <div class="flex-1">
                                                 <div class="flex items-center space-x-2 mb-1">
@@ -791,13 +1300,20 @@
                                 </div>
 
                                 <!-- View All Events Button -->
-                                <div class="mt-4 text-center">
-                                    <button @click="openCalendarPopup" class="inline-flex items-center px-4 py-2 bg-purple-600 text-white text-sm font-medium rounded-lg hover:bg-purple-700 transition-colors">
+                                <div class="text-center mt-4"
+                                        :class="[
+                                        'transition-all duration-800 delay-1600 transform',
+                                        calendarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                        ]">
+                                    <a href="/events" class="inline-flex items-center px-4 py-2 bg-green-600 text-white text-xs font-medium rounded-lg hover:bg-green-700 transition-colors">
                                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                                            <line x1="3" y1="10" x2="21" y2="10"></line>
                                         </svg>
                                         View All Events
-                                    </button>
+                                    </a>
                                 </div>
                             </div>
                         </div>
@@ -806,23 +1322,78 @@
             </div>
         </div>
     </div>
+</div>
 </template>
 
-<script setup lang="ts">
-import { ref } from 'vue'
-import MunicipalityMap from './MunicipalityMap.vue'
 
-const selectedArchiveMonth = ref('')
-
-const openCalendarPopup = () => {
-    // This function will be implemented later when the calendar popup is created
-    console.log('Calendar popup will be implemented')
+<style scoped>
+/* Custom animations */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
 }
 
-const navigateToArchive = () => {
-    if (selectedArchiveMonth.value) {
-        // Navigate to the selected archive month
-        window.location.href = `/archives/${selectedArchiveMonth.value}`
-    }
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.3); }
+  50% { box-shadow: 0 0 40px rgba(59, 130, 246, 0.6); }
 }
-</script>
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+/* Glassmorphism effects */
+.backdrop-blur-sm {
+  backdrop-filter: blur(8px);
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Custom gradient text */
+.bg-clip-text {
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* Enhanced hover effects */
+.group:hover .group-hover\:scale-110 {
+  transform: scale(1.1);
+}
+
+.group:hover .group-hover\:opacity-100 {
+  opacity: 1;
+}
+
+.group:hover .group-hover\:translate-y-0 {
+  transform: translateY(0);
+}
+
+/* Responsive improvements */
+@media (max-width: 768px) {
+  .text-5xl {
+    font-size: 2.5rem;
+  }
+  
+  .text-7xl {
+    font-size: 3.5rem;
+  }
+}
+
+/* Back to Top button transitions */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+</style>
