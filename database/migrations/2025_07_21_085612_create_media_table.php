@@ -10,10 +10,12 @@ return new class extends Migration
     {
         Schema::create('media', function (Blueprint $table) {
             $table->id();
-            $table->string('title');
-            $table->string('alt')->nullable();
-            $table->string('type');
-            $table->string('file');
+            $table->string('filename');
+            $table->string('original_name')->nullable();
+            $table->string('file_path');
+            $table->bigInteger('file_size')->nullable();
+            $table->string('mime_type')->nullable();
+            $table->text('alt_text')->nullable();
             $table->foreignId('uploaded_by')->nullable()->constrained('users')->nullOnDelete();
             $table->dateTime('uploaded_at')->nullable();
             $table->timestamps();

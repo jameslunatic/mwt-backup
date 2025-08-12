@@ -1,29 +1,7 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link } from '@inertiajs/vue3';
-import { 
-    Building, 
-    Calendar, 
-    Download, 
-    FileText, 
-    Gavel, 
-    Image, 
-    Plus, 
-    Settings, 
-    TrendingUp, 
-    Users, 
-    Bell,
-    BarChart3,
-    Activity,
-    Clock,
-    ArrowUpRight,
-    Eye,
-    Edit,
-    Trash2,
-    CheckCircle,
-    AlertCircle,
-    Info
-} from 'lucide-vue-next';
+import { Activity, ArrowUpRight, BarChart3, Building, Calendar, Download, FileText, Settings, Users } from 'lucide-vue-next';
 
 // Set page title
 document.title = 'Dashboard - Admin Panel';
@@ -50,121 +28,42 @@ interface Props {
         bids: string;
         transparency_docs: string;
     };
-    recentActivities: Array<{
-        title: string;
-        description: string;
-        time: string;
-        type: string;
-        status: string;
-        icon: string;
-        color: string;
-    }>;
-    systemAlerts: Array<{
-        type: string;
-        title: string;
-        description: string;
-        time: string;
-    }>;
-    quickStats: {
-        page_views: string;
-        active_users: string;
-        storage_used: string;
-        uptime: string;
-    };
-    analytics: {
-        page_views: { value: string; change: string; change_type: string };
-        active_users: { value: string; change: string; change_type: string };
-        downloads: { value: string; change: string; change_type: string };
-    };
 }
 
 const props = defineProps<Props>();
 
-const dashboardStats = [
-    { 
-        name: 'Total Events', 
-        value: props.stats.events.toString(), 
-        change: props.changes.events,
-        changeType: props.changes.events.startsWith('+') ? 'positive' : props.changes.events.startsWith('-') ? 'negative' : 'neutral',
-        icon: Calendar, 
-        color: 'bg-gradient-to-br from-blue-500 to-blue-600', 
-        href: '/admin/events' 
-    },
-    { 
-        name: 'News Articles', 
-        value: props.stats.news.toString(), 
-        change: props.changes.news,
-        changeType: props.changes.news.startsWith('+') ? 'positive' : props.changes.news.startsWith('-') ? 'negative' : 'neutral',
-        icon: FileText, 
-        color: 'bg-gradient-to-br from-green-500 to-green-600', 
-        href: '/admin/news' 
-    },
-    { 
-        name: 'Officials', 
-        value: props.stats.officials.toString(), 
-        change: props.changes.officials,
-        changeType: props.changes.officials.startsWith('+') ? 'positive' : props.changes.officials.startsWith('-') ? 'negative' : 'neutral',
-        icon: Users, 
-        color: 'bg-gradient-to-br from-purple-500 to-purple-600', 
-        href: '/admin/officials' 
-    },
-    { 
-        name: 'Departments', 
-        value: props.stats.departments.toString(), 
-        change: props.changes.departments,
-        changeType: props.changes.departments.startsWith('+') ? 'positive' : props.changes.departments.startsWith('-') ? 'negative' : 'neutral',
-        icon: Building, 
-        color: 'bg-gradient-to-br from-orange-500 to-orange-600', 
-        href: '/admin/departments' 
-    },
-    { 
-        name: 'Gallery Items', 
-        value: props.stats.gallery_items.toString(), 
-        change: props.changes.gallery_items,
-        changeType: props.changes.gallery_items.startsWith('+') ? 'positive' : props.changes.gallery_items.startsWith('-') ? 'negative' : 'neutral',
-        icon: Image, 
-        color: 'bg-gradient-to-br from-pink-500 to-pink-600', 
-        href: '/admin/gallery' 
-    },
-    { 
-        name: 'Downloads', 
-        value: props.stats.downloads.toString(), 
-        change: props.changes.downloads,
-        changeType: props.changes.downloads.startsWith('+') ? 'positive' : props.changes.downloads.startsWith('-') ? 'negative' : 'neutral',
-        icon: Download, 
-        color: 'bg-gradient-to-br from-indigo-500 to-indigo-600', 
-        href: '/admin/downloads' 
-    },
-    { 
-        name: 'Bids', 
-        value: props.stats.bids.toString(), 
-        change: props.changes.bids,
-        changeType: props.changes.bids.startsWith('+') ? 'positive' : props.changes.bids.startsWith('-') ? 'negative' : 'neutral',
-        icon: Gavel, 
-        color: 'bg-gradient-to-br from-red-500 to-red-600', 
-        href: '/admin/bids' 
-    },
-    { 
-        name: 'Transparency Docs', 
-        value: props.stats.transparency_docs.toString(), 
-        change: props.changes.transparency_docs,
-        changeType: props.changes.transparency_docs.startsWith('+') ? 'positive' : props.changes.transparency_docs.startsWith('-') ? 'negative' : 'neutral',
-        icon: FileText, 
-        color: 'bg-gradient-to-br from-teal-500 to-teal-600', 
-        href: '/admin/transparency' 
-    },
+const quickActions = [
+    { title: 'Create Event', description: 'Add new event', href: '/admin/events/create', icon: Calendar, color: 'bg-blue-100 text-blue-600' },
+    { title: 'Add News', description: 'Publish news article', href: '/admin/news/create', icon: FileText, color: 'bg-green-100 text-green-600' },
+    { title: 'Manage Officials', description: 'Update officials', href: '/admin/officials', icon: Users, color: 'bg-purple-100 text-purple-600' },
 ];
 
+const quickStats = {
+    page_views: '12,543',
+    active_users: '1,234',
+    storage_used: '2.4 GB',
+    uptime: '99.9%',
+};
+
+const analytics = {
+    page_views: { value: '45.2K', change: '+12%' },
+    active_users: { value: '3.4K', change: '+8%' },
+    downloads: { value: '892', change: '+15%' },
+};
+
 const recentActivities = [
-    { title: 'New Event Created', description: 'Summer Festival 2024', time: '2 hours ago', type: 'event' },
+    { title: 'Event Created', description: 'Annual Town Festival', time: '2 hours ago', type: 'event' },
     { title: 'News Article Published', description: 'Municipal Budget Update', time: '4 hours ago', type: 'news' },
     { title: 'Official Profile Updated', description: 'Mayor John Smith', time: '1 day ago', type: 'official' },
-    { title: 'New Department Added', description: 'Digital Services', time: '2 days ago', type: 'department' },
+];
+
+const systemAlerts = [
+    { message: 'System backup completed successfully', type: 'success' },
+    { message: 'New update available', type: 'info' },
 ];
 </script>
 
 <template>
-    
     <AppLayout>
         <template #header>
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -190,17 +89,19 @@ const recentActivities = [
                 <div class="flex items-center justify-between">
                     <div>
                         <h2 class="text-2xl font-bold">Good morning, Administrator!</h2>
-<p class="mt-2 text-blue-100">You have {{ systemAlerts.length }} new notifications and {{ props.stats.events + props.stats.news }} pending tasks today.</p>
+                        <p class="mt-2 text-blue-100">
+                            You have {{ systemAlerts.length }} new notifications and {{ props.stats.events + props.stats.news }} pending tasks today.
+                        </p>
                     </div>
                     <div class="hidden md:block">
                         <div class="flex items-center gap-4">
                             <div class="text-center">
-                                <div class="text-3xl font-bold">{{ stats.events }}</div>
+                                <div class="text-3xl font-bold">{{ props.stats.events }}</div>
                                 <div class="text-sm text-blue-100">Active Events</div>
                             </div>
                             <div class="text-center">
-                                <div class="text-3xl font-bold">{{ quickStats.active_users }}</div>
-                                <div class="text-sm text-blue-100">Total Visitors</div>
+                                <div class="text-3xl font-bold">{{ props.stats.news }}</div>
+                                <div class="text-sm text-blue-100">News Articles</div>
                             </div>
                         </div>
                     </div>
@@ -209,88 +110,103 @@ const recentActivities = [
 
             <!-- Stats Grid -->
             <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                <div
-                    v-for="stat in stats"
-                    :key="stat.name"
-                    class="group relative overflow-hidden rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-all hover:shadow-md dark:border-gray-700 dark:bg-gray-800"
-                >
-                    <Link :href="stat.href" class="block">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <p class="text-sm font-medium text-gray-600 dark:text-gray-400">{{ stat.name }}</p>
-                                <p class="mt-2 text-3xl font-bold text-gray-900 dark:text-white">{{ stat.value }}</p>
-                            </div>
-                            <div :class="['flex h-12 w-12 items-center justify-center rounded-lg', stat.color]">
-                                <component :is="stat.icon" class="h-6 w-6 text-white" />
-                            </div>
+                <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                    <div class="flex items-center gap-4">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900/30">
+                            <Calendar class="h-6 w-6 text-blue-600 dark:text-blue-400" />
                         </div>
-                        <div class="mt-4 flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
-                            <TrendingUp class="h-4 w-4" />
-                            <span>View Details</span>
+                        <div>
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Events</p>
+                            <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ props.stats.events }}</p>
+                            <p class="text-sm text-green-600 dark:text-green-400">{{ props.changes.events }}</p>
                         </div>
-                    </Link>
+                    </div>
+                </div>
+
+                <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                    <div class="flex items-center gap-4">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-green-100 dark:bg-green-900/30">
+                            <FileText class="h-6 w-6 text-green-600 dark:text-green-400" />
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">News</p>
+                            <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ props.stats.news }}</p>
+                            <p class="text-sm text-green-600 dark:text-green-400">{{ props.changes.news }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                    <div class="flex items-center gap-4">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-900/30">
+                            <Users class="h-6 w-6 text-purple-600 dark:text-purple-400" />
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Officials</p>
+                            <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ props.stats.officials }}</p>
+                            <p class="text-sm text-green-600 dark:text-green-400">{{ props.changes.officials }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                    <div class="flex items-center gap-4">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-orange-100 dark:bg-orange-900/30">
+                            <Building class="h-6 w-6 text-orange-600 dark:text-orange-400" />
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Departments</p>
+                            <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ props.stats.departments }}</p>
+                            <p class="text-sm text-green-600 dark:text-green-400">{{ props.changes.departments }}</p>
+                        </div>
+                    </div>
                 </div>
             </div>
 
             <!-- Quick Actions -->
             <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Quick Actions</h2>
-                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     <Link
-                        href="/admin/events/create"
-                        class="flex items-center gap-3 rounded-lg border border-gray-200 p-4 transition-colors hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700"
+                        v-for="action in quickActions"
+                        :key="action.title"
+                        :href="action.href"
+                        class="group flex items-center gap-4 rounded-xl border border-gray-200 p-4 transition-all duration-200 hover:border-gray-300 hover:bg-gray-50 hover:shadow-md dark:border-gray-600 dark:hover:bg-gray-700"
                     >
-                        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900/30">
-                            <Plus class="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                        <div :class="['flex h-12 w-12 items-center justify-center rounded-xl', action.color]">
+                            <component :is="action.icon" class="h-6 w-6" />
                         </div>
-                        <div>
-                            <p class="font-medium text-gray-900 dark:text-white">Create Event</p>
-                            <p class="text-sm text-gray-600 dark:text-gray-400">Add new event</p>
+                        <div class="flex-1">
+                            <p class="font-medium text-gray-900 group-hover:text-blue-600 dark:text-white dark:group-hover:text-blue-400">
+                                {{ action.title }}
+                            </p>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">{{ action.description }}</p>
                         </div>
-                        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                            <Link
-                                v-for="action in quickActions"
-                                :key="action.title"
-                                :href="action.href"
-                                class="group flex items-center gap-4 rounded-xl border border-gray-200 p-4 transition-all duration-200 hover:border-gray-300 hover:bg-gray-50 hover:shadow-md dark:border-gray-600 dark:hover:bg-gray-700"
-                            >
-                                <div :class="['flex h-12 w-12 items-center justify-center rounded-xl', action.color]">
-                                    <component :is="action.icon" class="h-6 w-6" />
-                                </div>
-                                <div class="flex-1">
-                                    <p class="font-medium text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400">{{ action.title }}</p>
-                                    <p class="text-sm text-gray-600 dark:text-gray-400">{{ action.description }}</p>
-                                </div>
-                                <ArrowUpRight class="h-4 w-4 text-gray-400 transition-transform group-hover:translate-x-1 group-hover:translate-y-[-1px]" />
-                            </Link>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="space-y-6">
-
-                    <!-- Quick Stats -->
-                    <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                        <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Quick Stats</h2>
-                        <div class="space-y-4">
-                            <div class="flex items-center justify-between">
-                                <span class="text-sm text-gray-600 dark:text-gray-400">Page Views</span>
-                                <span class="text-sm font-medium text-gray-900 dark:text-white">{{ quickStats.page_views }}</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-sm text-gray-600 dark:text-gray-400">Active Users</span>
-                                <span class="text-sm font-medium text-gray-900 dark:text-white">{{ quickStats.active_users }}</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-sm text-gray-600 dark:text-gray-400">Storage Used</span>
-                                <span class="text-sm font-medium text-gray-900 dark:text-white">{{ quickStats.storage_used }}</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-sm text-gray-600 dark:text-gray-400">Uptime</span>
-                                <span class="text-sm font-medium text-green-600 dark:text-green-400">{{ quickStats.uptime }}</span>
-                            </div>
-                        </div>
+                        <ArrowUpRight class="h-4 w-4 text-gray-400 transition-transform group-hover:translate-x-1 group-hover:translate-y-[-1px]" />
                     </Link>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Quick Stats</h2>
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-600 dark:text-gray-400">Page Views</span>
+                        <span class="text-sm font-medium text-gray-900 dark:text-white">{{ quickStats.page_views }}</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-600 dark:text-gray-400">Active Users</span>
+                        <span class="text-sm font-medium text-gray-900 dark:text-white">{{ quickStats.active_users }}</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-600 dark:text-gray-400">Storage Used</span>
+                        <span class="text-sm font-medium text-gray-900 dark:text-white">{{ quickStats.storage_used }}</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-600 dark:text-gray-400">Uptime</span>
+                        <span class="text-sm font-medium text-green-600 dark:text-green-400">{{ quickStats.uptime }}</span>
+                    </div>
                 </div>
             </div>
 
@@ -304,30 +220,14 @@ const recentActivities = [
                         class="flex items-center gap-4 rounded-lg border border-gray-100 p-4 dark:border-gray-600"
                     >
                         <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-gray-100 dark:bg-gray-700">
-                            <component
-                                :is="
-                                    activity.type === 'event'
-                                        ? Calendar
-                                        : activity.type === 'news'
-                                          ? FileText
-                                          : activity.type === 'official'
-                                            ? Users
-                                            : Building
-                                "
-                                class="h-5 w-5 text-gray-600 dark:text-gray-400"
-                            />
+                            <Activity class="h-5 w-5 text-gray-600 dark:text-gray-400" />
                         </div>
                         <div class="flex-1">
                             <p class="font-medium text-gray-900 dark:text-white">{{ activity.title }}</p>
                             <p class="text-sm text-gray-600 dark:text-gray-400">{{ activity.description }}</p>
                         </div>
-                        <div class="flex items-center gap-2 opacity-0 transition-opacity group-hover:opacity-100">
-                            <button class="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-300">
-                                <Eye class="h-4 w-4" />
-                            </button>
-                            <button class="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-300">
-                                <Edit class="h-4 w-4" />
-                            </button>
+                        <div class="text-right">
+                            <p class="text-sm text-gray-500 dark:text-gray-400">{{ activity.time }}</p>
                         </div>
                     </div>
                 </div>
@@ -337,7 +237,7 @@ const recentActivities = [
             <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <div class="mb-6 flex items-center justify-between">
                     <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Analytics Overview</h2>
-                    <Link 
+                    <Link
                         href="/admin/analytics"
                         class="inline-flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
                     >

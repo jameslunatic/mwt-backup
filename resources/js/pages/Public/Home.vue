@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import PublicLayout from './PublicLayout.vue';
 import TopBar from './sections/TopBar.vue';
 import MastHead from './sections/MastHead.vue';
 import Banner from './sections/Banner.vue';
@@ -14,11 +13,11 @@ const events = page.props.events;
 </script>
 
 <template>
-        <TopBar/>
-        <MastHead/>
-        <Banner/>
-        <ContentArea :events="events"/>
-        <AgencyFooter/>
-        <StandardFooter/>
-        <BackToTop/>
+    <TopBar/>
+    <MastHead/>
+    <Banner/>
+    <ContentArea :events="events"/>
+    <AgencyFooter/>
+    <StandardFooter/>
+    <BackToTop/>
 </template>

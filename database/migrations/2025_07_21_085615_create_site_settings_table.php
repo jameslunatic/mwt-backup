@@ -10,10 +10,8 @@ return new class extends Migration
     {
         Schema::create('site_settings', function (Blueprint $table) {
             $table->id();
-            $table->string('site_title');
-            $table->string('logo')->nullable();
-            $table->string('contact')->nullable();
-            $table->json('links')->nullable();
+            $table->string('key')->unique();
+            $table->text('value')->nullable();
             $table->timestamps();
         });
     }
