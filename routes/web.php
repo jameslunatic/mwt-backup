@@ -1,8 +1,9 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\SeoController;
+use App\Http\Controllers\Admin\DashboardController;
 
 Route::get('/', function () {
     return Inertia::render('Public/Home');
@@ -188,8 +189,8 @@ Route::middleware(['auth'])
     ->name('admin.')
     ->group(function () {
         // Dashboard
-        Route::get('/', [App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
-        
+        Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
         // Site Settings Routes
         Route::get('sitesettings', [App\Http\Controllers\Admin\SiteSettingController::class, 'index'])->name('sitesettings.index');
         Route::get('sitesettings/create', [App\Http\Controllers\Admin\SiteSettingController::class, 'create'])->name('sitesettings.create');
@@ -198,10 +199,10 @@ Route::middleware(['auth'])
         Route::patch('sitesettings', [App\Http\Controllers\Admin\SiteSettingController::class, 'update'])->name('sitesettings.update');
         Route::get('sitesettings/{siteSetting}', [App\Http\Controllers\Admin\SiteSettingController::class, 'show'])->name('sitesettings.show');
         Route::delete('sitesettings/{siteSetting}', [App\Http\Controllers\Admin\SiteSettingController::class, 'destroy'])->name('sitesettings.destroy');
-        
+
         // Photo Upload Route
         Route::post('media/upload', [App\Http\Controllers\Admin\MediaController::class, 'uploadPhoto'])->name('media.upload');
-        
+
         // Resource controllers
         Route::resources([
             'news' => 'App\\Http\\Controllers\\Admin\\NewsController',
@@ -223,10 +224,10 @@ Route::middleware(['auth'])
         // Album Images Routes
         Route::delete('albums/{album}/images/{image}', [App\Http\Controllers\Admin\AlbumController::class, 'destroyImage'])
             ->name('albums.images.destroy');
-            
+
         Route::put('albums/{album}/set-cover/{image}', [App\Http\Controllers\Admin\AlbumController::class, 'setAsCover'])
             ->name('albums.set-cover');
-    
+
         // Redirect /admin/transparency to /admin/transparencydocs for consistency
         Route::redirect('transparency', 'transparencydocs');
 
