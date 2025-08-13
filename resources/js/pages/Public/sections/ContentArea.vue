@@ -1235,12 +1235,13 @@ onUnmounted(() => {
     </div>
 </template>
 
+<!-- Script setup
 <script setup lang="ts">
 import { ref, onMounted, computed, reactive } from 'vue'
 import { usePage } from '@inertiajs/vue3'
 import MunicipalityMap from './MunicipalityMap.vue'
 
-// Type definitions
+/* Type definitions */
 interface NewsItem {
     id?: number
     title: string
@@ -1285,7 +1286,7 @@ const events = ref(props.events || [])
 const loading = ref(true)
 const eventsLoading = ref(false) // Set to false since we're getting events from props
 
-// Calendar state
+/* Calendar state */
 const showCalendarPopup = ref(false)
 const selectedDate = ref<Date | null>(null)
 const calendarState = reactive({
@@ -1293,13 +1294,13 @@ const calendarState = reactive({
     year: new Date().getFullYear()
 })
 
-// Image error handler
+/* Image error handler */
 const handleImageError = (event: Event) => {
     const target = event.target as HTMLImageElement
     target.src = '/images/logo.png'
 }
 
-// Calendar methods
+/* Calendar methods */
 const openCalendarPopup = () => {
     showCalendarPopup.value = true
 }
@@ -1361,10 +1362,10 @@ const getDaysInMonth = (month: number, year: number): number => {
     return new Date(year, month + 1, 0).getDate()
 }
 
-// Fetch news when component mounts
+/* Fetch news when component mounts */
 onMounted(async () => {
     try {
-        // Simulate API call
+        /* Simulate API call */
         const response = await fetch('/api/news')
         const data = await response.json()
         news.value = data
@@ -1375,7 +1376,7 @@ onMounted(async () => {
     }
 })
 
-// Format date helper
+/* Format date helper */
 const formatDate = (dateString: string) => {
     try {
         const date = new Date(dateString)
@@ -1393,7 +1394,7 @@ const formatDate = (dateString: string) => {
     }
 }
 
-// Archive month options
+/* Archive month options */
 const archiveMonths = computed(() => {
     const months = new Set<string>()
     news.value.forEach(item => {
@@ -1408,7 +1409,7 @@ const archiveMonths = computed(() => {
     })
 })
 
-// Filtered news based on selected archive month
+/* Filtered news based on selected archive month */
 const filteredNews = computed(() => {
     if (!selectedArchiveMonth.value) return news.value
 
@@ -1420,8 +1421,9 @@ const filteredNews = computed(() => {
     })
 })
 
-// Navigate to archive
+/* Navigate to archive */
 const navigateToArchive = (month: string, year: string) => {
     selectedArchiveMonth.value = `${month} ${year}`
 }
 </script>
+-->
