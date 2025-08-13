@@ -17,13 +17,8 @@ const props = withDefaults(
 )
 const emits = defineEmits<DropdownMenuContentEmits>()
 
-const delegatedProps = computed(() => {
-  const { class: _, ...delegated } = props
-
-  return delegated
-})
-
-const forwarded = useForwardPropsEmits(delegatedProps, emits)
+// Forward reactive props directly to avoid passing a plain object to toRefs internally
+const forwarded = useForwardPropsEmits(props, emits)
 </script>
 
 <template>

@@ -1,35 +1,106 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
 import PhotoInput from '@/components/PhotoInput.vue';
-import { Link, useForm } from '@inertiajs/vue3';
-import { ArrowLeft, Save, Eye, EyeOff, Calendar, FileText, Image, Type, AlignLeft, RotateCcw, Trash2 } from 'lucide-vue-next';
+import { Link, useForm, router } from '@inertiajs/vue3';
+import { showToast } from '@/stores/toast';
+import { Save, Calendar, FileText, Image, Type, AlignLeft, Trash2 } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
 
 const props = defineProps<{
     news: any;
 }>();
 
+// Initialize form using props.news (avoid undefined reference to `news`)
 const form = useForm({
-    title: news.title,
-    slug: news.slug,
-    excerpt: news.excerpt,
-    body: news.body,
-    image: news.image,
-    published_at: news.published_at ? news.published_at.substring(0, 16) : '',
-    status: news.status,
+    title: props.news?.title ?? '',
+    slug: props.news?.slug ?? '',
+    excerpt: props.news?.excerpt ?? '',
+    body: props.news?.body ?? '',
+    image: props.news?.image ?? '',
+    published_at: props.news?.published_at ? props.news.published_at.substring(0, 16) : '',
+    status: props.news?.status ?? 'draft',
 });
+
+// Auto-generate slug from title if slug is empty or user is editing title
+function updateSlug() {
+    if (!form.slug || form.slug.trim().length === 0) {
+        form.slug = form.title
+            .toString()
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/\p{Diacritic}/gu, '')
+            .replace(/[^a-z0-9\s-]/g, '')
+            .trim()
+            .replace(/\s+/g, '-')
+            .replace(/-+/g, '-');
+    }
+}
+
+// Preview panel state referenced in template
+const showPreview = ref(false);
+const previewMode = ref<'edit' | 'view'>('view');
+
+// Computed preview content mirrors current form input
+const previewContent = computed(() => ({
+    title: form.title,
+    excerpt: form.excerpt,
+    body: form.body,
+    image: form.image || props.news?.image || '',
+    status: form.status,
+    published_at: form.published_at,
+}));
 </script>
 
 <template>
     <AppLayout>
-        <template #header>
-            <div class="flex items-center justify-between">
-                <h1 class="text-xl font-bold">Edit News</h1>
-                <Link href="/admin/news" class="text-blue-600 hover:underline">Back to News</Link>
+        <!-- Page Header (matches Index.vue style) -->
+        <div class="bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700 mb-8">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center py-6">
+                    <div>
+                        <nav class="flex mb-2" aria-label="Breadcrumb">
+                            <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                                <li class="inline-flex items-center">
+                                    <Link href="/admin" class="text-gray-700 hover:text-blue-600 dark:text-gray-300 dark:hover:text-blue-400">
+                                        Dashboard
+                                    </Link>
+                                </li>
+                                <li>
+                                    <div class="flex items-center">
+                                        <svg class="w-3 h-3 text-gray-400 mx-1" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+                                        </svg>
+                                        <Link href="/admin/news" class="text-gray-700 hover:text-blue-600 dark:text-gray-300 dark:hover:text-blue-400">News Management</Link>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="flex items-center">
+                                        <svg class="w-3 h-3 text-gray-400 mx-1" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+                                        </svg>
+                                        <span class="text-gray-500 dark:text-gray-400">Edit</span>
+                                    </div>
+                                </li>
+                            </ol>
+                        </nav>
+                        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Edit News</h1>
+                        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Update the article details and content</p>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <Link
+                            href="/admin/news"
+                            class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
+                        >
+                            Back to News
+                        </Link>
+                    </div>
+                </div>
             </div>
-        </template>
+        </div>
 
-        <div class="grid gap-6 lg:grid-cols-2">
+        <!-- Centered container -->
+        <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div :class="['grid gap-6', showPreview ? 'lg:grid-cols-2' : 'lg:grid-cols-1']">
             <!-- Form Section -->
             <div class="space-y-6">
                 <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
@@ -178,7 +249,7 @@ const form = useForm({
                     <button
                         type="submit"
                         :disabled="form.processing"
-                        @click="form.put(`/admin/news/${props.news.id}`)"
+                        @click="form.put(`/admin/news/${props.news.id}`,{ onSuccess: () => { showToast('Article updated successfully.', 'success'); router.visit('/admin/news'); }, onError: () => showToast('Failed to update article.', 'error') })"
                         class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-white transition-all hover:bg-blue-700 hover:shadow-lg disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-600"
                     >
                         <Save class="h-4 w-4" />
@@ -263,6 +334,7 @@ const form = useForm({
                     </div>
                 </div>
             </div>
+        </div>
         </div>
     </AppLayout>
 </template>

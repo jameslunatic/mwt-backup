@@ -26,20 +26,33 @@ const isDragOver = ref(false);
 const previewUrl = ref<string | null>(null);
 const error = ref<string | null>(null);
 
-// Initialize preview URL if modelValue is a string (existing image URL)
-watch(() => props.modelValue, (newValue) => {
-    if (typeof newValue === 'string') {
-        previewUrl.value = newValue;
-    } else if (newValue instanceof File) {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            previewUrl.value = e.target?.result as string;
-        };
-        reader.readAsDataURL(newValue);
-    } else {
+// Expose a safe runtime check for File in template
+const isModelValueFile = () => {
+    const FileCtor: any = (globalThis as any)?.File;
+    return typeof FileCtor !== 'undefined' && props.modelValue instanceof FileCtor;
+};
+
+// Initialize/refresh preview URL when modelValue changes
+watch(
+    () => props.modelValue,
+    (newValue) => {
+        if (typeof newValue === 'string') {
+            previewUrl.value = newValue;
+            return;
+        }
+        const FileCtor: any = (globalThis as any)?.File;
+        if (typeof FileCtor !== 'undefined' && newValue instanceof FileCtor) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                previewUrl.value = e.target?.result as string;
+            };
+            reader.readAsDataURL(newValue as any);
+            return;
+        }
         previewUrl.value = null;
-    }
-}, { immediate: true });
+    },
+    { immediate: true }
+);
 
 const handleFileSelect = (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -172,7 +185,7 @@ const removeImage = () => {
         </p>
 
         <!-- File Info -->
-        <div v-if="modelValue instanceof File" class="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
+        <div v-if="isModelValueFile()" class="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
             <ImageIcon class="h-4 w-4" />
             <span>{{ modelValue.name }}</span>
             <span class="text-xs">
