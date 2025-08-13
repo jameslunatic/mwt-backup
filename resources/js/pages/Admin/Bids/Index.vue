@@ -146,7 +146,7 @@ function cancelDelete() {
 </script>
 
 <template>
-    <AppLayout :breadcrumbs="breadcrumbs">
+    <AppLayout>
         <template #header>
             <div class="flex items-center justify-between py-4">
                 <div>

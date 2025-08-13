@@ -11,12 +11,14 @@ import BackToTop from './sections/BackToTop.vue'
 
 // Animation state management
 const isVisible = ref(false)
+const spanishVisible = ref(false)
 const originsVisible = ref(false)
 const patronVisible = ref(false)
 const traditionsVisible = ref(false)
 const modernVisible = ref(false)
 const galleryVisible = ref(false)
 const missionVisible = ref(false)
+const heritageVisible = ref(false)
 
 // Intersection Observer for scroll animations
 onMounted(() => {
@@ -32,11 +34,13 @@ onMounted(() => {
       if (entry.isIntersecting) {
         const target = entry.target as HTMLElement
         if (target.classList.contains('origins-section')) originsVisible.value = true
+        if (target.classList.contains('spanish-section')) spanishVisible.value = true
         if (target.classList.contains('patron-section')) patronVisible.value = true
         if (target.classList.contains('traditions-section')) traditionsVisible.value = true
         if (target.classList.contains('modern-section')) modernVisible.value = true
         if (target.classList.contains('gallery-section')) galleryVisible.value = true
         if (target.classList.contains('mission-section')) missionVisible.value = true
+        if (target.classList.contains('heritage-section')) heritageVisible.value = true
       }
     })
   }, observerOptions)
@@ -101,6 +105,11 @@ const fiestaGallery = [
                                 originsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
                                 ]">The Sacred Origins of Our Annual Fiesta</h1>
 
+                                 <div class="w-24 h-1 bg-gradient-to-r from-purple-500 to-red-500 mx-auto mb-6" :class="[
+                                'text-3xl font-bold text-gray-900 items-center transition-all duration-800 transform',
+                                originsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                ]"></div>
+
                             <p class="text-xl text-gray-600 leading-relaxed max-w-3xl mx-auto"
                                 :class="[
                                 'items-center transition-all duration-600 delay-200 transform',
@@ -141,10 +150,10 @@ const fiestaGallery = [
                         </div>
 
                         <!-- Spanish Colonial Origins -->
-                        <div class="origins-section animate-section mb-16">
+                        <div class="spanish-section animate-section mb-16">
                             <h2 :class="[
                                 'text-3xl font-bold text-gray-900 mb-8 flex items-center transition-all duration-800 transform',
-                                originsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                spanishVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
                             ]">
                                 <span class="inline-block w-1 h-8 bg-orange-600 mr-4"></span>
                                 Spanish Colonial Origins (1600s - 1800s)
@@ -152,7 +161,7 @@ const fiestaGallery = [
                             
                             <div :class="[
                                 'grid md:grid-cols-2 gap-8 mb-8 transition-all duration-800 delay-200 transform',
-                                originsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                spanishVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
                             ]">
                                 <div>
                                     <img 
@@ -180,7 +189,7 @@ const fiestaGallery = [
 
                             <div :class="[
                                 'bg-orange-50 border-l-4 border-orange-500 p-6 rounded-r-lg transition-all duration-800 delay-400 transform',
-                                originsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                                spanishVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
                             ]">
                                 <h4 class="text-lg font-semibold text-orange-900 mb-3">Historical Foundation</h4>
                                 <p class="text-orange-800">
@@ -454,10 +463,10 @@ const fiestaGallery = [
                             </div>
                         </div>
 
-                        <!-- Conclusion -->
+                        <div class="heritage-section animate-section mb-16">
                         <div :class="[
-                            'text-center bg-gradient-to-r from-orange-50 to-red-50 p-8 rounded-lg transition-all duration-800 delay-800 transform',
-                            galleryVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                            'text-center bg-gradient-to-r from-orange-50 to-red-50 p-8 rounded-lg transition-all duration-800 delay-600 transform',
+                        heritageVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
                         ]">
                             <h2 class="text-3xl font-bold text-gray-900 mb-6">Our Living Heritage</h2>
                             <p class="text-xl text-gray-700 leading-relaxed max-w-4xl mx-auto mb-6">
@@ -470,8 +479,9 @@ const fiestaGallery = [
                                 new memories for future generations, ensuring that the spirit of our fiesta lives on forever.
                             </p>
                         </div>
+                        </div>
                     </div>
-                </div>
+                    </div>
                 
                 <!-- Right Sidebar -->
                     <div :class="[

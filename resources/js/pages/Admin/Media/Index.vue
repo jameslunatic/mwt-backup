@@ -186,7 +186,7 @@ const cancelDelete = () => {
 </script>
 
 <template>
-    <AppLayout :breadcrumbs="breadcrumbs">
+    <AppLayout>
         <template #header>
             <div class="flex items-center justify-between py-4">
                 <div>
@@ -202,203 +202,36 @@ const cancelDelete = () => {
                 </Link>
             </div>
         </template>
-
-        <!-- Statistics Cards -->
-        <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                <div class="flex items-center">
-                    <div class="rounded-lg bg-blue-100 p-2 dark:bg-blue-900">
-                        <HardDrive class="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                    </div>
-                    <div class="ml-3">
-                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total Files</p>
-                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ stats.total }}</p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                <div class="flex items-center">
-                    <div class="rounded-lg bg-blue-100 p-2 dark:bg-blue-900">
-                        <Image class="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                    </div>
-                    <div class="ml-3">
-                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Images</p>
-                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ stats.images }}</p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                <div class="flex items-center">
-                    <div class="rounded-lg bg-green-100 p-2 dark:bg-green-900">
-                        <FileText class="h-5 w-5 text-green-600 dark:text-green-400" />
-                    </div>
-                    <div class="ml-3">
-                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Documents</p>
-                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ stats.documents }}</p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                <div class="flex items-center">
-                    <div class="rounded-lg bg-purple-100 p-2 dark:bg-purple-900">
-                        <Video class="h-5 w-5 text-purple-600 dark:text-purple-400" />
-                    </div>
-                    <div class="ml-3">
-                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Videos</p>
-                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ stats.videos }}</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Filters and Search -->
-        <div class="mb-6 rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-            <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                <div class="flex flex-1 items-center gap-4">
-                    <div class="relative flex-1 max-w-md">
-                        <Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-                        <input
-                            v-model="search"
-                            type="text"
-                            placeholder="Search files by name or description..."
-                            class="w-full rounded-lg border border-gray-300 bg-gray-50 pl-10 pr-4 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
-                        />
-                    </div>
-                    
-                    <div class="flex items-center gap-2">
-                        <Filter class="h-4 w-4 text-gray-400" />
-                        <select
-                            v-model="typeFilter"
-                            class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                        >
-                            <option value="all">All Types</option>
-                            <option value="image">Images</option>
-                            <option value="video">Videos</option>
-                            <option value="audio">Audio</option>
-                            <option value="document">Documents</option>
-                            <option value="archive">Archives</option>
-                        </select>
-                    </div>
-                </div>
-                
-                <div class="flex items-center gap-2">
-                    <span class="text-sm text-gray-600 dark:text-gray-400">Sort by:</span>
-                    <select
-                        v-model="sortBy"
-                        class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                    >
-                        <option value="latest">Latest First</option>
-                        <option value="oldest">Oldest First</option>
-                        <option value="name">Name A-Z</option>
-                        <option value="size">Size (Largest)</option>
-                    </select>
-                </div>
-            </div>
-        </div>
-
-        <!-- Media Grid -->
-        <div class="space-y-4">
-            <template v-if="filteredMedia.length === 0">
-                <div class="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 py-12 dark:border-gray-600 dark:bg-gray-800">
-                    <HardDrive class="mb-4 h-12 w-12 text-gray-400" />
-                    <h3 class="mb-2 text-lg font-medium text-gray-900 dark:text-white">No media files found</h3>
-                    <p class="mb-4 text-center text-gray-600 dark:text-gray-400">
-                        {{ search || typeFilter !== 'all' ? 'Try adjusting your search or filters.' : 'Get started by uploading your first media file.' }}
-                    </p>
-                    <Link
-                        href="/admin/media/upload"
-                        class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-white transition-all hover:bg-blue-700 hover:shadow-lg dark:bg-blue-500 dark:hover:bg-blue-600"
-                    >
-                        <Plus class="h-4 w-4" />
-                        Upload First File
-                    </Link>
-                </div>
-            </template>
-            
-            <template v-else>
-                <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                    <div
-                        v-for="mediaItem in filteredMedia"
-                        :key="mediaItem.id"
-                        class="group relative overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-all hover:shadow-md dark:border-gray-700 dark:bg-gray-800"
-                    >
-                        <!-- Media Preview -->
-                        <div class="aspect-square overflow-hidden bg-gray-100 dark:bg-gray-700">
-                            <img
-                                v-if="getFileType(mediaItem.filename) === 'image'"
-                                :src="mediaItem.url"
-                                :alt="mediaItem.alt_text || mediaItem.filename"
-                                class="h-full w-full object-cover transition-transform group-hover:scale-105"
-                            />
-                            <div v-else class="flex h-full w-full items-center justify-center">
-                                <component :is="getFileIcon(mediaItem.filename)" class="h-12 w-12 text-gray-400" />
-                            </div>
-                        </div>
-                        
-                        <!-- Media Info -->
-                        <div class="p-4">
-                            <div class="mb-2 flex items-center justify-between">
-                                <span
-                                    :class="[
-                                        'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium',
-                                        getFileTypeColor(getFileType(mediaItem.filename))
-                                    ]"
-                                >
-                                    <component :is="getFileIcon(mediaItem.filename)" class="h-3 w-3" />
-                                    {{ getFileType(mediaItem.filename).charAt(0).toUpperCase() + getFileType(mediaItem.filename).slice(1) }}
-                                </span>
-                                <span class="text-xs text-gray-500 dark:text-gray-400">
-                                    {{ formatDate(mediaItem.created_at) }}
-                                </span>
-                            </div>
-                            
-                            <h3 class="mb-2 text-sm font-semibold text-gray-900 line-clamp-2 dark:text-white">
-                                {{ mediaItem.filename }}
-                            </h3>
-                            
-                            <p v-if="mediaItem.alt_text" class="mb-3 text-xs text-gray-600 line-clamp-2 dark:text-gray-400">
-                                {{ mediaItem.alt_text }}
-                            </p>
-                            
-                            <!-- File Details -->
-                            <div class="space-y-1 text-xs text-gray-600 dark:text-gray-400">
-                                <div class="flex items-center justify-between">
-                                    <span>Size:</span>
-                                    <span>{{ formatFileSize(mediaItem.size) }}</span>
-                                </div>
-                                <div v-if="mediaItem.dimensions" class="flex items-center justify-between">
-                                    <span>Dimensions:</span>
-                                    <span>{{ mediaItem.dimensions }}</span>
-                                </div>
-                            </div>
-                            
-                            <!-- Action Buttons -->
-                            <div class="mt-3 flex items-center justify-between">
-                                <div class="flex items-center gap-1">
-                                    <Link
-                                        :href="`/admin/media/${mediaItem.id}/edit`"
-                                        class="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-blue-600 transition-colors hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-900"
-                                    >
-                                        <Edit class="h-3 w-3" />
-                                        Edit
-                                    </Link>
-                                    <Link
-                                        :href="`/admin/media/${mediaItem.id}`"
-                                        class="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-green-600 transition-colors hover:bg-green-50 dark:text-green-400 dark:hover:bg-green-900"
-                                    >
-                                        <Eye class="h-3 w-3" />
-                                        View
-                                    </Link>
-                                </div>
-                                
+        <div class="mt-6 overflow-x-auto">
+            <table class="min-w-full rounded border bg-white shadow">
+                <thead>
+                    <tr>
+                        <th class="border px-4 py-2">Preview</th>
+                        <th class="border px-4 py-2">Title</th>
+                        <th class="border px-4 py-2">Type</th>
+                        <th class="border px-4 py-2">Uploaded By</th>
+                        <th class="border px-4 py-2">Uploaded At</th>
+                        <th class="border px-4 py-2">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="item in media.data" :key="item.id">
+                        <td class="border px-4 py-2">
+                            <img v-if="item.type === 'image'" :src="item.file" alt="preview" class="h-12 w-12 rounded object-cover" />
+                            <span v-else class="text-xs">{{ item.type }}</span>
+                        </td>
+                        <td class="border px-4 py-2">{{ item.title }}</td>
+                        <td class="border px-4 py-2">{{ item.type }}</td>
+                        <td class="border px-4 py-2">{{ item.uploaded_by_name }}</td>
+                        <td class="border px-4 py-2">{{ item.uploaded_at ? new Date(item.uploaded_at).toLocaleString() : '-' }}</td>
+                        <td class="border px-4 py-2">
+                            <Link :href="`/admin/media/${item.id}/edit`" class="mr-2 text-blue-600 hover:underline">Edit</Link>
+                            <form :action="`/admin/media/${item.id}`" method="post" class="inline">
+                                <input type="hidden" name="_method" value="delete" />
                                 <button
                                     @click="confirmDelete(mediaItem)"
                                     class="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900"
                                 >
-                                    <Trash2 class="h-3 w-3" />
                                     Delete
                                 </button>
                             </div>
@@ -460,12 +293,3 @@ const cancelDelete = () => {
         </div>
     </div>
 </template>
-
-<style scoped>
-.line-clamp-2 {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-</style>

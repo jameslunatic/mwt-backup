@@ -18,7 +18,8 @@ class StoreNewsRequest extends FormRequest
             'slug' => ['required', 'string', 'max:255', 'unique:news,slug'],
             'excerpt' => ['nullable', 'string', 'max:500'],
             'body' => ['required', 'string'],
-            'image' => ['nullable', 'string', 'max:255'],
+            // Accept either a file upload or an existing string path; controller will handle storage
+            'image' => ['nullable'],
             'published_at' => ['nullable', 'date'],
             'status' => ['required', 'in:draft,published,archived'],
         ];

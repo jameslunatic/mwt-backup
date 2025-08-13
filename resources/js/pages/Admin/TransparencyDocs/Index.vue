@@ -277,7 +277,7 @@ const confirmDelete = (doc: TransparencyDoc) => {
 </script>
 
 <template>
-    <AppLayout :breadcrumbs="breadcrumbs">
+    <AppLayout>
         <template #header>
             <!-- Page header with title and action button -->
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 py-4">
@@ -536,7 +536,6 @@ const confirmDelete = (doc: TransparencyDoc) => {
                                     class="inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-medium text-red-600 transition-all duration-200 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:ring-offset-1 dark:text-red-400 dark:hover:bg-red-900/30 dark:focus:ring-offset-gray-900"
                                     aria-label="Delete document"
                                 >
-                                    <Trash2 class="h-3 w-3" />
                                     Delete
                                 </button>
                             </div>
@@ -567,26 +566,3 @@ const confirmDelete = (doc: TransparencyDoc) => {
         </div>
     </AppLayout>
 </template>
-
-<style scoped>
-.line-clamp-1 {
-    display: -webkit-box;
-    -webkit-line-clamp: 1;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-
-.line-clamp-2 {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-
-.line-clamp-3 {
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-</style>

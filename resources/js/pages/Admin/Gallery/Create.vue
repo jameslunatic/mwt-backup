@@ -163,34 +163,11 @@ const removeImage = (index: number) => {
 </script>
 
 <template>
-    <AppLayout :breadcrumbs="breadcrumbs">
+    <AppLayout>
         <template #header>
-            <div class="flex items-center justify-between py-4">
-                <div class="flex items-center gap-4">
-                    <Link 
-                        href="/admin/gallery" 
-                        class="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
-                    >
-                        <ArrowLeft class="h-4 w-4" />
-                        Back to Gallery
-                    </Link>
-                    <div>
-                        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Add Gallery Image</h1>
-                        <p class="text-sm text-gray-600 dark:text-gray-400">Upload and organize images for your municipality gallery</p>
-                    </div>
-                </div>
-                
-                <div class="flex items-center gap-2">
-                    <button
-                        type="button"
-                        @click="showPreview = !showPreview"
-                        class="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
-                    >
-                        <Eye v-if="!showPreview" class="h-4 w-4" />
-                        <EyeOff v-else class="h-4 w-4" />
-                        {{ showPreview ? 'Hide Preview' : 'Show Preview' }}
-                    </button>
-                </div>
+            <div class="flex items-center justify-between">
+                <h1 class="text-xl font-bold">Add Gallery Image</h1>
+                <Link href="/admin/gallery" class="text-blue-600 hover:underline">Back to Gallery</Link>
             </div>
         </template>
 

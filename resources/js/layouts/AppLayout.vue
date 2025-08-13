@@ -1,21 +1,20 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/app/AppSidebarLayout.vue';
 import type { BreadcrumbItemType } from '@/types';
+import ToastContainer from '@/components/ToastContainer.vue';
 
 interface Props {
-  breadcrumbs?: BreadcrumbItemType[];
+    breadcrumbs?: BreadcrumbItemType[];
 }
 
 withDefaults(defineProps<Props>(), {
-  breadcrumbs: () => [],
+    breadcrumbs: () => [],
 });
 </script>
 
 <template>
-  <AppLayout :breadcrumbs="breadcrumbs">
-    <template #header>
-      <slot name="header" />
-    </template>
-    <slot />
-  </AppLayout>
+    <AppLayout :breadcrumbs="breadcrumbs">
+        <slot />
+    </AppLayout>
+    <ToastContainer />
 </template>

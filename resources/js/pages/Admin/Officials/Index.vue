@@ -67,7 +67,7 @@ const officialsByDepartment = officials.data.reduce((acc: any, official: any) =>
 </script>
 
 <template>
-    <AppLayout :breadcrumbs="breadcrumbs">
+    <AppLayout>
         <template #header>
             <div class="flex items-center justify-between py-4">
                 <div>

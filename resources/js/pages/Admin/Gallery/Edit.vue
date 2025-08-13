@@ -111,42 +111,11 @@ const handleFileChange = (event: Event) => {
 </script>
 
 <template>
-    <AppLayout :breadcrumbs="breadcrumbs">
+    <AppLayout>
         <template #header>
-            <div class="flex items-center justify-between py-4">
-                <div class="flex items-center gap-4">
-                    <Link 
-                        href="/admin/gallery" 
-                        class="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
-                    >
-                        <ArrowLeft class="h-4 w-4" />
-                        Back to Gallery
-                    </Link>
-                    <div>
-                        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Edit Gallery Image</h1>
-                        <p class="text-sm text-gray-600 dark:text-gray-400">Update image details and settings</p>
-                    </div>
-                </div>
-                
-                <div class="flex items-center gap-2">
-                    <button
-                        type="button"
-                        @click="resetForm"
-                        class="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
-                    >
-                        <RotateCcw class="h-4 w-4" />
-                        Reset
-                    </button>
-                    <button
-                        type="button"
-                        @click="showPreview = !showPreview"
-                        class="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
-                    >
-                        <Eye v-if="!showPreview" class="h-4 w-4" />
-                        <EyeOff v-else class="h-4 w-4" />
-                        {{ showPreview ? 'Hide Preview' : 'Show Preview' }}
-                    </button>
-                </div>
+            <div class="flex items-center justify-between">
+                <h1 class="text-xl font-bold">Edit Gallery Image</h1>
+                <Link href="/admin/gallery" class="text-blue-600 hover:underline">Back to Gallery</Link>
             </div>
         </template>
 
@@ -309,77 +278,6 @@ const handleFileChange = (event: Event) => {
                     </button>
                 </div>
             </div>
-
-            <!-- Preview Section -->
-            <div v-if="showPreview" class="space-y-6">
-                <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                    <div class="mb-4 flex items-center justify-between">
-                        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Preview</h2>
-                        <div class="flex items-center gap-2">
-                            <button
-                                @click="previewMode = 'edit'"
-                                :class="[
-                                    'rounded px-3 py-1 text-xs font-medium transition-colors',
-                                    previewMode === 'edit' 
-                                        ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' 
-                                        : 'text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700'
-                                ]"
-                            >
-                                Edit Mode
-                            </button>
-                            <button
-                                @click="previewMode = 'view'"
-                                :class="[
-                                    'rounded px-3 py-1 text-xs font-medium transition-colors',
-                                    previewMode === 'view' 
-                                        ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' 
-                                        : 'text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700'
-                                ]"
-                            >
-                                View Mode
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Preview Content -->
-                    <div class="space-y-4">
-                        <!-- Status Badge -->
-                        <div class="flex items-center justify-between">
-                            <span
-                                :class="[
-                                    'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium',
-                                    previewContent.status === 'published' 
-                                        ? 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900 dark:text-green-200 dark:border-green-700'
-                                        : previewContent.status === 'draft'
-                                          ? 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900 dark:text-yellow-200 dark:border-yellow-700'
-                                          : 'bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700'
-                                ]"
-                            >
-                                {{ previewContent.status.charAt(0).toUpperCase() + previewContent.status.slice(1) }}
-                            </span>
-                            <span class="text-xs text-gray-500 dark:text-gray-400">{{ previewContent.published_at }}</span>
-                        </div>
-
-                        <!-- Image Preview -->
-                        <div v-if="previewContent.image" class="aspect-square overflow-hidden rounded-lg">
-                            <img 
-                                :src="previewContent.image" 
-                                :alt="previewContent.title"
-                                class="h-full w-full object-cover"
-                            />
-                        </div>
-                        <div v-else class="aspect-square rounded-lg bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-700 dark:to-gray-800 flex items-center justify-center">
-                            <Image class="h-12 w-12 text-gray-400" />
-                        </div>
-
-                        <!-- Image Title -->
-                        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">{{ previewContent.title }}</h1>
-
-                        <!-- Description -->
-                        <p v-if="previewContent.description" class="text-gray-600 dark:text-gray-400">{{ previewContent.description }}</p>
-                    </div>
-                </div>
-            </div>
-        </div>
+        </form>
     </AppLayout>
 </template>

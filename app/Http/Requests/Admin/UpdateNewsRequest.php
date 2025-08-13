@@ -13,12 +13,21 @@ class UpdateNewsRequest extends FormRequest
 
     public function rules(): array
     {
+        // Allow PATCH to update status only (inline toggle on Index)
+        if ($this->isMethod('patch')) {
+            return [
+                'status' => ['required', 'in:draft,published,archived'],
+            ];
+        }
+
+        // Full validation for PUT update
         return [
             'title' => ['required', 'string', 'max:255'],
-            'slug' => ['required', 'string', 'max:255', 'unique:news,slug,' . $this->route('news')->id ?? ''],
+            'slug' => ['required', 'string', 'max:255', 'unique:news,slug,' . (($this->route('news')->id) ?? '')],
             'excerpt' => ['nullable', 'string', 'max:500'],
             'body' => ['required', 'string'],
-            'image' => ['nullable', 'string', 'max:255'],
+            // Accept either a file upload or an existing string path; controller will handle storage
+            'image' => ['nullable'],
             'published_at' => ['nullable', 'date'],
             'status' => ['required', 'in:draft,published,archived'],
         ];

@@ -11,6 +11,7 @@ import StandardFooter from './sections/StandardFooter.vue'
 const isVisible = ref(false)
 const missionVisible = ref(false)
 const aboutVisible = ref(false)
+const about2Visible = ref(false)
 const galleryVisible = ref(false)
 const showBackToTop = ref(false)
 
@@ -41,6 +42,7 @@ onMounted(() => {
         const target = entry.target as HTMLElement
         if (target.classList.contains('mission-section')) missionVisible.value = true
         if (target.classList.contains('about-section')) aboutVisible.value = true
+        if (target.classList.contains('about2-section')) about2Visible.value = true
         if (target.classList.contains('gallery-section')) galleryVisible.value = true
       }
     })
@@ -99,7 +101,7 @@ const galleryItems = [
       <div class="grid lg:grid-cols-4 gap-8">
         <!-- Main Content (2 columns) -->
         <div class="lg:col-span-3">
-          
+          <div class="bg-white rounded-lg shadow-lg p-8">
           <!-- Enhanced Mission and Vision -->
           <div class="mission-section animate-section">
             <div class="text-center mb-12">
@@ -109,6 +111,11 @@ const galleryItems = [
               ]">
                 Our Foundation
               </h2>
+                <div class="w-24 h-1 bg-gradient-to-r from-blue-500 to-green-500 mx-auto mb-6" 
+                :class="[
+                'text-4xl font-bold text-gray-900 mb-4 transition-all duration-800 transform',
+                missionVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+              ]"></div>
             </div>
 
             <div class="grid md:grid-cols-2 gap-8">
@@ -148,7 +155,6 @@ const galleryItems = [
                 missionVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
               ]">
                 <div class="absolute inset-0 bg-gradient-to-br from-green-500 to-emerald-700 opacity-90"></div>
-                <div class="absolute inset-0 bg-black opacity-0 group-hover:opacity-10 transition-opacity duration-300"></div>
                 
                 <!-- Glassmorphism overlay -->
                 <div class="relative backdrop-blur-sm bg-white/10 border border-white/20 rounded-2xl p-8 h-full">
@@ -181,21 +187,26 @@ const galleryItems = [
               'transition-all duration-800 transform',
               aboutVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
             ]">
+            <div class="bg-white rounded-3xl p-8 md:p-12 relative overflow-hidden">
               <div class="text-center mb-12">
-                <h2 class="text-4xl font-bold text-gray-900 mb-4">About Our Municipality</h2>
+                <h2 class="pt-12 text-4xl font-bold text-gray-900 mb-4">About Our Municipality</h2>
                 <div class="w-24 h-1 bg-gradient-to-r from-purple-500 to-pink-500 mx-auto mb-6"></div>
                 <p class="text-xl text-gray-600 max-w-3xl mx-auto">
                   Discover the rich heritage and vibrant community that makes our municipality a special place to call home.
                 </p>
               </div>
 
-              <div class="bg-white rounded-3xl shadow-2xl p-8 md:p-12 relative overflow-hidden">
+              
                 <!-- Background decoration -->
                 <div class="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-purple-100 to-transparent rounded-full opacity-50 -mr-32 -mt-32"></div>
                 <div class="absolute bottom-0 left-0 w-48 h-48 bg-gradient-to-tr from-blue-100 to-transparent rounded-full opacity-50 -ml-24 -mb-24"></div>
 
-                <div class="relative prose max-w-none">
-                  <div class="grid md:grid-cols-2 gap-8 items-center mb-8">
+                <div class="relative prose max-w-none about2-section animate-section">
+                  <div class="grid md:grid-cols-2 gap-8 items-center mb-8" 
+                    :class="[
+                    'transition-all duration-800 transform',
+                    about2Visible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                    ]">
                     <div>
                       <p class="text-lg text-gray-700 leading-relaxed mb-6">
                         The Municipality of Camarines Sur is a vibrant and progressive local government unit 
@@ -209,18 +220,25 @@ const galleryItems = [
                       </p>
                     </div>
                     <div class="relative">
-                      <div class="aspect-w-4 aspect-h-3 rounded-2xl overflow-hidden shadow-xl">
+                      <div class="aspect-w-4 aspect-h-3 rounded-2xl overflow-hidden shadow-xl"
+                        :class="[
+                        'transition-all duration-800 delay-300 transform',
+                        about2Visible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                        ]">
                         <img 
                           src="/images/Munispyo2.jpg" 
                           alt="Municipality Overview" 
-                          class="w-full h-64 object-cover transform hover:scale-110 transition-transform duration-700"
+                          class="w-full h-full object-cover transform hover:scale-110 transition-transform duration-700"
                         />
                       </div>
-                      <div class="absolute -bottom-4 -right-4 w-24 h-24 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl opacity-80 blur-xl"></div>
                     </div>
                   </div>
 
-                  <div class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl p-8 border border-blue-100">
+                  <div class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl p-8 border border-blue-100" 
+                        :class="[
+                        'transition-all duration-800 delay-800 transform',
+                        about2Visible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                        ]">
                     <p class="text-lg text-gray-700 leading-relaxed text-center italic">
                       "Through collaborative governance and community participation, we strive to create a 
                       municipality that serves as a model of excellence in local governance and sustainable 
@@ -238,7 +256,7 @@ const galleryItems = [
               'transition-all duration-800 transform',
               galleryVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
             ]">
-              <div class="text-center mb-12">
+              <div class="pt-12 text-center mb-12">
                 <h2 class="text-4xl font-bold text-gray-900 mb-4">Municipality Gallery</h2>
                 <div class="w-24 h-1 bg-gradient-to-r from-orange-500 to-red-500 mx-auto mb-6"></div>
                 <p class="text-xl text-gray-600 max-w-2xl mx-auto">
@@ -322,6 +340,7 @@ const galleryItems = [
             </div>
           </div>
         </div>
+      </div>
 
         <!-- Enhanced Right Sidebar -->
         <div class="lg:col-span-1">

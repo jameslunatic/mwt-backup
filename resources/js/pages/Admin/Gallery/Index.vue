@@ -225,7 +225,7 @@ const getImageErrorHandler = (galleryItem: Gallery) => {
 </script>
 
 <template>
-    <AppLayout :breadcrumbs="breadcrumbs">
+    <AppLayout>
         <template #header>
             <div class="flex items-center justify-between py-4">
                 <div>
@@ -455,10 +455,10 @@ const getImageErrorHandler = (galleryItem: Gallery) => {
                                 </div>
                                 
                                 <button
-                                    @click="confirmDelete(gallery)"
-                                    class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900"
+                                    type="submit"
+                                    class="text-red-600 hover:underline"
+                                    @click.prevent="$inertia.delete(`/admin/gallery/${item.id}`)"
                                 >
-                                    <Trash2 class="h-3 w-3" />
                                     Delete
                                 </button>
                             </div>

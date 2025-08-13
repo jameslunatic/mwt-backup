@@ -17,10 +17,10 @@ const form = useForm({
         <template #header>
             <div class="flex items-center justify-between">
                 <h1 class="text-xl font-bold">Edit Transparency Document</h1>
-                <Link href="/admin/transparency" class="text-blue-600 hover:underline">Back to Transparency Docs</Link>
+                <Link href="/admin/transparencydocs" class="text-blue-600 hover:underline">Back to Transparency Docs</Link>
             </div>
         </template>
-        <form @submit.prevent="form.patch(`/admin/transparency/${doc.id}`)" class="mx-auto mt-8 max-w-2xl space-y-6 rounded bg-white p-8 shadow">
+        <form @submit.prevent="form.patch(`/admin/transparencydocs/${doc.id}`)" class="mx-auto mt-8 max-w-2xl space-y-6 rounded bg-white p-8 shadow">
             <div>
                 <label class="mb-1 block font-semibold">Title</label>
                 <input v-model="form.title" type="text" class="w-full rounded border px-3 py-2" required />

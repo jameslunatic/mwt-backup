@@ -91,6 +91,12 @@ onUnmounted(() => {
                                 'text-4xl font-bold text-gray-900 mb-4 transition-all duration-800 transform',
                                 headerVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
                             ]">History of Our Municipality</h1>
+                            
+                            <div class="w-24 h-1 bg-gradient-to-r from-blue-500 to-yellow-500 mx-auto mb-6" 
+                                :class="[
+                                'text-4xl font-bold text-gray-900 mb-4 transition-all duration-800 transform',
+                                headerVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+                            ]"></div>
                             <p :class="[
                                 'text-xl text-gray-600 leading-relaxed max-w-3xl mx-auto transition-all duration-800 delay-200 transform',
                                 headerVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'

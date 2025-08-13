@@ -1,18 +1,11 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
-import { 
-    Upload, 
-    Link, 
-    Clipboard, 
-    X, 
-    Image as ImageIcon,
-    AlertCircle,
-    CheckCircle
-} from 'lucide-vue-next';
+import { ref, watch } from 'vue';
+import { Upload, X, Image as ImageIcon } from 'lucide-vue-next';
 
 interface Props {
-    modelValue?: string;
-    label?: string;
+    modelValue?: string | File | null;
+    accept?: string;
+    maxSize?: number; // in MB
     placeholder?: string;
     error?: string;
     required?: boolean;
@@ -42,7 +35,6 @@ const emit = defineEmits<{
     'upload:error': [error: Error];
 }>();
 
-const inputMode = ref<'url' | 'upload' | 'clipboard'>('url');
 const fileInput = ref<HTMLInputElement>();
 const isDragOver = ref(false);
 const isUploading = ref(false);
@@ -119,7 +111,7 @@ function handleImageLoad(event: Event) {
 
 function uploadFile(file: File) {
     if (!file.type.startsWith('image/')) {
-        alert('Please select an image file');
+        error.value = 'Please select an image file';
         return;
     }
 
@@ -193,46 +185,31 @@ function handleDragOver(event: DragEvent) {
 function handleDragLeave(event: DragEvent) {
     event.preventDefault();
     isDragOver.value = false;
-}
-
-function handleDrop(event: DragEvent) {
-    event.preventDefault();
-    isDragOver.value = false;
     
-    const files = event.dataTransfer?.files;
-    if (files && files.length > 0) {
-        uploadFile(files[0]);
+    if (props.disabled) return;
+    
+    handleFileSelect(event.dataTransfer?.files || null);
+};
+
+const handleDragOver = (event: DragEvent) => {
+    event.preventDefault();
+    if (!props.disabled) {
+        isDragOver.value = true;
     }
-}
+};
 
-// Clipboard paste handling
-async function handlePaste(event: ClipboardEvent) {
-    const items = event.clipboardData?.items;
-    if (!items) return;
+const handleDragLeave = () => {
+    isDragOver.value = false;
+};
 
-    for (const item of items) {
-        if (item.type.startsWith('image/')) {
-            const file = item.getAsFile();
-            if (file) {
-                uploadFile(file);
-                showClipboardSuccess('Image pasted successfully!');
-                return;
-            }
-        }
+const openFileDialog = () => {
+    if (!props.disabled) {
+        fileInput.value?.click();
     }
-}
+};
 
-function showClipboardSuccess(message: string) {
-    clipboardMessage.value = message;
-    showClipboardMessage.value = true;
-    setTimeout(() => {
-        showClipboardMessage.value = false;
-    }, 3000);
-}
-
-// Clear photo
-function clearPhoto() {
-    photoUrl.value = '';
+const removeImage = () => {
+    emit('update:modelValue', null);
     if (fileInput.value) {
         fileInput.value.value = '';
     }
@@ -247,81 +224,24 @@ function triggerFileInput() {
 </script>
 
 <template>
-    <div class="space-y-3">
-        <label v-if="label" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-            {{ label }} <span v-if="required" class="text-red-500">*</span>
-        </label>
-        
-        <!-- Input Mode Tabs -->
-        <div class="flex space-x-1 rounded-lg border border-gray-200 bg-gray-50 p-1 dark:border-gray-600 dark:bg-gray-700">
-            <button
-                type="button"
-                @click="inputMode = 'url'"
-                :class="[
-                    'flex-1 rounded-md px-3 py-2 text-xs font-medium transition-colors',
-                    inputMode === 'url'
-                        ? 'bg-white text-blue-600 shadow-sm dark:bg-gray-600 dark:text-blue-400'
-                        : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'
-                ]"
-            >
-                <Link class="mr-1 h-3 w-3" />
-                URL
-            </button>
-            <button
-                type="button"
-                @click="inputMode = 'upload'; triggerFileInput()"
-                :class="[
-                    'flex-1 rounded-md px-3 py-2 text-xs font-medium transition-colors',
-                    inputMode === 'upload'
-                        ? 'bg-white text-blue-600 shadow-sm dark:bg-gray-600 dark:text-blue-400'
-                        : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'
-                ]"
-            >
-                <Upload class="mr-1 h-3 w-3" />
-                Upload
-            </button>
-            <button
-                type="button"
-                @click="inputMode = 'clipboard'"
-                :class="[
-                    'flex-1 rounded-md px-3 py-2 text-xs font-medium transition-colors',
-                    inputMode === 'clipboard'
-                        ? 'bg-white text-blue-600 shadow-sm dark:bg-gray-600 dark:text-blue-400'
-                        : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'
-                ]"
-            >
-                <Clipboard class="mr-1 h-3 w-3" />
-                Paste
-            </button>
-        </div>
-
-        <!-- URL Input -->
-        <div v-if="inputMode === 'url'" class="space-y-2">
-            <div class="relative">
-                <input
-                    v-model="photoUrl"
-                    type="url"
-                    :placeholder="placeholder"
-                    :class="inputClasses"
-                />
-                <button
-                    v-if="photoUrl"
-                    type="button"
-                    @click="clearPhoto"
-                    class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-                >
-                    <X class="h-4 w-4" />
-                </button>
-            </div>
-        </div>
-
-        <!-- File Upload -->
-        <div v-if="inputMode === 'upload'" class="space-y-2">
+    <div class="space-y-2">
+        <div
+            :class="[
+                'relative border-2 border-dashed rounded-lg transition-colors',
+                isDragOver && !disabled ? 'border-blue-400 bg-blue-50 dark:bg-blue-900/20' : 'border-gray-300 dark:border-gray-600',
+                disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:border-gray-400 dark:hover:border-gray-500',
+                error ? 'border-red-300 dark:border-red-600' : ''
+            ]"
+            @click="openFileDialog"
+            @drop="handleDrop"
+            @dragover="handleDragOver"
+            @dragleave="handleDragLeave"
+        >
             <input
                 ref="fileInput"
                 type="file"
-                accept="image/*"
-                @change="handleFileUpload"
+                :accept="accept"
+                :disabled="disabled"
                 class="hidden"
             />
             
@@ -393,13 +313,38 @@ function triggerFileInput() {
                     />
                 </div>
                 <button
+                    v-if="!disabled"
                     type="button"
                     @click="clearPhoto"
                     class="absolute -top-2 -right-2 rounded-full bg-red-500 p-1 text-white hover:bg-red-600 transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
                     :aria-label="`Remove ${label || 'image'}`"
                 >
-                    <X class="h-3 w-3" />
+                    <X class="h-4 w-4" />
                 </button>
+            </div>
+
+            <!-- Upload Area -->
+            <div v-else class="p-8 text-center">
+                <div class="flex flex-col items-center space-y-4">
+                    <div :class="[
+                        'p-4 rounded-full',
+                        isDragOver && !disabled ? 'bg-blue-100 dark:bg-blue-900/30' : 'bg-gray-100 dark:bg-gray-700'
+                    ]">
+                        <Upload :class="[
+                            'h-8 w-8',
+                            isDragOver && !disabled ? 'text-blue-500' : 'text-gray-400 dark:text-gray-500'
+                        ]" />
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <p class="text-sm font-medium text-gray-900 dark:text-white">
+                            {{ placeholder }}
+                        </p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">
+                            PNG, JPG, GIF up to {{ maxSize }}MB
+                        </p>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -414,13 +359,13 @@ function triggerFileInput() {
             {{ helpText }}
         </p>
 
-        <!-- Clipboard Success Message -->
-        <div
-            v-if="showClipboardMessage"
-            class="flex items-center gap-2 rounded-lg bg-green-50 p-3 text-sm text-green-800 dark:bg-green-900/20 dark:text-green-200"
-        >
-            <CheckCircle class="h-4 w-4" />
-            {{ clipboardMessage }}
+        <!-- File Info -->
+        <div v-if="isModelValueFile()" class="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
+            <ImageIcon class="h-4 w-4" />
+            <span>{{ modelValue.name }}</span>
+            <span class="text-xs">
+                ({{ Math.round(modelValue.size / 1024) }}KB)
+            </span>
         </div>
     </div>
-</template> 
+</template>

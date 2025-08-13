@@ -18,7 +18,7 @@ class SiteSettingController extends Controller
         $siteSettings = SiteSettingsHelper::getAll();
         
         return Inertia::render('Admin/SiteSettings/Index', [
-            'settings' => $siteSettings,
+            'siteSettings' => $siteSettings,
         ]);
     }
 
@@ -50,7 +50,7 @@ class SiteSettingController extends Controller
         $siteSettings = SiteSettingsHelper::getAll();
         
         return Inertia::render('Admin/SiteSettings/Edit', [
-            'settings' => $siteSettings,
+            'siteSetting' => $siteSetting,
         ]);
     }
 

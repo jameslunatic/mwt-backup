@@ -1,60 +1,22 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, useForm } from '@inertiajs/vue3';
-import { 
-    ArrowLeft, 
-    Save, 
-    Building2, 
-    FileText,
-    Mail,
-    Phone,
-    Image
-} from 'lucide-vue-next';
-import PhotoInput from '@/components/PhotoInput.vue';
 
 const form = useForm({
     name: '',
-    slug: '',
-    logo: '',
+    head: '',
     description: '',
-    contact_email: '',
-    contact_phone: '',
+    contact: '',
+    status: 'active',
 });
-
-const breadcrumbs = [
-    { title: 'Dashboard', href: '/admin' },
-    { title: 'Department Management', href: '/admin/departments' },
-    { title: 'Add Department', href: '#' },
-];
-
-// Auto-generate slug from name
-function generateSlug() {
-    if (form.name && !form.slug) {
-        form.slug = form.name
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, '-')
-            .replace(/^-+|-+$/g, '');
-    }
-}
 </script>
 
 <template>
-    <AppLayout :breadcrumbs="breadcrumbs">
+    <AppLayout>
         <template #header>
-            <div class="flex items-center justify-between py-4">
-                <div class="flex items-center gap-4">
-                    <Link 
-                        href="/admin/departments" 
-                        class="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
-                    >
-                        <ArrowLeft class="h-4 w-4" />
-                        Back to Departments
-                    </Link>
-                    <div>
-                        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Add New Department</h1>
-                        <p class="text-sm text-gray-600 dark:text-gray-400">Create a new department for the municipality</p>
-                    </div>
-                </div>
+            <div class="flex items-center justify-between">
+                <h1 class="text-xl font-bold">Add Department</h1>
+                <Link href="/admin/departments" class="text-blue-600 hover:underline">Back to Departments</Link>
             </div>
         </template>
 
@@ -213,22 +175,13 @@ function generateSlug() {
                     </div>
                 </div>
             </div>
-
-            <!-- Submit Actions -->
-            <div class="flex justify-end gap-3">
-                <Link
-                    href="/admin/departments"
-                    class="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-6 py-3 text-gray-700 transition-all hover:bg-gray-50 hover:shadow-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
-                >
-                    Cancel
-                </Link>
+            <div class="flex justify-end">
                 <button
                     type="submit"
                     :disabled="form.processing"
-                    class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-white transition-all hover:bg-blue-700 hover:shadow-lg disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-600"
+                    class="rounded bg-blue-600 px-6 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
                 >
-                    <Save class="h-4 w-4" />
-                    {{ form.processing ? 'Creating...' : 'Create Department' }}
+                    Create
                 </button>
             </div>
         </form>
