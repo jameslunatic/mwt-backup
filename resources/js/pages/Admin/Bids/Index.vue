@@ -148,9 +148,18 @@ function cancelDelete() {
 <template>
     <AppLayout>
         <template #header>
-            <div class="flex items-center justify-between">
-                <h1 class="text-xl font-bold">Bids</h1>
-                <Link href="/admin/bids/create" class="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">Add Bid</Link>
+            <div class="flex items-center justify-between py-4">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Bid Management</h1>
+                    <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Manage municipal bids and procurement opportunities</p>
+                </div>
+                <Link
+                    href="/admin/bids/create"
+                    class="inline-flex items-center gap-2 rounded-lg sm:text-sm bg-blue-600 px-4 py-2 text-white transition-all hover:bg-blue-700 hover:shadow-lg dark:bg-blue-500 dark:hover:bg-blue-600"
+                >
+                    <Plus class="h-4 w-4" />
+                    Add Bid
+                </Link>
             </div>
         </template>
 

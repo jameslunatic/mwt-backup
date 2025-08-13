@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { 
-    Plus, 
-    Search, 
-    Filter, 
-    Download, 
+import {
+    Plus,
+    Search,
+    Filter,
+    Download,
     FileText,
     Edit,
     Eye,
@@ -38,7 +38,7 @@ const filteredDownloads = computed(() => {
 
     // Search filter
     if (search.value) {
-        filtered = filtered.filter((download: any) => 
+        filtered = filtered.filter((download: any) =>
             download.title.toLowerCase().includes(search.value.toLowerCase()) ||
             download.description?.toLowerCase().includes(search.value.toLowerCase()) ||
             download.category?.toLowerCase().includes(search.value.toLowerCase())
@@ -76,7 +76,7 @@ const stats = computed(() => {
     const published = downloads.data?.filter((download: any) => download.status === 'published').length || 0;
     const draft = downloads.data?.filter((download: any) => download.status === 'draft').length || 0;
     const archived = downloads.data?.filter((download: any) => download.status === 'archived').length || 0;
-    
+
     return { total, published, draft, archived };
 });
 
@@ -178,9 +178,18 @@ function cancelDelete() {
 <template>
     <AppLayout>
         <template #header>
-            <div class="flex items-center justify-between">
-                <h1 class="text-xl font-bold">Downloads</h1>
-                <Link href="/admin/downloads/create" class="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">Add Download</Link>
+            <div class="flex items-center justify-between py-4">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Download Management</h1>
+                    <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Manage downloadable files and resources for the public</p>
+                </div>
+                <Link
+                    href="/admin/downloads/create"
+                    class="inline-flex items-center gap-2 rounded-lg sm:text-sm bg-blue-600 px-4 py-2 text-white transition-all hover:bg-blue-700 hover:shadow-lg dark:bg-blue-500 dark:hover:bg-blue-600"
+                >
+                    <Plus class="h-4 w-4" />
+                    Add Download
+                </Link>
             </div>
         </template>
         <div class="mt-6 overflow-x-auto">
@@ -262,22 +271,31 @@ function cancelDelete() {
 <style scoped>
 .line-clamp-1 {
     display: -webkit-box;
-   
+    display: box;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
     -webkit-box-orient: vertical;
+    box-orient: vertical;
     overflow: hidden;
 }
 
 .line-clamp-2 {
     display: -webkit-box;
-    
+    display: box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     -webkit-box-orient: vertical;
+    box-orient: vertical;
     overflow: hidden;
 }
 
 .line-clamp-3 {
     display: -webkit-box;
-   
+    display: box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
     -webkit-box-orient: vertical;
+    box-orient: vertical;
     overflow: hidden;
 }
 </style>

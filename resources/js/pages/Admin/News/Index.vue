@@ -43,9 +43,9 @@ function getStatusColor(status: string) {
 function formatDate(dateString: string) {
     if (!dateString) return '-';
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { 
-        year: 'numeric', 
-        month: 'short', 
+    return date.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
         day: 'numeric',
         hour: '2-digit',
         minute: '2-digit'
@@ -240,14 +240,14 @@ const cancelDelete = () => {
 <style scoped>
 .line-clamp-2 {
     display: -webkit-box;
-    
+
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
 
 .line-clamp-3 {
     display: -webkit-box;
-    
+
     -webkit-box-orient: vertical;
     overflow: hidden;
 }

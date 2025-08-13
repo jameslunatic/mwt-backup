@@ -18,8 +18,11 @@ import {
     LayoutGrid,
     Settings,
     Shield,
+    Trophy,
     User,
     Users,
+    MapPinHouse
+
 } from 'lucide-vue-next';
 import AppLogo from './AppLogo.vue';
 
@@ -45,9 +48,19 @@ const mainNavItems: NavItem[] = [
         icon: Image,
     },
     {
+        title: 'Awards',
+        href: '/admin/awards',
+        icon: Trophy,
+    },
+    {
         title: 'Officials',
         href: '/admin/officials',
         icon: Users,
+    },
+    {
+        title: 'Barangays',
+        href: '/admin/barangays',
+        icon: MapPinHouse,
     },
     {
         title: 'Departments',
@@ -80,11 +93,6 @@ const mainNavItems: NavItem[] = [
         icon: User,
     },
     {
-        title: 'Barangays',
-        href: '/admin/barangays',
-        icon: Building,
-    },
-    {
         title: 'Pages',
         href: '/admin/pages',
         icon: BookOpen,
@@ -94,10 +102,9 @@ const mainNavItems: NavItem[] = [
         href: '/admin/media',
         icon: Camera,
     },
+
 ];
 
-const footerNavItems: NavItem[] = [
-];
 </script>
 
 <template>
@@ -119,7 +126,6 @@ const footerNavItems: NavItem[] = [
         </SidebarContent>
 
         <SidebarFooter>
-            <NavFooter :items="footerNavItems" />
             <NavUser />
         </SidebarFooter>
     </Sidebar>

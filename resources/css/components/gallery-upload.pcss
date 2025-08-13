@@ -1,0 +1,66 @@
+/* Gallery Upload Drag & Drop Styles */
+.gallery-upload-zone {
+  @apply relative border-2 border-dashed rounded-lg transition-all duration-200;
+}
+
+.gallery-upload-zone.drag-over {
+  @apply border-blue-500 bg-blue-50 dark:border-blue-400 dark:bg-blue-900/20 scale-105;
+  animation: pulse-border 1.5s infinite;
+}
+
+.gallery-upload-zone.error {
+  @apply border-red-500 bg-red-50 dark:border-red-400 dark:bg-red-900/20;
+}
+
+@keyframes pulse-border {
+  0% {
+    border-color: rgb(59 130 246);
+    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4);
+  }
+  50% {
+    border-color: rgb(37 99 235);
+    box-shadow: 0 0 0 10px rgba(59, 130, 246, 0);
+  }
+  100% {
+    border-color: rgb(59 130 246);
+    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4);
+  }
+}
+
+/* Image Preview Grid */
+.image-preview-grid {
+  @apply grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4;
+}
+
+.image-preview-item {
+  @apply relative group aspect-square rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-800;
+}
+
+.image-preview-item img {
+  @apply w-full h-full object-cover transition-transform duration-200;
+}
+
+.image-preview-item:hover img {
+  @apply scale-110;
+}
+
+.image-preview-overlay {
+  @apply absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center;
+}
+
+.image-remove-btn {
+  @apply text-white hover:text-red-400 transition-colors p-2 rounded-full bg-black/20 hover:bg-black/40;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .image-preview-grid {
+    @apply grid-cols-2;
+  }
+}
+
+@media (max-width: 480px) {
+  .image-preview-grid {
+    @apply grid-cols-1;
+  }
+}

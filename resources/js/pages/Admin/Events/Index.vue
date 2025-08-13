@@ -300,18 +300,18 @@ document.title = 'Events - Admin Dashboard';
 .line-clamp-1 {
     overflow: hidden;
     display: -webkit-box;
-    
+
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 1;
 }
 
 .line-clamp-2 {
     display: -webkit-box;
-    
+
     -webkit-box-orient: vertical;
     overflow: hidden;
     display: -webkit-box;
-    
+
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
 }

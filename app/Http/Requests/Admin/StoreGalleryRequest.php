@@ -17,7 +17,14 @@ class StoreGalleryRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', 'unique:galleries,slug'],
             'description' => ['nullable', 'string'],
-            'cover_image' => ['nullable', 'string', 'max:255'],
+            'image' => ['nullable', 'string', 'max:255'],
+            'images' => ['nullable', 'array'],
+            'thumbnails' => ['nullable', 'array'],
+            'category' => ['nullable', 'string', 'max:255'],
+            'tags' => ['nullable', 'array'],
+            'published_at' => ['nullable', 'date'],
+            'status' => ['required', 'in:draft,published,archived'],
+            'album_id' => ['nullable', 'exists:albums,id'],
         ];
     }
 }
