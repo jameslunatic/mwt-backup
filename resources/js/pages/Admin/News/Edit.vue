@@ -113,10 +113,19 @@ const form = useForm({
                         <div>
                             <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                                 <Image class="inline h-4 w-4 mr-1" />
-                                {{ props.news.image ? 'Replace Featured Image' : 'Featured Image Upload' }}
+                                {{ props.news.image ? 'Replace Featured Image' : 'Featured Image' }}
                             </label>
-                            <PhotoInput v-model="form.image" />
-                            <div v-if="form.errors.image" class="mt-1 text-sm text-red-600">{{ form.errors.image }}</div>
+                            <PhotoInput
+                                v-model="form.image"
+                                :label="props.news.image ? 'Replace Image' : 'Featured Image'"
+                                placeholder="Enter image URL, upload, or paste from clipboard"
+                                :error="form.errors.image"
+                                aspect-ratio="16/9"
+                                accept="image/png,image/jpeg,image/webp"
+                                :required="false"
+                                help-text="Recommended size: 1200x675px (16:9 aspect ratio)"
+                                @error="(message) => { form.errors.image = message }"
+                            />
                             <p v-if="props.news.image" class="mt-1 text-xs text-gray-500 dark:text-gray-400">Upload a new image to replace the current one</p>
                         </div>
 

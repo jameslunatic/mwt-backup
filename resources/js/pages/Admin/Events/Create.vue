@@ -331,13 +331,18 @@ document.title = 'Create Event - Admin Dashboard';
                                 </div>
 
                                 <div class="space-y-4">
-                                    <!-- Featured Image Upload -->
+                                    <!-- Featured Image -->
                                     <div>
-                                        <PhotoInput 
-                                            v-model="form.image" 
+                                        <PhotoInput
+                                            v-model="form.image"
                                             label="Featured Image"
-                                            placeholder="Enter image URL or upload an image"
+                                            placeholder="Enter image URL, upload, or paste from clipboard"
                                             :error="form.errors.image"
+                                            aspect-ratio="16/9"
+                                            accept="image/png,image/jpeg,image/webp"
+                                            :required="false"
+                                            help-text="Recommended size: 1200x675px (16:9 aspect ratio)"
+                                            @error="(message) => { form.errors.image = message }"
                                         />
                                     </div>
 

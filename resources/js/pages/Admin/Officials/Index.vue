@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { 
-    Plus, 
-    Search, 
-    Filter, 
-    Users, 
-    Building2, 
+import {
+    Plus,
+    Search,
+    Filter,
+    Users,
+    Building2,
     Calendar,
     Edit,
     Eye,
@@ -69,9 +69,19 @@ const officialsByDepartment = officials.data.reduce((acc: any, official: any) =>
 <template>
     <AppLayout>
         <template #header>
-            <div class="flex items-center justify-between">
-                <h1 class="text-xl font-bold">Officials</h1>
-                <Link href="/admin/officials/create" class="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">Add Official</Link>
+            <div class="flex items-center justify-between py-4">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900 dark:text-white">People Management</h1>
+                    <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Manage municipal officials and staff</p>
+                </div>
+                <Link
+                    href="/admin/officials/create"
+                    class="inline-flex items-center gap-2 rounded-lg sm:text-sm bg-blue-600 px-4 py-2 text-white transition-all hover:bg-blue-700 hover:shadow-lg dark:bg-blue-500 dark:hover:bg-blue-600"
+                >
+                    <Plus class="h-4 w-4" />
+                    Add Person
+                </Link>
+            </div>
             </div>
         </template>
 
@@ -88,7 +98,7 @@ const officialsByDepartment = officials.data.reduce((acc: any, official: any) =>
                     </div>
                 </div>
             </div>
-            
+
             <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <div class="flex items-center gap-3">
                     <div class="rounded-lg bg-green-100 p-2 dark:bg-green-900">
@@ -100,7 +110,7 @@ const officialsByDepartment = officials.data.reduce((acc: any, official: any) =>
                     </div>
                 </div>
             </div>
-            
+
             <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <div class="flex items-center gap-3">
                     <div class="rounded-lg bg-yellow-100 p-2 dark:bg-yellow-900">
@@ -112,7 +122,7 @@ const officialsByDepartment = officials.data.reduce((acc: any, official: any) =>
                     </div>
                 </div>
             </div>
-            
+
             <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <div class="flex items-center gap-3">
                     <div class="rounded-lg bg-purple-100 p-2 dark:bg-purple-900">
@@ -155,7 +165,7 @@ const officialsByDepartment = officials.data.reduce((acc: any, official: any) =>
                     <h2 class="text-lg font-semibold text-gray-900 dark:text-white">{{ departmentName }}</h2>
                     <p class="text-sm text-gray-600 dark:text-gray-400">{{ departmentOfficials.length }} official{{ departmentOfficials.length !== 1 ? 's' : '' }}</p>
                 </div>
-                
+
                 <div class="grid gap-4 p-6 md:grid-cols-2 lg:grid-cols-3">
                     <div
                         v-for="official in departmentOfficials"
@@ -182,7 +192,7 @@ const officialsByDepartment = officials.data.reduce((acc: any, official: any) =>
                                     <span
                                         :class="[
                                             'inline-flex items-center rounded-full px-2 py-1 text-xs font-medium',
-                                            official.status === 'active' 
+                                            official.status === 'active'
                                                 ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
                                                 : 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200'
                                         ]"

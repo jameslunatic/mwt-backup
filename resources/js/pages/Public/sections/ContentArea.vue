@@ -98,7 +98,7 @@ const fetchEvents = async () => {
         events.value = props.events
         return
     }
-    
+
     try {
         const response = await fetch(`/api/events?t=${Date.now()}`)
         const data = await response.json()
@@ -136,19 +136,19 @@ const fetchEvents = async () => {
 
 const formatDate = (dateString: string) => {
     const date = new Date(dateString)
-    return date.toLocaleDateString('en-US', { 
-        year: 'numeric', 
-        month: 'long', 
-        day: 'numeric' 
+    return date.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
     })
 }
 
 const formatEventDate = (dateString: string) => {
     const date = new Date(dateString)
-    return date.toLocaleDateString('en-US', { 
+    return date.toLocaleDateString('en-US', {
         weekday: 'short',
-        year: 'numeric', 
-        month: 'short', 
+        year: 'numeric',
+        month: 'short',
         day: 'numeric',
         hour: '2-digit',
         minute: '2-digit'
@@ -276,8 +276,6 @@ onUnmounted(() => {
 
 <template>
     <div class="ContentArea">
-        <!-- 4. Content Area - Two Column Layout -->
-        <div class="py-16 bg-gray-50">
                 <!-- Content Area  -->
                 <div class="py-16 bg-gray-50">
             <div class="container mx-auto px-4">
@@ -288,19 +286,18 @@ onUnmounted(() => {
                             <h2 class="text-3xl font-bold text-gray-900 mb-6" :class="[
                                 'transition-all duration-800 transform',
                                 headerVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
-                            ]">Welcome to Municipality of Camarines Sur</h2>
-                            
+                            ]">{{ contentTitle }}</h2>
+
                             <div class="prose max-w-none about-section animate-section">
                                 <p class="text-gray-600 mb-6 leading-relaxed" :class="[
                                 'transition-all duration-800 delay-200 transform',
                                 headerVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
                             ]">
-                                    Welcome to the official website of the Municipality of Camarines Sur. We are committed to providing 
-                                    efficient and transparent public service to our constituents. Our municipality is dedicated to 
-                                    fostering sustainable development, preserving our rich cultural heritage, and improving the quality 
+                                    Welcome to the official website of the Municipality of Camarines Sur. We are committed to providing
+                                    efficient and transparent public service to our constituents. Our municipality is dedicated to
+                                    fostering sustainable development, preserving our rich cultural heritage, and improving the quality
                                     of life for all our residents.
                                 </p>
-                                
 
                                 <!-- Enhanced Mission and Vision -->
           <div class="mission-section animate-section">
@@ -312,7 +309,7 @@ onUnmounted(() => {
               ]">
                 <div class="absolute inset-0 bg-gradient-to-br from-blue-500 to-blue-700 opacity-90"></div>
                 <div class="absolute inset-0 bg-black opacity-0 group-hover:opacity-10 transition-opacity duration-300"></div>
-                
+
                 <!-- Glassmorphism overlay -->
                 <div class="relative backdrop-blur-sm bg-white/10 border border-white/20 rounded-2xl p-8 h-full">
                   <div class="flex items-center mb-6">
@@ -323,9 +320,9 @@ onUnmounted(() => {
                     </div>
                     <h3 class="text-2xl font-bold text-white">Our Mission</h3>
                   </div>
-                  
+
                   <p class="text-blue-50 leading-relaxed text-lg">
-                    To provide excellent public service and promote sustainable development for a progressive 
+                    To provide excellent public service and promote sustainable development for a progressive
                     and resilient community, ensuring the welfare and prosperity of all our constituents.
                   </p>
 
@@ -334,14 +331,14 @@ onUnmounted(() => {
                   <div class="absolute bottom-4 left-4 w-16 h-16 border border-white/20 rounded-full opacity-30"></div>
                 </div>
               </div>
-              
+
               <!-- Vision Card -->
               <div :class="[
                 'group relative overflow-hidden rounded-2xl transition-all duration-800 delay-500 transform hover:scale-105',
                 missionVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
               ]">
                 <div class="absolute inset-0 bg-gradient-to-br from-green-500 to-emerald-700 opacity-90"></div>
-                
+
                 <!-- Glassmorphism overlay -->
                 <div class="relative backdrop-blur-sm bg-white/10 border border-white/20 rounded-2xl p-8 h-full">
                   <div class="flex items-center mb-6">
@@ -353,9 +350,9 @@ onUnmounted(() => {
                     </div>
                     <h3 class="text-2xl font-bold text-white">Our Vision</h3>
                   </div>
-                  
+
                   <p class="text-green-50 leading-relaxed text-lg">
-                    A model municipality known for good governance, economic prosperity, environmental 
+                    A model municipality known for good governance, economic prosperity, environmental
                     sustainability, and inclusive growth that uplifts the quality of life for all residents.
                   </p>
 
@@ -366,9 +363,8 @@ onUnmounted(() => {
               </div>
             </div>
           </div>
-                                
                                 <!-- News Section -->
-                                <h3 class="text-2xl font-bold text-gray-900 mb-4">{{ contentTitle }}</h3>
+                                <h3 class="text-2xl font-bold text-gray-900 mb-6">{{ contentTitle }}</h3>
                                 <div v-if="loading" class="space-y-6">
                                     <div class="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm">
                                         <div class="flex">
@@ -389,18 +385,18 @@ onUnmounted(() => {
                                     <p class="text-gray-500">No news available at the moment.</p>
                                 </div>
                                 <div v-else class="space-y-6">
-                                    <div 
-                                        v-for="(item, index) in news" 
+                                    <div
+                                        v-for="(item, index) in filteredNews"
                                         :key="index"
                                         class="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow"
                                     >
                                         <div class="flex">
                                             <div class="w-1/3">
-                                                <img 
-                                                    :src="(item.image || '/images/logo.png') + '?t=' + Date.now()" 
-                                                    :alt="item.title" 
+                                                <img
+                                                    :src="(item.image || '/images/logo.png') + '?t=' + Date.now()"
+                                                    :alt="item.title"
                                                     class="w-full h-32 object-cover"
-                                                    @error="$event.target.src = '/images/logo.png'"
+                                                    @error="handleImageError"
                                                 />
                                             </div>
                                             <div class="w-2/3 p-4">
@@ -478,7 +474,7 @@ onUnmounted(() => {
                                                 </div>
                                             </div>
                                         </div>
-                                        
+
                                         <!-- Executive Orders -->
                                         <div class="bg-gradient-to-br from-green-50 to-green-100 border border-green-200 rounded-lg p-6 executiveOrders-section animate-section"  >
                                             <div class="flex items-center mb-4">
@@ -528,7 +524,7 @@ onUnmounted(() => {
                                             </div>
                                         </div>
                                     </div>
-                                    
+
                                     <!-- View All Orders Button -->
                                     <div class="text-center mt-8 executiveOrders-section animate-section"
                                                     :class="[
@@ -543,7 +539,7 @@ onUnmounted(() => {
                                         </a>
                                     </div>
                                 </div>
-                                
+
                                 <!-- Online Services Section -->
                                 <div class="mt-12 onlineServices-section animate-section" >
                                     <h3 class="text-2xl font-bold text-gray-900 mb-6 flex items-center"
@@ -567,9 +563,9 @@ onUnmounted(() => {
                                             onlineServicesVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
                                             ]">
                                                  <div class="h-48 bg-gradient-to-br from-blue-50 to-blue-100 flex items-center justify-center">
-                                                     <img 
-                                                         src="/images/businesspermit.webp" 
-                                                         alt="Business Permits" 
+                                                     <img
+                                                         src="/images/businesspermit.webp"
+                                                         alt="Business Permits"
                                                          class="w-full h-full object-cover"
                                                          onerror="this.src='/images/placeholder-business.jpg'"
                                                      />
@@ -579,7 +575,7 @@ onUnmounted(() => {
                                                  </div>
                                              </div>
                                          </a>
-                                         
+
                                          <!-- Service 2: Building Permits -->
                                          <a href="/BuildingPermit" class="group">
                                              <div class="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-all duration-300 group-hover:scale-105"
@@ -588,9 +584,9 @@ onUnmounted(() => {
                                             onlineServicesVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
                                             ]">
                                                  <div class="h-48 bg-gradient-to-br from-green-50 to-green-100 flex items-center justify-center">
-                                                     <img 
-                                                         src="/images/buildingPermit.jpg" 
-                                                         alt="Building Permits" 
+                                                     <img
+                                                         src="/images/buildingPermit.jpg"
+                                                         alt="Building Permits"
                                                          class="w-full h-full object-cover"
                                                          onerror="this.src='/images/placeholder-building.jpg'"
                                                      />
@@ -600,7 +596,7 @@ onUnmounted(() => {
                                                  </div>
                                              </div>
                                          </a>
-                                         
+
                                          <!-- Service 3: Real Property Tax -->
                                          <a href="/RealPropertyTax" class="group">
                                              <div class="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-all duration-300 group-hover:scale-105"
@@ -609,9 +605,9 @@ onUnmounted(() => {
                                                 onlineServicesVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
                                                 ]">
                                                  <div class="h-48 bg-gradient-to-br from-purple-50 to-purple-100 flex items-center justify-center">
-                                                     <img 
-                                                         src="/images/propertyTax.jpg" 
-                                                         alt="Real Property Tax" 
+                                                     <img
+                                                         src="/images/propertyTax.jpg"
+                                                         alt="Real Property Tax"
                                                          class="w-full h-full object-cover"
                                                          onerror="this.src='/images/placeholder-tax.jpg'"
                                                      />
@@ -622,7 +618,7 @@ onUnmounted(() => {
                                              </div>
                                          </a>
                                     </div>
-                                    
+
                                                                          <!-- View All Services Button -->
                                      <div class="text-center mt-8"
                                         :class="[
@@ -634,7 +630,7 @@ onUnmounted(() => {
                                          </a>
                                      </div>
                                  </div>
-                                 
+
                         <!-- Downloadable Forms Section -->
                                  <div class="mt-12 forms-section animate-section">
                                      <h3 class="text-2xl font-bold text-gray-900 mb-6 flex items-center"
@@ -649,7 +645,7 @@ onUnmounted(() => {
                                         'transition-all duration-800 delay-300 transform',
                                         formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
                                         ]">Download official forms and documents. No need to visit the office - get everything you need right here.</p>
-                                     
+
                                      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                                          <!-- Business Permit Application -->
                                          <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all duration-300"
@@ -670,7 +666,7 @@ onUnmounted(() => {
                                                  PDF Format • 245 KB
                                              </a>
                                          </div>
-                                         
+
                                          <!-- Building Permit Application -->
                                          <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all duration-300"
                                             :class="[
@@ -690,7 +686,7 @@ onUnmounted(() => {
                                                  PDF Format • 312 KB
                                              </a>
                                          </div>
-                                         
+
                                          <!-- Real Property Tax Declaration -->
                                          <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all duration-300"
                                             :class="[
@@ -710,7 +706,7 @@ onUnmounted(() => {
                                                  PDF Format • 189 KB
                                              </a>
                                          </div>
-                                         
+
                                          <!-- Health Certificate Application -->
                                          <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all duration-300"
                                             :class="[
@@ -730,7 +726,7 @@ onUnmounted(() => {
                                                  PDF Format • 156 KB
                                              </a>
                                          </div>
-                                         
+
                                          <!-- Scholarship Application -->
                                          <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all duration-300"
                                             :class="[
@@ -750,7 +746,7 @@ onUnmounted(() => {
                                                  PDF Format • 278 KB
                                              </a>
                                          </div>
-                                         
+
                                          <!-- Complaint Form -->
                                          <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-all duration-300"
                                             :class="[
@@ -771,7 +767,7 @@ onUnmounted(() => {
                                              </a>
                                          </div>
                                      </div>
-                                     
+
                                      <!-- View All Forms Button -->
                                      <div class="text-center mt-8"
                                         :class="[
@@ -790,36 +786,36 @@ onUnmounted(() => {
                             </div>
                         </div>
                     </div>
-                    
+
                     <!-- Right Sidebar (1 column) -->
                     <div class="lg:col-span-1">
                         <div class="space-y-6">
-                            
+
                             <!-- Four Content Boxes Section -->
-                            <div class="space-x-4 rightsidebar-section animate-section" 
+                            <div class="space-x-4 rightsidebar-section animate-section"
                                  :class="[
                                  'transition-all duration-800 delay-700 transform',
                                  rightsidebarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
                                  ]">
                                 <!-- Transparency Seal -->
                                 <a href="/TransparencySeal" class="block w-full">
-                                    <img 
-                                        src="/images/transparency-seal.jpg" 
-                                        alt="Transparency Seal" 
+                                    <img
+                                        src="/images/transparency-seal.jpg"
+                                        alt="Transparency Seal"
                                         class="w-68 h-68"
                                         onerror="this.src='/images/placeholder-seal.jpg'"
                                     />
                                 </a>
 
                                 <!-- Certificate of Registration -->
-                                <a href="/CertificateOfRegistration" class="block w-full"  
+                                <a href="/CertificateOfRegistration" class="block w-full"
                                         :class="[
                                         'transition-all duration-800 delay-800 transform',
                                         rightsidebarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
                                         ]">
-                                    <img 
-                                        src="/images/certificate-registration.jpg" 
-                                        alt="Certificate of Registration" 
+                                    <img
+                                        src="/images/certificate-registration.jpg"
+                                        alt="Certificate of Registration"
                                         class="w-68"
                                         onerror="this.src='/images/placeholder-certificate.jpg'"
                                     />
@@ -831,9 +827,9 @@ onUnmounted(() => {
                                         'transition-all duration-800 delay-900 transform',
                                         rightsidebarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
                                         ]">
-                                    <img 
-                                        src="/images/Safety-seal.png" 
-                                        alt="Safety Seal" 
+                                    <img
+                                        src="/images/Safety-seal.png"
+                                        alt="Safety Seal"
                                         class="w-68"
                                         onerror="this.src='/images/placeholder-safety.jpg'"
                                     />
@@ -845,9 +841,9 @@ onUnmounted(() => {
                                         'transition-all duration-800 delay-1000 transform',
                                         rightsidebarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
                                         ]">
-                                    <img 
-                                        src="/images/citizens-charter.png" 
-                                        alt="Citizen's Charter" 
+                                    <img
+                                        src="/images/citizens-charter.png"
+                                        alt="Citizen's Charter"
                                         class="w-68"
                                         onerror="this.src='/images/placeholder-charter.jpg'"
                                     />
@@ -869,10 +865,15 @@ onUnmounted(() => {
 
                                 <div class="mb-4">
                                     <label for="archive-month" class="block text-sm font-medium text-gray-700 mb-2">Select Month</label>
-                                    <select 
-                                        id="archive-month" 
+                                    <select
+                                        id="archive-month"
                                         v-model="selectedArchiveMonth"
-                                        @change="navigateToArchive"
+                                        @change="(event: Event) => {
+                                            const target = event.target as HTMLSelectElement;
+                                            const value = target.value;
+                                            const [year, month] = value.split('-');
+                                            navigateToArchive(month, year);
+                                        }"
                                         class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-500 focus:border-gray-500 text-sm"
                                     >
                                         <option value="">Choose a month...</option>
@@ -1104,7 +1105,7 @@ onUnmounted(() => {
 
                             <!-- Municipal Calendar -->
                             <div class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg shadow-lg p-6 calendar-section animate-section"
-                                 
+
                                 >
                                 <div class="flex items-center justify-between mb-4">
                                     <h3 class="text-lg font-bold text-purple-900"
@@ -1152,14 +1153,14 @@ onUnmounted(() => {
                                             <div>Sat</div>
                                         </div>
                                         <div class="grid grid-cols-7 gap-1 text-center text-sm">
-                                            <template v-for="blank in startDayOfMonth(calendarMonth, calendarYear)" :key="'b' + blank">
+                                            <template v-for="blank in getStartDayOfMonth(calendarState.month, calendarState.year)" :key="'b' + blank">
                                                 <div></div>
                                             </template>
-                                            <template v-for="day in daysInMonth(calendarMonth, calendarYear)" :key="'d' + day">
+                                            <template v-for="day in getDaysInMonth(calendarState.month, calendarState.year)" :key="'d' + day">
                                                 <button
                                                     @click="selectDate(day)"
                                                     class="p-1 rounded hover:bg-purple-200"
-                                                    :class="{'bg-purple-300 text-white': selectedDate && selectedDate.getDate() === day && selectedDate.getMonth() === calendarMonth && selectedDate.getFullYear() === calendarYear}"
+                                                    :class="{'bg-purple-300 text-white': selectedDate && selectedDate.getDate() === day && selectedDate.getMonth() === calendarState.month && selectedDate.getFullYear() === calendarState.year}"
                                                 >
                                                     {{ day }}
                                                 </button>
@@ -1193,6 +1194,7 @@ onUnmounted(() => {
                                 </div>
 
                                 <!-- Upcoming Events -->
+<<<<<<< HEAD
                                 <div class="space-y-3">
                                     <div class="bg-white rounded-lg p-4 shadow-sm border-l-4 border-blue-500"
                                         :class="[
@@ -1298,6 +1300,20 @@ onUnmounted(() => {
                                         </div>
                                     </div>
                                 </div>
+=======
+                               <!-- Show events near selected date -->
+                    <div v-if="selectedDate" class="mt-6 bg-white rounded-lg shadow-lg p-6">
+                        <h4 class="text-lg font-semibold mb-4">Events Near {{ selectedDate.toLocaleDateString() }}</h4>
+                        <div v-if="eventsNearSelectedDate.length === 0" class="text-gray-500">No events near this date.</div>
+                        <div v-else class="space-y-4">
+                            <div v-for="(event, index) in eventsNearSelectedDate" :key="index" class="border-l-4 border-blue-500 pl-4">
+                                <h5 class="font-semibold text-gray-900">{{ event.title }}</h5>
+                                <p class="text-xs text-gray-600">{{ formatDate(event.start_date) }}</p>
+                                <p class="text-sm text-gray-700">{{ event.excerpt }}</p>
+                            </div>
+                        </div>
+                    </div>
+>>>>>>> e00940b6d0cf013ffb54754aacb246cd111f59f7
 
                                 <!-- View All Events Button -->
                                 <div class="text-center mt-4"
@@ -1318,13 +1334,17 @@ onUnmounted(() => {
                             </div>
                         </div>
                     </div>
+<<<<<<< HEAD
+=======
+
+>>>>>>> e00940b6d0cf013ffb54754aacb246cd111f59f7
                 </div>
             </div>
         </div>
     </div>
-</div>
 </template>
 
+<<<<<<< HEAD
 
 <style scoped>
 /* Custom animations */
@@ -1360,6 +1380,75 @@ html {
 .bg-clip-text {
   -webkit-background-clip: text;
   background-clip: text;
+=======
+<script setup lang="ts">
+import { ref, onMounted, computed, reactive } from 'vue'
+import { usePage } from '@inertiajs/vue3'
+import MunicipalityMap from './MunicipalityMap.vue'
+
+// Type definitions
+interface NewsItem {
+    id?: number
+    title: string
+    excerpt: string
+    image?: string
+    published_at: string
+    slug: string
+    content?: string
+}
+
+interface EventItem {
+    id?: number
+    title: string
+    excerpt: string
+    image?: string
+    start_date: string
+    end_date?: string
+    location?: string
+    slug: string
+}
+
+interface SiteSettings {
+    content_area_title?: string
+    content_area_subtitle?: string
+    [key: string]: any
+}
+
+const props = withDefaults(defineProps<{
+    events?: EventItem[],
+    contentTitle?: string
+}>(), {
+    events: () => [],
+    contentTitle: 'Welcome to Our Municipality'
+})
+
+const page = usePage()
+const siteSettings = page.props.siteSettings as SiteSettings || {}
+
+const selectedArchiveMonth = ref('')
+const news = ref<NewsItem[]>([])
+const events = ref(props.events || [])
+const loading = ref(true)
+const eventsLoading = ref(false) // Set to false since we're getting events from props
+
+// Calendar state
+const showCalendarPopup = ref(false)
+const selectedDate = ref<Date | null>(null)
+const calendarState = reactive({
+    month: new Date().getMonth(),
+    year: new Date().getFullYear()
+})
+
+// Image error handler
+const handleImageError = (event: Event) => {
+    const target = event.target as HTMLImageElement
+    target.src = '/images/logo.png'
+}
+
+// Calendar methods
+const openCalendarPopup = () => {
+    showCalendarPopup.value = true
+>>>>>>> e00940b6d0cf013ffb54754aacb246cd111f59f7
 }
 
 /* Enhanced hover effects */
@@ -1367,6 +1456,7 @@ html {
   transform: scale(1.1);
 }
 
+<<<<<<< HEAD
 .group:hover .group-hover\:opacity-100 {
   opacity: 1;
 }
@@ -1380,7 +1470,7 @@ html {
   .text-5xl {
     font-size: 2.5rem;
   }
-  
+
   .text-7xl {
     font-size: 3.5rem;
   }
@@ -1397,3 +1487,122 @@ html {
   opacity: 0;
 }
 </style>
+=======
+const prevMonth = () => {
+    if (calendarState.month === 0) {
+        calendarState.month = 11
+        calendarState.year--
+    } else {
+        calendarState.month--
+    }
+}
+
+const nextMonth = () => {
+    if (calendarState.month === 11) {
+        calendarState.month = 0
+        calendarState.year++
+    } else {
+        calendarState.month++
+    }
+}
+
+const selectDate = (day: number) => {
+    selectedDate.value = new Date(calendarState.year, calendarState.month, day)
+    closeCalendarPopup()
+}
+
+const eventsNearSelectedDate = computed(() => {
+    if (!selectedDate.value) return []
+
+    return events.value.filter(event => {
+        try {
+            const eventDate = new Date(event.start_date)
+            return eventDate.getDate() === selectedDate.value?.getDate() &&
+                   eventDate.getMonth() === selectedDate.value?.getMonth() &&
+                   eventDate.getFullYear() === selectedDate.value?.getFullYear()
+        } catch (e) {
+            console.error('Error parsing event date:', e)
+            return false
+        }
+    })
+})
+
+const calendarHeader = computed(() => {
+    const date = new Date(calendarState.year, calendarState.month)
+    return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+})
+
+const getStartDayOfMonth = (month: number, year: number): number => {
+    const date = new Date(year, month, 1)
+    return date.getDay()
+}
+
+const getDaysInMonth = (month: number, year: number): number => {
+    return new Date(year, month + 1, 0).getDate()
+}
+
+// Fetch news when component mounts
+onMounted(async () => {
+    try {
+        // Simulate API call
+        const response = await fetch('/api/news')
+        const data = await response.json()
+        news.value = data
+    } catch (error) {
+        console.error('Error fetching news:', error)
+    } finally {
+        loading.value = false
+    }
+})
+
+// Format date helper
+const formatDate = (dateString: string) => {
+    try {
+        const date = new Date(dateString)
+        if (isNaN(date.getTime())) {
+            return ''
+        }
+        return date.toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        })
+    } catch (error) {
+        console.error('Error formatting date:', error)
+        return ''
+    }
+}
+
+// Archive month options
+const archiveMonths = computed(() => {
+    const months = new Set<string>()
+    news.value.forEach(item => {
+        const date = new Date(item.published_at)
+        const formattedDate = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+        months.add(formattedDate)
+    })
+    return Array.from(months).sort((a, b) => {
+        const dateA = new Date(a)
+        const dateB = new Date(b)
+        return dateB.getTime() - dateA.getTime()
+    })
+})
+
+// Filtered news based on selected archive month
+const filteredNews = computed(() => {
+    if (!selectedArchiveMonth.value) return news.value
+
+    const [month, year] = selectedArchiveMonth.value.split(' ')
+    return news.value.filter(item => {
+        const itemDate = new Date(item.published_at)
+        return itemDate.toLocaleDateString('en-US', { month: 'long' }) === month &&
+               itemDate.getFullYear().toString() === year
+    })
+})
+
+// Navigate to archive
+const navigateToArchive = (month: string, year: string) => {
+    selectedArchiveMonth.value = `${month} ${year}`
+}
+</script>
+>>>>>>> e00940b6d0cf013ffb54754aacb246cd111f59f7

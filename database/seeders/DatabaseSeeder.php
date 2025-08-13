@@ -1,9 +1,7 @@
 <?php
-
 namespace Database\Seeders;
 
-use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Award;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -13,32 +11,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
-
-        User::factory()->create([
-            'name' => 'System Admin',
-            'email' => 'system@municipality.local',
-            'password' => bcrypt('AdminPassword123!'), // Change this after first login
-            'role' => 'admin',
-        ]);
-
         $this->call([
-            NewsSeeder::class,
-            EventSeeder::class,
-            GallerySeeder::class,
-            OfficialSeeder::class,
-            DepartmentSeeder::class,
-            DownloadSeeder::class,
-            BidSeeder::class,
-            TransparencyDocSeeder::class,
-            PageSeeder::class,
-            SiteSettingSeeder::class,
-            MediaSeeder::class,
+            AwardSeeder::class,
         ]);
     }
 }

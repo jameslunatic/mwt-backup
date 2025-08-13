@@ -348,14 +348,20 @@ document.title = `Edit Event: ${props.event.title} - Admin Dashboard`;
                                 </div>
 
                                 <div class="space-y-4">
-                                    <!-- Featured Image Upload -->
+                                    <!-- Featured Image -->
                                     <div>
-                                        <PhotoInput 
-                                            v-model="form.image" 
-                                            label="Featured Image"
-                                            placeholder="Enter image URL or upload an image"
+                                        <PhotoInput
+                                            v-model="form.image"
+                                            :label="event.image ? 'Replace Featured Image' : 'Featured Image'"
+                                            placeholder="Enter image URL, upload, or paste from clipboard"
                                             :error="form.errors.image"
+                                            aspect-ratio="16/9"
+                                            accept="image/png,image/jpeg,image/webp"
+                                            :required="false"
+                                            help-text="Recommended size: 1200x675px (16:9 aspect ratio)"
+                                            @error="(message) => { form.errors.image = message }"
                                         />
+                                        <p v-if="event.image" class="mt-1 text-xs text-gray-500 dark:text-gray-400">Upload a new image to replace the current one</p>
                                     </div>
 
                                     <!-- Status -->

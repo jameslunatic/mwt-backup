@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { 
-    Plus, 
-    Search, 
-    Filter, 
-    Building2, 
-    Users, 
+import {
+    Plus,
+    Search,
+    Filter,
+    Building2,
+    Users,
     User,
     Edit,
     Eye,
@@ -78,7 +78,7 @@ const filteredDepartments = computed(() => {
 
     // Search filter
     if (search.value) {
-        filtered = filtered.filter((dept: Department) => 
+        filtered = filtered.filter((dept: Department) =>
             dept.name.toLowerCase().includes(search.value.toLowerCase()) ||
             dept.head?.toLowerCase().includes(search.value.toLowerCase()) ||
             dept.description?.toLowerCase().includes(search.value.toLowerCase())
@@ -98,17 +98,17 @@ const stats = computed(() => {
     const total = departments.data?.length || 0;
     const active = departments.data?.filter((dept: Department) => dept.status === 'active').length || 0;
     const inactive = departments.data?.filter((dept: Department) => dept.status === 'inactive').length || 0;
-    
+
     return { total, active, inactive };
 });
 
 function getStatusColor(status: string) {
     switch (status?.toLowerCase()) {
-        case 'active': 
+        case 'active':
             return 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900 dark:text-green-200 dark:border-green-700';
-        case 'inactive': 
+        case 'inactive':
             return 'bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700';
-        default: 
+        default:
             return 'bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700';
     }
 }
@@ -127,9 +127,19 @@ function cleanLabel(label: string): string {
 <template>
     <AppLayout>
         <template #header>
-            <div class="flex items-center justify-between">
-                <h1 class="text-xl font-bold">Departments</h1>
-                <Link href="/admin/departments/create" class="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">Add Department</Link>
+            <div class="flex items-center justify-between py-4">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Department Management</h1>
+                    <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Manage municipal departments and organizational structure</p>
+                </div>
+                <Link
+                    href="/admin/departments/create"
+                    class="inline-flex items-center gap-2 rounded-lg sm:text-sm bg-blue-600 px-4 py-2 text-white transition-all hover:bg-blue-700 hover:shadow-lg dark:bg-blue-500 dark:hover:bg-blue-600"
+                >
+                    <Plus class="h-4 w-4" />
+                    Add Department
+                </Link>
+            </div>
             </div>
         </template>
 
@@ -146,7 +156,7 @@ function cleanLabel(label: string): string {
                     </div>
                 </div>
             </div>
-            
+
             <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <div class="flex items-center gap-3">
                     <div class="rounded-lg bg-green-100 p-2 dark:bg-green-900">
@@ -158,7 +168,7 @@ function cleanLabel(label: string): string {
                     </div>
                 </div>
             </div>
-            
+
             <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <div class="flex items-center gap-3">
                     <div class="rounded-lg bg-gray-100 p-2 dark:bg-gray-700">
@@ -216,7 +226,7 @@ function cleanLabel(label: string): string {
                     </Link>
                 </div>
             </template>
-            
+
             <template v-else>
                 <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                     <div
@@ -262,11 +272,11 @@ function cleanLabel(label: string): string {
                                 <span class="font-medium">Head:</span>
                                 <span>{{ department.head }}</span>
                             </div>
-                            
+
                             <div v-if="department.description" class="text-sm text-gray-600 dark:text-gray-400">
                                 <p class="line-clamp-3">{{ department.description }}</p>
                             </div>
-                            
+
                             <div v-if="department.contact_info" class="space-y-1 text-sm text-gray-600 dark:text-gray-400">
                                 <div v-if="department.contact_info.phone" class="flex items-center gap-2">
                                     <Phone class="h-4 w-4" />
@@ -309,7 +319,7 @@ function cleanLabel(label: string): string {
                         </div>
                     </div>
                 </div>
-                
+
                 <!-- Pagination -->
                 <div v-if="departments.links && departments.links.length > 3" class="mt-6 flex justify-center">
                     <nav class="flex items-center gap-1">
@@ -366,14 +376,14 @@ function cleanLabel(label: string): string {
 <style scoped>
 .line-clamp-1 {
     display: -webkit-box;
-    
+
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
 
 .line-clamp-3 {
     display: -webkit-box;
-    
+
     -webkit-box-orient: vertical;
     overflow: hidden;
 }

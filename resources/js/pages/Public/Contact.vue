@@ -4,6 +4,7 @@ import MastHead from './sections/MastHead.vue';
 import AgencyFooter from './sections/AgencyFooter.vue';
 import StandardFooter from './sections/StandardFooter.vue';
 import BackToTop from './sections/BackToTop.vue';
+import FormSubmitButton from '@/components/FormSubmitButton.vue';
 import { ref } from 'vue'
 
 const form = ref({
@@ -141,14 +142,13 @@ const submitForm = async () => {
                                 ></textarea>
                             </div>
 
-                            <button 
-                                type="submit" 
-                                class="w-full bg-blue-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-blue-700 transition-colors"
-                                :disabled="isSubmitting"
+                            <FormSubmitButton 
+                                :loading="isSubmitting"
+                                loading-text="Sending..."
+                                variant="primary"
                             >
-                                <span v-if="isSubmitting">Sending...</span>
-                                <span v-else>Send Message</span>
-                            </button>
+                                Send Message
+                            </FormSubmitButton>
                         </form>
                     </div>
                 </div>

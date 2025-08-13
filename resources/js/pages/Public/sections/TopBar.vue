@@ -6,7 +6,7 @@
           <div class="flex h-full items-center justify-between">
             <!-- Logo -->
              <Link href="/">
-            <div class="flex items-center space-x-4">
+            <div class="flex items-center space-x-4 flex-shrink-0">
               <img 
                 src="/images/logo.png" 
                 alt="Agency Logo" 

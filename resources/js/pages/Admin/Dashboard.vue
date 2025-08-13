@@ -1,10 +1,92 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link } from '@inertiajs/vue3';
+<<<<<<< HEAD
 import { Activity, ArrowUpRight, BarChart3, Building, Calendar, Download, FileText, Settings, Users } from 'lucide-vue-next';
+=======
+import { 
+    Building, 
+    Calendar, 
+    Download, 
+    FileText, 
+    Gavel, 
+    Image, 
+    Plus, 
+    Settings, 
+    TrendingUp, 
+    Users, 
+    Bell,
+    BarChart3,
+    Activity,
+    Clock,
+    ArrowUpRight,
+    Eye,
+    Edit,
+    Trash2,
+    CheckCircle,
+    AlertCircle,
+    Info
+} from 'lucide-vue-next';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
+import BaseButton from '@/components/BaseButton.vue';
+import NotificationsButton from '@/components/NotificationsButton.vue';
+>>>>>>> e00940b6d0cf013ffb54754aacb246cd111f59f7
 
 // Set page title
 document.title = 'Dashboard - Admin Panel';
+
+// Reactive time and date
+const currentTime = ref(new Date());
+let timeInterval: number | null = null;
+
+// Update time every second
+const updateTime = () => {
+    currentTime.value = new Date();
+};
+
+// Start interval on mount
+onMounted(() => {
+    updateTime();
+    timeInterval = window.setInterval(updateTime, 1000);
+});
+
+// Clean up interval on unmount
+onUnmounted(() => {
+    if (timeInterval) {
+        clearInterval(timeInterval);
+    }
+});
+
+// Computed properties for formatted date and time
+const formattedDate = computed(() => {
+    return currentTime.value.toLocaleDateString('en-US', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+    });
+});
+
+const formattedTime = computed(() => {
+    return currentTime.value.toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+    });
+});
+
+// Dynamic greeting based on time of day
+const greeting = computed(() => {
+    const hour = currentTime.value.getHours();
+    if (hour < 12) {
+        return 'Good morning';
+    } else if (hour < 17) {
+        return 'Good afternoon';
+    } else {
+        return 'Good evening';
+    }
+});
 
 // Define props interface for backend data
 interface Props {
@@ -72,6 +154,10 @@ const systemAlerts = [
                     <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Welcome to your municipality administration panel</p>
                 </div>
                 <div class="flex items-center gap-3">
+<<<<<<< HEAD
+=======
+                    <NotificationsButton />
+>>>>>>> e00940b6d0cf013ffb54754aacb246cd111f59f7
                     <Link
                         href="/admin/settings"
                         class="inline-flex items-center gap-2 rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
@@ -88,10 +174,21 @@ const systemAlerts = [
             <div class="rounded-2xl bg-gradient-to-r from-blue-600 to-purple-600 p-8 text-white shadow-lg">
                 <div class="flex items-center justify-between">
                     <div>
+<<<<<<< HEAD
                         <h2 class="text-2xl font-bold">Good morning, Administrator!</h2>
                         <p class="mt-2 text-blue-100">
                             You have {{ systemAlerts.length }} new notifications and {{ props.stats.events + props.stats.news }} pending tasks today.
                         </p>
+=======
+                        <h2 class="text-2xl font-bold">{{ greeting }}, Administrator!</h2>
+                       
+                        <p class="mt-1 text-blue-100">
+                            You have {{ systemAlerts.length }} new notifications and {{ props.stats.events + props.stats.news }} pending tasks today.
+                        </p>
+                         <p class="mt-1 text-sm text-blue-100">
+                            {{ formattedDate }} at {{ formattedTime }}
+                        </p>
+>>>>>>> e00940b6d0cf013ffb54754aacb246cd111f59f7
                     </div>
                     <div class="hidden md:block">
                         <div class="flex items-center gap-4">

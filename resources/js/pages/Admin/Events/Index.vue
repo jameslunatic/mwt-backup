@@ -95,7 +95,7 @@ document.title = 'Events - Admin Dashboard';
                 </div>
                 <Link
                     href="/admin/events/create"
-                    class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:focus:ring-offset-gray-800"
+                    class="inline-flex items-center gap-2 rounded-lg sm:text-sm bg-blue-600 px-4 py-2 text-white transition-all hover:bg-blue-700 hover:shadow-lg dark:bg-blue-500 dark:hover:bg-blue-600"
                 >
                     <Plus class="h-5 w-5" />
                     Create New Event
@@ -129,24 +129,55 @@ document.title = 'Events - Admin Dashboard';
                 </div>
             </div>
 
-            <!-- Events Grid -->
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                <div
-                    v-for="event in filteredEvents"
-                    :key="event.id"
-                    class="group relative overflow-hidden rounded-lg border border-gray-200 bg-white p-6 shadow-sm transition-all hover:shadow-md dark:border-gray-700 dark:bg-gray-800"
-                >
-                    <!-- Status Badge -->
-                    <div class="absolute top-4 right-4">
-                        <span :class="['inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium', getStatusColor(event.status)]">
-                            {{ event.status }}
-                        </span>
-                    </div>
+        <!-- Events Grid -->
+        <div class="space-y-4">
+            <template v-if="filteredEvents.length === 0">
+                <div class="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 py-12 dark:border-gray-600 dark:bg-gray-800">
+                    <Calendar class="mb-4 h-12 w-12 text-gray-400" />
+                    <h3 class="mb-2 text-lg font-medium text-gray-900 dark:text-white">No events found</h3>
+                    <p class="mb-4 text-center text-gray-600 dark:text-gray-400">
+                        {{ searchQuery || statusFilter !== 'all' ? 'Try adjusting your search or filters.' : 'Get started by creating your first event.' }}
+                    </p>
+                    <Link
+                        href="/admin/events/create"
+                        class="inline-flex items-center gap-2 rounded-lg sm:text-sm bg-blue-600 px-4 py-2 text-white transition-all hover:bg-blue-700 hover:shadow-lg dark:bg-blue-500 dark:hover:bg-blue-600"
+                    >
+                        <Plus class="h-4 w-4" />
+                        Create First Event
+                    </Link>
+                </div>
+            </template>
 
-                    <!-- Event Content -->
-                    <div class="space-y-3">
-                        <div>
-                            <h3 class="line-clamp-2 font-semibold text-gray-900 dark:text-white">
+            <template v-else>
+                <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    <div
+                        v-for="event in filteredEvents"
+                        :key="event.id"
+                        class="group relative overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-all hover:shadow-md dark:border-gray-700 dark:bg-gray-800"
+                    >
+                        <!-- Event Image Placeholder -->
+                        <div class="aspect-video bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-blue-900 dark:to-indigo-900 flex items-center justify-center">
+                            <Calendar class="h-12 w-12 text-blue-400 dark:text-blue-500" />
+                        </div>
+
+                        <!-- Event Content -->
+                        <div class="p-4">
+                            <div class="mb-3 flex items-center justify-between">
+                                <span
+                                    :class="[
+                                        'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium',
+                                        getStatusColor(event.status)
+                                    ]"
+                                >
+                                    <component :is="getStatusIcon(event.status)" class="h-3 w-3" />
+                                    {{ event.status.charAt(0).toUpperCase() + event.status.slice(1) }}
+                                </span>
+                                <span class="text-xs text-gray-500 dark:text-gray-400">
+                                    {{ formatDate(event.published_at || event.created_at) }}
+                                </span>
+                            </div>
+
+                            <h3 class="mb-2 text-lg font-semibold text-gray-900 line-clamp-2 dark:text-white">
                                 {{ event.title }}
                             </h3>
                             <p v-if="event.description" class="mt-1 line-clamp-2 text-sm text-gray-600 dark:text-gray-400">
@@ -300,18 +331,18 @@ document.title = 'Events - Admin Dashboard';
 .line-clamp-1 {
     overflow: hidden;
     display: -webkit-box;
-    
+
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 1;
 }
 
 .line-clamp-2 {
     display: -webkit-box;
-    
+
     -webkit-box-orient: vertical;
     overflow: hidden;
     display: -webkit-box;
-    
+
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
 }
