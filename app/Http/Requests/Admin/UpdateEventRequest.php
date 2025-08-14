@@ -25,6 +25,16 @@ class UpdateEventRequest extends FormRequest
             'image' => ['nullable', 'string', 'max:255'],
             'status' => ['required', 'in:draft,published,archived'],
             'published_at' => ['nullable', 'date'],
+            // Taxonomy
+            'category_ids' => ['sometimes', 'array'],
+            'category_ids.*' => ['integer', 'exists:categories,id'],
+            'tag_ids' => ['sometimes', 'array'],
+            'tag_ids.*' => ['integer', 'exists:tags,id'],
+            // Admins may send names to create inline; controller will enforce admin-only creation
+            'category_names' => ['sometimes', 'array'],
+            'category_names.*' => ['string', 'max:255'],
+            'tag_names' => ['sometimes', 'array'],
+            'tag_names.*' => ['string', 'max:255'],
         ];
     }
 }

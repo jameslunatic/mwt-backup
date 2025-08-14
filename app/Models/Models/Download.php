@@ -4,6 +4,9 @@ namespace App\Models\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use App\Models\Models\Category;
+use App\Models\Models\Tag;
 
 class Download extends Model
 {
@@ -16,4 +19,14 @@ class Download extends Model
     protected $casts = [
         'published_at' => 'datetime',
     ];
+
+    public function categories(): BelongsToMany
+    {
+        return $this->belongsToMany(Category::class, 'category_download')->withTimestamps();
+    }
+
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class, 'download_tag')->withTimestamps();
+    }
 }

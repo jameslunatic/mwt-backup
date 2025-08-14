@@ -4,13 +4,15 @@ namespace App\Models\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\User;
 use Illuminate\Support\Str;
 
 class News extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'title', 'slug', 'excerpt', 'body', 'image', 'published_at', 'author_id', 'status'
@@ -20,6 +22,16 @@ class News extends Model
         'published_at' => 'datetime',
         'status' => 'string',
     ];
+
+    public function categories(): BelongsToMany
+    {
+        return $this->belongsToMany(Category::class, 'category_news')->withTimestamps();
+    }
+
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class, 'news_tag')->withTimestamps();
+    }
 
     public function author(): BelongsTo
     {

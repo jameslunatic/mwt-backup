@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, useForm } from '@inertiajs/vue3';
-import { AlertCircle, ArrowLeft, Calendar, Clock, Eye, EyeOff, FileText, Globe, Image as ImageIcon, MapPin, Save } from 'lucide-vue-next';
+import { AlertCircle, ArrowLeft, Calendar, Clock, Eye, EyeOff, FileText, Globe, MapPin, Save } from 'lucide-vue-next';
 import { ref } from 'vue';
 import PhotoInput from '@/components/PhotoInput.vue';
+import CreatableMultiSelect from '@/components/CreatableMultiSelect.vue';
 
 const props = defineProps<{
     event: {
@@ -19,7 +20,11 @@ const props = defineProps<{
         image: string;
         status: string;
         published_at: string;
+        categories?: { id: number; name: string }[];
+        tags?: { id: number; name: string }[];
     };
+    categories: { id: number; name: string }[];
+    tags: { id: number; name: string }[];
 }>();
 
 const form = useForm({
@@ -34,6 +39,11 @@ const form = useForm({
     image: props.event.image,
     published_at: props.event.published_at,
     status: props.event.status,
+    // taxonomy
+    category_ids: (props.event.categories || []).map((c) => c.id) as number[],
+    tag_ids: (props.event.tags || []).map((t) => t.id) as number[],
+    category_names: [] as string[],
+    tag_names: [] as string[],
 });
 
 const isPreviewMode = ref(false);
@@ -175,6 +185,36 @@ document.title = `Edit Event: ${props.event.title} - Admin Dashboard`;
                                     <div>
                                         <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Basic Information</h3>
                                         <p class="text-sm text-gray-600 dark:text-gray-400">Essential event details</p>
+                                    </div>
+
+                                    <!-- Categories -->
+                                    <div>
+                                        <CreatableMultiSelect
+                                            :options="props.categories"
+                                            label="Categories"
+                                            color="blue"
+                                            v-model:ids="form.category_ids"
+                                            v-model:names="form.category_names"
+                                        />
+                                        <div v-if="form.errors.category_ids" class="mt-1 flex items-center gap-1 text-sm text-red-600">
+                                            <AlertCircle class="h-4 w-4" />
+                                            {{ form.errors.category_ids }}
+                                        </div>
+                                    </div>
+
+                                    <!-- Tags -->
+                                    <div>
+                                        <CreatableMultiSelect
+                                            :options="props.tags"
+                                            label="Tags"
+                                            color="purple"
+                                            v-model:ids="form.tag_ids"
+                                            v-model:names="form.tag_names"
+                                        />
+                                        <div v-if="form.errors.tag_ids" class="mt-1 flex items-center gap-1 text-sm text-red-600">
+                                            <AlertCircle class="h-4 w-4" />
+                                            {{ form.errors.tag_ids }}
+                                        </div>
                                     </div>
                                 </div>
 

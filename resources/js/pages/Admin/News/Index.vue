@@ -9,7 +9,12 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import { Calendar, Clock, FileText, Pencil, Plus, Search, Trash2, Loader2, TrendingUp } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
-const news = computed(() => usePage().props.news as any);
+const page = usePage();
+const news = computed(() => page.props.news as any);
+const categories = computed(() => (page.props as any).categories || []);
+const tags = computed(() => (page.props as any).tags || []);
+const selectedCategory = ref<number | ''>(((page.props as any).filters?.category as number) || '');
+const selectedTag = ref<number | ''>(((page.props as any).filters?.tag as number) || '');
 const search = ref('');
 const statusFilter = ref('all');
 // Track which rows are updating status to disable selector
@@ -58,6 +63,17 @@ const filteredNews = computed(() => {
     // Sort by date (latest first)
     return filtered.sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 });
+
+function applyServerFilters() {
+    router.get(
+        '/admin/news',
+        {
+            category: selectedCategory.value || undefined,
+            tag: selectedTag.value || undefined,
+        },
+        { preserveState: true, replace: true },
+    );
+}
 
 function formatDate(dateString: string) {
     if (!dateString) return '-';
@@ -256,6 +272,26 @@ function cleanLabel(label: string) {
                                 <option value="draft">Draft</option>
                                 <option value="archived">Archived</option>
                             </select>
+
+                            <!-- Category Filter (server-side) -->
+                            <select
+                                v-model="selectedCategory"
+                                @change="applyServerFilters"
+                                class="block w-full rounded-md border border-gray-300 py-2 pr-10 pl-3 text-base focus:border-blue-500 focus:ring-blue-500 focus:outline-none sm:w-56 sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                            >
+                                <option :value="''">All Categories</option>
+                                <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.name }}</option>
+                            </select>
+
+                            <!-- Tag Filter (server-side) -->
+                            <select
+                                v-model="selectedTag"
+                                @change="applyServerFilters"
+                                class="block w-full rounded-md border border-gray-300 py-2 pr-10 pl-3 text-base focus:border-blue-500 focus:ring-blue-500 focus:outline-none sm:w-56 sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                            >
+                                <option :value="''">All Tags</option>
+                                <option v-for="t in tags" :key="t.id" :value="t.id">{{ t.name }}</option>
+                            </select>
                         </div>
                     </div>
                 </div>
@@ -402,6 +438,7 @@ function cleanLabel(label: string) {
 <style scoped>
 .line-clamp-2 {
     display: -webkit-box;
+    line-clamp: 2;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
@@ -409,6 +446,8 @@ function cleanLabel(label: string) {
 
 .line-clamp-3 {
     display: -webkit-box;
+    line-clamp: 3;
+    -webkit-line-clamp: 3;
 
     -webkit-box-orient: vertical;
     overflow: hidden;

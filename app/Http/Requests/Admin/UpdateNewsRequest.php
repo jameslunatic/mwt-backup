@@ -31,6 +31,17 @@ class UpdateNewsRequest extends FormRequest
             'image' => ['nullable'],
             'published_at' => ['nullable', 'date'],
             'status' => ['required', 'in:draft,published,archived'],
+            // Taxonomy
+            'category_ids' => ['sometimes', 'array'],
+            'category_ids.*' => ['integer', 'exists:categories,id'],
+            // Optional: allow creating new categories by name
+            'category_names' => ['sometimes', 'array'],
+            'category_names.*' => ['string', 'min:1', 'max:50'],
+            'tag_ids' => ['sometimes', 'array'],
+            'tag_ids.*' => ['integer', 'exists:tags,id'],
+            // Optional: allow creating new tags by name
+            'tag_names' => ['sometimes', 'array'],
+            'tag_names.*' => ['string', 'min:1', 'max:50'],
         ];
     }
 }

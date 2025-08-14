@@ -6,9 +6,13 @@ import { showToast } from '@/stores/toast';
 import { Save, Calendar, FileText, Type, Trash2 } from 'lucide-vue-next';
 import RichTextEditor from '@/components/RichTextEditor.vue';
 import PageHeader from '@/components/PageHeader.vue';
+import { ref } from 'vue';
+import CreatableMultiSelect from '@/components/CreatableMultiSelect.vue';
 
 const props = defineProps<{
     news: any;
+    categories: { id: number; name: string }[];
+    tags: { id: number; name: string }[];
 }>();
 
 // Initialize form using props.news (avoid undefined reference to `news`)
@@ -20,21 +24,35 @@ const form = useForm({
     image: props.news?.image ?? '',
     published_at: props.news?.published_at ? props.news.published_at.substring(0, 16) : '',
     status: props.news?.status ?? 'draft',
+    category_ids: Array.isArray(props.news?.categories) ? props.news.categories.map((c: any) => c.id) : [],
+    category_names: [] as string[],
+    tag_ids: Array.isArray(props.news?.tags) ? props.news.tags.map((t: any) => t.id) : [],
+    tag_names: [] as string[],
 });
 
 // Auto-generate slug from title if slug is empty or user is editing title
 function updateSlug() {
-    if (!form.slug || form.slug.trim().length === 0) {
-        form.slug = form.title
-            .toString()
-            .toLowerCase()
-            .normalize('NFD')
-            .replace(/\p{Diacritic}/gu, '')
-            .replace(/[^a-z0-9\s-]/g, '')
-            .trim()
-            .replace(/\s+/g, '-')
-            .replace(/-+/g, '-');
+    if (!slugManuallyEdited.value || !form.slug || form.slug.trim().length === 0) {
+        form.slug = generateSlug(form.title);
     }
+}
+
+const slugManuallyEdited = ref(false);
+function generateSlug(input: string) {
+    return (input || '')
+        .toString()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9\s-]/g, '')
+        .trim()
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-');
+}
+function onSlugInput() {
+    slugManuallyEdited.value = true;
+    form.slug = generateSlug(form.slug);
+    if (!form.slug) slugManuallyEdited.value = false;
 }
 
 // Compact layout: no separate preview panel
@@ -50,6 +68,10 @@ function onSubmit() {
         image: form.image,
         published_at: form.published_at,
         status: form.status,
+        category_ids: form.category_ids,
+        category_names: form.category_names,
+        tag_ids: form.tag_ids,
+        tag_names: form.tag_names,
     }, {
         onSuccess: () => {
             showToast('Article updated successfully.', 'success');
@@ -119,6 +141,7 @@ function onSubmit() {
                                 type="text" 
                                 placeholder="article-url-slug"
                                 class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400" 
+                                @input="onSlugInput"
                             />
                             <div v-if="form.errors.slug" class="mt-1 text-sm text-red-600">{{ form.errors.slug }}</div>
                             <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Leave empty to auto-generate from title</p>
@@ -139,6 +162,34 @@ function onSubmit() {
 
             <!-- Sidebar Column -->
             <div class="lg:col-span-1 space-y-6 lg:sticky lg:top-24 self-start">
+                <!-- Categories & Tags -->
+                <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                    <h3 class="mb-4 text-sm font-semibold text-gray-900 dark:text-white">Categories & Tags</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <CreatableMultiSelect
+                                :options="props.categories"
+                                v-model:ids="form.category_ids"
+                                v-model:names="form.category_names"
+                                label="Categories"
+                                color="blue"
+                                placeholder="Search or create category..."
+                            />
+                            <div v-if="form.errors.category_ids" class="mt-1 text-sm text-red-600">{{ form.errors.category_ids }}</div>
+                        </div>
+                        <div>
+                            <CreatableMultiSelect
+                                :options="props.tags"
+                                v-model:ids="form.tag_ids"
+                                v-model:names="form.tag_names"
+                                label="Tags"
+                                color="purple"
+                                placeholder="Search or create tag..."
+                            />
+                            <div v-if="form.errors.tag_ids" class="mt-1 text-sm text-red-600">{{ form.errors.tag_ids }}</div>
+                        </div>
+                    </div>
+                </div>
                 <!-- Publish Settings -->
                 <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                     <h3 class="mb-4 text-sm font-semibold text-gray-900 dark:text-white">Publish Settings</h3>

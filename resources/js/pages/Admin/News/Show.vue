@@ -63,7 +63,25 @@ function copyPublicLink() {
                                     <span v-if="news.published_at">
                                         Published: {{ new Date(news.published_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) }}
                                     </span>
-                                    <span v-if="news.author">by {{ news.author }}</span>
+                                    <span v-if="news.author">by {{ (news.author && news.author.name) ? news.author.name : news.author }}</span>
+                                    <!-- Category Chips -->
+                                    <template v-if="news.categories?.length">
+                                        <span class="ml-2 text-gray-400">•</span>
+                                        <div class="flex flex-wrap gap-1">
+                                            <span v-for="c in news.categories" :key="c.id" class="inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-900/40 dark:text-blue-200 border border-blue-200 dark:border-blue-700">
+                                                {{ c.name }}
+                                            </span>
+                                        </div>
+                                    </template>
+                                    <!-- Tag Chips -->
+                                    <template v-if="news.tags?.length">
+                                        <span class="ml-2 text-gray-400">•</span>
+                                        <div class="flex flex-wrap gap-1">
+                                            <span v-for="t in news.tags" :key="t.id" class="inline-flex items-center rounded-full bg-purple-50 px-2 py-0.5 text-xs font-medium text-purple-700 dark:bg-purple-900/40 dark:text-purple-200 border border-purple-200 dark:border-purple-700">
+                                                #{{ t.name }}
+                                            </span>
+                                        </div>
+                                    </template>
                                 </div>
                             </div>
 
@@ -138,7 +156,7 @@ function copyPublicLink() {
                                 </div>
                                 <div class="flex items-center justify-between" v-if="news.author">
                                     <dt class="text-gray-500 dark:text-gray-400">Author</dt>
-                                    <dd>{{ news.author }}</dd>
+                                    <dd>{{ (news.author && news.author.name) ? news.author.name : news.author }}</dd>
                                 </div>
                                 <div class="flex items-center justify-between" v-if="news.slug">
                                     <dt class="text-gray-500 dark:text-gray-400">Slug</dt>
@@ -151,6 +169,22 @@ function copyPublicLink() {
                                 <div class="flex items-center justify-between">
                                     <dt class="text-gray-500 dark:text-gray-400">Updated</dt>
                                     <dd>{{ new Date(news.updated_at).toLocaleString() }}</dd>
+                                </div>
+                                <div v-if="news.categories?.length" class="space-y-1">
+                                    <dt class="text-gray-500 dark:text-gray-400">Categories</dt>
+                                    <dd class="flex flex-wrap gap-1">
+                                        <span v-for="c in news.categories" :key="c.id" class="inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-900/40 dark:text-blue-200 border border-blue-200 dark:border-blue-700">
+                                            {{ c.name }}
+                                        </span>
+                                    </dd>
+                                </div>
+                                <div v-if="news.tags?.length" class="space-y-1">
+                                    <dt class="text-gray-500 dark:text-gray-400">Tags</dt>
+                                    <dd class="flex flex-wrap gap-1">
+                                        <span v-for="t in news.tags" :key="t.id" class="inline-flex items-center rounded-full bg-purple-50 px-2 py-0.5 text-xs font-medium text-purple-700 dark:bg-purple-900/40 dark:text-purple-200 border border-purple-200 dark:border-purple-700">
+                                            #{{ t.name }}
+                                        </span>
+                                    </dd>
                                 </div>
                             </dl>
                         </div>
