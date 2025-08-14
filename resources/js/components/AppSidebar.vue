@@ -18,6 +18,7 @@ import {
     LayoutGrid,
     Settings,
     Shield,
+    Trophy,
     User,
     Users,
 } from 'lucide-vue-next';
@@ -43,6 +44,11 @@ const mainNavItems: NavItem[] = [
         title: 'Gallery',
         href: '/admin/gallery',
         icon: Image,
+    },
+    {
+        title: 'Awards',
+        href: '/admin/awards',
+        icon: Trophy,
     },
     {
         title: 'Officials',
