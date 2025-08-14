@@ -40,10 +40,26 @@ function updateSlug() {
 // Compact layout: no separate preview panel
 
 function onSubmit() {
-    form.put(`/admin/news/${props.news.id}`, {
-        onSuccess: () => { showToast('Article updated successfully.', 'success'); router.visit('/admin/news'); },
-        onError: () => showToast('Failed to update article.', 'error')
-    })
+    // Use router.post with method spoofing for multipart form data updates
+    router.post(`/admin/news/${props.news.id}`, {
+        _method: 'PUT',
+        title: form.title,
+        slug: form.slug,
+        excerpt: form.excerpt,
+        body: form.body,
+        image: form.image,
+        published_at: form.published_at,
+        status: form.status,
+    }, {
+        onSuccess: () => {
+            showToast('Article updated successfully.', 'success');
+            router.visit('/admin/news');
+        },
+        onError: (errors) => {
+            form.errors = errors; // Populate form errors from response
+            showToast('Failed to update article. Please check the errors.', 'error');
+        },
+    });
 }
 </script>
 

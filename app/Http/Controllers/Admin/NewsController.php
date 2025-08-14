@@ -77,10 +77,7 @@ class NewsController extends Controller
 
         $news->update($data);
 
-        // For inline PATCH updates (e.g., status toggle), avoid redirect to enable partial reloads
-        if ($request->isMethod('patch')) {
-            return response()->noContent(); // 204
-        }
+
 
         return redirect()->route('admin.news.index')->with('success', 'News updated successfully.');
     }

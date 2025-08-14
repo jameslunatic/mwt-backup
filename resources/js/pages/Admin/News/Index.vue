@@ -6,12 +6,16 @@ import StatusPill from '@/components/StatusPill.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { showToast } from '@/stores/toast';
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { Calendar, Clock, Eye, FileText, Pencil, Plus, Search, Trash2, TrendingUp } from 'lucide-vue-next';
+import { Calendar, Clock, FileText, Pencil, Plus, Search, Trash2, Loader2, TrendingUp } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 const news = computed(() => usePage().props.news as any);
 const search = ref('');
 const statusFilter = ref('all');
+// Track which rows are updating status to disable selector
+const updatingStatusIds = ref<Set<number>>(new Set());
+// Track previous status for rollback on error
+const previousStatus = new Map<number, string>();
 // Delete modal state
 const showDeleteModal = ref(false);
 const deleting = ref(false);
@@ -97,6 +101,12 @@ function performDelete() {
 function toggleStatus(article: any, nextStatus: string) {
     if (!nextStatus || nextStatus === article.status) return;
     const id = article.id;
+    // Optimistic update
+    previousStatus.set(id, article.status);
+    article.status = nextStatus;
+    updatingStatusIds.value.add(id);
+    // Ensure delete modal is not open during status ops
+    showDeleteModal.value = false;
     router.patch(
         `/admin/news/${id}`,
         { status: nextStatus },
@@ -104,7 +114,17 @@ function toggleStatus(article: any, nextStatus: string) {
             preserveScroll: true,
             only: ['news'],
             onSuccess: () => showToast('Status updated.', 'success'),
-            onError: () => showToast('Failed to update status.', 'error'),
+            onError: () => {
+                // Rollback on error
+                const prev = previousStatus.get(id);
+                if (prev !== undefined) article.status = prev;
+                showToast('Failed to update status.', 'error');
+            },
+            onFinish: () => {
+                updatingStatusIds.value.delete(id);
+                previousStatus.delete(id);
+                showDeleteModal.value = false;
+            },
         },
     );
 }
@@ -254,88 +274,71 @@ function cleanLabel(label: string) {
                 </template>
 
                 <template v-else>
-                    <ul class="divide-y divide-gray-200 dark:divide-gray-700">
+                    <ul role="list" class="divide-y divide-gray-200 dark:divide-gray-700">
                         <li
                             v-for="article in filteredNews"
                             :key="article.id"
-                            class="px-4 py-4 transition-colors hover:bg-gray-50 sm:px-6 dark:hover:bg-gray-700"
+                            class="relative flex items-center space-x-4 px-4 py-4 sm:px-6"
                         >
-                            <div class="flex items-center justify-between">
-                                <div class="min-w-0 flex-1">
-                                    <div class="flex items-center space-x-3">
-                                        <div class="flex-shrink-0">
-                                            <img
-                                                v-if="article.image"
-                                                :src="article.image"
-                                                :alt="article.title"
-                                                loading="lazy"
-                                                class="h-10 w-10 rounded-lg object-cover"
-                                            />
-                                            <div v-else class="flex h-10 w-10 items-center justify-center rounded-lg bg-gray-200 dark:bg-gray-600">
-                                                <FileText class="h-5 w-5 text-gray-400" />
-                                            </div>
-                                        </div>
-                                        <div class="min-w-0 flex-1">
-                                            <div class="flex items-center space-x-2">
-                                                <h3 class="truncate text-sm font-medium text-gray-900 dark:text-white">{{ article.title }}</h3>
-                                                <StatusPill :status="article.status" />
-                                            </div>
-                                            <p class="mt-1 line-clamp-1 text-sm text-gray-500 dark:text-gray-400">
-                                                {{ article.excerpt || 'No excerpt available' }}
-                                            </p>
-                                            <div class="mt-1 flex items-center space-x-4 text-xs text-gray-500 dark:text-gray-400">
-                                                <span>{{ formatDate(article.created_at) }}</span>
-                                                <span v-if="article.author">by {{ article.author }}</span>
-                                                <span
-                                                    v-if="article.category"
-                                                    class="inline-flex items-center rounded bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-800 dark:bg-blue-900 dark:text-blue-200"
-                                                >
-                                                    {{ article.category }}
-                                                </span>
-                                            </div>
-                                        </div>
+                            <div class="min-w-0 flex-auto">
+                                <div class="flex items-center gap-x-3">
+                                    <div class="flex-none">
+                                         <img class="h-10 w-10 rounded-full object-cover bg-gray-100 dark:bg-gray-700" :src="article.image || '/images/logo.png'" :alt="article.title" />
                                     </div>
+                                    <h2 class="min-w-0 text-sm font-semibold leading-6 text-gray-900 dark:text-white">
+                                        <Link :href="route('admin.news.show', article.id)" class="flex gap-x-2 truncate">
+                                            <span class="absolute inset-x-0 -top-px bottom-0" />
+                                            {{ article.title }}
+                                        </Link>
+                                    </h2>
+                                     <StatusPill :status="article.status" />
                                 </div>
-                                <div class="flex items-center space-x-2">
-                                    <Link
-                                        :href="`/admin/news/${article.id}`"
-                                        class="inline-flex items-center rounded-md border border-transparent p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-500 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:hover:bg-gray-600"
-                                        title="View Article"
-                                    >
-                                        <Eye class="h-4 w-4" />
-                                    </Link>
-                                    <select
-                                        :value="article.status"
-                                        @change="(e: any) => toggleStatus(article, e.target.value)"
-                                        class="rounded-md border border-gray-300 bg-white px-2 py-1 text-xs text-gray-700 hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                        title="Change status"
-                                    >
-                                        <option value="draft">Draft</option>
-                                        <option value="published">Published</option>
-                                        <option value="archived">Archived</option>
-                                    </select>
-                                    <Link
-                                        :href="`/admin/news/${article.id}/edit`"
-                                        class="inline-flex items-center rounded-md border border-transparent p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-500 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:hover:bg-gray-600"
-                                        title="Edit Article"
-                                    >
-                                        <Pencil class="h-4 w-4" />
-                                    </Link>
-                                    <button
-                                        @click="openDelete(article)"
-                                        class="inline-flex items-center rounded-md border border-transparent p-2 text-gray-400 hover:bg-red-50 hover:text-red-500 focus:ring-2 focus:ring-red-500 focus:ring-offset-2 focus:outline-none dark:hover:bg-red-900"
-                                        title="Delete Article"
-                                    >
-                                        <Trash2 class="h-4 w-4" />
-                                    </button>
+                                <div class="mt-3 flex items-center gap-x-2.5 text-xs leading-5 text-gray-500 dark:text-gray-400">
+                                    <p class="truncate">By {{ article.author?.name || 'N/A' }}</p>
+                                    <svg viewBox="0 0 2 2" class="h-0.5 w-0.5 flex-none fill-gray-300">
+                                        <circle cx="1" cy="1" r="1" />
+                                    </svg>
+                                    <p class="whitespace-nowrap">Published on {{ formatDate(article.published_at) }}</p>
                                 </div>
+                            </div>
+                            <div class="relative z-10 flex flex-none items-center gap-x-4">
+                                <select
+                                    :value="article.status"
+                                    @change.stop="(e: any) => toggleStatus(article, e.target.value)"
+                                    :disabled="updatingStatusIds.has(article.id)"
+                                    class="rounded-md border border-gray-300 bg-white px-2 py-1 text-xs text-gray-700 shadow-sm hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                    title="Change status"
+                                >
+                                    <option value="draft">Draft</option>
+                                    <option value="published">Published</option>
+                                    <option value="archived">Archived</option>
+                                </select>
+                                <Loader2
+                                    v-if="updatingStatusIds.has(article.id)"
+                                    class="h-4 w-4 animate-spin text-gray-400"
+                                    aria-hidden="true"
+                                />
+                                <Link
+                                    :href="route('admin.news.edit', article.id)"
+                                    class="inline-flex items-center rounded-md p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-500 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:hover:bg-gray-600"
+                                    title="Edit Article"
+                                >
+                                    <Pencil class="h-4 w-4" />
+                                </Link>
+                                <button
+                                    @click.stop="openDelete(article)"
+                                    class="inline-flex items-center rounded-md p-2 text-gray-400 hover:bg-red-50 hover:text-red-500 focus:ring-2 focus:ring-red-500 focus:ring-offset-2 focus:outline-none dark:hover:bg-red-900"
+                                    title="Delete Article"
+                                >
+                                    <Trash2 class="h-4 w-4" />
+                                </button>
                             </div>
                         </li>
                     </ul>
 
                     <!-- Pagination -->
                     <div v-if="news.links" class="border-t border-gray-200 px-4 py-3 sm:px-6 dark:border-gray-700">
-                        <div class="flex items-center justify-between">
+                        <div class="flex items-center justify-between gap-x-4">
                             <div class="flex flex-1 justify-between sm:hidden">
                                 <Link
                                     v-if="news.prev_page_url"
@@ -385,6 +388,7 @@ function cleanLabel(label: string) {
     </AppLayout>
     <!-- Delete Confirmation Modal -->
     <ConfirmModal
+        v-if="showDeleteModal"
         v-model="showDeleteModal"
         title="Delete Article"
         :message="deleteMessage"
