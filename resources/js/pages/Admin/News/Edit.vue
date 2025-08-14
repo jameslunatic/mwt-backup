@@ -58,29 +58,76 @@ function onSlugInput() {
 // Compact layout: no separate preview panel
 
 function onSubmit() {
-    // Use router.post with method spoofing for multipart form data updates
-    router.post(`/admin/news/${props.news.id}`, {
-        _method: 'PUT',
+    // Create a new FormData instance
+    const formData = new FormData();
+    
+    // Define the form fields we want to include
+    const formFields = [
+        'title', 'slug', 'excerpt', 'body', 'image', 'published_at', 'status',
+        'category_ids', 'category_names', 'tag_ids', 'tag_names'
+    ];
+    
+    // Add only the form fields we want
+    formFields.forEach(field => {
+        // Use type assertion to access form fields
+        const value = (form as Record<string, any>)[field];
+        
+        // Skip undefined values
+        if (value === undefined) return;
+        
+        // Handle arrays (categories and tags)
+        if (Array.isArray(value)) {
+            // For arrays, append each item individually
+            value.forEach(item => {
+                if (item !== null && item !== undefined) {
+                    formData.append(`${field}[]`, item);
+                }
+            });
+        } else if (value !== null) {
+            // For files, append directly
+            if (value instanceof File) {
+                formData.append(field, value);
+            } else {
+                // For other values, convert to string
+                formData.append(field, String(value));
+            }
+        }
+    });
+
+    // Add _method for Laravel to recognize as PUT
+    formData.append('_method', 'PUT');
+
+    // Debug log the form data
+    console.log('Updating form data:', {
         title: form.title,
-        slug: form.slug,
-        excerpt: form.excerpt,
-        body: form.body,
-        image: form.image,
-        published_at: form.published_at,
-        status: form.status,
         category_ids: form.category_ids,
         category_names: form.category_names,
         tag_ids: form.tag_ids,
         tag_names: form.tag_names,
-    }, {
+        hasImage: !!form.image
+    });
+
+    // Log the FormData content
+    console.log('FormData contents:');
+    formData.forEach((value, key) => {
+        console.log(`${key}:`, value);
+    });
+
+    // Submit the form with the raw FormData
+    form.transform(() => formData).post(`/admin/news/${props.news.id}`, {
         onSuccess: () => {
             showToast('Article updated successfully.', 'success');
             router.visit('/admin/news');
         },
         onError: (errors) => {
-            form.errors = errors; // Populate form errors from response
+            console.error('Form submission error:', errors);
             showToast('Failed to update article. Please check the errors.', 'error');
         },
+        // Ensure proper content type for file uploads
+        forceFormData: true,
+        // Preserve the form state for better UX
+        preserveState: true,
+        preserveScroll: true
     });
 }
 </script>

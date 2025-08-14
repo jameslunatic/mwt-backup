@@ -6,17 +6,81 @@ import StatusPill from '@/components/StatusPill.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { showToast } from '@/stores/toast';
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { Calendar, Clock, FileText, Pencil, Plus, Search, Trash2, Loader2, TrendingUp } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { Calendar, Clock, FileText, Pencil, Plus, Search, Trash2, Loader2, TrendingUp, X } from 'lucide-vue-next';
+import { computed, ref, watch } from 'vue';
+import { debounce } from 'lodash';
 
+
+// Import types from our type definitions
+import type { NewsItem, PaginatedResponse, Category, Tag } from '@/types/inertia';
+
+interface Filters {
+    search: string;
+    status: string;
+    category: number | null;
+    tag: number | null;
+}
+
+// Get the page props with proper typing from our extended Inertia types
 const page = usePage();
-const news = computed(() => page.props.news as any);
-const categories = computed(() => (page.props as any).categories || []);
-const tags = computed(() => (page.props as any).tags || []);
-const selectedCategory = ref<number | ''>(((page.props as any).filters?.category as number) || '');
-const selectedTag = ref<number | ''>(((page.props as any).filters?.tag as number) || '');
-const search = ref('');
-const statusFilter = ref('all');
+
+// Create reactive refs for the page data with proper type assertions
+const news = ref<PaginatedResponse<NewsItem>>(page.props.news as unknown as PaginatedResponse<NewsItem>);
+const categories = ref<Category[]>(page.props.categories as unknown as Category[]);
+const tags = ref<Tag[]>(page.props.tags as unknown as Tag[]);
+const initialFilters = {
+    category: (page.props.filters as any)?.category,
+    tag: (page.props.filters as any)?.tag,
+    search: (page.props.filters as any)?.search || '',
+    status: (page.props.filters as any)?.status || 'all',
+};
+
+// Filters
+const filters = ref<Filters>({
+    search: initialFilters.search,
+    status: initialFilters.status,
+    category: initialFilters.category || null,
+    tag: initialFilters.tag || null,
+});
+
+// Track active filters
+const hasActiveFilters = computed(() => {
+    return Object.entries(filters.value).some(([key, value]) => {
+        if (key === 'search') return value !== '';
+        if (key === 'status') return value !== 'all';
+        return value !== null;
+    });
+});
+
+// Apply filters with debounce
+const applyFilters = debounce(() => {
+    const params = {
+        search: filters.value.search || undefined,
+        status: filters.value.status !== 'all' ? filters.value.status : undefined,
+        category: filters.value.category || undefined,
+        tag: filters.value.tag || undefined,
+    };
+    
+    router.get('/admin/news', params, {
+        preserveState: true,
+        replace: true,
+    });
+}, 500);
+
+// Watch for filter changes
+watch(() => ({ ...filters.value }), () => {
+    applyFilters();
+}, { deep: true });
+
+// Clear all filters
+function clearAllFilters() {
+    filters.value = {
+        search: '',
+        status: 'all',
+        category: null,
+        tag: null,
+    };
+}
 // Track which rows are updating status to disable selector
 const updatingStatusIds = ref<Set<number>>(new Set());
 // Track previous status for rollback on error
@@ -44,35 +108,32 @@ const newsStats = computed(() => {
     };
 });
 
-const filteredNews = computed(() => {
-    let filtered = news.value?.data || [];
+// Use server-side filtered news
+const filteredNews = computed(() => news.value?.data || []);
 
-    // Search filter
-    if (search.value) {
-        filtered = filtered.filter(
-            (item: any) =>
-                item.title.toLowerCase().includes(search.value.toLowerCase()) || item.excerpt?.toLowerCase().includes(search.value.toLowerCase()),
-        );
+// Get filter label for display
+function getFilterLabel(type: string, value: any) {
+    if (!value) return '';
+    
+    switch (type) {
+        case 'category':
+            const category = categories.value.find((c: any) => c.id === value);
+            return category?.name || '';
+        case 'tag':
+            const tag = tags.value.find((t: any) => t.id === value);
+            return tag?.name || '';
+        case 'status':
+            return value.charAt(0).toUpperCase() + value.slice(1);
+        default:
+            return value;
     }
+}
 
-    // Status filter
-    if (statusFilter.value !== 'all') {
-        filtered = filtered.filter((item: any) => item.status === statusFilter.value);
+// Remove a specific filter
+function removeFilter(key: string) {
+    if (key in filters.value) {
+        filters.value = { ...filters.value, [key]: key === 'status' ? 'all' : null };
     }
-
-    // Sort by date (latest first)
-    return filtered.sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-});
-
-function applyServerFilters() {
-    router.get(
-        '/admin/news',
-        {
-            category: selectedCategory.value || undefined,
-            tag: selectedTag.value || undefined,
-        },
-        { preserveState: true, replace: true },
-    );
 }
 
 function formatDate(dateString: string) {
@@ -114,43 +175,49 @@ function performDelete() {
     });
 }
 
-function toggleStatus(article: any, nextStatus: string) {
-    if (!nextStatus || nextStatus === article.status) return;
-    const id = article.id;
-    // Optimistic update
-    previousStatus.set(id, article.status);
-    article.status = nextStatus;
-    updatingStatusIds.value.add(id);
-    // Ensure delete modal is not open during status ops
-    showDeleteModal.value = false;
-    router.patch(
-        `/admin/news/${id}`,
-        { status: nextStatus },
-        {
-            preserveScroll: true,
-            only: ['news'],
-            onSuccess: () => showToast('Status updated.', 'success'),
-            onError: () => {
-                // Rollback on error
-                const prev = previousStatus.get(id);
-                if (prev !== undefined) article.status = prev;
-                showToast('Failed to update status.', 'error');
-            },
-            onFinish: () => {
-                updatingStatusIds.value.delete(id);
-                previousStatus.delete(id);
-                showDeleteModal.value = false;
-            },
-        },
-    );
+type ArticleStatus = 'draft' | 'published' | 'archived';
+
+async function toggleStatus(article: NewsItem, nextStatus: ArticleStatus) {
+    if (!article.id) return;
+
+    // Store current status for potential rollback
+    const currentStatus = article.status;
+    previousStatus.set(article.id, currentStatus);
+    updatingStatusIds.value.add(article.id);
+
+    try {
+        // Optimistic UI update
+        const articleIndex = news.value.data.findIndex((a: NewsItem) => a.id === article.id);
+        if (articleIndex !== -1) {
+            news.value.data[articleIndex].status = nextStatus;
+        }
+
+        await router.patch(`/admin/news/${article.id}/status`, {
+            status: nextStatus,
+        });
+
+        showToast(`Status updated to ${nextStatus}`, 'success');
+    } catch (error) {
+        console.error('Failed to update status:', error);
+        showToast('Failed to update status', 'error');
+
+        // Rollback status in UI
+        const articleIndex = news.value.data.findIndex((a: NewsItem) => a.id === article.id);
+        if (articleIndex !== -1) {
+            news.value.data[articleIndex].status = currentStatus;
+        }
+    } finally {
+        updatingStatusIds.value.delete(article.id);
+        previousStatus.delete(article.id);
+    }
 }
 
-function cleanLabel(label: string) {
+function getPaginationLabel(label: string): string {
     return label
-        .replace(/&laquo;|«/g, '‹')
-        .replace(/&raquo;|»/g, '›')
-        .replace(/<[^>]+>/g, '')
-        .trim();
+        .replace(/&laquo;/g, '«')
+        .replace(/&raquo;/g, '»')
+        .replace('Previous', '‹')
+        .replace('Next', '›');
 }
 </script>
 
@@ -255,7 +322,7 @@ function cleanLabel(label: string) {
                                     <Search class="h-4 w-4 text-gray-400" />
                                 </div>
                                 <input
-                                    v-model="search"
+                                    v-model="filters.search"
                                     type="text"
                                     placeholder="Search news..."
                                     class="block w-full rounded-md border border-gray-300 bg-white py-2 pr-3 pl-10 leading-5 placeholder-gray-500 focus:border-blue-500 focus:placeholder-gray-400 focus:ring-1 focus:ring-blue-500 focus:outline-none sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
@@ -264,7 +331,7 @@ function cleanLabel(label: string) {
 
                             <!-- Status Filter -->
                             <select
-                                v-model="statusFilter"
+                                v-model="filters.status"
                                 class="block w-full rounded-md border border-gray-300 py-2 pr-10 pl-3 text-base focus:border-blue-500 focus:ring-blue-500 focus:outline-none sm:w-48 sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                             >
                                 <option value="all">All Status</option>
@@ -273,26 +340,99 @@ function cleanLabel(label: string) {
                                 <option value="archived">Archived</option>
                             </select>
 
-                            <!-- Category Filter (server-side) -->
+                            <!-- Category Filter -->
                             <select
-                                v-model="selectedCategory"
-                                @change="applyServerFilters"
+                                v-model="filters.category"
                                 class="block w-full rounded-md border border-gray-300 py-2 pr-10 pl-3 text-base focus:border-blue-500 focus:ring-blue-500 focus:outline-none sm:w-56 sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                             >
-                                <option :value="''">All Categories</option>
-                                <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.name }}</option>
+                                <option :value="null">All Categories</option>
+                                <option v-for="(category) in categories" :key="category.id" :value="category.id">
+                                    {{ category.name }}
+                                </option>
                             </select>
 
-                            <!-- Tag Filter (server-side) -->
+                            <!-- Tag Filter -->
                             <select
-                                v-model="selectedTag"
-                                @change="applyServerFilters"
+                                v-model="filters.tag"
                                 class="block w-full rounded-md border border-gray-300 py-2 pr-10 pl-3 text-base focus:border-blue-500 focus:ring-blue-500 focus:outline-none sm:w-56 sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                             >
-                                <option :value="''">All Tags</option>
-                                <option v-for="t in tags" :key="t.id" :value="t.id">{{ t.name }}</option>
+                                <option :value="null">All Tags</option>
+                                <option v-for="(tag) in tags" :key="tag.id" :value="tag.id">
+                                    {{ tag.name }}
+                                </option>
                             </select>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Active Filters -->
+                <div v-if="hasActiveFilters" class="border-b border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-700 dark:bg-gray-700/50">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Filters:</span>
+                        
+                        <!-- Search Filter -->
+                        <span 
+                            v-if="filters.search"
+                            class="inline-flex items-center rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-800 dark:bg-gray-600 dark:text-gray-200"
+                        >
+                            Search: "{{ filters.search }}"
+                            <button 
+                                @click="filters.search = ''"
+                                class="ml-1.5 inline-flex items-center justify-center rounded-full bg-gray-200 p-0.5 text-gray-500 hover:bg-gray-300 dark:bg-gray-500 dark:text-gray-300 dark:hover:bg-gray-400"
+                            >
+                                <X class="h-3 w-3" />
+                            </button>
+                        </span>
+                        
+                        <!-- Status Filter -->
+                        <span 
+                            v-if="filters.status !== 'all'"
+                            class="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-800 dark:bg-blue-900/40 dark:text-blue-200"
+                        >
+                            Status: {{ filters.status.charAt(0).toUpperCase() + filters.status.slice(1) }}
+                            <button 
+                                @click="filters.status = 'all'"
+                                class="ml-1.5 inline-flex items-center justify-center rounded-full bg-blue-100 p-0.5 text-blue-500 hover:bg-blue-200 dark:bg-blue-800/40 dark:text-blue-300 dark:hover:bg-blue-700/50"
+                            >
+                                <X class="h-3 w-3" />
+                            </button>
+                        </span>
+                        
+                        <!-- Category Filter -->
+                        <span 
+                            v-if="filters.category"
+                            class="inline-flex items-center rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-800 dark:bg-green-900/40 dark:text-green-200"
+                        >
+                            Category: {{ getFilterLabel('category', filters.category) }}
+                            <button 
+                                @click="removeFilter('category')"
+                                class="ml-1.5 inline-flex items-center justify-center rounded-full bg-green-100 p-0.5 text-green-500 hover:bg-green-200 dark:bg-green-800/40 dark:text-green-300 dark:hover:bg-green-700/50"
+                            >
+                                <X class="h-3 w-3" />
+                            </button>
+                        </span>
+                        
+                        <!-- Tag Filter -->
+                        <span 
+                            v-if="filters.tag"
+                            class="inline-flex items-center rounded-full bg-purple-50 px-3 py-1 text-xs font-medium text-purple-800 dark:bg-purple-900/40 dark:text-purple-200"
+                        >
+                            Tag: {{ getFilterLabel('tag', filters.tag) }}
+                            <button 
+                                @click="removeFilter('tag')"
+                                class="ml-1.5 inline-flex items-center justify-center rounded-full bg-purple-100 p-0.5 text-purple-500 hover:bg-purple-200 dark:bg-purple-800/40 dark:text-purple-300 dark:hover:bg-purple-700/50"
+                            >
+                                <X class="h-3 w-3" />
+                            </button>
+                        </span>
+                        
+                        <!-- Clear All Button -->
+                        <button 
+                            @click="clearAllFilters"
+                            class="ml-2 text-xs font-medium text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+                        >
+                            Clear all
+                        </button>
                     </div>
                 </div>
 
@@ -334,7 +474,7 @@ function cleanLabel(label: string) {
                                     <svg viewBox="0 0 2 2" class="h-0.5 w-0.5 flex-none fill-gray-300">
                                         <circle cx="1" cy="1" r="1" />
                                     </svg>
-                                    <p class="whitespace-nowrap">Published on {{ formatDate(article.published_at) }}</p>
+                                    <p class="whitespace-nowrap">{{ article.published_at ? `Published on ${formatDate(article.published_at)}` : 'Not published' }}</p>
                                 </div>
                             </div>
                             <div class="relative z-10 flex flex-none items-center gap-x-4">
@@ -400,19 +540,33 @@ function cleanLabel(label: string) {
                                 </div>
                                 <div v-if="news.links">
                                     <nav class="relative z-0 inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination">
-                                        <Link
-                                            v-for="link in news.links"
-                                            :key="link.label"
-                                            :href="link.url || '#'"
-                                            :class="[
-                                                'relative inline-flex items-center border px-2 py-2 text-sm font-medium',
-                                                link.active
-                                                    ? 'z-10 border-blue-500 bg-blue-50 text-blue-600 dark:border-blue-600 dark:bg-blue-900 dark:text-blue-200'
-                                                    : 'border-gray-300 bg-white text-gray-500 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700',
-                                                link.url ? 'hover:bg-gray-50' : 'cursor-not-allowed opacity-50',
-                                            ]"
-                                            v-html="cleanLabel(link.label)"
-                                        />
+                                        <template v-for="link in news.links" :key="link.label">
+                                            <template v-if="link.url">
+                                                <Link
+                                                    :href="link.url"
+                                                    :class="[
+                                                        'relative inline-flex items-center border px-2 py-2 text-sm font-medium',
+                                                        link.active
+                                                            ? 'z-10 border-blue-500 bg-blue-50 text-blue-600 dark:border-blue-600 dark:bg-blue-900 dark:text-blue-200'
+                                                            : 'border-gray-300 bg-white text-gray-500 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700',
+                                                        'hover:bg-gray-50',
+                                                    ]"
+                                                >
+                                                    {{ getPaginationLabel(link.label) }}
+                                                </Link>
+                                            </template>
+                                            <template v-else>
+                                                <span
+                                                    :class="[
+                                                        'relative inline-flex items-center border px-2 py-2 text-sm font-medium',
+                                                        'border-gray-300 bg-white text-gray-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400',
+                                                        'cursor-not-allowed opacity-50',
+                                                    ]"
+                                                >
+                                                    {{ getPaginationLabel(link.label) }}
+                                                </span>
+                                            </template>
+                                        </template>
                                     </nav>
                                 </div>
                             </div>

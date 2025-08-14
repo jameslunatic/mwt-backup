@@ -64,24 +64,6 @@ function copyPublicLink() {
                                         Published: {{ new Date(news.published_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) }}
                                     </span>
                                     <span v-if="news.author">by {{ (news.author && news.author.name) ? news.author.name : news.author }}</span>
-                                    <!-- Category Chips -->
-                                    <template v-if="news.categories?.length">
-                                        <span class="ml-2 text-gray-400">•</span>
-                                        <div class="flex flex-wrap gap-1">
-                                            <span v-for="c in news.categories" :key="c.id" class="inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-900/40 dark:text-blue-200 border border-blue-200 dark:border-blue-700">
-                                                {{ c.name }}
-                                            </span>
-                                        </div>
-                                    </template>
-                                    <!-- Tag Chips -->
-                                    <template v-if="news.tags?.length">
-                                        <span class="ml-2 text-gray-400">•</span>
-                                        <div class="flex flex-wrap gap-1">
-                                            <span v-for="t in news.tags" :key="t.id" class="inline-flex items-center rounded-full bg-purple-50 px-2 py-0.5 text-xs font-medium text-purple-700 dark:bg-purple-900/40 dark:text-purple-200 border border-purple-200 dark:border-purple-700">
-                                                #{{ t.name }}
-                                            </span>
-                                        </div>
-                                    </template>
                                 </div>
                             </div>
 
@@ -129,9 +111,60 @@ function copyPublicLink() {
                             </div>
                         </div>
 
+                        <!-- Categories & Tags -->
+                        <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                            <h3 class="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-700 dark:text-gray-300">Categories & Tags</h3>
+                            
+                            <!-- Categories -->
+                            <div class="mb-4">
+                                <h4 class="mb-2 flex items-center text-sm font-medium text-gray-700 dark:text-gray-300">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="mr-1.5 h-4 w-4" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M4 9h16"/>
+                                        <path d="M4 15h16"/>
+                                        <path d="M10 3L8 21"/>
+                                        <path d="M16 3l-2 18"/>
+                                    </svg>
+                                    Categories
+                                </h4>
+                                <div v-if="news.categories?.length" class="flex flex-wrap gap-2">
+                                    <Link 
+                                        v-for="category in news.categories" 
+                                        :key="'cat-'+category.id"
+                                        :href="`/admin/news?category=${category.id}`"
+                                        class="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700 transition-colors hover:bg-blue-100 dark:bg-blue-900/40 dark:text-blue-200 dark:hover:bg-blue-800/60 border border-blue-200 dark:border-blue-700"
+                                    >
+                                        {{ category.name }}
+                                    </Link>
+                                </div>
+                                <p v-else class="text-xs text-gray-500 dark:text-gray-400">No categories assigned</p>
+                            </div>
+
+                            <!-- Tags -->
+                            <div class="mb-4">
+                                <h4 class="mb-2 flex items-center text-sm font-medium text-gray-700 dark:text-gray-300">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="mr-1.5 h-4 w-4" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/>
+                                        <path d="M7 7h.01"/>
+                                    </svg>
+                                    Tags
+                                </h4>
+                                <div v-if="news.tags?.length" class="flex flex-wrap gap-2">
+                                    <Link 
+                                        v-for="tag in news.tags" 
+                                        :key="'tag-'+tag.id"
+                                        :href="`/admin/news?tag=${tag.id}`"
+                                        class="inline-flex items-center rounded-full bg-purple-50 px-3 py-1 text-xs font-medium text-purple-700 transition-colors hover:bg-purple-100 dark:bg-purple-900/40 dark:text-purple-200 dark:hover:bg-purple-800/60 border border-purple-200 dark:border-purple-700"
+                                    >
+                                        #{{ tag.name }}
+                                    </Link>
+                                </div>
+                                <p v-else class="text-xs text-gray-500 dark:text-gray-400">No tags assigned</p>
+                            </div>
+                        </div>
+
                         <!-- Meta -->
                         <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                            <h3 class="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-700 dark:text-gray-300">Details</h3>
+                            <h3 class="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-700 dark:text-gray-300">Article Details</h3>
                             <dl class="space-y-2 text-sm text-gray-600 dark:text-gray-300">
                                 <div class="flex items-center justify-between">
                                     <dt class="text-gray-500 dark:text-gray-400">Status</dt>

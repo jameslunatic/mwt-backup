@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use Illuminate\Support\Facades\Log;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreNewsRequest extends FormRequest
@@ -15,25 +16,63 @@ class StoreNewsRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:255'],
-            // Slug is optional; will be auto-generated on the server if omitted
             'slug' => ['sometimes', 'nullable', 'string', 'max:255', 'unique:news,slug'],
             'excerpt' => ['nullable', 'string', 'max:500'],
             'body' => ['required', 'string'],
-            // Accept either a file upload or an existing string path; controller will handle storage
-            'image' => ['nullable'],
+            'image' => ['nullable', 'image', 'max:2048'], // 2MB max
             'published_at' => ['nullable', 'date'],
             'status' => ['required', 'in:draft,published,archived'],
-            // Taxonomy
+            
+            // Handle both array and string inputs for categories and tags
             'category_ids' => ['sometimes', 'array'],
             'category_ids.*' => ['integer', 'exists:categories,id'],
-            // Optional: allow creating new categories by name
             'category_names' => ['sometimes', 'array'],
             'category_names.*' => ['string', 'min:1', 'max:50'],
             'tag_ids' => ['sometimes', 'array'],
             'tag_ids.*' => ['integer', 'exists:tags,id'],
-            // Optional: allow creating new tags by name
             'tag_names' => ['sometimes', 'array'],
             'tag_names.*' => ['string', 'min:1', 'max:50'],
         ];
+    }
+    
+    /**
+     * Prepare the data for validation.
+     */
+    protected function prepareForValidation()
+    {
+        $this->merge([
+            'category_ids' => $this->prepareArrayInput('category_ids'),
+            'category_names' => $this->prepareArrayInput('category_names'),
+            'tag_ids' => $this->prepareArrayInput('tag_ids'),
+            'tag_names' => $this->prepareArrayInput('tag_names'),
+        ]);
+    }
+    
+    /**
+     * Prepare array input by converting string to array if needed.
+     * 
+     * @param string $key
+     * @return array
+     */
+    protected function prepareArrayInput($key)
+    {
+        if (!$this->has($key)) {
+            return [];
+        }
+        
+        $value = $this->input($key);
+        
+        if (is_string($value)) {
+            return array_filter(explode(',', $value));
+        }
+        
+        if (is_array($value)) {
+            // Filter out any empty values and reset array keys
+            return array_values(array_filter($value, function ($item) {
+                return $item !== null && $item !== '';
+            }));
+        }
+        
+        return [];
     }
 }

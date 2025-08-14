@@ -6,7 +6,7 @@ import { showToast } from '@/stores/toast';
 import { Save, Calendar, FileText, Type } from 'lucide-vue-next';
 import RichTextEditor from '@/components/RichTextEditor.vue';
 import PageHeader from '@/components/PageHeader.vue';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import CreatableMultiSelect from '@/components/CreatableMultiSelect.vue';
 
 const props = defineProps<{
@@ -27,6 +27,38 @@ const form = useForm({
     tag_ids: [] as number[],
     tag_names: [] as string[],
 });
+
+// Debug: Log form changes
+const logFormState = () => {
+    console.log('Form state updated:', {
+        category_ids: form.category_ids,
+        category_names: form.category_names,
+        tag_ids: form.tag_ids,
+        tag_names: form.tag_names,
+    });};
+
+// Watch for changes in form arrays
+watch(() => [...form.category_ids, ...form.category_names, ...form.tag_ids, ...form.tag_names], () => {
+    logFormState();
+}, { deep: true });
+
+// Debug: Log form changes
+watch(() => ({ 
+    category_ids: form.category_ids, 
+    category_names: form.category_names,
+    tag_ids: form.tag_ids,
+    tag_names: form.tag_names
+}), (newValues) => {
+    console.log('Form arrays updated:', newValues);
+}, { deep: true });
+
+// Debug: Log form submission data
+const logFormData = (formData: FormData) => {
+    console.log('FormData contents:');
+    formData.forEach((value, key) => {
+        console.log(`${key}:`, value);
+    });
+};
 
 const slugManuallyEdited = ref(false);
 
@@ -58,15 +90,70 @@ function onSlugInput() {
 }
 
 function onSubmit() {
-    form.post('/admin/news', {
+    // Create a new FormData instance
+    const formData = new FormData();
+    
+    // Define the form fields we want to include
+    const formFields = [
+        'title', 'slug', 'excerpt', 'body', 'image', 'published_at', 'status',
+        'category_ids', 'category_names', 'tag_ids', 'tag_names'
+    ];
+    
+    // Add only the form fields we want
+    formFields.forEach(field => {
+        // Use type assertion to access form fields
+        const value = (form as Record<string, any>)[field];
+        
+        // Skip undefined values
+        if (value === undefined) return;
+        
+        // Handle arrays (categories and tags)
+        if (Array.isArray(value)) {
+            // For arrays, append each item individually
+            value.forEach(item => {
+                if (item !== null && item !== undefined) {
+                    formData.append(`${field}[]`, item);
+                }
+            });
+        } else if (value !== null) {
+            // For files, append directly
+            if (value instanceof File) {
+                formData.append(field, value);
+            } else {
+                // For other values, convert to string
+                formData.append(field, String(value));
+            }
+        }
+    });
+
+    // Debug log the form data
+    console.log('Submitting form data (raw):', {
+        title: form.title,
+        category_ids: form.category_ids,
+        category_names: form.category_names,
+        tag_ids: form.tag_ids,
+        tag_names: form.tag_names,
+        hasImage: !!form.image
+    });
+    
+    // Log the FormData content
+    logFormData(formData);
+
+    // Submit the form with the raw FormData
+    form.transform(() => formData).post('/admin/news', {
         onSuccess: () => {
             showToast('Article created successfully.', 'success');
             router.visit('/admin/news');
         },
         onError: (errors) => {
-            form.errors = errors; // Populate form errors from response
+            console.error('Form submission error:', errors);
             showToast('Failed to create article. Please check the errors.', 'error');
         },
+        // Ensure proper content type for file uploads
+        forceFormData: true,
+        // Preserve the form state for better UX
+        preserveState: true,
+        preserveScroll: true
     });
 }
 </script>

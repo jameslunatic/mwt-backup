@@ -29,11 +29,36 @@ const menuRef = ref<HTMLDivElement | null>(null);
 const ids = ref<number[]>(props.ids ? [...props.ids] : []);
 const names = ref<string[]>(props.names ? [...props.names] : []);
 
-watch(() => props.ids, (v) => { if (v) ids.value = [...v]; });
-watch(() => props.names, (v) => { if (v) names.value = [...v]; });
+// Debug: Log initial props
+console.log('CreatableMultiSelect mounted with props:', {
+    options: props.options,
+    initialIds: props.ids,
+    initialNames: props.names
+});
 
-watch(ids, v => emit('update:ids', v));
-watch(names, v => emit('update:names', v));
+watch(() => props.ids, (v, oldV) => { 
+    if (v) {
+        console.log('ids prop changed from', oldV, 'to', v);
+        ids.value = [...v];
+    }
+}, { deep: true });
+
+watch(() => props.names, (v, oldV) => { 
+    if (v) {
+        console.log('names prop changed from', oldV, 'to', v);
+        names.value = [...v];
+    }
+}, { deep: true });
+
+watch(ids, (v, oldV) => {
+    console.log('ids changed from', oldV, 'to', v);
+    emit('update:ids', v);
+}, { deep: true });
+
+watch(names, (v, oldV) => {
+    console.log('names changed from', oldV, 'to', v);
+    emit('update:names', v);
+}, { deep: true });
 
 const selectedExisting = computed<Option[]>(() => {
   const map = new Map<number, Option>();
@@ -61,7 +86,11 @@ const canCreate = computed(() => {
 
 function addExisting(opt: Option) {
   if (props.disabled) return;
-  if (!ids.value.includes(opt.id)) ids.value.push(opt.id);
+  console.log('Adding existing item:', opt);
+  if (!ids.value.includes(opt.id)) {
+    ids.value = [...ids.value, opt.id];
+    console.log('Updated ids:', ids.value);
+  }
   query.value = '';
   focusInputSoon();
 }
@@ -71,13 +100,22 @@ function createFromQuery() {
   const q = query.value.trim();
   if (!q) return;
   const lower = q.toLowerCase();
+  
+  console.log('Creating from query:', q);
+  
   // If matches existing option by name, select it instead
   const match = (props.options || []).find(o => o.name.toLowerCase() === lower);
   if (match) {
+    console.log('Found matching existing item, selecting it');
     addExisting(match);
   } else if (!names.value.map(n => n.toLowerCase()).includes(lower)) {
-    names.value.push(q);
+    console.log('Adding new name to names array');
+    names.value = [...names.value, q];
+    console.log('Updated names:', names.value);
+  } else {
+    console.log('Name already exists in new names');
   }
+  
   query.value = '';
   focusInputSoon();
 }

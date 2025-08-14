@@ -2,22 +2,25 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
-use App\Models\Models\News;
-use App\Models\Models\Category;
+use Inertia\Inertia;
 use App\Models\Models\Tag;
+use App\Models\Models\News;
+use Illuminate\Http\Request;
+use App\Models\Models\Category;
+use Illuminate\Support\Facades\Log;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Storage;
 use App\Http\Requests\Admin\StoreNewsRequest;
 use App\Http\Requests\Admin\UpdateNewsRequest;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
-use Inertia\Inertia;
-use Illuminate\Http\Request;
-use Illuminate\Http\RedirectResponse;
 
 class NewsController extends Controller
 {
     public function index(Request $request)
     {
+        $search = $request->input('search');
+        $status = $request->input('status');
         $categoryId = $request->integer('category');
         $tagId = $request->integer('tag');
 
@@ -29,9 +32,26 @@ class NewsController extends Controller
             ])
             ->orderByDesc('published_at');
 
+        // Search filter
+        if ($search) {
+            $query->where(function($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                  ->orWhere('excerpt', 'like', "%{$search}%")
+                  ->orWhere('body', 'like', "%{$search}%");
+            });
+        }
+
+        // Status filter
+        if ($status && in_array($status, ['published', 'draft', 'archived'])) {
+            $query->where('status', $status);
+        }
+
+        // Category filter
         if ($categoryId) {
             $query->whereHas('categories', fn ($q) => $q->where('categories.id', $categoryId));
         }
+
+        // Tag filter
         if ($tagId) {
             $query->whereHas('tags', fn ($q) => $q->where('tags.id', $tagId));
         }
@@ -59,15 +79,32 @@ class NewsController extends Controller
 
     public function store(StoreNewsRequest $request): RedirectResponse
     {
+        // Log the raw request data for debugging
+        Log::info('Raw request data:', $request->all());
+
+        // Get validated data
         $data = $request->validated();
-        $categoryIds = $data['category_ids'] ?? [];
-        $tagIds = $data['tag_ids'] ?? [];
-        $categoryNames = $data['category_names'] ?? [];
-        $tagNames = $data['tag_names'] ?? [];
+        Log::info('Validated data:', $data);
+
+        // Extract category and tag data
+        $categoryIds = is_array($data['category_ids'] ?? null) ? $data['category_ids'] : [];
+        $tagIds = is_array($data['tag_ids'] ?? null) ? $data['tag_ids'] : [];
+        $categoryNames = is_array($data['category_names'] ?? null) ? $data['category_names'] : [];
+        $tagNames = is_array($data['tag_names'] ?? null) ? $data['tag_names'] : [];
+
+        // Log extracted data
+        Log::info('Extracted data:', [
+            'category_ids' => $categoryIds,
+            'tag_ids' => $tagIds,
+            'category_names' => $categoryNames,
+            'tag_names' => $tagNames
+        ]);
+
+        // Clean up data array
         unset($data['category_ids'], $data['tag_ids'], $data['category_names'], $data['tag_names']);
         $data['author_id'] = Auth::id();
 
-        // Handle image as file upload or existing string path
+        // Handle image upload
         if ($request->hasFile('image')) {
             $path = $request->file('image')->store('news', 'public');
             $data['image'] = Storage::url($path);
@@ -75,35 +112,65 @@ class NewsController extends Controller
             $data['image'] = null;
         }
 
-        // Resolve or create categories from names
-        if (is_array($categoryNames) && !empty($categoryNames)) {
-            foreach ($categoryNames as $rawName) {
-                $name = trim(preg_replace('/\s+/', ' ', (string)$rawName));
-                if ($name === '') { continue; }
-                $category = Category::firstOrCreate(['name' => $name]);
-                $categoryIds[] = $category->id;
-            }
+        // Create the news article
+        $news = News::create($data);
+
+        // Process categories
+        $finalCategoryIds = [];
+
+        // Handle existing category IDs
+        if (!empty($categoryIds)) {
+            $existingCategories = Category::whereIn('id', $categoryIds)->pluck('id')->toArray();
+            $finalCategoryIds = array_merge($finalCategoryIds, $existingCategories);
+            Log::info('Existing category IDs:', $existingCategories);
         }
-        // Resolve or create tags from names
-        if (is_array($tagNames) && !empty($tagNames)) {
-            foreach ($tagNames as $rawName) {
-                $name = trim(preg_replace('/\s+/', ' ', (string)$rawName));
-                if ($name === '') { continue; }
-                $tag = Tag::firstOrCreate(['name' => $name]);
-                $tagIds[] = $tag->id;
+
+        // Handle new category names
+        foreach ($categoryNames as $rawName) {
+            $name = trim(preg_replace('/\s+/', ' ', (string)$rawName));
+            if (!empty($name)) {
+                $category = Category::firstOrCreate(['name' => $name]);
+                $finalCategoryIds[] = $category->id;
+                Log::info('Created new category:', ['id' => $category->id, 'name' => $name]);
             }
         }
 
-        $news = News::create($data);
-        // Sync final IDs (unique)
-        $finalCategoryIds = array_values(array_unique(array_map('intval', $categoryIds)));
-        $finalTagIds = array_values(array_unique(array_map('intval', $tagIds)));
-        if (!empty($finalCategoryIds)) {
-            $news->categories()->sync($finalCategoryIds);
+        // Sync categories
+        $finalCategoryIds = array_values(array_unique($finalCategoryIds));
+        $news->categories()->sync($finalCategoryIds);
+
+        // Process tags
+        $finalTagIds = [];
+
+        // Handle existing tag IDs
+        if (!empty($tagIds)) {
+            $existingTags = Tag::whereIn('id', $tagIds)->pluck('id')->toArray();
+            $finalTagIds = array_merge($finalTagIds, $existingTags);
+            Log::info('Existing tag IDs:', $existingTags);
         }
-        if (!empty($finalTagIds)) {
-            $news->tags()->sync($finalTagIds);
+
+        // Handle new tag names
+        foreach ($tagNames as $rawName) {
+            $name = trim(preg_replace('/\s+/', ' ', (string)$rawName));
+            if (!empty($name)) {
+                $tag = Tag::firstOrCreate(['name' => $name]);
+                $finalTagIds[] = $tag->id;
+                Log::info('Created new tag:', ['id' => $tag->id, 'name' => $name]);
+            }
         }
+
+        // Sync tags
+        $finalTagIds = array_values(array_unique($finalTagIds));
+        $news->tags()->sync($finalTagIds);
+
+        // Log the final state
+        $news->load(['categories', 'tags']);
+        Log::info('Successfully created news article with relationships', [
+            'news_id' => $news->id,
+            'categories' => $news->categories->pluck('id', 'name'),
+            'tags' => $news->tags->pluck('id', 'name')
+        ]);
+
         return redirect()->route('admin.news.index')->with('success', 'News created successfully.');
     }
 
@@ -138,50 +205,63 @@ class NewsController extends Controller
     public function update(UpdateNewsRequest $request, News $news)
     {
         $data = $request->validated();
-        $categoryIds = $data['category_ids'] ?? null;
-        $tagIds = $data['tag_ids'] ?? null;
-        $categoryNames = $data['category_names'] ?? [];
-        $tagNames = $data['tag_names'] ?? [];
+
+        // Extract and normalize input
+        $categoryIds = is_array($data['category_ids'] ?? null) ? $data['category_ids'] : [];
+        $tagIds = is_array($data['tag_ids'] ?? null) ? $data['tag_ids'] : [];
+        $categoryNames = is_array($data['category_names'] ?? null) ? $data['category_names'] : [];
+        $tagNames = is_array($data['tag_names'] ?? null) ? $data['tag_names'] : [];
+
+        // Log for debugging
+        Log::info('Updating news with categories/tags', [
+            'news_id' => $news->id,
+            'category_ids' => $categoryIds,
+            'category_names' => $categoryNames,
+            'tag_ids' => $tagIds,
+            'tag_names' => $tagNames
+        ]);
+
+        // Clean up data array
         unset($data['category_ids'], $data['tag_ids'], $data['category_names'], $data['tag_names']);
 
-        // Handle image replacement or removal
+        // Handle image upload
         if ($request->hasFile('image')) {
             $path = $request->file('image')->store('news', 'public');
             $data['image'] = Storage::url($path);
-        } elseif (array_key_exists('image', $data)) {
-            // If explicitly empty string or null, clear the image
-            if ($data['image'] === '' || $data['image'] === null) {
-                $data['image'] = null;
-            }
+        } elseif (array_key_exists('image', $data) && ($data['image'] === '' || $data['image'] === null)) {
+            $data['image'] = null;
         }
 
+        // Update the news article
         $news->update($data);
 
-        // If IDs arrays are provided, also merge any provided names
-        if (is_array($categoryIds)) {
-            if (is_array($categoryNames) && !empty($categoryNames)) {
-                foreach ($categoryNames as $rawName) {
-                    $name = trim(preg_replace('/\s+/', ' ', (string)$rawName));
-                    if ($name === '') { continue; }
-                    $category = Category::firstOrCreate(['name' => $name]);
-                    $categoryIds[] = $category->id;
-                }
+        // Handle categories
+        $finalCategoryIds = [];
+        foreach ($categoryNames as $rawName) {
+            $name = trim(preg_replace('/\s+/', ' ', (string)$rawName));
+            if (!empty($name)) {
+                $category = Category::firstOrCreate(['name' => $name]);
+                $finalCategoryIds[] = $category->id;
             }
-            $categoryIds = array_values(array_unique(array_map('intval', $categoryIds)));
-            $news->categories()->sync($categoryIds);
         }
-        if (is_array($tagIds)) {
-            if (is_array($tagNames) && !empty($tagNames)) {
-                foreach ($tagNames as $rawName) {
-                    $name = trim(preg_replace('/\s+/', ' ', (string)$rawName));
-                    if ($name === '') { continue; }
-                    $tag = Tag::firstOrCreate(['name' => $name]);
-                    $tagIds[] = $tag->id;
-                }
+        // Add existing category IDs
+        $finalCategoryIds = array_merge($finalCategoryIds, $categoryIds);
+        // Sync all categories (empty array will remove all relations)
+        $news->categories()->sync(array_unique($finalCategoryIds));
+
+        // Handle tags
+        $finalTagIds = [];
+        foreach ($tagNames as $rawName) {
+            $name = trim(preg_replace('/\s+/', ' ', (string)$rawName));
+            if (!empty($name)) {
+                $tag = Tag::firstOrCreate(['name' => $name]);
+                $finalTagIds[] = $tag->id;
             }
-            $tagIds = array_values(array_unique(array_map('intval', $tagIds)));
-            $news->tags()->sync($tagIds);
         }
+        // Add existing tag IDs
+        $finalTagIds = array_merge($finalTagIds, $tagIds);
+        // Sync all tags (empty array will remove all relations)
+        $news->tags()->sync(array_unique($finalTagIds));
         return redirect()->route('admin.news.index')->with('success', 'News updated successfully.');
     }
 
