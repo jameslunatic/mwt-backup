@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Models\User;
+use Illuminate\Support\Str;
 
 class News extends Model
 {
@@ -32,5 +33,35 @@ class News extends Model
     {
         // Use ID for admin routes, slug for public routes
         return request()->is('admin/*') ? 'id' : 'slug';
+    }
+
+    /**
+     * Boot model events for slug handling
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (News $news) {
+            // If slug missing or blank, generate from title
+            if (blank($news->slug) && filled($news->title)) {
+                $news->slug = static::generateUniqueSlug($news->title, $news->id);
+            }
+        });
+    }
+
+    /**
+     * Generate a unique slug for the news title.
+     */
+    public static function generateUniqueSlug(string $title, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($title);
+        $slug = $base;
+        $i = 2;
+        while (static::query()
+            ->when($ignoreId, fn($q) => $q->where('id', '<>', $ignoreId))
+            ->where('slug', $slug)
+            ->exists()) {
+            $slug = $base . '-' . $i++;
+        }
+        return $slug;
     }
 }

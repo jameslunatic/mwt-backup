@@ -15,7 +15,8 @@ class StoreNewsRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:255'],
-            'slug' => ['required', 'string', 'max:255', 'unique:news,slug'],
+            // Slug is optional; will be auto-generated on the server if omitted
+            'slug' => ['sometimes', 'nullable', 'string', 'max:255', 'unique:news,slug'],
             'excerpt' => ['nullable', 'string', 'max:500'],
             'body' => ['required', 'string'],
             // Accept either a file upload or an existing string path; controller will handle storage

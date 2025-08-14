@@ -3,8 +3,9 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import PhotoInput from '@/components/PhotoInput.vue';
 import { Link, useForm, router } from '@inertiajs/vue3';
 import { showToast } from '@/stores/toast';
-import { Save, Calendar, FileText, Image, Type, AlignLeft, Trash2 } from 'lucide-vue-next';
-import { ref, computed } from 'vue';
+import { Save, Calendar, FileText, Type, Trash2 } from 'lucide-vue-next';
+import RichTextEditor from '@/components/RichTextEditor.vue';
+import PageHeader from '@/components/PageHeader.vue';
 
 const props = defineProps<{
     news: any;
@@ -36,79 +37,47 @@ function updateSlug() {
     }
 }
 
-// Preview panel state referenced in template
-const showPreview = ref(false);
-const previewMode = ref<'edit' | 'view'>('view');
+// Compact layout: no separate preview panel
 
-// Computed preview content mirrors current form input
-const previewContent = computed(() => ({
-    title: form.title,
-    excerpt: form.excerpt,
-    body: form.body,
-    image: form.image || props.news?.image || '',
-    status: form.status,
-    published_at: form.published_at,
-}));
+function onSubmit() {
+    form.put(`/admin/news/${props.news.id}`, {
+        onSuccess: () => { showToast('Article updated successfully.', 'success'); router.visit('/admin/news'); },
+        onError: () => showToast('Failed to update article.', 'error')
+    })
+}
 </script>
 
 <template>
     <AppLayout>
         <!-- Page Header (matches Index.vue style) -->
-        <div class="bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700 mb-8">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex justify-between items-center py-6">
-                    <div>
-                        <nav class="flex mb-2" aria-label="Breadcrumb">
-                            <ol class="inline-flex items-center space-x-1 md:space-x-3">
-                                <li class="inline-flex items-center">
-                                    <Link href="/admin" class="text-gray-700 hover:text-blue-600 dark:text-gray-300 dark:hover:text-blue-400">
-                                        Dashboard
-                                    </Link>
-                                </li>
-                                <li>
-                                    <div class="flex items-center">
-                                        <svg class="w-3 h-3 text-gray-400 mx-1" fill="currentColor" viewBox="0 0 20 20">
-                                            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
-                                        </svg>
-                                        <Link href="/admin/news" class="text-gray-700 hover:text-blue-600 dark:text-gray-300 dark:hover:text-blue-400">News Management</Link>
-                                    </div>
-                                </li>
-                                <li>
-                                    <div class="flex items-center">
-                                        <svg class="w-3 h-3 text-gray-400 mx-1" fill="currentColor" viewBox="0 0 20 20">
-                                            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
-                                        </svg>
-                                        <span class="text-gray-500 dark:text-gray-400">Edit</span>
-                                    </div>
-                                </li>
-                            </ol>
-                        </nav>
-                        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Edit News</h1>
-                        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Update the article details and content</p>
-                    </div>
-                    <div class="flex items-center space-x-3">
-                        <Link
-                            href="/admin/news"
-                            class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
-                        >
-                            Back to News
-                        </Link>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <PageHeader
+            :breadcrumbs="[
+                { label: 'Dashboard', href: '/admin' },
+                { label: 'News Management', href: '/admin/news' },
+                { label: 'Edit Article' }
+            ]"
+            title="Edit News"
+            subtitle="Update the article details and content"
+        >
+            <template #actions>
+                <Link href="/admin/news" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600">
+                    Back to News
+                </Link>
+            </template>
+        </PageHeader>
 
         <!-- Centered container -->
         <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div :class="['grid gap-6', showPreview ? 'lg:grid-cols-2' : 'lg:grid-cols-1']">
-            <!-- Form Section -->
-            <div class="space-y-6">
+        <!-- Compact two-column layout: main content + sticky sidebar -->
+        <form class="grid gap-6 lg:grid-cols-3" @submit.prevent="onSubmit" novalidate>
+            <!-- Main Column -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Basics Card -->
                 <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                     <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Article Details</h2>
-                    
-                    <div class="space-y-4">
+                    <div class="grid gap-4 sm:grid-cols-2">
                         <!-- Title -->
-                        <div>
+                        <div class="sm:col-span-2">
                             <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                                 <Type class="inline h-4 w-4 mr-1" />
                                 Article Title *
@@ -119,13 +88,12 @@ const previewContent = computed(() => ({
                                 @input="updateSlug"
                                 placeholder="Enter article title..."
                                 class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400" 
-                                required 
                             />
                             <div v-if="form.errors.title" class="mt-1 text-sm text-red-600">{{ form.errors.title }}</div>
                         </div>
 
                         <!-- Slug -->
-                        <div>
+                        <div class="sm:col-span-2">
                             <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                                 <FileText class="inline h-4 w-4 mr-1" />
                                 URL Slug
@@ -139,73 +107,26 @@ const previewContent = computed(() => ({
                             <div v-if="form.errors.slug" class="mt-1 text-sm text-red-600">{{ form.errors.slug }}</div>
                             <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Leave empty to auto-generate from title</p>
                         </div>
+                    </div>
+                </div>
 
-                        <!-- Excerpt -->
-                        <div>
-                            <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                                <AlignLeft class="inline h-4 w-4 mr-1" />
-                                Excerpt
-                            </label>
-                            <textarea 
-                                v-model="form.excerpt" 
-                                rows="3"
-                                placeholder="Brief summary of the article..."
-                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
-                            ></textarea>
-                            <div v-if="form.errors.excerpt" class="mt-1 text-sm text-red-600">{{ form.errors.excerpt }}</div>
-                        </div>
+                <!-- Content Section -->
+                <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                    <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Article Content</h2>
+                    <div>
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Content *</label>
+                        <RichTextEditor v-model="form.body" :compact="true" placeholder="Write your article content here..." />
+                        <div v-if="form.errors.body" class="mt-1 text-sm text-red-600">{{ form.errors.body }}</div>
+                    </div>
+                </div>
+            </div>
 
-                        <!-- Current Image Preview -->
-                        <div v-if="props.news.image" class="mb-4">
-                            <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                                <Image class="inline h-4 w-4 mr-1" />
-                                Current Featured Image
-                            </label>
-                            <div class="relative">
-                                <img 
-                                    :src="props.news.image" 
-                                    :alt="props.news.title"
-                                    class="w-full h-48 object-cover rounded-lg border border-gray-200"
-                                    @error="(event) => { const target = event.target as HTMLImageElement; if (target) target.src = '/images/logo.png'; }"
-                                />
-                                <button
-                                    type="button"
-                                    @click="form.image = ''"
-                                    class="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors"
-                                    title="Remove current image"
-                                >
-                                    <Trash2 class="h-4 w-4" />
-                                </button>
-                            </div>
-                            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Click the X button to remove the current image</p>
-                        </div>
-
-                        <!-- Image Upload -->
-                        <div>
-                            <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                                <Image class="inline h-4 w-4 mr-1" />
-                                {{ props.news.image ? 'Replace Featured Image' : 'Featured Image Upload' }}
-                            </label>
-                            <PhotoInput v-model="form.image" />
-                            <div v-if="form.errors.image" class="mt-1 text-sm text-red-600">{{ form.errors.image }}</div>
-                            <p v-if="props.news.image" class="mt-1 text-xs text-gray-500 dark:text-gray-400">Upload a new image to replace the current one</p>
-                        </div>
-
-                        <!-- Published Date -->
-                        <div>
-                            <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                                <Calendar class="inline h-4 w-4 mr-1" />
-                                Publish Date
-                            </label>
-                            <input 
-                                v-model="form.published_at" 
-                                type="datetime-local" 
-                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white" 
-                            />
-                            <div v-if="form.errors.published_at" class="mt-1 text-sm text-red-600">{{ form.errors.published_at }}</div>
-                        </div>
-
-                        <!-- Status -->
+            <!-- Sidebar Column -->
+            <div class="lg:col-span-1 space-y-6 lg:sticky lg:top-24 self-start">
+                <!-- Publish Settings -->
+                <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                    <h3 class="mb-4 text-sm font-semibold text-gray-900 dark:text-white">Publish Settings</h3>
+                    <div class="space-y-4">
                         <div>
                             <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Status</label>
                             <select 
@@ -218,123 +139,69 @@ const previewContent = computed(() => ({
                             </select>
                             <div v-if="form.errors.status" class="mt-1 text-sm text-red-600">{{ form.errors.status }}</div>
                         </div>
-                    </div>
-                </div>
 
-                <!-- Content Section -->
-                <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                    <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Article Content</h2>
-                    
-                    <div>
-                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Content *</label>
-                        <textarea 
-                            v-model="form.body" 
-                            rows="12"
-                            placeholder="Write your article content here..."
-                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400" 
-                            required
-                        ></textarea>
-                        <div v-if="form.errors.body" class="mt-1 text-sm text-red-600">{{ form.errors.body }}</div>
-                    </div>
-                </div>
-
-                <!-- Submit Button -->
-                <div class="flex justify-end gap-3">
-                    <Link
-                        href="/admin/news"
-                        class="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-6 py-3 text-gray-700 transition-all hover:bg-gray-50 hover:shadow-lg dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
-                    >
-                        Cancel
-                    </Link>
-                    <button
-                        type="submit"
-                        :disabled="form.processing"
-                        @click="form.put(`/admin/news/${props.news.id}`,{ onSuccess: () => { showToast('Article updated successfully.', 'success'); router.visit('/admin/news'); }, onError: () => showToast('Failed to update article.', 'error') })"
-                        class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-white transition-all hover:bg-blue-700 hover:shadow-lg disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-600"
-                    >
-                        <Save class="h-4 w-4" />
-                        {{ form.processing ? 'Updating...' : 'Update Article' }}
-                    </button>
-                </div>
-            </div>
-
-            <!-- Preview Section -->
-            <div v-if="showPreview" class="space-y-6">
-                <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                    <div class="mb-4 flex items-center justify-between">
-                        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Preview</h2>
-                        <div class="flex items-center gap-2">
-                            <button
-                                @click="previewMode = 'edit'"
-                                :class="[
-                                    'rounded px-3 py-1 text-xs font-medium transition-colors',
-                                    previewMode === 'edit' 
-                                        ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' 
-                                        : 'text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700'
-                                ]"
-                            >
-                                Edit Mode
-                            </button>
-                            <button
-                                @click="previewMode = 'view'"
-                                :class="[
-                                    'rounded px-3 py-1 text-xs font-medium transition-colors',
-                                    previewMode === 'view' 
-                                        ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' 
-                                        : 'text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700'
-                                ]"
-                            >
-                                View Mode
-                            </button>
+                        <div>
+                            <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                <Calendar class="inline h-4 w-4 mr-1" />
+                                Publish Date
+                            </label>
+                            <input 
+                                v-model="form.published_at" 
+                                type="datetime-local" 
+                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white" 
+                            />
+                            <div v-if="form.errors.published_at" class="mt-1 text-sm text-red-600">{{ form.errors.published_at }}</div>
                         </div>
                     </div>
+                </div>
 
-                    <!-- Preview Content -->
+                <!-- Image Card -->
+                <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                    <h3 class="mb-4 text-sm font-semibold text-gray-900 dark:text-white">Featured Image</h3>
                     <div class="space-y-4">
-                        <!-- Status Badge -->
-                        <div class="flex items-center justify-between">
-                            <span
-                                :class="[
-                                    'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium',
-                                    previewContent.status === 'published' 
-                                        ? 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900 dark:text-green-200 dark:border-green-700'
-                                        : previewContent.status === 'draft'
-                                          ? 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900 dark:text-yellow-200 dark:border-yellow-700'
-                                          : 'bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700'
-                                ]"
-                            >
-                                {{ previewContent.status.charAt(0).toUpperCase() + previewContent.status.slice(1) }}
-                            </span>
-                            <span class="text-xs text-gray-500 dark:text-gray-400">{{ previewContent.published_at }}</span>
-                        </div>
-
-                        <!-- Featured Image -->
-                        <div v-if="previewContent.image" class="aspect-video overflow-hidden rounded-lg">
+                        <div v-if="props.news.image" class="relative">
                             <img 
-                                :src="previewContent.image" 
-                                :alt="previewContent.title"
-                                class="h-full w-full object-cover"
+                                :src="props.news.image" 
+                                :alt="props.news.title"
+                                class="w-full h-40 object-cover rounded-lg border border-gray-200"
                                 @error="(event) => { const target = event.target as HTMLImageElement; if (target) target.src = '/images/logo.png'; }"
                             />
+                            <button
+                                type="button"
+                                @click="form.image = ''"
+                                class="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors"
+                                title="Remove current image"
+                            >
+                                <Trash2 class="h-4 w-4" />
+                            </button>
+                            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Remove to clear current image</p>
                         </div>
-                        <div v-else class="aspect-video rounded-lg bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-700 dark:to-gray-800 flex items-center justify-center">
-                            <Image class="h-12 w-12 text-gray-400" />
-                        </div>
+                        <PhotoInput v-model="form.image" />
+                        <div v-if="form.errors.image" class="mt-1 text-sm text-red-600">{{ form.errors.image }}</div>
+                    </div>
+                </div>
 
-                        <!-- Article Title -->
-                        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">{{ previewContent.title }}</h1>
-
-                        <!-- Excerpt -->
-                        <p v-if="previewContent.excerpt" class="text-gray-600 dark:text-gray-400">{{ previewContent.excerpt }}</p>
-
-                        <!-- Content -->
-                        <div class="prose prose-sm max-w-none dark:prose-invert">
-                            <p class="whitespace-pre-wrap text-gray-700 dark:text-gray-300">{{ previewContent.body }}</p>
-                        </div>
+                <!-- Actions Card -->
+                <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                    <div class="flex gap-2">
+                        <Link
+                            href="/admin/news"
+                            class="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600 w-1/2"
+                        >
+                            Cancel
+                        </Link>
+                        <button
+                            type="submit"
+                            :disabled="form.processing"
+                            class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white transition-all hover:bg-blue-700 disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-600 w-1/2"
+                        >
+                            <Save class="h-4 w-4" />
+                            {{ form.processing ? 'Saving...' : 'Save' }}
+                        </button>
                     </div>
                 </div>
             </div>
-        </div>
+        </form>
         </div>
     </AppLayout>
 </template>

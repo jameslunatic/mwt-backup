@@ -5,6 +5,7 @@ import { Link, useForm, router } from '@inertiajs/vue3';
 import { showToast } from '@/stores/toast';
 import { Save, Calendar, FileText, Image, Type, AlignLeft } from 'lucide-vue-next';
 import PageHeader from '@/components/PageHeader.vue';
+import RichTextEditor from '@/components/RichTextEditor.vue';
 
 const form = useForm({
     title: '',
@@ -29,6 +30,13 @@ function updateSlug() {
             .replace(/-+/g, '-');
     }
 }
+
+function onSubmit() {
+    form.post('/admin/news', {
+        onSuccess: () => { showToast('Article created successfully.', 'success'); router.visit('/admin/news'); },
+        onError: () => showToast('Failed to create article.', 'error')
+    })
+}
 </script>
 
 <template>
@@ -52,7 +60,7 @@ function updateSlug() {
         <!-- Centered container -->
         <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="grid gap-6 lg:grid-cols-1">
-                <div class="space-y-6">
+                <form class="space-y-6" @submit.prevent="onSubmit" novalidate>
                     <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                         <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Article Details</h2>
 
@@ -69,7 +77,7 @@ function updateSlug() {
                                     @input="updateSlug"
                                     placeholder="Enter article title..."
                                     class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400" 
-                                    required 
+                                    
                                 />
                                 <div v-if="form.errors.title" class="mt-1 text-sm text-red-600">{{ form.errors.title }}</div>
                             </div>
@@ -151,13 +159,7 @@ function updateSlug() {
 
                         <div>
                             <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Content *</label>
-                            <textarea 
-                                v-model="form.body" 
-                                rows="12"
-                                placeholder="Write your article content here..."
-                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400" 
-                                required
-                            ></textarea>
+                            <RichTextEditor v-model="form.body" :compact="true" placeholder="Write your article content here..." />
                             <div v-if="form.errors.body" class="mt-1 text-sm text-red-600">{{ form.errors.body }}</div>
                         </div>
                     </div>
@@ -173,14 +175,13 @@ function updateSlug() {
                         <button
                             type="submit"
                             :disabled="form.processing"
-                            @click="form.post('/admin/news', { onSuccess: () => { showToast('Article created successfully.', 'success'); router.visit('/admin/news'); }, onError: () => showToast('Failed to create article.', 'error') })"
                             class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-white transition-all hover:bg-blue-700 hover:shadow-lg disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-600"
                         >
                             <Save class="h-4 w-4" />
                             {{ form.processing ? 'Creating...' : 'Create Article' }}
                         </button>
                     </div>
-                </div>
+                </form>
             </div>
         </div>
     </AppLayout>
