@@ -189,7 +189,7 @@ Route::middleware(['auth'])
     ->group(function () {
         // Dashboard
         Route::get('/', [App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
-        
+
         // Site Settings Routes
         Route::get('sitesettings', [App\Http\Controllers\Admin\SiteSettingController::class, 'index'])->name('sitesettings.index');
         Route::get('sitesettings/create', [App\Http\Controllers\Admin\SiteSettingController::class, 'create'])->name('sitesettings.create');
@@ -198,10 +198,10 @@ Route::middleware(['auth'])
         Route::patch('sitesettings', [App\Http\Controllers\Admin\SiteSettingController::class, 'update'])->name('sitesettings.update');
         Route::get('sitesettings/{siteSetting}', [App\Http\Controllers\Admin\SiteSettingController::class, 'show'])->name('sitesettings.show');
         Route::delete('sitesettings/{siteSetting}', [App\Http\Controllers\Admin\SiteSettingController::class, 'destroy'])->name('sitesettings.destroy');
-        
+
         // Photo Upload Route
         Route::post('media/upload', [App\Http\Controllers\Admin\MediaController::class, 'uploadPhoto'])->name('media.upload');
-        
+
     // Resource controllers (implemented)
     Route::resources([
         'news' => 'App\\Http\\Controllers\\Admin\\NewsController',
@@ -216,9 +216,10 @@ Route::middleware(['auth'])
         'users' => 'App\\Http\\Controllers\\Admin\\UserController',
         'media' => 'App\\Http\\Controllers\\Admin\\MediaController',
         'barangays' => 'App\\Http\\Controllers\\Admin\\BarangayController',
+        'awards' => 'App\\Http\\Controllers\\Admin\\AwardsController',
         //'settings' => 'App\\Http\\Controllers\\Admin\\SettingController',
     ]);
-    
+
     // Redirect /admin/transparencydocs to /admin/transparency
     Route::redirect('transparencydocs', 'transparency');
     });
