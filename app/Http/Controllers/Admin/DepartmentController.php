@@ -14,7 +14,7 @@ class DepartmentController extends Controller
 {
     public function index()
     {
-        $departments = Department::with('head')->orderBy('name')->paginate(20);
+        $departments = Department::orderBy('name')->paginate(20);
         return Inertia::render('Admin/Departments/Index', [
             'departments' => $departments,
         ]);
@@ -37,7 +37,7 @@ class DepartmentController extends Controller
 
     public function show(Department $department)
     {
-        $department->load('head');
+        $department->all();
         return Inertia::render('Admin/Departments/Show', [
             'department' => $department,
         ]);

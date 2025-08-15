@@ -35,8 +35,6 @@ class DatabaseSeeder extends Seeder
             NewsSeeder::class,
             EventSeeder::class,
             GallerySeeder::class,
-            OfficialSeeder::class,
-            DepartmentSeeder::class,
             DownloadSeeder::class,
             BidSeeder::class,
             TransparencyDocSeeder::class,
