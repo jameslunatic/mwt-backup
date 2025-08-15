@@ -12,10 +12,12 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('position');
-            $table->unsignedBigInteger('department_id')->nullable()->index();
+            $table->foreignId('department_id')->constrained()->onDelete('cascade');
+            $table->date('start_of_term');
+            $table->date('end_of_term');
+            $table->enum('status', ['active', 'inactive', 'former'])->default('active');
             $table->string('photo')->nullable();
             $table->text('bio')->nullable();
-            $table->integer('order')->default(0);
             $table->timestamps();
         });
     }
