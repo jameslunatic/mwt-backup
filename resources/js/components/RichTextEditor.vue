@@ -24,11 +24,12 @@ function ensureQuillLoaded(): Promise<void> {
 
     const link = document.createElement('link')
     link.rel = 'stylesheet'
-    link.href = 'https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.snow.css'
+    // Upgrade to Quill 2 to avoid deprecated DOM mutation events
+    link.href = 'https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css'
     document.head.appendChild(link)
 
     const script = document.createElement('script')
-    script.src = 'https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.min.js'
+    script.src = 'https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.min.js'
     script.async = true
     script.onload = () => resolve()
     script.onerror = () => reject(new Error('Failed to load Quill'))
