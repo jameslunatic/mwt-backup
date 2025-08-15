@@ -29,36 +29,40 @@ const menuRef = ref<HTMLDivElement | null>(null);
 const ids = ref<number[]>(props.ids ? [...props.ids] : []);
 const names = ref<string[]>(props.names ? [...props.names] : []);
 
-// Debug: Log initial props
-console.log('CreatableMultiSelect mounted with props:', {
-    options: props.options,
-    initialIds: props.ids,
-    initialNames: props.names
-});
+// Utility: shallow array equality
+function eqArr<T>(a?: T[] | null, b?: T[] | null) {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
 
-watch(() => props.ids, (v, oldV) => { 
-    if (v) {
-        console.log('ids prop changed from', oldV, 'to', v);
-        ids.value = [...v];
-    }
-}, { deep: true });
+let syncingFromProps = false;
 
-watch(() => props.names, (v, oldV) => { 
-    if (v) {
-        console.log('names prop changed from', oldV, 'to', v);
-        names.value = [...v];
-    }
-}, { deep: true });
+// Sync down from props when they actually change
+watch(() => props.ids, (v) => {
+  syncingFromProps = true;
+  if (!eqArr(v, ids.value)) ids.value = v ? [...v] : [];
+  syncingFromProps = false;
+}, { deep: false });
 
+watch(() => props.names, (v) => {
+  syncingFromProps = true;
+  if (!eqArr(v, names.value)) names.value = v ? [...v] : [];
+  syncingFromProps = false;
+}, { deep: false });
+
+// Emit up only when changed locally and not during prop sync
 watch(ids, (v, oldV) => {
-    console.log('ids changed from', oldV, 'to', v);
-    emit('update:ids', v);
-}, { deep: true });
+  if (syncingFromProps) return;
+  if (!eqArr(v, oldV)) emit('update:ids', v);
+}, { deep: false });
 
 watch(names, (v, oldV) => {
-    console.log('names changed from', oldV, 'to', v);
-    emit('update:names', v);
-}, { deep: true });
+  if (syncingFromProps) return;
+  if (!eqArr(v, oldV)) emit('update:names', v);
+}, { deep: false });
 
 const selectedExisting = computed<Option[]>(() => {
   const map = new Map<number, Option>();
@@ -86,10 +90,8 @@ const canCreate = computed(() => {
 
 function addExisting(opt: Option) {
   if (props.disabled) return;
-  console.log('Adding existing item:', opt);
   if (!ids.value.includes(opt.id)) {
     ids.value = [...ids.value, opt.id];
-    console.log('Updated ids:', ids.value);
   }
   query.value = '';
   focusInputSoon();
@@ -101,19 +103,13 @@ function createFromQuery() {
   if (!q) return;
   const lower = q.toLowerCase();
   
-  console.log('Creating from query:', q);
-  
   // If matches existing option by name, select it instead
   const match = (props.options || []).find(o => o.name.toLowerCase() === lower);
   if (match) {
-    console.log('Found matching existing item, selecting it');
     addExisting(match);
   } else if (!names.value.map(n => n.toLowerCase()).includes(lower)) {
-    console.log('Adding new name to names array');
     names.value = [...names.value, q];
-    console.log('Updated names:', names.value);
   } else {
-    console.log('Name already exists in new names');
   }
   
   query.value = '';

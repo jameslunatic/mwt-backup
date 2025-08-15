@@ -6,7 +6,7 @@ import { showToast } from '@/stores/toast';
 import { Save, Calendar, FileText, Type, Trash2 } from 'lucide-vue-next';
 import RichTextEditor from '@/components/RichTextEditor.vue';
 import PageHeader from '@/components/PageHeader.vue';
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import CreatableMultiSelect from '@/components/CreatableMultiSelect.vue';
 
 const props = defineProps<{
@@ -21,7 +21,9 @@ const form = useForm({
     slug: props.news?.slug ?? '',
     excerpt: props.news?.excerpt ?? '',
     body: props.news?.body ?? '',
-    image: props.news?.image ?? '',
+    // IMPORTANT: do not seed image with URL string; keep null by default.
+    // We'll only send `image` if a new File is chosen, or an explicit clear is requested.
+    image: null as File | '' | null,
     published_at: props.news?.published_at ? props.news.published_at.substring(0, 16) : '',
     status: props.news?.status ?? 'draft',
     category_ids: Array.isArray(props.news?.categories) ? props.news.categories.map((c: any) => c.id) : [],
@@ -29,6 +31,15 @@ const form = useForm({
     tag_ids: Array.isArray(props.news?.tags) ? props.news.tags.map((t: any) => t.id) : [],
     tag_names: [] as string[],
 });
+
+// Show existing image preview only if there's an image URL and user hasn't cleared or replaced it
+const showExistingImage = computed(() => {
+    // If a new file is selected, or user cleared (''), hide existing preview
+    if (form.image instanceof File) return false;
+    if (form.image === '') return false;
+    return !!props.news?.image;
+});
+
 
 // Auto-generate slug from title if slug is empty or user is editing title
 function updateSlug() {
@@ -84,9 +95,15 @@ function onSubmit() {
                 }
             });
         } else if (value !== null) {
-            // For files, append directly
-            if (value instanceof File) {
-                formData.append(field, value);
+            if (field === 'image') {
+                // Only send image if a new File is selected or explicit clear requested ('')
+                if (value instanceof File) {
+                    formData.append(field, value);
+                } else if (value === '') {
+                    // Explicit clear: send empty string so backend will null it
+                    formData.append(field, '');
+                }
+                // If value is a URL string (should not happen now) or null, do not append image
             } else {
                 // For other values, convert to string
                 formData.append(field, String(value));
@@ -97,21 +114,7 @@ function onSubmit() {
     // Add _method for Laravel to recognize as PUT
     formData.append('_method', 'PUT');
 
-    // Debug log the form data
-    console.log('Updating form data:', {
-        title: form.title,
-        category_ids: form.category_ids,
-        category_names: form.category_names,
-        tag_ids: form.tag_ids,
-        tag_names: form.tag_names,
-        hasImage: !!form.image
-    });
-
-    // Log the FormData content
-    console.log('FormData contents:');
-    formData.forEach((value, key) => {
-        console.log(`${key}:`, value);
-    });
+    // No verbose console logging in production
 
     // Submit the form with the raw FormData
     form.transform(() => formData).post(`/admin/news/${props.news.id}`, {
@@ -273,7 +276,7 @@ function onSubmit() {
                 <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                     <h3 class="mb-4 text-sm font-semibold text-gray-900 dark:text-white">Featured Image</h3>
                     <div class="space-y-4">
-                        <div v-if="props.news.image" class="relative">
+                        <div v-if="showExistingImage" class="relative">
                             <img 
                                 :src="props.news.image" 
                                 :alt="props.news.title"

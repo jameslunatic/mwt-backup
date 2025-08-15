@@ -6,7 +6,7 @@ import { showToast } from '@/stores/toast';
 import { Save, Calendar, FileText, Type } from 'lucide-vue-next';
 import RichTextEditor from '@/components/RichTextEditor.vue';
 import PageHeader from '@/components/PageHeader.vue';
-import { ref, watch } from 'vue';
+import { ref } from 'vue';
 import CreatableMultiSelect from '@/components/CreatableMultiSelect.vue';
 
 const props = defineProps<{
@@ -28,37 +28,7 @@ const form = useForm({
     tag_names: [] as string[],
 });
 
-// Debug: Log form changes
-const logFormState = () => {
-    console.log('Form state updated:', {
-        category_ids: form.category_ids,
-        category_names: form.category_names,
-        tag_ids: form.tag_ids,
-        tag_names: form.tag_names,
-    });};
 
-// Watch for changes in form arrays
-watch(() => [...form.category_ids, ...form.category_names, ...form.tag_ids, ...form.tag_names], () => {
-    logFormState();
-}, { deep: true });
-
-// Debug: Log form changes
-watch(() => ({ 
-    category_ids: form.category_ids, 
-    category_names: form.category_names,
-    tag_ids: form.tag_ids,
-    tag_names: form.tag_names
-}), (newValues) => {
-    console.log('Form arrays updated:', newValues);
-}, { deep: true });
-
-// Debug: Log form submission data
-const logFormData = (formData: FormData) => {
-    console.log('FormData contents:');
-    formData.forEach((value, key) => {
-        console.log(`${key}:`, value);
-    });
-};
 
 const slugManuallyEdited = ref(false);
 
@@ -125,19 +95,6 @@ function onSubmit() {
             }
         }
     });
-
-    // Debug log the form data
-    console.log('Submitting form data (raw):', {
-        title: form.title,
-        category_ids: form.category_ids,
-        category_names: form.category_names,
-        tag_ids: form.tag_ids,
-        tag_names: form.tag_names,
-        hasImage: !!form.image
-    });
-    
-    // Log the FormData content
-    logFormData(formData);
 
     // Submit the form with the raw FormData
     form.transform(() => formData).post('/admin/news', {

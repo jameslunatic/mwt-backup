@@ -48,12 +48,19 @@ class UpdateNewsRequest extends FormRequest
      */
     protected function prepareForValidation()
     {
-        $this->merge([
+        $payload = [
             'category_ids' => $this->prepareArrayInput('category_ids'),
             'category_names' => $this->prepareArrayInput('category_names'),
             'tag_ids' => $this->prepareArrayInput('tag_ids'),
             'tag_names' => $this->prepareArrayInput('tag_names'),
-        ]);
+        ];
+
+        // If the client explicitly sends image as an empty string (to clear), coerce to null
+        if ($this->has('image') && $this->input('image') === '') {
+            $payload['image'] = null;
+        }
+
+        $this->merge($payload);
     }
     
     /**
