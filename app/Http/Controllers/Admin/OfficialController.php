@@ -9,8 +9,7 @@ use App\Models\Models\Department;
 use App\Http\Controllers\Controller;
 // use Illuminate\Support\Facades\Request;
 use Illuminate\Http\RedirectResponse;
-use App\Http\Requests\Admin\StoreOfficialRequest;
-use App\Http\Requests\Admin\UpdateOfficialRequest;
+
 
 class OfficialController extends Controller
 {
@@ -78,21 +77,66 @@ class OfficialController extends Controller
 
     public function edit(Official $official)
     {
-        $departments = Department::orderBy('name')->get(['id', 'name']);
+        $official->load('department:id,name');
+
+        // Add full photo URL if photo exists
+        if ($official->photo) {
+            $official->photo_url = asset('storage/' . $official->photo);
+        } else {
+            $official->photo_url = null;
+        }
+
+        // dd($official);
+
         return Inertia::render('Admin/Officials/Edit', [
             'official' => $official,
-            'departments' => $departments,
+            'departments' => Department::select('id', 'name')->get()
         ]);
     }
 
-    public function update(UpdateOfficialRequest $request, Official $official): RedirectResponse
+    public function update(Request $request, Official $official)
     {
-        $data = $request->validated();
-        $official->update($data);
-        return redirect()->route('admin.officials.index')->with('success', 'Official updated successfully.');
+        // Log the incoming request data for debugging
+        \Illuminate\Support\Facades\Log::info('Official update request data:', $request->all());
+
+        // Simple validation approach
+        $request->validate([
+            'name' => 'required',
+            'position' => 'required',
+            'department_id' => 'required',
+            'start_of_term' => 'required',
+            'end_of_term' => 'required',
+            'status' => 'required',
+        ]);
+
+        // Handle photo upload if present
+        if ($request->hasFile('photo')) {
+            // Generate custom filename
+            $extension = $request->file('photo')->getClientOriginalExtension();
+            $filename = 'official_photo_' . time() . '.' . $extension;
+
+            // Store in 'public/officials'
+            $official->photo = $request->file('photo')->storeAs('officials', $filename, 'public');
+        }
+
+        // Update fields directly
+        $official->name = $request->name;
+        $official->position = $request->position;
+        $official->department_id = $request->department_id;
+        $official->start_of_term = $request->start_of_term;
+        $official->end_of_term = $request->end_of_term;
+        $official->status = $request->status;
+
+        if ($request->has('bio')) {
+            $official->bio = $request->bio;
+        }
+
+        $official->save();
+
+        return to_route('admin.officials.index')->with('success', 'Official updated successfully.');
     }
 
-    public function destroy(Official $official): RedirectResponse
+    public function destroy(Official $official)
     {
         $official->delete();
         return redirect()->route('admin.officials.index')->with('success', 'Official deleted successfully.');
