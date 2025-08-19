@@ -12,7 +12,9 @@ class Official extends Model
     use HasFactory;
 
     protected $fillable = [
-        'name',
+        'first_name',
+        'middle_name',
+        'last_name',
         'position',
         'department_id',
         'start_of_term',

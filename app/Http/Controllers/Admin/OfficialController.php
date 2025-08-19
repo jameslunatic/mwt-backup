@@ -17,7 +17,7 @@ class OfficialController extends Controller
     {
         $officials = Official::with('department')
             ->orderBy('department_id')
-            ->orderBy('name')
+            ->orderBy('last_name')
             ->paginate(20);
         return Inertia::render('Admin/Officials/Index', [
             'officials' => $officials,
@@ -35,7 +35,9 @@ class OfficialController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
+            'first_name' => 'required|string|max:255',
+            'middle_name' => 'required|string|max:255',
+            'last_name' => 'required|string|max:255',
             'position' => 'required|string|max:255',
             'department_id' => 'required|integer|exists:departments,id',
             'start_of_term' => 'required|date',
@@ -101,7 +103,9 @@ class OfficialController extends Controller
 
         // Simple validation approach
         $request->validate([
-            'name' => 'required',
+            'first_name' => 'required',
+            'middle_name' => 'required',
+            'last_name' => 'required',
             'position' => 'required',
             'department_id' => 'required',
             'start_of_term' => 'required',
@@ -120,7 +124,9 @@ class OfficialController extends Controller
         }
 
         // Update fields directly
-        $official->name = $request->name;
+        $official->first_name = $request->first_name;
+        $official->middle_name = $request->middle_name;
+        $official->last_name = $request->last_name;
         $official->position = $request->position;
         $official->department_id = $request->department_id;
         $official->start_of_term = $request->start_of_term;

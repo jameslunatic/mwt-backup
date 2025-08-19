@@ -70,7 +70,7 @@
                                             <img
                                                 v-if="official.photo"
                                                 :src="`/storage/${official.photo}`"
-                                                :alt="official.name"
+                                                :alt="official.first_name + ' ' + official.middle_name + ' ' + official.last_name"
                                                 class="h-full w-full object-cover"
                                             />
                                             <div v-else class="flex h-full w-full items-center justify-center">
@@ -81,7 +81,7 @@
 
                                     <!-- Name -->
                                     <td class="px-4 py-4 font-semibold text-gray-900 dark:text-white">
-                                        {{ official.name }}
+                                        {{ (official.last_name + ', ' + official.first_name + ' ' + (official.middle_name ?? '')).toUpperCase() }}
                                     </td>
 
                                     <!-- Position -->
@@ -172,7 +172,7 @@
                     Are you sure you want to delete this official?
                 </p>
                 <p v-if="officialToDelete" class="font-medium text-gray-900 dark:text-white">
-                    {{ officialToDelete.name }} - {{ officialToDelete.position }}
+                    {{ officialToDelete.first_name }} {{ officialToDelete.middle_name }} {{ officialToDelete.last_name }} - {{ officialToDelete.position }}
                 </p>
                 <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">
                     This action cannot be undone.

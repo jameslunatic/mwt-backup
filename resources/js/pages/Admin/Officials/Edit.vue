@@ -16,7 +16,9 @@ const formatDate = (dateString: string | null) => {
 
 // Initialize form with existing values
 const form = useForm({
-  name: official.name || '',
+  first_name: official.first_name || '',
+  middle_name: official.middle_name || '',
+  last_name: official.last_name || '',
   position: official.position || '',
   department_id: official.department_id || '',
   start_of_term: formatDate(official.start_of_term) || '',
@@ -28,7 +30,9 @@ const form = useForm({
 
 // Debug log the initial form values
 console.log('Initial form values:', {
-  name: form.name,
+  first_name: form.first_name,
+  middle_name: form.middle_name,
+  last_name: form.last_name,
   position: form.position,
   department_id: form.department_id,
   start_of_term: form.start_of_term,
@@ -69,7 +73,9 @@ const removePhoto = () => {
 const submit = () => {
   // Create FormData object manually
   const formData = new FormData();
-  formData.append('name', form.name);
+  formData.append('first_name', form.first_name);
+  formData.append('middle_name', form.middle_name);
+  formData.append('last_name', form.last_name);
   formData.append('position', form.position);
   formData.append('department_id', form.department_id);
   formData.append('start_of_term', form.start_of_term);
@@ -86,7 +92,9 @@ const submit = () => {
   formData.append('_method', 'PUT');
 
   console.log('Form data being submitted:', {
-    name: form.name,
+    first_name: form.first_name,
+    middle_name: form.middle_name,
+    last_name: form.last_name,
     position: form.position,
     department_id: form.department_id,
     start_of_term: form.start_of_term,
@@ -159,16 +167,40 @@ const handleEdit = () => {
         <div class="w-full p-6 py-10 border shadow-lg rounded-lg">
             <form @submit.prevent="submit" enctype="multipart/form-data">
                 <!-- Name -->
-                <div class="space-y-1">
-                    <label class="block text-sm font-medium text-gray-700">Name</label>
-                    <input
-                        v-model="form.name"
-                        type="text"
-                        class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 px-3 py-2 dark:bg-gray-800 dark:border-gray-700 dark:text-white"
-                        placeholder="Enter full name"
-                        required
-                    />
-                    <p v-if="form.errors.name" class="text-sm text-red-600">{{ form.errors.name }}</p>
+                <div class="grid grid-cols-3 gap-4">
+                    <div class="space-y-1">
+                        <label class="block text-sm font-medium text-gray-700">Last Name</label>
+                        <input
+                            v-model="form.last_name"
+                            type="text"
+                            class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 px-3 py-2 dark:bg-gray-800 dark:border-gray-700 dark:text-white"
+                            placeholder="Enter last name"
+                            required
+                        />
+                        <p v-if="form.errors.last_name" class="text-sm text-red-600">{{ form.errors.last_name }}</p>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-sm font-medium text-gray-700">First Name</label>
+                        <input
+                            v-model="form.first_name"
+                            type="text"
+                            class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 px-3 py-2 dark:bg-gray-800 dark:border-gray-700 dark:text-white"
+                            placeholder="Enter first name"
+                            required
+                        />
+                        <p v-if="form.errors.first_name" class="text-sm text-red-600">{{ form.errors.first_name }}</p>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-sm font-medium text-gray-700">Middle Name</label>
+                        <input
+                            v-model="form.middle_name"
+                            type="text"
+                            class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 px-3 py-2 dark:bg-gray-800 dark:border-gray-700 dark:text-white"
+                            placeholder="Enter middle name"
+                            required
+                        />
+                        <p v-if="form.errors.middle_name" class="text-sm text-red-600">{{ form.errors.middle_name }}</p>
+                    </div>
                 </div>
 
                 <!-- Position -->
@@ -311,6 +343,7 @@ const handleEdit = () => {
             </form>
         </div>
 
+        <!-- Edit Confirmation Modal -->
         <div
             v-if="showEditConfirmationModal"
             class="fixed inset-0 z-50 flex items-center justify-center bg-black/30 bg-opacity-50 transition-opacity"
@@ -339,7 +372,7 @@ const handleEdit = () => {
                         Are you sure you want to save changes to this official?
                     </p>
                     <p v-if="official" class="font-medium text-gray-900 dark:text-white">
-                        {{ official.name }} - {{ official.position }}
+                        {{ official.first_name }} {{ official.middle_name }} {{ official.last_name }} - {{ official.position }}
                     </p>
                     <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">
                         This action changes the previous data.

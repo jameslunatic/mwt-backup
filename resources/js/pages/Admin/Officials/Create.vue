@@ -8,7 +8,9 @@ import { ref } from 'vue';
 const departments = usePage().props.departments as Array<{ id: number; name: string }>;
 
 const form = useForm({
-    name: '',
+    first_name: '',
+    middle_name: '',
+    last_name: '',
     position: '',
     department_id: departments?.[0]?.id ?? null,
     start_of_term: '',
@@ -43,7 +45,7 @@ const showCreateModal = ref(false);
 const official = ref<any>(null);
 
 function openCreateModal() {
-  official.value = { name: form.name, position: form.position };
+  official.value = { first_name: form.first_name, middle_name: form.middle_name, last_name: form.last_name, position: form.position };
   showCreateModal.value = true;
 }
 
@@ -57,6 +59,7 @@ function handleCreate() {
     onSuccess: () => {
       showCreateModal.value = false;
       official.value = null;
+      form.reset();
     },
   });
 }
@@ -84,17 +87,45 @@ function handleCreate() {
                 @submit.prevent="form.post('/admin/officials/')"
                 class="mx-auto mt-4 rounded-lg bg-white p-8 shadow-lg space-y-6"
             >
-                <!-- Name -->
-                <div class="space-y-1">
-                    <label class="block text-sm font-medium text-gray-700">Name</label>
-                    <input
-                        v-model="form.name"
-                        type="text"
-                        class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 px-3 py-2"
-                        placeholder="Enter full name"
-                        required
-                    />
-                    <p v-if="form.errors.name" class="text-sm text-red-600">{{ form.errors.name }}</p>
+                <!-- Fullname -->
+                <div class="grid grid-cols-3 gap-4">
+                    <!-- Last Name -->
+                    <div class="space-y-1">
+                        <label class="block text-sm font-medium text-gray-700">Last Name</label>
+                        <input
+                            v-model="form.last_name"
+                            type="text"
+                            class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 px-3 py-2"
+                            placeholder="Enter last name"
+                            required
+                        />
+                        <p v-if="form.errors.last_name" class="text-sm text-red-600">{{ form.errors.last_name }}</p>
+                    </div>
+
+                    <!-- First Name -->
+                    <div class="space-y-1">
+                        <label class="block text-sm font-medium text-gray-700">First Name</label>
+                        <input
+                            v-model="form.first_name"
+                            type="text"
+                            class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 px-3 py-2"
+                            placeholder="Enter first name"
+                            required
+                        />
+                        <p v-if="form.errors.first_name" class="text-sm text-red-600">{{ form.errors.first_name }}</p>
+                    </div>
+
+                    <!-- Middle Name -->
+                    <div class="space-y-1">
+                        <label class="block text-sm font-medium text-gray-700">Middle Name</label>
+                        <input
+                            v-model="form.middle_name"
+                            type="text"
+                            class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 px-3 py-2"
+                            placeholder="Enter middle name"
+                        />
+                        <p v-if="form.errors.middle_name" class="text-sm text-red-600">{{ form.errors.middle_name }}</p>
+                    </div>
                 </div>
 
                 <!-- Position -->
@@ -162,21 +193,6 @@ function handleCreate() {
                     <p v-if="form.errors.status" class="text-sm text-red-600">{{ form.errors.status }}</p>
                 </div>
 
-                <!-- Photo Upload -->
-                <!-- <div class="space-y-1">
-                    <label class="block text-sm font-medium text-gray-700">Upload Photo</label>
-                    <input
-                        type="file"
-                        accept="image/*"
-                        @change="handlePhotoUpload"
-                        class="block w-full text-sm text-gray-700 border border-gray-300 rounded-md shadow-sm cursor-pointer focus:border-blue-500 focus:ring focus:ring-blue-200"
-                    />
-                    <p v-if="form.errors.photo" class="text-sm text-red-600">{{ form.errors.photo }}</p>
-
-                    <div v-if="photoPreview" class="mt-2">
-                        <img :src="photoPreview" alt="Photo preview" class="h-24 w-24 object-cover rounded-md border" />
-                    </div>
-                </div> -->
                 <!-- Photo Upload -->
                 <div class="space-y-1">
                 <label class="block text-sm font-medium text-gray-700">Photo</label>
@@ -284,7 +300,7 @@ function handleCreate() {
                         Are you sure you want to create this official?
                     </p>
                     <p v-if="official" class="font-medium text-gray-900 dark:text-white">
-                        {{ official.name }} - {{ official.position }}
+                        {{ official.first_name }} {{ official.middle_name }} {{ official.last_name }} - {{ official.position }}
                     </p>
                     <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">
                         This action creates a new official.
