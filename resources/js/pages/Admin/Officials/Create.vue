@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
-import { Undo2 } from 'lucide-vue-next';
+import { Undo2, Loader2, X, AlertCircle } from 'lucide-vue-next';
+import { ref } from 'vue';
+
 
 const departments = usePage().props.departments as Array<{ id: number; name: string }>;
 
@@ -16,19 +18,49 @@ const form = useForm({
     bio: '',
 });
 
-function handlePhotoUpload(event) {
-    const file = event.target.files[0]
-    if (file) {
-        form.photo = file // Store the file for form submission
+const photoPreview = ref<string | null>(null)
 
-        // Preview
-        const reader = new FileReader()
-        reader.onload = (e) => {
-            photoPreview.value = e.target.result
-        }
-        reader.readAsDataURL(file)
+function handlePhotoUpload(event: Event) {
+  const file = (event.target as HTMLInputElement).files?.[0]
+  if (file) {
+    form.photo = file
+
+    const reader = new FileReader()
+    reader.onload = (e) => {
+      photoPreview.value = e.target?.result as string
     }
+    reader.readAsDataURL(file)
+  }
 }
+
+function removePhoto() {
+  form.photo = null
+  photoPreview.value = null
+  ;(document.getElementById('photo-upload') as HTMLInputElement).value = ''
+}
+
+const showCreateModal = ref(false);
+const official = ref<any>(null);
+
+function openCreateModal() {
+  official.value = { name: form.name, position: form.position };
+  showCreateModal.value = true;
+}
+
+function cancelCreate() {
+  showCreateModal.value = false;
+  official.value = null;
+}
+
+function handleCreate() {
+  form.post('/admin/officials', {
+    onSuccess: () => {
+      showCreateModal.value = false;
+      official.value = null;
+    },
+  });
+}
+
 </script>
 
 <template>
@@ -130,19 +162,8 @@ function handlePhotoUpload(event) {
                     <p v-if="form.errors.status" class="text-sm text-red-600">{{ form.errors.status }}</p>
                 </div>
 
-                <!-- Photo -->
-                <!-- <div class="space-y-1">
-                    <label class="block text-sm font-medium text-gray-700">Photo URL</label>
-                    <input
-                        v-model="form.photo"
-                        type="text"
-                        class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 px-3 py-2"
-                        placeholder="https://example.com/photo.jpg"
-                    />
-                    <p v-if="form.errors.photo" class="text-sm text-red-600">{{ form.errors.photo }}</p>
-                </div> -->
                 <!-- Photo Upload -->
-                <div class="space-y-1">
+                <!-- <div class="space-y-1">
                     <label class="block text-sm font-medium text-gray-700">Upload Photo</label>
                     <input
                         type="file"
@@ -152,12 +173,62 @@ function handlePhotoUpload(event) {
                     />
                     <p v-if="form.errors.photo" class="text-sm text-red-600">{{ form.errors.photo }}</p>
 
-                    <!-- Preview -->
                     <div v-if="photoPreview" class="mt-2">
                         <img :src="photoPreview" alt="Photo preview" class="h-24 w-24 object-cover rounded-md border" />
                     </div>
+                </div> -->
+                <!-- Photo Upload -->
+                <div class="space-y-1">
+                <label class="block text-sm font-medium text-gray-700">Photo</label>
+
+                <div class="flex items-center justify-center w-full">
+                    <!-- If a photo is uploaded, show preview -->
+                    <div v-if="photoPreview" class="relative">
+                    <img
+                        :src="photoPreview"
+                        alt="Photo Preview"
+                        class="mx-auto object-cover rounded-lg w-32 h-32 sm:w-40 sm:h-40 lg:w-48 lg:h-48 shadow-md"
+                    />
+                    <button
+                        type="button"
+                        @click="removePhoto"
+                        class="absolute -top-2 -right-2 bg-red-500 text-white p-1.5 rounded-full shadow-lg hover:bg-red-600 transition-colors"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd"
+                            d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                            clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                    </div>
+
+                    <!-- Otherwise show upload area -->
+                    <label
+                    v-else
+                    for="photo-upload"
+                    class="flex flex-col items-center justify-center w-full h-32 sm:h-40 lg:h-48 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer bg-white hover:bg-gray-50 transition-colors"
+                    >
+                    <div class="flex flex-col items-center justify-center pt-4 pb-6">
+                        <svg class="w-8 h-8 sm:w-10 sm:h-10 mb-2 sm:mb-3 text-gray-400" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                        </svg>
+                        <p class="mb-1 text-xs sm:text-sm text-gray-500"><span class="font-semibold">Click to upload</span></p>
+                        <p class="text-xs text-gray-400">JPG, PNG or GIF (MAX. 2MB)</p>
+                    </div>
+                    <input
+                        id="photo-upload"
+                        type="file"
+                        accept="image/*"
+                        @change="handlePhotoUpload"
+                        class="hidden"
+                    />
+                    </label>
                 </div>
 
+                <p v-if="form.errors.photo" class="text-sm text-red-600">{{ form.errors.photo }}</p>
+                </div>
 
                 <!-- Bio -->
                 <div class="space-y-1">
@@ -174,8 +245,9 @@ function handlePhotoUpload(event) {
                 <!-- Submit -->
                 <div class="flex justify-end">
                     <button
-                        type="submit"
+                        type="button"
                         :disabled="form.processing"
+                        @click="openCreateModal"
                         class="rounded-md bg-blue-600 px-6 py-2 text-white font-medium shadow hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
                     >
                         Create
@@ -184,7 +256,73 @@ function handlePhotoUpload(event) {
             </form>
         </div>
 
+        <div
+            v-if="showCreateModal"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-black/30 bg-opacity-50 transition-opacity"
+        >
+            <!-- Modal Container -->
+            <div
+                class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-md p-6 transform transition-all animate-fadeIn"
+            >
+                <!-- Header -->
+                <div class="flex items-center justify-between mb-4 border-b border-gray-200 dark:border-gray-700 pb-2">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center">
+                    <AlertCircle class="h-5 w-5 text-red-500 mr-2" />
+                    Confirm Create
+                </h3>
+                <button
+                    @click="cancelCreate"
+                    class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                >
+                    <X class="h-5 w-5" />
+                </button>
+                </div>
 
+                <!-- Body -->
+                <div class="mb-6">
+                    <p class="text-gray-700 dark:text-gray-300 mb-2">
+                        Are you sure you want to create this official?
+                    </p>
+                    <p v-if="official" class="font-medium text-gray-900 dark:text-white">
+                        {{ official.name }} - {{ official.position }}
+                    </p>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">
+                        This action creates a new official.
+                    </p>
+                </div>
 
+                <!-- Footer -->
+                <div class="flex justify-end space-x-3">
+                    <button
+                        @click="cancelCreate"
+                        class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600 transition"
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        @click="handleCreate"
+                        class="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 dark:bg-red-700 dark:hover:bg-red-800 transition"
+                    >
+                        Save
+                    </button>
+                </div>
+            </div>
+        </div>
     </AppLayout>
 </template>
+
+<style scoped>
+    @keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+    }
+    .animate-fadeIn {
+    animation: fadeIn 0.2s ease-out;
+    }
+</style>
