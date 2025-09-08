@@ -16,16 +16,16 @@ const galleries = usePage().props.galleries as any;
             <table class="min-w-full rounded border bg-white shadow">
                 <thead>
                     <tr>
-                        <th class="border px-4 py-2">Title</th>
-                        <th class="border px-4 py-2">Description</th>
-                        <th class="border px-4 py-2">Actions</th>
+                        <th class="border px-4 py-2 text-gray-700">Title</th>
+                        <th class="border px-4 py-2 text-gray-700">Description</th>
+                        <th class="border px-4 py-2 text-gray-700">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr v-for="item in galleries.data" :key="item.id">
-                        <td class="border px-4 py-2">{{ item.title }}</td>
-                        <td class="border px-4 py-2">{{ item.description }}</td>
-                        <td class="border px-4 py-2">
+                        <td class="border px-4 py-2 text-gray-700">{{ item.title }}</td>
+                        <td class="border px-4 py-2 text-gray-700">{{ item.description }}</td>
+                        <td class="border px-4 py-2 text-gray-700">
                             <Link :href="`/admin/gallery/${item.id}/edit`" class="mr-2 text-blue-600 hover:underline">Edit</Link>
                             <Link :href="`/admin/gallery/${item.id}`" class="mr-2 text-green-600 hover:underline">View</Link>
                             <form :action="`/admin/gallery/${item.id}`" method="post" class="inline">

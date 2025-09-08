@@ -1,21 +1,7 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { 
-    Plus, 
-    Search, 
-    Filter, 
-    Download, 
-    FileText,
-    Edit,
-    Eye,
-    Trash2,
-    Calendar,
-    CheckCircle,
-    AlertCircle,
-    XCircle,
-    HardDrive
-} from 'lucide-vue-next';
+import { AlertCircle, CheckCircle, Trash2, XCircle } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 const downloads = usePage().props.downloads as any;
@@ -38,10 +24,11 @@ const filteredDownloads = computed(() => {
 
     // Search filter
     if (search.value) {
-        filtered = filtered.filter((download: any) => 
-            download.title.toLowerCase().includes(search.value.toLowerCase()) ||
-            download.description?.toLowerCase().includes(search.value.toLowerCase()) ||
-            download.category?.toLowerCase().includes(search.value.toLowerCase())
+        filtered = filtered.filter(
+            (download: any) =>
+                download.title.toLowerCase().includes(search.value.toLowerCase()) ||
+                download.description?.toLowerCase().includes(search.value.toLowerCase()) ||
+                download.category?.toLowerCase().includes(search.value.toLowerCase()),
         );
     }
 
@@ -76,7 +63,7 @@ const stats = computed(() => {
     const published = downloads.data?.filter((download: any) => download.status === 'published').length || 0;
     const draft = downloads.data?.filter((download: any) => download.status === 'draft').length || 0;
     const archived = downloads.data?.filter((download: any) => download.status === 'archived').length || 0;
-    
+
     return { total, published, draft, archived };
 });
 
@@ -118,7 +105,7 @@ function formatDate(dateString: string) {
     return date.toLocaleDateString('en-US', {
         year: 'numeric',
         month: 'short',
-        day: 'numeric'
+        day: 'numeric',
     });
 }
 
@@ -187,17 +174,19 @@ function cancelDelete() {
             <table class="min-w-full rounded border bg-white shadow">
                 <thead>
                     <tr>
-                        <th class="border px-4 py-2">Title</th>
-                        <th class="border px-4 py-2">Status</th>
-                        <th class="border px-4 py-2">Published</th>
-                        <th class="border px-4 py-2">Actions</th>
+                        <th class="border px-4 py-2 text-gray-700">Title</th>
+                        <th class="border px-4 py-2 text-gray-700">Status</th>
+                        <th class="border px-4 py-2 text-gray-700">Published</th>
+                        <th class="border px-4 py-2 text-gray-700">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr v-for="item in downloads.data" :key="item.id">
-                        <td class="border px-4 py-2">{{ item.title }}</td>
-                        <td class="border px-4 py-2">{{ item.status }}</td>
-                        <td class="border px-4 py-2">{{ item.published_at ? new Date(item.published_at).toLocaleDateString() : '-' }}</td>
+                        <td class="border px-4 py-2 text-gray-700">{{ item.title }}</td>
+                        <td class="border px-4 py-2 text-gray-700">{{ item.status }}</td>
+                        <td class="border px-4 py-2 text-gray-700">
+                            {{ item.published_at ? new Date(item.published_at).toLocaleDateString() : '-' }}
+                        </td>
                         <td class="border px-4 py-2">
                             <Link :href="`/admin/downloads/${item.id}/edit`" class="mr-2 text-blue-600 hover:underline">Edit</Link>
                             <Link :href="`/admin/downloads/${item.id}`" class="mr-2 text-green-600 hover:underline">View</Link>
@@ -262,21 +251,21 @@ function cancelDelete() {
 <style scoped>
 .line-clamp-1 {
     display: -webkit-box;
-   
+
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
 
 .line-clamp-2 {
     display: -webkit-box;
-    
+
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
 
 .line-clamp-3 {
     display: -webkit-box;
-   
+
     -webkit-box-orient: vertical;
     overflow: hidden;
 }

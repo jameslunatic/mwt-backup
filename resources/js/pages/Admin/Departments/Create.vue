@@ -21,28 +21,28 @@ const form = useForm({
         </template>
         <form @submit.prevent="form.post('/admin/departments')" class="mx-auto mt-8 max-w-2xl space-y-6 rounded bg-white p-8 shadow">
             <div>
-                <label class="mb-1 block font-semibold">Name</label>
+                <label class="mb-1 block font-semibold text-gray-700">Name</label>
                 <input v-model="form.name" type="text" class="w-full rounded border px-3 py-2" required />
                 <div v-if="form.errors.name" class="text-sm text-red-600">{{ form.errors.name }}</div>
             </div>
             <div>
-                <label class="mb-1 block font-semibold">Head</label>
+                <label class="mb-1 block font-semibold text-gray-700">Head</label>
                 <input v-model="form.head" type="text" class="w-full rounded border px-3 py-2" />
                 <div v-if="form.errors.head" class="text-sm text-red-600">{{ form.errors.head }}</div>
             </div>
             <div>
-                <label class="mb-1 block font-semibold">Description</label>
+                <label class="mb-1 block font-semibold text-gray-700">Description</label>
                 <textarea v-model="form.description" class="w-full rounded border px-3 py-2" rows="3"></textarea>
                 <div v-if="form.errors.description" class="text-sm text-red-600">{{ form.errors.description }}</div>
             </div>
             <div>
-                <label class="mb-1 block font-semibold">Contact</label>
+                <label class="mb-1 block font-semibold text-gray-700">Contact</label>
                 <input v-model="form.contact" type="text" class="w-full rounded border px-3 py-2" />
                 <div v-if="form.errors.contact" class="text-sm text-red-600">{{ form.errors.contact }}</div>
             </div>
             <div>
-                <label class="mb-1 block font-semibold">Status</label>
-                <select v-model="form.status" class="w-full rounded border px-3 py-2">
+                <label class="mb-1 block font-semibold text-gray-700">Status</label>
+                <select v-model="form.status" class="w-full rounded border px-3 py-2 text-gray-700">
                     <option value="active">Active</option>
                     <option value="inactive">Inactive</option>
                 </select>
