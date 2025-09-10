@@ -37,6 +37,9 @@ class Award extends Model
      *
      * @return string|null
      */
+
+    protected $appends = ['image_url'];
+
     public function getImageUrlAttribute()
     {
         return $this->image_path ? asset('storage/' . $this->image_path) : null;

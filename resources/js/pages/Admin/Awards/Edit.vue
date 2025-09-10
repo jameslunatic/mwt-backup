@@ -11,6 +11,7 @@
 
         <div class="mx-auto max-w-2xl">
             <form @submit.prevent="submit" class="space-y-6">
+                <!-- Title -->
                 <div>
                     <label for="title" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Title</label>
                     <input
@@ -23,6 +24,7 @@
                     <InputError :message="form.errors.title" class="mt-2" />
                 </div>
 
+                <!-- Description -->
                 <div>
                     <label for="description" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Description</label>
                     <textarea
@@ -35,6 +37,7 @@
                     <InputError :message="form.errors.description" class="mt-2" />
                 </div>
 
+                <!-- Recipient -->
                 <div>
                     <label for="recipient" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Recipient</label>
                     <input
@@ -47,6 +50,7 @@
                     <InputError :message="form.errors.recipient" class="mt-2" />
                 </div>
 
+                <!-- Date Awarded -->
                 <div>
                     <label for="date_awarded" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Date Awarded</label>
                     <input
@@ -59,6 +63,7 @@
                     <InputError :message="form.errors.date_awarded" class="mt-2" />
                 </div>
 
+                <!-- Category -->
                 <div>
                     <label for="category" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Category</label>
                     <select
@@ -75,6 +80,7 @@
                     <InputError :message="form.errors.category" class="mt-2" />
                 </div>
 
+                <!-- Image -->
                 <div>
                     <label for="image" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Image</label>
                     <input
@@ -87,10 +93,12 @@
                     <InputError :message="form.errors.image" class="mt-2" />
                 </div>
 
-                <div v-if="imagePreview" class="mt-4">
-                    <img :src="imagePreview" alt="Preview" class="h-32 w-32 rounded-lg object-cover dark:border-gray-600" />
+                <!-- Image Preview -->
+                <div v-if="imagePreview || props.award.image_url" class="mt-4">
+                    <img :src="imagePreview || props.award.image_url" alt="Preview" class="h-32 w-32 rounded-lg object-cover dark:border-gray-600" />
                 </div>
 
+                <!-- Buttons -->
                 <div class="flex justify-end space-x-3">
                     <Link
                         :href="route('admin.awards.index')"
@@ -115,6 +123,7 @@
 import InputError from '@/components/InputError.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, useForm } from '@inertiajs/vue3';
+import axios from 'axios';
 import { ref } from 'vue';
 
 const props = defineProps<{
@@ -129,17 +138,20 @@ const props = defineProps<{
     };
 }>();
 
-const imagePreview = ref<string | null>(null);
+const imagePreview = ref<string | null>(props.award.image_url ?? null);
 
+// Initialize form with all fields
 const form = useForm({
-    title: props.award.title,
-    description: props.award.description,
-    recipient: props.award.recipient,
-    date_awarded: props.award.date_awarded ? new Date(props.award.date_awarded).toISOString().split('T')[0] : '',
-    category: props.award.category,
+    title: props.award.title || '',
+    description: props.award.description || '',
+    recipient: props.award.recipient || '',
+    // Ensure date is in Y-m-d format
+    date_awarded: props.award.date_awarded ? props.award.date_awarded.split('T')[0] : '',
+    category: props.award.category || '',
     image: null as File | null,
 });
 
+// Handle image selection
 const handleImageUpload = (event: Event) => {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (file) {
@@ -149,16 +161,42 @@ const handleImageUpload = (event: Event) => {
             imagePreview.value = e.target?.result as string;
         };
         reader.readAsDataURL(file);
+    } else {
+        form.image = null; // clear if no file selected
+        imagePreview.value = props.award.image_url ?? null;
     }
 };
 
-const submit = () => {
-    form.post(route('admin.awards.update', props.award.id), {
-        forceFormData: true,
-        onSuccess: () => {
-            form.reset();
-            imagePreview.value = null;
-        },
-    });
+const submit = async () => {
+    try {
+        const formData = new FormData();
+        formData.append('title', form.title);
+        formData.append('description', form.description);
+        formData.append('recipient', form.recipient);
+        formData.append('date_awarded', form.date_awarded);
+        formData.append('category', form.category);
+
+        if (form.image) {
+            formData.append('image', form.image);
+        }
+
+        formData.append('_method', 'PUT');
+
+        await axios.post(route('admin.awards.update', props.award.id), formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        });
+
+        // Optional: redirect back to index
+        window.location.href = route('admin.awards.index');
+    } catch (error: any) {
+        if (error.response && error.response.data && error.response.data.errors) {
+            // Map backend errors to your form.errors object
+            form.errors = error.response.data.errors;
+        } else {
+            console.error(error);
+        }
+    }
 };
 </script>

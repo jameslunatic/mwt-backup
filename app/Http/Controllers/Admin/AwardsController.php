@@ -95,6 +95,7 @@ class AwardsController extends Controller
     {
         $validated = $request->validated();
 
+        // Keep current image unless a new one is uploaded
         $imagePath = $award->image_path;
 
         if ($request->hasFile('image')) {
@@ -103,21 +104,28 @@ class AwardsController extends Controller
                 Storage::disk('public')->delete($award->image_path);
             }
 
+            // Store new image
             $imagePath = $request->file('image')->store('awards', 'public');
         }
 
+        // Update award
         $award->update([
-            'title' => $validated['title'],
-            'description' => $validated['description'],
-            'recipient' => $validated['recipient'],
-            'date_awarded' => $validated['date_awarded'],
-            'category' => $validated['category'],
-            'image_path' => $imagePath,
+            'title'        => $validated['title'],
+            'description'  => $validated['description'],
+            'recipient'    => $validated['recipient'],
+            'date_awarded' => $validated['date_awarded'], // YYYY-MM-DD
+            'category'     => $validated['category'],
+            'image_path'   => $imagePath,
         ]);
 
-        return redirect()->route('admin.awards.index')
+        // Return Inertia response if frontend expects it
+        return redirect()
+            ->route('admin.awards.index')
             ->with('success', 'Award updated successfully.');
     }
+
+
+
 
     /**
      * Remove the specified award from storage.
