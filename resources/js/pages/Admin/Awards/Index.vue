@@ -106,6 +106,16 @@
                             <option value="date">Date Awarded</option>
                         </select>
                     </div>
+
+                    <div class="flex items-center gap-2">
+                        <Link
+                            :href="route('admin.awards.create')"
+                            class="inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700"
+                        >
+                            <Icon name="plus" class="mr-2 h-4 w-4" />
+                            New Award
+                        </Link>
+                    </div>
                 </div>
             </div>
         </div>
