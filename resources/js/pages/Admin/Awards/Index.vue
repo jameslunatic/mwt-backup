@@ -16,7 +16,7 @@
             </div>
         </template>
 
-        <!-- Display Board with Stats -->
+        <!-- Display Board -->
         <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <div class="flex items-center">
@@ -67,10 +67,11 @@
             </div>
         </div>
 
-        <!-- Filters and Search -->
+        <!-- Filters -->
         <div class="mb-6 rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
             <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 <div class="flex flex-1 items-center gap-4">
+                    <!-- Search -->
                     <div class="relative max-w-md flex-1">
                         <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
                             <Icon name="search" class="h-5 w-5 text-gray-400" />
@@ -83,43 +84,32 @@
                         />
                     </div>
 
-                    <div class="flex items-center gap-2">
-                        <select
-                            v-model="categoryFilter"
-                            class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                        >
-                            <option value="all">All Categories</option>
-                            <option value="individual">Individual</option>
-                            <option value="organization">Organization</option>
-                            <option value="department">Department</option>
-                        </select>
-                    </div>
+                    <!-- Category Filter -->
+                    <select
+                        v-model="categoryFilter"
+                        class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                    >
+                        <option value="all">All Categories</option>
+                        <option value="individual">Individual</option>
+                        <option value="organization">Organization</option>
+                        <option value="department">Department</option>
+                    </select>
 
-                    <div class="flex items-center gap-2">
-                        <select
-                            v-model="sortBy"
-                            class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                        >
-                            <option value="latest">Latest First</option>
-                            <option value="oldest">Oldest First</option>
-                            <option value="title">Title A-Z</option>
-                            <option value="date">Date Awarded</option>
-                        </select>
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                        <Link
-                            :href="route('admin.awards.create')"
-                            class="inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700"
-                        >
-                            <Icon name="plus" class="mr-2 h-4 w-4" />
-                            New Award
-                        </Link>
-                    </div>
+                    <!-- Sort Filter -->
+                    <select
+                        v-model="sortBy"
+                        class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                    >
+                        <option value="latest">Latest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="title">Title A-Z</option>
+                        <option value="date">Date Awarded</option>
+                    </select>
                 </div>
             </div>
         </div>
 
+        <!-- Awards List -->
         <div class="overflow-hidden bg-white shadow sm:rounded-md">
             <div v-if="awards.data.length === 0" class="py-12 text-center">
                 <Icon name="award" class="mx-auto h-12 w-12 text-gray-400" />
@@ -153,12 +143,8 @@
                                     </div>
                                 </div>
                                 <div class="ml-4">
-                                    <div class="truncate text-sm font-medium text-indigo-600">
-                                        {{ award.title }}
-                                    </div>
-                                    <div class="text-sm text-gray-500">
-                                        {{ award.recipient }}
-                                    </div>
+                                    <div class="truncate text-sm font-medium text-indigo-600">{{ award.title }}</div>
+                                    <div class="text-sm text-gray-500">{{ award.recipient }}</div>
                                 </div>
                             </div>
                             <div class="ml-2 flex flex-shrink-0">
@@ -186,12 +172,12 @@
                             </div>
                         </div>
                         <div class="mt-4 flex justify-end space-x-2">
-                            <Link :href="route('admin.awards.show', award.id)" class="text-sm font-medium text-indigo-600 hover:text-indigo-900">
-                                View
-                            </Link>
-                            <Link :href="route('admin.awards.edit', award.id)" class="text-sm font-medium text-indigo-600 hover:text-indigo-900">
-                                Edit
-                            </Link>
+                            <Link :href="route('admin.awards.show', award.id)" class="text-sm font-medium text-indigo-600 hover:text-indigo-900"
+                                >View</Link
+                            >
+                            <Link :href="route('admin.awards.edit', award.id)" class="text-sm font-medium text-indigo-600 hover:text-indigo-900"
+                                >Edit</Link
+                            >
                             <button @click="deleteAward(award)" type="button" class="text-sm font-medium text-red-600 hover:text-red-900">
                                 Delete
                             </button>
@@ -239,8 +225,11 @@ interface AwardsData {
 const props = defineProps<{
     awards: AwardsData;
     filters: {
-        search: string;
+        search?: string;
+        category?: string;
+        sort?: string;
     };
+    categories: string[];
 }>();
 
 const breadcrumbs = [
@@ -249,74 +238,30 @@ const breadcrumbs = [
 ];
 
 const search = ref(props.filters.search || '');
-const categoryFilter = ref('all');
-const sortBy = ref('latest');
+const categoryFilter = ref(props.filters.category || 'all');
+const sortBy = ref(props.filters.sort || 'latest');
 
-// Computed properties for display board stats
-const individualAwardsCount = computed(() => props.awards.data.filter((award: Award) => award.category === 'individual').length);
+// Stats counts
+const individualAwardsCount = computed(() => props.awards.data.filter((a) => a.category === 'individual').length);
+const organizationAwardsCount = computed(() => props.awards.data.filter((a) => a.category === 'organization').length);
+const departmentAwardsCount = computed(() => props.awards.data.filter((a) => a.category === 'department').length);
 
-const organizationAwardsCount = computed(() => props.awards.data.filter((award: Award) => award.category === 'organization').length);
-
-const departmentAwardsCount = computed(() => props.awards.data.filter((award: Award) => award.category === 'department').length);
-
-// Filtered and sorted awards
-const filteredAwards = computed(() => {
-    let filtered = props.awards.data;
-
-    // Apply category filter
-    if (categoryFilter.value !== 'all') {
-        filtered = filtered.filter((award: Award) => award.category === categoryFilter.value);
-    }
-
-    // Apply search filter
-    if (search.value) {
-        filtered = filtered.filter(
-            (award: Award) =>
-                award.title.toLowerCase().includes(search.value.toLowerCase()) || award.recipient.toLowerCase().includes(search.value.toLowerCase()),
-        );
-    }
-
-    // Apply sorting
-    filtered.sort((a: Award, b: Award) => {
-        switch (sortBy.value) {
-            case 'latest':
-                return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-            case 'oldest':
-                return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
-            case 'title':
-                return a.title.localeCompare(b.title);
-            case 'date':
-                return new Date(b.date_awarded).getTime() - new Date(a.date_awarded).getTime();
-            default:
-                return 0;
-        }
-    });
-
-    return filtered;
-});
-
+// Watch filters and send Inertia request
 watch([search, categoryFilter, sortBy], ([searchValue, categoryValue, sortValue]) => {
     const params: any = {};
-    if (searchValue) params.search = searchValue;
-    if (categoryValue !== 'all') params.category = categoryValue;
-    if (sortValue !== 'latest') params.sort = sortValue;
+    if (searchValue.trim()) params.search = searchValue.trim();
+    if (categoryValue && categoryValue !== 'all') params.category = categoryValue;
+    if (sortValue && sortValue !== 'latest') params.sort = sortValue;
 
     router.get(route('admin.awards.index'), params, { preserveState: true, preserveScroll: true });
 });
 
-const formatDate = (date: string) => {
-    return new Date(date).toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-    });
-};
+const formatDate = (date: string) => new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
 const formatRelativeDate = (date: string) => {
     const now = new Date();
     const past = new Date(date);
     const diffInDays = Math.floor((now.getTime() - past.getTime()) / (1000 * 60 * 60 * 24));
-
     if (diffInDays === 0) return 'today';
     if (diffInDays === 1) return 'yesterday';
     if (diffInDays < 7) return `${diffInDays} days ago`;

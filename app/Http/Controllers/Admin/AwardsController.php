@@ -15,15 +15,32 @@ class AwardsController extends Controller
     /**
      * Display a listing of the awards.
      */
+    private const CATEGORIES = ['individual', 'organization', 'department'];
+
     public function index(Request $request)
     {
         $search = $request->input('search');
+        $category = $request->input('category');
+        $sort = $request->input('sort', 'latest');
 
         $awards = Award::query()
             ->when($search, function ($query, $search) {
-                return $query->search($search);
+                $query->where(function ($q) use ($search) {
+                    $q->where('title', 'like', "%$search%")
+                      ->orWhere('recipient', 'like', "%$search%");
+                });
             })
-            ->latest()
+            ->when($category && in_array(strtolower($category), self::CATEGORIES), function ($query) use ($category) {
+                $query->whereRaw('LOWER(category) = ?', [strtolower($category)]);
+            })
+            ->when($sort, function ($query, $sort) {
+                switch ($sort) {
+                    case 'latest': $query->orderBy('created_at', 'desc'); break;
+                    case 'oldest': $query->orderBy('created_at', 'asc'); break;
+                    case 'title':  $query->orderBy('title', 'asc'); break;
+                    case 'date':   $query->orderBy('date_awarded', 'desc'); break;
+                }
+            })
             ->paginate(10)
             ->withQueryString();
 
@@ -31,9 +48,13 @@ class AwardsController extends Controller
             'awards' => $awards,
             'filters' => [
                 'search' => $search,
+                'category' => $category,
+                'sort' => $sort,
             ],
+            'categories' => self::CATEGORIES, // send categories to frontend
         ]);
     }
+
 
     /**
      * Show the form for creating a new award.
