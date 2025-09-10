@@ -135,7 +135,7 @@ const form = useForm({
     title: props.award.title,
     description: props.award.description,
     recipient: props.award.recipient,
-    date_awarded: props.award.date_awarded,
+    date_awarded: props.award.date_awarded ? new Date(props.award.date_awarded).toISOString().split('T')[0] : '',
     category: props.award.category,
     image: null as File | null,
 });
