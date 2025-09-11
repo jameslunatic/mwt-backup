@@ -3,6 +3,19 @@
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\SeoController;
+use App\Http\Controllers\Admin\NewsController;
+use App\Http\Controllers\Admin\EventController;
+use App\Http\Controllers\Admin\GalleryController;
+use App\Http\Controllers\Admin\OfficialController;
+use App\Http\Controllers\Admin\DepartmentController;
+use App\Http\Controllers\Admin\DownloadController;
+use App\Http\Controllers\Admin\BidController;
+use App\Http\Controllers\Admin\TransparencyDocController;
+use App\Http\Controllers\Admin\PageController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\BarangayController;
+use App\Http\Controllers\Admin\AwardsController;
 
 Route::get('/', function () {
     return Inertia::render('Public/Home');
@@ -202,23 +215,28 @@ Route::middleware(['auth'])
         // Photo Upload Route
         Route::post('media/upload', [App\Http\Controllers\Admin\MediaController::class, 'uploadPhoto'])->name('media.upload');
 
-    // Resource controllers (implemented)
+    Route::patch('news/{news}/status', [NewsController::class, 'updateStatus'])
+        ->name('news.status');
+
+        // Resource controllers (implemented)
     Route::resources([
-        'news' => 'App\\Http\\Controllers\\Admin\\NewsController',
-        'events' => 'App\\Http\\Controllers\\Admin\\EventController',
-        'gallery' => 'App\\Http\\Controllers\\Admin\\GalleryController',
-        'officials' => 'App\\Http\\Controllers\\Admin\\OfficialController',
-        'departments' => 'App\\Http\\Controllers\\Admin\\DepartmentController',
-        'downloads' => 'App\\Http\\Controllers\\Admin\\DownloadController',
-        'bids' => 'App\\Http\\Controllers\\Admin\\BidController',
-        'transparency' => 'App\\Http\\Controllers\\Admin\\TransparencyDocController',
-        'pages' => 'App\\Http\\Controllers\\Admin\\PageController',
-        'users' => 'App\\Http\\Controllers\\Admin\\UserController',
-        'media' => 'App\\Http\\Controllers\\Admin\\MediaController',
-        'barangays' => 'App\\Http\\Controllers\\Admin\\BarangayController',
-        'awards' => 'App\\Http\\Controllers\\Admin\\AwardsController',
-        //'settings' => 'App\\Http\\Controllers\\Admin\\SettingController',
+        'news' => NewsController::class,
+        'events' => EventController::class,
+        'gallery' => GalleryController::class,
+        'officials' => OfficialController::class,
+        'departments' => DepartmentController::class,
+        'downloads' => DownloadController::class,
+        'bids' => BidController::class,
+        'transparency' => TransparencyDocController::class,
+        'pages' => PageController::class,
+        'users' => UserController::class,
+        'media' => MediaController::class,
+        'barangays' => BarangayController::class,
+        'awards' => AwardsController::class,
+        // 'settings' => SettingController::class,
     ]);
+
+
 
     // Redirect /admin/transparencydocs to /admin/transparency
     Route::redirect('transparencydocs', 'transparency');

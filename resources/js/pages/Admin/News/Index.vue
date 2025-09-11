@@ -6,13 +6,13 @@ import StatusPill from '@/components/StatusPill.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { showToast } from '@/stores/toast';
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { Calendar, Clock, FileText, Pencil, Plus, Search, Trash2, Loader2, TrendingUp, X } from 'lucide-vue-next';
-import { computed, ref, watch } from 'vue';
+import axios from 'axios';
 import { debounce } from 'lodash';
-
+import { Calendar, Clock, FileText, Loader2, Pencil, Plus, Search, Trash2, TrendingUp, X } from 'lucide-vue-next';
+import { computed, ref, watch } from 'vue';
 
 // Import types from our type definitions
-import type { NewsItem, PaginatedResponse, Category, Tag } from '@/types/inertia';
+import type { Category, NewsItem, PaginatedResponse, Tag } from '@/types/inertia';
 
 interface Filters {
     search: string;
@@ -60,7 +60,7 @@ const applyFilters = debounce(() => {
         category: filters.value.category || undefined,
         tag: filters.value.tag || undefined,
     };
-    
+
     router.get('/admin/news', params, {
         preserveState: true,
         replace: true,
@@ -68,9 +68,13 @@ const applyFilters = debounce(() => {
 }, 500);
 
 // Watch for filter changes
-watch(() => ({ ...filters.value }), () => {
-    applyFilters();
-}, { deep: true });
+watch(
+    () => ({ ...filters.value }),
+    () => {
+        applyFilters();
+    },
+    { deep: true },
+);
 
 // Clear all filters
 function clearAllFilters() {
@@ -114,7 +118,7 @@ const filteredNews = computed(() => news.value?.data || []);
 // Get filter label for display
 function getFilterLabel(type: string, value: any) {
     if (!value) return '';
-    
+
     switch (type) {
         case 'category':
             const category = categories.value.find((c: any) => c.id === value);
@@ -180,7 +184,6 @@ type ArticleStatus = 'draft' | 'published' | 'archived';
 async function toggleStatus(article: NewsItem, nextStatus: ArticleStatus) {
     if (!article.id) return;
 
-    // Store current status for potential rollback
     const currentStatus = article.status;
     previousStatus.set(article.id, currentStatus);
     updatingStatusIds.value.add(article.id);
@@ -192,7 +195,7 @@ async function toggleStatus(article: NewsItem, nextStatus: ArticleStatus) {
             news.value.data[articleIndex].status = nextStatus;
         }
 
-        await router.patch(`/admin/news/${article.id}/status`, {
+        await axios.patch(route('admin.news.status', article.id), {
             status: nextStatus,
         });
 
@@ -201,7 +204,7 @@ async function toggleStatus(article: NewsItem, nextStatus: ArticleStatus) {
         console.error('Failed to update status:', error);
         showToast('Failed to update status', 'error');
 
-        // Rollback status in UI
+        // Rollback UI if request failed
         const articleIndex = news.value.data.findIndex((a: NewsItem) => a.id === article.id);
         if (articleIndex !== -1) {
             news.value.data[articleIndex].status = currentStatus;
@@ -346,7 +349,7 @@ function getPaginationLabel(label: string): string {
                                 class="block w-full rounded-md border border-gray-300 py-2 pr-10 pl-3 text-base focus:border-blue-500 focus:ring-blue-500 focus:outline-none sm:w-56 sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                             >
                                 <option :value="null">All Categories</option>
-                                <option v-for="(category) in categories" :key="category.id" :value="category.id">
+                                <option v-for="category in categories" :key="category.id" :value="category.id">
                                     {{ category.name }}
                                 </option>
                             </select>
@@ -357,7 +360,7 @@ function getPaginationLabel(label: string): string {
                                 class="block w-full rounded-md border border-gray-300 py-2 pr-10 pl-3 text-base focus:border-blue-500 focus:ring-blue-500 focus:outline-none sm:w-56 sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                             >
                                 <option :value="null">All Tags</option>
-                                <option v-for="(tag) in tags" :key="tag.id" :value="tag.id">
+                                <option v-for="tag in tags" :key="tag.id" :value="tag.id">
                                     {{ tag.name }}
                                 </option>
                             </select>
@@ -369,65 +372,65 @@ function getPaginationLabel(label: string): string {
                 <div v-if="hasActiveFilters" class="border-b border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-700 dark:bg-gray-700/50">
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Filters:</span>
-                        
+
                         <!-- Search Filter -->
-                        <span 
+                        <span
                             v-if="filters.search"
                             class="inline-flex items-center rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-800 dark:bg-gray-600 dark:text-gray-200"
                         >
                             Search: "{{ filters.search }}"
-                            <button 
+                            <button
                                 @click="filters.search = ''"
                                 class="ml-1.5 inline-flex items-center justify-center rounded-full bg-gray-200 p-0.5 text-gray-500 hover:bg-gray-300 dark:bg-gray-500 dark:text-gray-300 dark:hover:bg-gray-400"
                             >
                                 <X class="h-3 w-3" />
                             </button>
                         </span>
-                        
+
                         <!-- Status Filter -->
-                        <span 
+                        <span
                             v-if="filters.status !== 'all'"
                             class="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-800 dark:bg-blue-900/40 dark:text-blue-200"
                         >
                             Status: {{ filters.status.charAt(0).toUpperCase() + filters.status.slice(1) }}
-                            <button 
+                            <button
                                 @click="filters.status = 'all'"
                                 class="ml-1.5 inline-flex items-center justify-center rounded-full bg-blue-100 p-0.5 text-blue-500 hover:bg-blue-200 dark:bg-blue-800/40 dark:text-blue-300 dark:hover:bg-blue-700/50"
                             >
                                 <X class="h-3 w-3" />
                             </button>
                         </span>
-                        
+
                         <!-- Category Filter -->
-                        <span 
+                        <span
                             v-if="filters.category"
                             class="inline-flex items-center rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-800 dark:bg-green-900/40 dark:text-green-200"
                         >
                             Category: {{ getFilterLabel('category', filters.category) }}
-                            <button 
+                            <button
                                 @click="removeFilter('category')"
                                 class="ml-1.5 inline-flex items-center justify-center rounded-full bg-green-100 p-0.5 text-green-500 hover:bg-green-200 dark:bg-green-800/40 dark:text-green-300 dark:hover:bg-green-700/50"
                             >
                                 <X class="h-3 w-3" />
                             </button>
                         </span>
-                        
+
                         <!-- Tag Filter -->
-                        <span 
+                        <span
                             v-if="filters.tag"
                             class="inline-flex items-center rounded-full bg-purple-50 px-3 py-1 text-xs font-medium text-purple-800 dark:bg-purple-900/40 dark:text-purple-200"
                         >
                             Tag: {{ getFilterLabel('tag', filters.tag) }}
-                            <button 
+                            <button
                                 @click="removeFilter('tag')"
                                 class="ml-1.5 inline-flex items-center justify-center rounded-full bg-purple-100 p-0.5 text-purple-500 hover:bg-purple-200 dark:bg-purple-800/40 dark:text-purple-300 dark:hover:bg-purple-700/50"
                             >
                                 <X class="h-3 w-3" />
                             </button>
                         </span>
-                        
+
                         <!-- Clear All Button -->
-                        <button 
+                        <button
                             @click="clearAllFilters"
                             class="ml-2 text-xs font-medium text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
                         >
@@ -451,30 +454,32 @@ function getPaginationLabel(label: string): string {
 
                 <template v-else>
                     <ul role="list" class="divide-y divide-gray-200 dark:divide-gray-700">
-                        <li
-                            v-for="article in filteredNews"
-                            :key="article.id"
-                            class="relative flex items-center space-x-4 px-4 py-4 sm:px-6"
-                        >
+                        <li v-for="article in filteredNews" :key="article.id" class="relative flex items-center space-x-4 px-4 py-4 sm:px-6">
                             <div class="min-w-0 flex-auto">
                                 <div class="flex items-center gap-x-3">
                                     <div class="flex-none">
-                                         <img class="h-10 w-10 rounded-full object-cover bg-gray-100 dark:bg-gray-700" :src="article.image || '/images/logo.png'" :alt="article.title" />
+                                        <img
+                                            class="h-10 w-10 rounded-full bg-gray-100 object-cover dark:bg-gray-700"
+                                            :src="article.image || '/images/logo.png'"
+                                            :alt="article.title"
+                                        />
                                     </div>
-                                    <h2 class="min-w-0 text-sm font-semibold leading-6 text-gray-900 dark:text-white">
+                                    <h2 class="min-w-0 text-sm leading-6 font-semibold text-gray-900 dark:text-white">
                                         <Link :href="route('admin.news.show', article.id)" class="flex gap-x-2 truncate">
                                             <span class="absolute inset-x-0 -top-px bottom-0" />
                                             {{ article.title }}
                                         </Link>
                                     </h2>
-                                     <StatusPill :status="article.status" />
+                                    <StatusPill :status="article.status" />
                                 </div>
                                 <div class="mt-3 flex items-center gap-x-2.5 text-xs leading-5 text-gray-500 dark:text-gray-400">
                                     <p class="truncate">By {{ article.author?.name || 'N/A' }}</p>
                                     <svg viewBox="0 0 2 2" class="h-0.5 w-0.5 flex-none fill-gray-300">
                                         <circle cx="1" cy="1" r="1" />
                                     </svg>
-                                    <p class="whitespace-nowrap">{{ article.published_at ? `Published on ${formatDate(article.published_at)}` : 'Not published' }}</p>
+                                    <p class="whitespace-nowrap">
+                                        {{ article.published_at ? `Published on ${formatDate(article.published_at)}` : 'Not published' }}
+                                    </p>
                                 </div>
                             </div>
                             <div class="relative z-10 flex flex-none items-center gap-x-4">
@@ -489,11 +494,7 @@ function getPaginationLabel(label: string): string {
                                     <option value="published">Published</option>
                                     <option value="archived">Archived</option>
                                 </select>
-                                <Loader2
-                                    v-if="updatingStatusIds.has(article.id)"
-                                    class="h-4 w-4 animate-spin text-gray-400"
-                                    aria-hidden="true"
-                                />
+                                <Loader2 v-if="updatingStatusIds.has(article.id)" class="h-4 w-4 animate-spin text-gray-400" aria-hidden="true" />
                                 <Link
                                     :href="route('admin.news.edit', article.id)"
                                     class="inline-flex items-center rounded-md p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-500 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:hover:bg-gray-600"

@@ -265,6 +265,17 @@ class NewsController extends Controller
         return redirect()->route('admin.news.index')->with('success', 'News updated successfully.');
     }
 
+    public function updateStatus(Request $request, News $news) {
+        $request->validate([ 'status' => 'required|in:draft,published,archived', ]);
+        $news->status = $request->status; $news->save();
+
+        return response()->json([
+            'success' => true,
+            'status' => $news->status,
+        ]);
+    }
+
+
     public function destroy(News $news): RedirectResponse
     {
         $news->delete();

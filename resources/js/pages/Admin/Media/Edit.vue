@@ -24,18 +24,18 @@ const form = useForm({
             </div>
             <form @submit.prevent="form.patch(`/admin/media/${item.id}`)" class="space-y-6">
                 <div>
-                    <label class="mb-1 block font-semibold">Title</label>
-                    <input v-model="form.title" type="text" class="w-full rounded border px-3 py-2" required />
+                    <label class="mb-1 block font-semibold text-gray-600">Title</label>
+                    <input v-model="form.title" type="text" class="w-full rounded border px-3 py-2 text-gray-500" required />
                     <div v-if="form.errors.title" class="text-sm text-red-600">{{ form.errors.title }}</div>
                 </div>
                 <div>
-                    <label class="mb-1 block font-semibold">Alt Text</label>
-                    <input v-model="form.alt" type="text" class="w-full rounded border px-3 py-2" />
+                    <label class="mb-1 block font-semibold text-gray-600">Alt Text</label>
+                    <input v-model="form.alt" type="text" class="w-full rounded border px-3 py-2 text-gray-500" />
                     <div v-if="form.errors.alt" class="text-sm text-red-600">{{ form.errors.alt }}</div>
                 </div>
                 <div>
-                    <label class="mb-1 block font-semibold">Type</label>
-                    <select v-model="form.type" class="w-full rounded border px-3 py-2">
+                    <label class="mb-1 block font-semibold text-gray-600">Type</label>
+                    <select v-model="form.type" class="w-full rounded border px-3 py-2 text-gray-500 text-gray-600">
                         <option value="image">Image</option>
                         <option value="doc">Document</option>
                         <option value="pdf">PDF</option>

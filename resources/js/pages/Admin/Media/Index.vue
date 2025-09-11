@@ -16,12 +16,12 @@ const media = usePage().props.media as any;
             <table class="min-w-full rounded border bg-white shadow">
                 <thead>
                     <tr>
-                        <th class="border px-4 py-2">Preview</th>
-                        <th class="border px-4 py-2">Title</th>
-                        <th class="border px-4 py-2">Type</th>
-                        <th class="border px-4 py-2">Uploaded By</th>
-                        <th class="border px-4 py-2">Uploaded At</th>
-                        <th class="border px-4 py-2">Actions</th>
+                        <th class="border px-4 py-2 text-gray-600">Preview</th>
+                        <th class="border px-4 py-2 text-gray-600">Title</th>
+                        <th class="border px-4 py-2 text-gray-600">Type</th>
+                        <th class="border px-4 py-2 text-gray-600">Uploaded By</th>
+                        <th class="border px-4 py-2 text-gray-600">Uploaded At</th>
+                        <th class="border px-4 py-2 text-gray-600">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -30,10 +30,10 @@ const media = usePage().props.media as any;
                             <img v-if="item.type === 'image'" :src="item.file" alt="preview" class="h-12 w-12 rounded object-cover" />
                             <span v-else class="text-xs">{{ item.type }}</span>
                         </td>
-                        <td class="border px-4 py-2">{{ item.title }}</td>
-                        <td class="border px-4 py-2">{{ item.type }}</td>
-                        <td class="border px-4 py-2">{{ item.uploaded_by_name }}</td>
-                        <td class="border px-4 py-2">{{ item.uploaded_at ? new Date(item.uploaded_at).toLocaleString() : '-' }}</td>
+                        <td class="border px-4 py-2 text-gray-600">{{ item.title }}</td>
+                        <td class="border px-4 py-2 text-gray-600">{{ item.type }}</td>
+                        <td class="border px-4 py-2 text-gray-600">{{ item.uploaded_by_name }}</td>
+                        <td class="border px-4 py-2 text-gray-600">{{ item.uploaded_at ? new Date(item.uploaded_at).toLocaleString() : '-' }}</td>
                         <td class="border px-4 py-2">
                             <Link :href="`/admin/media/${item.id}/edit`" class="mr-2 text-blue-600 hover:underline">Edit</Link>
                             <form :action="`/admin/media/${item.id}`" method="post" class="inline">
