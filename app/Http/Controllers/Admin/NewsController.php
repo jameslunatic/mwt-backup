@@ -19,11 +19,6 @@ class NewsController extends Controller
 {
     public function index(Request $request)
     {
-        $search = $request->input('search');
-        $status = $request->input('status');
-        $categoryId = $request->integer('category');
-        $tagId = $request->integer('tag');
-
         $query = News::query()
             ->with([
                 'categories:id,name',
@@ -33,41 +28,45 @@ class NewsController extends Controller
             ->orderByDesc('published_at');
 
         // Search filter
-        if ($search) {
+        if ($request->filled('search')) {
+            $search = $request->input('search');
             $query->where(function($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
-                  ->orWhere('excerpt', 'like', "%{$search}%")
-                  ->orWhere('body', 'like', "%{$search}%");
+                ->orWhere('excerpt', 'like', "%{$search}%")
+                ->orWhere('body', 'like', "%{$search}%");
             });
         }
 
         // Status filter
-        if ($status && in_array($status, ['published', 'draft', 'archived'])) {
-            $query->where('status', $status);
+        if ($request->filled('status') && in_array($request->status, ['published', 'draft', 'archived'])) {
+            $query->where('status', $request->status);
         }
 
-        // Category filter
-        if ($categoryId) {
-            $query->whereHas('categories', fn ($q) => $q->where('categories.id', $categoryId));
+        // Category Filter
+        if ($request->filled('categories')) {
+            $query->whereHas('categories', fn ($q) =>
+                $q->whereIn('categories.id', (array) $request->categories)
+            );
         }
 
-        // Tag filter
-        if ($tagId) {
-            $query->whereHas('tags', fn ($q) => $q->where('tags.id', $tagId));
+        // Tag Filter
+        if ($request->filled('tags')) {
+            $query->whereHas('tags', fn ($q) =>
+                $q->whereIn('tags.id', (array) $request->tags)
+            );
         }
 
-        $news = $query->paginate(15)->appends($request->query());
+
+        $news = $query->paginate(15)->withQueryString();
 
         return Inertia::render('Admin/News/Index', [
             'news' => $news,
             'categories' => Category::query()->select('id', 'name')->orderBy('name')->get(),
             'tags' => Tag::query()->select('id', 'name')->orderBy('name')->get(),
-            'filters' => [
-                'category' => $categoryId,
-                'tag' => $tagId,
-            ],
+            'filters' => $request->only(['search', 'status', 'category', 'tag']),
         ]);
     }
+
 
     public function create()
     {

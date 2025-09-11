@@ -9,65 +9,55 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
 import { debounce } from 'lodash';
 import { Calendar, Clock, FileText, Loader2, Pencil, Plus, Search, Trash2, TrendingUp, X } from 'lucide-vue-next';
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
-// Import types from our type definitions
 import type { Category, NewsItem, PaginatedResponse, Tag } from '@/types/inertia';
 
 interface Filters {
     search: string;
     status: string;
-    category: number | null;
-    tag: number | null;
+    categories: number[];
+    tags: number[];
 }
 
-// Get the page props with proper typing from our extended Inertia types
 const page = usePage();
 
-// Create reactive refs for the page data with proper type assertions
-const news = ref<PaginatedResponse<NewsItem>>(page.props.news as unknown as PaginatedResponse<NewsItem>);
-const categories = ref<Category[]>(page.props.categories as unknown as Category[]);
-const tags = ref<Tag[]>(page.props.tags as unknown as Tag[]);
-const initialFilters = {
-    category: (page.props.filters as any)?.category,
-    tag: (page.props.filters as any)?.tag,
+// Page props
+const news = computed(() => page.props.news as PaginatedResponse<NewsItem>);
+const categories = computed(() => page.props.categories as Category[]);
+const tags = computed(() => page.props.tags as Tag[]);
+
+// Filters (initialized once from props)
+const filters = ref<Filters>({
     search: (page.props.filters as any)?.search || '',
     status: (page.props.filters as any)?.status || 'all',
-};
-
-// Filters
-const filters = ref<Filters>({
-    search: initialFilters.search,
-    status: initialFilters.status,
-    category: initialFilters.category || null,
-    tag: initialFilters.tag || null,
+    categories: Array.isArray((page.props.filters as any)?.categories) ? (page.props.filters as any).categories : [],
+    tags: Array.isArray((page.props.filters as any)?.tags) ? (page.props.filters as any).tags : [],
 });
 
 // Track active filters
 const hasActiveFilters = computed(() => {
-    return Object.entries(filters.value).some(([key, value]) => {
-        if (key === 'search') return value !== '';
-        if (key === 'status') return value !== 'all';
-        return value !== null;
-    });
+    return filters.value.search !== '' || filters.value.status !== 'all' || filters.value.categories.length > 0 || filters.value.tags.length > 0;
 });
 
-// Apply filters with debounce
+// Debounced apply
 const applyFilters = debounce(() => {
-    const params = {
+    const params: any = {
         search: filters.value.search || undefined,
         status: filters.value.status !== 'all' ? filters.value.status : undefined,
-        category: filters.value.category || undefined,
-        tag: filters.value.tag || undefined,
+        categories: filters.value.categories.length ? filters.value.categories : undefined,
+        tags: filters.value.tags.length ? filters.value.tags : undefined,
     };
 
     router.get('/admin/news', params, {
         preserveState: true,
+        preserveScroll: true,
         replace: true,
+        only: ['news'], // only reload news data
     });
 }, 500);
 
-// Watch for filter changes
+// Watch filters for changes
 watch(
     () => ({ ...filters.value }),
     () => {
@@ -76,83 +66,59 @@ watch(
     { deep: true },
 );
 
-// Clear all filters
+// Clear all
 function clearAllFilters() {
-    filters.value = {
-        search: '',
-        status: 'all',
-        category: null,
-        tag: null,
-    };
+    filters.value = { search: '', status: 'all', categories: [], tags: [] };
 }
-// Track which rows are updating status to disable selector
+
+// Remove specific filter
+function removeFilter(key: string, value?: number) {
+    if (key === 'categories' && typeof value === 'number') {
+        filters.value.categories = filters.value.categories.filter((id) => id !== value);
+    } else if (key === 'tags' && typeof value === 'number') {
+        filters.value.tags = filters.value.tags.filter((id) => id !== value);
+    } else if (key === 'status') {
+        filters.value.status = 'all';
+    } else if (key === 'search') {
+        filters.value.search = '';
+    }
+}
+
+// Status handling
 const updatingStatusIds = ref<Set<number>>(new Set());
-// Track previous status for rollback on error
 const previousStatus = new Map<number, string>();
-// Delete modal state
+
+async function toggleStatus(article: NewsItem, nextStatus: 'draft' | 'published' | 'archived') {
+    if (!article.id) return;
+    const currentStatus = article.status;
+    previousStatus.set(article.id, currentStatus);
+    updatingStatusIds.value.add(article.id);
+
+    try {
+        const idx = news.value.data.findIndex((a) => a.id === article.id);
+        if (idx !== -1) news.value.data[idx].status = nextStatus;
+
+        await axios.patch(route('admin.news.status', article.id), { status: nextStatus });
+        showToast(`Status updated to ${nextStatus}`, 'success');
+    } catch (error) {
+        console.error(error);
+        showToast('Failed to update status', 'error');
+        const idx = news.value.data.findIndex((a) => a.id === article.id);
+        if (idx !== -1) news.value.data[idx].status = currentStatus;
+    } finally {
+        updatingStatusIds.value.delete(article.id);
+        previousStatus.delete(article.id);
+    }
+}
+
+// Delete handling
 const showDeleteModal = ref(false);
 const deleting = ref(false);
-const itemToDelete = ref<any | null>(null);
-const deleteMessage = computed(() =>
-    itemToDelete.value ? `Are you sure you want to delete "${itemToDelete.value.title}"? This action cannot be undone.` : '',
-);
+const itemToDelete = ref<NewsItem | null>(null);
 
-// News statistics for dashboard overview
-const newsStats = computed(() => {
-    const data = news.value?.data || [];
-    return {
-        total: data.length,
-        published: data.filter((item: any) => item.status === 'published').length,
-        draft: data.filter((item: any) => item.status === 'draft').length,
-        thisMonth: data.filter((item: any) => {
-            const itemDate = new Date(item.created_at);
-            const now = new Date();
-            return itemDate.getMonth() === now.getMonth() && itemDate.getFullYear() === now.getFullYear();
-        }).length,
-    };
-});
+const deleteMessage = computed(() => (itemToDelete.value ? `Are you sure you want to delete "${itemToDelete.value.title}"?` : ''));
 
-// Use server-side filtered news
-const filteredNews = computed(() => news.value?.data || []);
-
-// Get filter label for display
-function getFilterLabel(type: string, value: any) {
-    if (!value) return '';
-
-    switch (type) {
-        case 'category':
-            const category = categories.value.find((c: any) => c.id === value);
-            return category?.name || '';
-        case 'tag':
-            const tag = tags.value.find((t: any) => t.id === value);
-            return tag?.name || '';
-        case 'status':
-            return value.charAt(0).toUpperCase() + value.slice(1);
-        default:
-            return value;
-    }
-}
-
-// Remove a specific filter
-function removeFilter(key: string) {
-    if (key in filters.value) {
-        filters.value = { ...filters.value, [key]: key === 'status' ? 'all' : null };
-    }
-}
-
-function formatDate(dateString: string) {
-    if (!dateString) return '-';
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-    });
-}
-
-function openDelete(item: any) {
+function openDelete(item: NewsItem) {
     itemToDelete.value = item;
     showDeleteModal.value = true;
 }
@@ -162,59 +128,80 @@ function performDelete() {
     deleting.value = true;
     router.delete(`/admin/news/${itemToDelete.value.id}`, {
         preserveScroll: true,
-        onFinish: () => {
-            deleting.value = false;
-        },
+        onFinish: () => (deleting.value = false),
         onSuccess: () => {
             showDeleteModal.value = false;
             itemToDelete.value = null;
-            // Ensure fresh list after deletion
             router.reload({ only: ['news'] });
-            showToast('Article deleted successfully.', 'success');
+            showToast('Article deleted successfully', 'success');
         },
-        onError: (errors) => {
-            showToast('Failed to delete the article.', 'error');
-            console.error('Delete error', errors);
-        },
+        onError: () => showToast('Failed to delete article', 'error'),
     });
 }
 
-type ArticleStatus = 'draft' | 'published' | 'archived';
+// Dropdowns
+const showCategoryDropdown = ref(false);
+const showTagDropdown = ref(false);
+const categoryDropdownRef = ref<HTMLElement | null>(null);
+const tagDropdownRef = ref<HTMLElement | null>(null);
 
-async function toggleStatus(article: NewsItem, nextStatus: ArticleStatus) {
-    if (!article.id) return;
-
-    const currentStatus = article.status;
-    previousStatus.set(article.id, currentStatus);
-    updatingStatusIds.value.add(article.id);
-
-    try {
-        // Optimistic UI update
-        const articleIndex = news.value.data.findIndex((a: NewsItem) => a.id === article.id);
-        if (articleIndex !== -1) {
-            news.value.data[articleIndex].status = nextStatus;
-        }
-
-        await axios.patch(route('admin.news.status', article.id), {
-            status: nextStatus,
-        });
-
-        showToast(`Status updated to ${nextStatus}`, 'success');
-    } catch (error) {
-        console.error('Failed to update status:', error);
-        showToast('Failed to update status', 'error');
-
-        // Rollback UI if request failed
-        const articleIndex = news.value.data.findIndex((a: NewsItem) => a.id === article.id);
-        if (articleIndex !== -1) {
-            news.value.data[articleIndex].status = currentStatus;
-        }
-    } finally {
-        updatingStatusIds.value.delete(article.id);
-        previousStatus.delete(article.id);
-    }
+function toggleCategoryDropdown() {
+    showCategoryDropdown.value = !showCategoryDropdown.value;
+    if (showCategoryDropdown.value) showTagDropdown.value = false;
 }
+function toggleTagDropdown() {
+    showTagDropdown.value = !showTagDropdown.value;
+    if (showTagDropdown.value) showCategoryDropdown.value = false;
+}
+function closeDropdowns() {
+    showCategoryDropdown.value = false;
+    showTagDropdown.value = false;
+}
+function handleDocumentClick(e: MouseEvent) {
+    const target = e.target as Node;
+    if (categoryDropdownRef.value && !categoryDropdownRef.value.contains(target)) showCategoryDropdown.value = false;
+    if (tagDropdownRef.value && !tagDropdownRef.value.contains(target)) showTagDropdown.value = false;
+}
+function onKeyDown(e: KeyboardEvent) {
+    if (e.key === 'Escape') closeDropdowns();
+}
+onMounted(() => {
+    document.addEventListener('click', handleDocumentClick);
+    document.addEventListener('keydown', onKeyDown);
+});
+onBeforeUnmount(() => {
+    document.removeEventListener('click', handleDocumentClick);
+    document.removeEventListener('keydown', onKeyDown);
+});
 
+// Helpers
+const newsStats = computed(() => {
+    const data = news.value?.data || [];
+    return {
+        total: data.length,
+        published: data.filter((i) => i.status === 'published').length,
+        draft: data.filter((i) => i.status === 'draft').length,
+        thisMonth: data.filter((i) => {
+            const d = new Date(i.created_at);
+            const now = new Date();
+            return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+        }).length,
+    };
+});
+const filteredNews = computed(() => news.value?.data || []);
+
+function getFilterLabel(type: string, value: number) {
+    if (!value) return '';
+    if (type === 'category') return categories.value.find((c) => c.id === value)?.name || '';
+    if (type === 'tag') return tags.value.find((t) => t.id === value)?.name || '';
+    if (type === 'status') return value.toString().charAt(0).toUpperCase() + value.toString().slice(1);
+    return value.toString();
+}
+function formatDate(dateString: string) {
+    if (!dateString) return '-';
+    const d = new Date(dateString);
+    return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
 function getPaginationLabel(label: string): string {
     return label
         .replace(/&laquo;/g, '«')
@@ -343,27 +330,77 @@ function getPaginationLabel(label: string): string {
                                 <option value="archived">Archived</option>
                             </select>
 
-                            <!-- Category Filter -->
-                            <select
-                                v-model="filters.category"
-                                class="block w-full rounded-md border border-gray-300 py-2 pr-10 pl-3 text-base focus:border-blue-500 focus:ring-blue-500 focus:outline-none sm:w-56 sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                            >
-                                <option :value="null">All Categories</option>
-                                <option v-for="category in categories" :key="category.id" :value="category.id">
-                                    {{ category.name }}
-                                </option>
-                            </select>
+                            <!-- Category Dropdown -->
+                            <div class="relative sm:w-56" ref="categoryDropdownRef">
+                                <button
+                                    type="button"
+                                    @click="toggleCategoryDropdown"
+                                    :aria-expanded="showCategoryDropdown"
+                                    class="inline-flex w-full items-center justify-between rounded-md border border-gray-300 bg-white px-3 py-2 text-left text-sm shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                >
+                                    <span class="truncate">
+                                        <template v-if="filters.categories.length === 0">All Categories</template>
+                                        <template v-else-if="filters.categories.length <= 2">
+                                            {{ filters.categories.map((id) => getFilterLabel('category', id)).join(', ') }}
+                                        </template>
+                                        <template v-else>{{ filters.categories.length }} selected</template>
+                                    </span>
+                                    <svg class="ml-2 h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor">
+                                        <path d="M6 8l4 4 4-4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
+                                </button>
 
-                            <!-- Tag Filter -->
-                            <select
-                                v-model="filters.tag"
-                                class="block w-full rounded-md border border-gray-300 py-2 pr-10 pl-3 text-base focus:border-blue-500 focus:ring-blue-500 focus:outline-none sm:w-56 sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                            >
-                                <option :value="null">All Tags</option>
-                                <option v-for="tag in tags" :key="tag.id" :value="tag.id">
-                                    {{ tag.name }}
-                                </option>
-                            </select>
+                                <div
+                                    v-show="showCategoryDropdown"
+                                    class="absolute z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-md border border-gray-200 bg-white p-2 shadow-lg dark:border-gray-700 dark:bg-gray-800"
+                                >
+                                    <label v-for="category in categories" :key="category.id" class="flex items-center space-x-2 px-1 py-1">
+                                        <input
+                                            type="checkbox"
+                                            class="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                            v-model="filters.categories"
+                                            :value="category.id"
+                                        />
+                                        <span class="text-sm text-gray-700 dark:text-gray-200">{{ category.name }}</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Tag Dropdown -->
+                            <div class="relative ml-2 sm:w-56" ref="tagDropdownRef">
+                                <button
+                                    type="button"
+                                    @click="toggleTagDropdown"
+                                    :aria-expanded="showTagDropdown"
+                                    class="inline-flex w-full items-center justify-between rounded-md border border-gray-300 bg-white px-3 py-2 text-left text-sm shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                >
+                                    <span class="truncate">
+                                        <template v-if="filters.tags.length === 0">All Tags</template>
+                                        <template v-else-if="filters.tags.length <= 2">
+                                            {{ filters.tags.map((id) => getFilterLabel('tag', id)).join(', ') }}
+                                        </template>
+                                        <template v-else>{{ filters.tags.length }} selected</template>
+                                    </span>
+                                    <svg class="ml-2 h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor">
+                                        <path d="M6 8l4 4 4-4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
+                                </button>
+
+                                <div
+                                    v-show="showTagDropdown"
+                                    class="absolute z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-md border border-gray-200 bg-white p-2 shadow-lg dark:border-gray-700 dark:bg-gray-800"
+                                >
+                                    <label v-for="tag in tags" :key="tag.id" class="flex items-center space-x-2 px-1 py-1">
+                                        <input
+                                            type="checkbox"
+                                            class="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                            v-model="filters.tags"
+                                            :value="tag.id"
+                                        />
+                                        <span class="text-sm text-gray-700 dark:text-gray-200">{{ tag.name }}</span>
+                                    </label>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -401,28 +438,30 @@ function getPaginationLabel(label: string): string {
                             </button>
                         </span>
 
-                        <!-- Category Filter -->
+                        <!-- Category Filters (multi) -->
                         <span
-                            v-if="filters.category"
+                            v-for="cid in filters.categories"
+                            :key="'cat-' + cid"
                             class="inline-flex items-center rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-800 dark:bg-green-900/40 dark:text-green-200"
                         >
-                            Category: {{ getFilterLabel('category', filters.category) }}
+                            Category: {{ getFilterLabel('category', cid) }}
                             <button
-                                @click="removeFilter('category')"
+                                @click="removeFilter('categories', cid)"
                                 class="ml-1.5 inline-flex items-center justify-center rounded-full bg-green-100 p-0.5 text-green-500 hover:bg-green-200 dark:bg-green-800/40 dark:text-green-300 dark:hover:bg-green-700/50"
                             >
                                 <X class="h-3 w-3" />
                             </button>
                         </span>
 
-                        <!-- Tag Filter -->
+                        <!-- Tag Filters (multi) -->
                         <span
-                            v-if="filters.tag"
+                            v-for="tid in filters.tags"
+                            :key="'tag-' + tid"
                             class="inline-flex items-center rounded-full bg-purple-50 px-3 py-1 text-xs font-medium text-purple-800 dark:bg-purple-900/40 dark:text-purple-200"
                         >
-                            Tag: {{ getFilterLabel('tag', filters.tag) }}
+                            Tag: {{ getFilterLabel('tag', tid) }}
                             <button
-                                @click="removeFilter('tag')"
+                                @click="removeFilter('tags', tid)"
                                 class="ml-1.5 inline-flex items-center justify-center rounded-full bg-purple-100 p-0.5 text-purple-500 hover:bg-purple-200 dark:bg-purple-800/40 dark:text-purple-300 dark:hover:bg-purple-700/50"
                             >
                                 <X class="h-3 w-3" />
