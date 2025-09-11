@@ -300,14 +300,17 @@ function getPaginationLabel(label: string): string {
             <div class="overflow-hidden bg-white shadow sm:rounded-md dark:bg-gray-800">
                 <!-- Filters and Search -->
                 <div class="border-b border-gray-200 px-4 py-5 sm:p-6 dark:border-gray-700">
-                    <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                        <div class="min-w-0">
-                            <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white">News Articles</h3>
-                            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Manage all municipal news and announcements</p>
+                    <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                        <!-- Title + Subtitle -->
+                        <div class="min-w-0 flex-shrink">
+                            <h3 class="text-lg font-medium text-gray-900 dark:text-white">News Articles</h3>
+                            <p class="mt-1 max-w-prose text-sm text-gray-500 dark:text-gray-400">Manage all municipal news and announcements</p>
                         </div>
-                        <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
+
+                        <!-- Filters -->
+                        <div class="flex w-full flex-wrap gap-3 lg:w-auto">
                             <!-- Search -->
-                            <div class="relative w-full sm:w-72 lg:w-80">
+                            <div class="relative min-w-[180px] flex-grow sm:w-64 sm:flex-grow-0 lg:w-72">
                                 <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
                                     <Search class="h-4 w-4 text-gray-400" />
                                 </div>
@@ -322,7 +325,7 @@ function getPaginationLabel(label: string): string {
                             <!-- Status Filter -->
                             <select
                                 v-model="filters.status"
-                                class="block w-full rounded-md border border-gray-300 py-2 pr-10 pl-3 text-base focus:border-blue-500 focus:ring-blue-500 focus:outline-none sm:w-48 sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                class="block w-full rounded-md border border-gray-300 py-2 pr-10 pl-3 text-base focus:border-blue-500 focus:ring-blue-500 focus:outline-none sm:w-44 sm:text-sm lg:w-48 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                             >
                                 <option value="all">All Status</option>
                                 <option value="published">Published</option>
@@ -331,7 +334,7 @@ function getPaginationLabel(label: string): string {
                             </select>
 
                             <!-- Category Dropdown -->
-                            <div class="relative sm:w-56" ref="categoryDropdownRef">
+                            <div class="relative w-full sm:w-48 lg:w-56" ref="categoryDropdownRef">
                                 <button
                                     type="button"
                                     @click="toggleCategoryDropdown"
@@ -367,7 +370,7 @@ function getPaginationLabel(label: string): string {
                             </div>
 
                             <!-- Tag Dropdown -->
-                            <div class="relative ml-2 sm:w-56" ref="tagDropdownRef">
+                            <div class="relative w-full sm:w-48 lg:w-56" ref="tagDropdownRef">
                                 <button
                                     type="button"
                                     @click="toggleTagDropdown"
@@ -388,7 +391,7 @@ function getPaginationLabel(label: string): string {
 
                                 <div
                                     v-show="showTagDropdown"
-                                    class="absolute z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-md border border-gray-200 bg-white p-2 shadow-lg dark:border-gray-700 dark:bg-gray-800"
+                                    class="absolute z-50 mt-1 max-h-48 w-full overflow-y-auto rounded-md border border-gray-200 bg-white p-2 shadow-lg dark:border-gray-700 dark:bg-gray-800"
                                 >
                                     <label v-for="tag in tags" :key="tag.id" class="flex items-center space-x-2 px-1 py-1">
                                         <input
