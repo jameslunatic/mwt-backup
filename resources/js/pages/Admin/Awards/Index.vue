@@ -1,6 +1,21 @@
 <template>
-    <AppLayout :breadcrumbs="breadcrumbs">
-        <template #header>
+    <AppLayout>
+        <PageHeader
+            :breadcrumbs="[{ label: 'Dashboard', href: '/admin' }, { label: 'Awards' }]"
+            title="Awards"
+            subtitle="Manage all awards and recognitions"
+        >
+            <template #actions>
+                <Link
+                    href="/admin/awards/create"
+                    class="inline-flex items-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:bg-blue-500 dark:hover:bg-blue-600"
+                >
+                    <Plus class="mr-2 -ml-1 h-4 w-4" />
+                    Add Award
+                </Link>
+            </template>
+        </PageHeader>
+        <!--<template #header>
             <div class="flex items-center justify-between pt-4">
                 <div>
                     <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Awards Management</h1>
@@ -14,7 +29,7 @@
                     Add Award
                 </Link>
             </div>
-        </template>
+        </template>-->
 
         <!-- Display Board -->
         <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -195,9 +210,11 @@
 
 <script setup lang="ts">
 import Icon from '@/components/Icon.vue';
+import PageHeader from '@/components/PageHeader.vue';
 import Pagination from '@/components/Pagination.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
+import { Plus } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
 interface Award {

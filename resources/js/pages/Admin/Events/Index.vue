@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { Calendar, Clock, Edit, Eye, Filter, MapPin, Plus, Search, Trash2 } from 'lucide-vue-next';
@@ -80,30 +81,23 @@ document.title = 'Events - Admin Dashboard';
 
 <template>
     <AppLayout>
-        <template #header>
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <!-- Breadcrumbs -->
-                    <nav class="mb-2 flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400">
-                        <Link href="/admin" class="hover:text-gray-700 dark:hover:text-gray-300">Dashboard</Link>
-                        <span>/</span>
-                        <span class="text-gray-900 dark:text-white">Events</span>
-                    </nav>
-
-                    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Events</h1>
-                    <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Manage your municipality events and announcements</p>
-                </div>
+        <PageHeader
+            :breadcrumbs="[{ label: 'Dashboard', href: '/admin' }, { label: 'Events' }]"
+            title="Events"
+            subtitle="Manage your municipality events and announcements"
+        >
+            <template #actions>
                 <Link
                     href="/admin/events/create"
-                    class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:focus:ring-offset-gray-800"
+                    class="inline-flex items-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:bg-blue-500 dark:hover:bg-blue-600"
                 >
-                    <Plus class="h-5 w-5" />
+                    <Plus class="mr-2 -ml-1 h-4 w-4" />
                     Create New Event
                 </Link>
-            </div>
-        </template>
+            </template>
+        </PageHeader>
 
-        <div class="mt-6 space-y-6">
+        <div class="mt-1 space-y-6">
             <!-- Search and Filters -->
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div class="relative max-w-md flex-1">
@@ -300,18 +294,18 @@ document.title = 'Events - Admin Dashboard';
 .line-clamp-1 {
     overflow: hidden;
     display: -webkit-box;
-    
+
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 1;
 }
 
 .line-clamp-2 {
     display: -webkit-box;
-    
+
     -webkit-box-orient: vertical;
     overflow: hidden;
     display: -webkit-box;
-    
+
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
 }

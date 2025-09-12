@@ -228,7 +228,7 @@ function getPaginationLabel(label: string): string {
                 </Link>
             </template>
         </PageHeader>
-        <div class="mx-auto w-full px-4 py-8 sm:px-6 lg:px-8">
+        <div class="mx-auto w-full px-4 py-1 sm:px-6 lg:px-8">
             <!-- Statistics Cards -->
             <div class="mb-8 grid grid-cols-1 gap-6 md:grid-cols-4">
                 <div class="overflow-hidden rounded-lg bg-white shadow dark:bg-gray-800">
