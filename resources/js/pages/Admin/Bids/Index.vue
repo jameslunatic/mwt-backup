@@ -1,21 +1,7 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
-import { Link, usePage, router } from '@inertiajs/vue3';
-import { 
-    Plus, 
-    Search, 
-    Filter, 
-    FileText, 
-    Calendar,
-    DollarSign,
-    Edit,
-    Eye,
-    Trash2,
-    Clock,
-    CheckCircle,
-    AlertCircle,
-    XCircle
-} from 'lucide-vue-next';
+import { Link, router, usePage } from '@inertiajs/vue3';
+import { AlertCircle, CheckCircle, Clock, DollarSign, Edit, Eye, FileText, Filter, Plus, Search, Trash2, XCircle } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 const bids = usePage().props.bids as any;
@@ -36,10 +22,11 @@ const filteredBids = computed(() => {
 
     // Search filter
     if (search.value) {
-        filtered = filtered.filter((bid: any) => 
-            bid.title.toLowerCase().includes(search.value.toLowerCase()) ||
-            bid.description?.toLowerCase().includes(search.value.toLowerCase()) ||
-            bid.reference_number?.toLowerCase().includes(search.value.toLowerCase())
+        filtered = filtered.filter(
+            (bid: any) =>
+                bid.title.toLowerCase().includes(search.value.toLowerCase()) ||
+                bid.description?.toLowerCase().includes(search.value.toLowerCase()) ||
+                bid.reference_number?.toLowerCase().includes(search.value.toLowerCase()),
         );
     }
 
@@ -69,7 +56,7 @@ const stats = computed(() => {
     const published = bids.data?.filter((bid: any) => bid.status === 'published').length || 0;
     const draft = bids.data?.filter((bid: any) => bid.status === 'draft').length || 0;
     const closed = bids.data?.filter((bid: any) => bid.status === 'closed').length || 0;
-    
+
     return { total, published, draft, closed };
 });
 
@@ -105,7 +92,7 @@ function formatDate(dateString: string) {
     return date.toLocaleDateString('en-US', {
         year: 'numeric',
         month: 'short',
-        day: 'numeric'
+        day: 'numeric',
     });
 }
 
@@ -146,13 +133,25 @@ function cancelDelete() {
 </script>
 
 <template>
-    <AppLayout>
-        <template #header>
-            <div class="flex items-center justify-between">
-                <h1 class="text-xl font-bold">Bids</h1>
-                <Link href="/admin/bids/create" class="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">Add Bid</Link>
+    <AppLayout
+        :breadcrumbs="[
+            { title: 'Dashboard', href: '/admin' },
+            { title: 'Bids', href: '/admin/bids' },
+        ]"
+    >
+        <div class="mt-5 mb-5 flex items-center justify-between rounded-lg bg-gradient-to-r from-sky-600 to-sky-200 px-6 py-10 shadow-lg">
+            <div class="flex flex-col">
+                <h1 class="text-xl font-bold text-white">Bids</h1>
+                <p class="text-white">Oversee and manage all posted bids</p>
             </div>
-        </template>
+            <Link
+                href="/admin/bids/create"
+                class="inline-flex items-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:bg-blue-500 dark:hover:bg-blue-600"
+            >
+                <Plus class="mr-2 -ml-1 h-4 w-4" />
+                Add Bid
+            </Link>
+        </div>
 
         <!-- Statistics Cards -->
         <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -167,7 +166,7 @@ function cancelDelete() {
                     </div>
                 </div>
             </div>
-            
+
             <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <div class="flex items-center">
                     <div class="rounded-lg bg-green-100 p-2 dark:bg-green-900">
@@ -179,7 +178,7 @@ function cancelDelete() {
                     </div>
                 </div>
             </div>
-            
+
             <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <div class="flex items-center">
                     <div class="rounded-lg bg-yellow-100 p-2 dark:bg-yellow-900">
@@ -191,7 +190,7 @@ function cancelDelete() {
                     </div>
                 </div>
             </div>
-            
+
             <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <div class="flex items-center">
                     <div class="rounded-lg bg-gray-100 p-2 dark:bg-gray-700">
@@ -209,16 +208,16 @@ function cancelDelete() {
         <div class="mb-6 rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
             <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 <div class="flex flex-1 items-center gap-4">
-                    <div class="relative flex-1 max-w-md">
-                        <Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                    <div class="relative max-w-md flex-1">
+                        <Search class="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400" />
                         <input
                             v-model="search"
                             type="text"
                             placeholder="Search bids by title, description, or reference number..."
-                            class="w-full rounded-lg border border-gray-300 bg-gray-50 pl-10 pr-4 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+                            class="w-full rounded-lg border border-gray-300 bg-gray-50 py-2 pr-4 pl-10 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
                         />
                     </div>
-                    
+
                     <div class="flex items-center gap-2">
                         <Filter class="h-4 w-4 text-gray-400" />
                         <select
@@ -232,7 +231,7 @@ function cancelDelete() {
                         </select>
                     </div>
                 </div>
-                
+
                 <div class="flex items-center gap-2">
                     <span class="text-sm text-gray-600 dark:text-gray-400">Sort by:</span>
                     <select
@@ -250,7 +249,9 @@ function cancelDelete() {
         <!-- Bids Grid -->
         <div class="space-y-4">
             <template v-if="filteredBids.length === 0">
-                <div class="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 py-12 dark:border-gray-600 dark:bg-gray-800">
+                <div
+                    class="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 py-12 dark:border-gray-600 dark:bg-gray-800"
+                >
                     <FileText class="mb-4 h-12 w-12 text-gray-400" />
                     <h3 class="mb-2 text-lg font-medium text-gray-900 dark:text-white">No bids found</h3>
                     <p class="mb-4 text-center text-gray-600 dark:text-gray-400">
@@ -265,7 +266,7 @@ function cancelDelete() {
                     </Link>
                 </div>
             </template>
-            
+
             <template v-else>
                 <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                     <div
@@ -279,7 +280,7 @@ function cancelDelete() {
                                 <span
                                     :class="[
                                         'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium',
-                                        getStatusColor(bid.status)
+                                        getStatusColor(bid.status),
                                     ]"
                                 >
                                     <component :is="getStatusIcon(bid.status)" class="h-3 w-3" />
@@ -289,15 +290,15 @@ function cancelDelete() {
                                     {{ formatDate(bid.published_at || bid.created_at) }}
                                 </span>
                             </div>
-                            
-                            <h3 class="mb-2 text-lg font-semibold text-gray-900 line-clamp-2 dark:text-white">
+
+                            <h3 class="mb-2 line-clamp-2 text-lg font-semibold text-gray-900 dark:text-white">
                                 {{ bid.title }}
                             </h3>
-                            
-                            <p v-if="bid.description" class="mb-4 text-sm text-gray-600 line-clamp-3 dark:text-gray-400">
+
+                            <p v-if="bid.description" class="mb-4 line-clamp-3 text-sm text-gray-600 dark:text-gray-400">
                                 {{ bid.description }}
                             </p>
-                            
+
                             <!-- Bid Details -->
                             <div class="space-y-2 text-sm text-gray-600 dark:text-gray-400">
                                 <div v-if="bid.reference_number" class="flex items-center gap-2">
@@ -316,7 +317,7 @@ function cancelDelete() {
                                     <span>{{ formatDate(bid.deadline) }}</span>
                                 </div>
                             </div>
-                            
+
                             <!-- Action Buttons -->
                             <div class="flex items-center justify-between pt-3">
                                 <div class="flex items-center gap-1">
@@ -335,7 +336,7 @@ function cancelDelete() {
                                         View
                                     </Link>
                                 </div>
-                                
+
                                 <button
                                     @click="confirmDelete(bid)"
                                     class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900"
@@ -347,7 +348,7 @@ function cancelDelete() {
                         </div>
                     </div>
                 </div>
-                
+
                 <!-- Pagination -->
                 <div v-if="bids.links && bids.links.length > 3" class="mt-8 flex justify-center">
                     <nav class="flex items-center gap-1">
@@ -356,11 +357,11 @@ function cancelDelete() {
                             :key="link.url"
                             :href="link.url || '#'"
                             :class="[
-                                'inline-flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors',
+                                'inline-flex items-center rounded-md px-3 py-2 text-sm font-medium transition-colors',
                                 link.active
                                     ? 'bg-blue-600 text-white dark:bg-blue-500'
                                     : 'text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700',
-                                !link.url ? 'pointer-events-none opacity-50' : ''
+                                !link.url ? 'pointer-events-none opacity-50' : '',
                             ]"
                         >
                             {{ cleanLabel(link.label) }}
@@ -413,7 +414,7 @@ function cancelDelete() {
 
 .line-clamp-3 {
     display: -webkit-box;
-    
+
     -webkit-box-orient: vertical;
     overflow: hidden;
 }

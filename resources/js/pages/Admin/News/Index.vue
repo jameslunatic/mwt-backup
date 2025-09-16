@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import ConfirmModal from '@/components/ConfirmModal.vue';
 import EmptyState from '@/components/EmptyState.vue';
-import PageHeader from '@/components/PageHeader.vue';
 import StatusPill from '@/components/StatusPill.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { showToast } from '@/stores/toast';
@@ -212,22 +211,26 @@ function getPaginationLabel(label: string): string {
 </script>
 
 <template>
-    <AppLayout>
-        <PageHeader
-            :breadcrumbs="[{ label: 'Dashboard', href: '/admin' }, { label: 'News Management' }]"
-            title="News Management"
-            subtitle="Manage municipal news, announcements, and updates"
-        >
-            <template #actions>
-                <Link
-                    href="/admin/news/create"
-                    class="inline-flex items-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:bg-blue-500 dark:hover:bg-blue-600"
-                >
-                    <Plus class="mr-2 -ml-1 h-4 w-4" />
-                    Create News
-                </Link>
-            </template>
-        </PageHeader>
+    <AppLayout
+        :breadcrumbs="[
+            { title: 'Dashboard', href: '/admin' },
+            { title: 'News Management', href: '/admin/news' },
+        ]"
+    >
+        <div class="mt-5 mb-5 flex items-center justify-between rounded-lg bg-gradient-to-r from-sky-600 to-sky-200 px-6 py-10 shadow-lg">
+            <div class="flex flex-col">
+                <h1 class="text-xl font-bold text-white">News Management</h1>
+                <p class="text-white">Manage municipal news, announcements, and updates</p>
+            </div>
+            <Link
+                href="/admin/news/create"
+                class="inline-flex items-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:bg-blue-500 dark:hover:bg-blue-600"
+            >
+                <Plus class="mr-2 -ml-1 h-4 w-4" />
+                Create News
+            </Link>
+        </div>
+
         <div class="mx-auto w-full px-4 py-1 sm:px-6 lg:px-8">
             <!-- Statistics Cards -->
             <div class="mb-8 grid grid-cols-1 gap-6 md:grid-cols-4">

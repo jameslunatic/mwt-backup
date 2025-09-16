@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link } from '@inertiajs/vue3';
-import { Activity, ArrowUpRight, BarChart3, Building, Calendar, Download, FileText, Settings, Users } from 'lucide-vue-next';
+import { Activity, ArrowUpRight, BarChart3, Building, Calendar, Download, FileText, Users } from 'lucide-vue-next';
 
 // Set page title
 document.title = 'Dashboard - Admin Panel';
@@ -65,24 +65,6 @@ const systemAlerts = [
 
 <template>
     <AppLayout>
-        <template #header>
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Dashboard</h1>
-                    <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Welcome to your municipality administration panel</p>
-                </div>
-                <div class="flex items-center gap-3">
-                    <Link
-                        href="/admin/settings"
-                        class="inline-flex items-center gap-2 rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
-                    >
-                        <Settings class="h-4 w-4" />
-                        Settings
-                    </Link>
-                </div>
-            </div>
-        </template>
-
         <div class="mt-8 space-y-8">
             <!-- Welcome Section -->
             <div class="rounded-2xl bg-gradient-to-r from-blue-600 to-purple-600 p-8 text-white shadow-lg">

@@ -1,20 +1,7 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { 
-    Plus, 
-    Search, 
-    Filter, 
-    Building2, 
-    Users, 
-    User,
-    Edit,
-    Eye,
-    Trash2,
-    MapPin,
-    Phone,
-    Mail
-} from 'lucide-vue-next';
+import { Building2, Edit, Eye, Filter, Mail, MapPin, Phone, Plus, Search, Trash2, User, Users } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 interface Department {
@@ -78,10 +65,11 @@ const filteredDepartments = computed(() => {
 
     // Search filter
     if (search.value) {
-        filtered = filtered.filter((dept: Department) => 
-            dept.name.toLowerCase().includes(search.value.toLowerCase()) ||
-            dept.head?.toLowerCase().includes(search.value.toLowerCase()) ||
-            dept.description?.toLowerCase().includes(search.value.toLowerCase())
+        filtered = filtered.filter(
+            (dept: Department) =>
+                dept.name.toLowerCase().includes(search.value.toLowerCase()) ||
+                dept.head?.toLowerCase().includes(search.value.toLowerCase()) ||
+                dept.description?.toLowerCase().includes(search.value.toLowerCase()),
         );
     }
 
@@ -98,17 +86,17 @@ const stats = computed(() => {
     const total = departments.data?.length || 0;
     const active = departments.data?.filter((dept: Department) => dept.status === 'active').length || 0;
     const inactive = departments.data?.filter((dept: Department) => dept.status === 'inactive').length || 0;
-    
+
     return { total, active, inactive };
 });
 
 function getStatusColor(status: string) {
     switch (status?.toLowerCase()) {
-        case 'active': 
+        case 'active':
             return 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900 dark:text-green-200 dark:border-green-700';
-        case 'inactive': 
+        case 'inactive':
             return 'bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700';
-        default: 
+        default:
             return 'bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700';
     }
 }
@@ -125,13 +113,25 @@ function cleanLabel(label: string): string {
 </script>
 
 <template>
-    <AppLayout>
-        <template #header>
-            <div class="flex items-center justify-between">
-                <h1 class="text-xl font-bold">Departments</h1>
-                <Link href="/admin/departments/create" class="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">Add Department</Link>
+    <AppLayout
+        :breadcrumbs="[
+            { title: 'Dashboard', href: '/admin' },
+            { title: 'Departments', href: '/admin/departments' },
+        ]"
+    >
+        <div class="mt-5 mb-5 flex items-center justify-between rounded-lg bg-gradient-to-r from-sky-600 to-sky-200 px-6 py-10 shadow-lg">
+            <div class="flex flex-col">
+                <h1 class="text-xl font-bold text-white">Departments</h1>
+                <p class="text-white">Manage all departments and status activity</p>
             </div>
-        </template>
+            <Link
+                href="/admin/departments/create"
+                class="inline-flex items-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:bg-blue-500 dark:hover:bg-blue-600"
+            >
+                <Plus class="mr-2 -ml-1 h-4 w-4" />
+                Add Department
+            </Link>
+        </div>
 
         <!-- Stats Overview -->
         <div class="mb-6 grid gap-4 md:grid-cols-3">
@@ -146,7 +146,7 @@ function cleanLabel(label: string): string {
                     </div>
                 </div>
             </div>
-            
+
             <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <div class="flex items-center gap-3">
                     <div class="rounded-lg bg-green-100 p-2 dark:bg-green-900">
@@ -158,7 +158,7 @@ function cleanLabel(label: string): string {
                     </div>
                 </div>
             </div>
-            
+
             <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <div class="flex items-center gap-3">
                     <div class="rounded-lg bg-gray-100 p-2 dark:bg-gray-700">
@@ -173,15 +173,17 @@ function cleanLabel(label: string): string {
         </div>
 
         <!-- Search and Filter Bar -->
-        <div class="mb-6 flex flex-col gap-4 rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800 md:flex-row md:items-center md:justify-between">
+        <div
+            class="mb-6 flex flex-col gap-4 rounded-lg border border-gray-200 bg-white p-4 shadow-sm md:flex-row md:items-center md:justify-between dark:border-gray-700 dark:bg-gray-800"
+        >
             <div class="flex items-center gap-4">
                 <div class="relative flex-1 md:max-w-sm">
-                    <Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                    <Search class="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400" />
                     <input
                         v-model="search"
                         type="text"
                         placeholder="Search departments..."
-                        class="w-full rounded-lg border border-gray-300 bg-white pl-10 pr-4 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+                        class="w-full rounded-lg border border-gray-300 bg-white py-2 pr-4 pl-10 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
                     />
                 </div>
                 <div class="flex items-center gap-2">
@@ -201,11 +203,17 @@ function cleanLabel(label: string): string {
         <!-- Departments Grid -->
         <div class="space-y-4">
             <template v-if="filteredDepartments.length === 0">
-                <div class="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 py-12 dark:border-gray-600 dark:bg-gray-800">
+                <div
+                    class="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 py-12 dark:border-gray-600 dark:bg-gray-800"
+                >
                     <Building2 class="mb-4 h-12 w-12 text-gray-400" />
                     <h3 class="mb-2 text-lg font-medium text-gray-900 dark:text-white">No departments found</h3>
                     <p class="mb-4 text-center text-gray-600 dark:text-gray-400">
-                        {{ search || statusFilter !== 'all' ? 'Try adjusting your search or filters.' : 'Get started by creating your first department.' }}
+                        {{
+                            search || statusFilter !== 'all'
+                                ? 'Try adjusting your search or filters.'
+                                : 'Get started by creating your first department.'
+                        }}
                     </p>
                     <Link
                         href="/admin/departments/create"
@@ -216,7 +224,7 @@ function cleanLabel(label: string): string {
                     </Link>
                 </div>
             </template>
-            
+
             <template v-else>
                 <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                     <div
@@ -229,12 +237,7 @@ function cleanLabel(label: string): string {
                             <div class="flex items-center gap-3">
                                 <!-- Department Logo -->
                                 <div class="h-12 w-12 overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-600">
-                                    <img
-                                        v-if="department.logo"
-                                        :src="department.logo"
-                                        :alt="department.name"
-                                        class="h-full w-full object-cover"
-                                    />
+                                    <img v-if="department.logo" :src="department.logo" :alt="department.name" class="h-full w-full object-cover" />
                                     <div v-else class="flex h-full w-full items-center justify-center">
                                         <Building2 class="h-6 w-6 text-gray-400" />
                                     </div>
@@ -245,7 +248,7 @@ function cleanLabel(label: string): string {
                                         <span
                                             :class="[
                                                 'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium',
-                                                getStatusColor(department.status)
+                                                getStatusColor(department.status),
                                             ]"
                                         >
                                             {{ department.status?.charAt(0).toUpperCase() + department.status?.slice(1) || 'Unknown' }}
@@ -262,11 +265,11 @@ function cleanLabel(label: string): string {
                                 <span class="font-medium">Head:</span>
                                 <span>{{ department.head }}</span>
                             </div>
-                            
+
                             <div v-if="department.description" class="text-sm text-gray-600 dark:text-gray-400">
                                 <p class="line-clamp-3">{{ department.description }}</p>
                             </div>
-                            
+
                             <div v-if="department.contact_info" class="space-y-1 text-sm text-gray-600 dark:text-gray-400">
                                 <div v-if="department.contact_info.phone" class="flex items-center gap-2">
                                     <Phone class="h-4 w-4" />
@@ -284,7 +287,7 @@ function cleanLabel(label: string): string {
                         </div>
 
                         <!-- Actions -->
-                        <div class="mt-4 flex items-center gap-2 pt-3 border-t border-gray-100 dark:border-gray-600">
+                        <div class="mt-4 flex items-center gap-2 border-t border-gray-100 pt-3 dark:border-gray-600">
                             <Link
                                 :href="`/admin/departments/${department.id}`"
                                 class="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-blue-600 transition-colors hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-900/20"
@@ -309,7 +312,7 @@ function cleanLabel(label: string): string {
                         </div>
                     </div>
                 </div>
-                
+
                 <!-- Pagination -->
                 <div v-if="departments.links && departments.links.length > 3" class="mt-6 flex justify-center">
                     <nav class="flex items-center gap-1">
@@ -318,10 +321,8 @@ function cleanLabel(label: string): string {
                             :key="link.url"
                             :href="link.url || '#'"
                             :class="[
-                                'inline-flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors',
-                                link.active
-                                    ? 'bg-blue-600 text-white'
-                                    : 'text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700'
+                                'inline-flex items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                                link.active ? 'bg-blue-600 text-white' : 'text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700',
                             ]"
                             v-html="link.label"
                         />
@@ -366,14 +367,14 @@ function cleanLabel(label: string): string {
 <style scoped>
 .line-clamp-1 {
     display: -webkit-box;
-    
+
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
 
 .line-clamp-3 {
     display: -webkit-box;
-    
+
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
