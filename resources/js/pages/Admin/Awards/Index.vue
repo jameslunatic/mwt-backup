@@ -1,7 +1,7 @@
 <template>
     <AppLayout :breadcrumbs="breadcrumbs">
         <template #header>
-            <div class="flex items-center justify-between pt-4">
+            <div class="flex items-center justify-between pt-8">
                 <div>
                     <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Awards Management</h1>
                     <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Manage all awards and recognitions</p>
@@ -17,7 +17,7 @@
         </template>
 
         <!-- Display Board -->
-        <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="mb-6 grid grid-cols-1 gap-4 pt-6 sm:grid-cols-2 lg:grid-cols-4">
             <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <div class="flex items-center">
                     <div class="rounded-lg bg-blue-100 p-2 dark:bg-blue-900">

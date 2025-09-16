@@ -84,22 +84,27 @@ document.title = 'Events - Admin Dashboard';
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <!-- Breadcrumbs -->
-                    <nav class="mb-2 flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400">
+                    <nav class="mb-2 flex items-center space-x-2 pt-3 text-sm text-gray-500 dark:text-gray-400">
                         <Link href="/admin" class="hover:text-gray-700 dark:hover:text-gray-300">Dashboard</Link>
                         <span>/</span>
                         <span class="text-gray-900 dark:text-white">Events</span>
                     </nav>
 
-                    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Events</h1>
+                    <h1 class="pt-3 text-2xl font-bold text-gray-900 dark:text-white">Events</h1>
                     <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Manage your municipality events and announcements</p>
                 </div>
-                <Link
-                    href="/admin/events/create"
-                    class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:focus:ring-offset-gray-800"
-                >
-                    <Plus class="h-5 w-5" />
-                    Create New Event
-                </Link>
+
+                <!-- New Button -->
+                <div class="pt-10">
+                    <Link
+                        href="/admin/events/create"
+                        class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:focus:ring-offset-gray-800"
+                    >
+                        <Plus class="h-5 w-5" />
+                        Create New Event
+                    </Link>
+                </div>
+                <!---->
             </div>
         </template>
 
@@ -146,7 +151,7 @@ document.title = 'Events - Admin Dashboard';
                     <!-- Event Content -->
                     <div class="space-y-3">
                         <div>
-                            <h3 class="line-clamp-2 font-semibold text-gray-900 dark:text-white">
+                            <h3 class="line-clamp-2 pt-6 font-semibold text-gray-900 dark:text-white">
                                 {{ event.title }}
                             </h3>
                             <p v-if="event.description" class="mt-1 line-clamp-2 text-sm text-gray-600 dark:text-gray-400">
@@ -300,18 +305,18 @@ document.title = 'Events - Admin Dashboard';
 .line-clamp-1 {
     overflow: hidden;
     display: -webkit-box;
-    
+
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 1;
 }
 
 .line-clamp-2 {
     display: -webkit-box;
-    
+
     -webkit-box-orient: vertical;
     overflow: hidden;
     display: -webkit-box;
-    
+
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
 }
