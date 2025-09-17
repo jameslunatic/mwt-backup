@@ -92,56 +92,56 @@ const form = useForm({
             </div>
         </form>-->
 
-        <div class="w-full">
-            <form @submit.prevent="form.post('/admin/departments')" class="mx-auto mt-4 space-y-6 rounded-lg bg-white p-8 shadow-lg">
+        <div class="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+            <form @submit.prevent="form.post('/admin/departments')" class="mx-auto mt-4 space-y-6 rounded-lg bg-white p-8 shadow-lg dark:bg-gray-800">
                 <div class="space-y-1">
-                    <label class="block text-sm font-medium text-gray-700">Department Name</label>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-white">Department Name</label>
                     <input
                         v-model="form.name"
                         type="text"
-                        class="w-full rounded-md border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200"
+                        class="w-full rounded rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700"
                         placeholder="Enter department name"
                         required
                     />
                     <p v-if="form.errors.name" class="text-sm text-red-600">{{ form.errors.name }}</p>
                 </div>
                 <div class="space-y-1">
-                    <label class="block text-sm font-medium text-gray-700">Head</label>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-white">Head</label>
                     <input
                         v-model="form.head"
                         type="text"
-                        class="w-full rounded-md border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200"
+                        class="w-full rounded rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700"
                         placeholder="Enter full name"
                         required
                     />
                     <p v-if="form.errors.head" class="text-sm text-red-600">{{ form.errors.head }}</p>
                 </div>
                 <div class="space-y-1">
-                    <label class="block text-sm font-medium text-gray-700">Description</label>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-white">Description</label>
                     <textarea
                         v-model="form.description"
                         rows="4"
-                        class="w-full rounded-md border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200"
+                        class="w-full rounded rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700"
                         placeholder="Write a short description..."
                     ></textarea>
                     <p v-if="form.errors.description" class="text-sm text-red-600">{{ form.errors.description }}</p>
                 </div>
                 <div class="space-y-1">
-                    <label class="block text-sm font-medium text-gray-700">Contact</label>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-white">Contact</label>
                     <input
                         v-model="form.contact"
                         type="text"
-                        class="w-full rounded-md border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200"
+                        class="w-full rounded rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700"
                         placeholder="Enter contact number"
                         required
                     />
                     <p v-if="form.errors.contact" class="text-sm text-red-600">{{ form.errors.contact }}</p>
                 </div>
                 <div class="space-y-1">
-                    <label class="block text-sm font-medium text-gray-700">Status</label>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-white">Status</label>
                     <select
                         v-model="form.status"
-                        class="w-full rounded-md border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200"
+                        class="w-full rounded rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700"
                     >
                         <option value="active">Active</option>
                         <option value="inactive">Inactive</option>

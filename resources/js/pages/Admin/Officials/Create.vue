@@ -82,15 +82,15 @@ function handleCreate() {
             </template>
         </PageHeader>
 
-        <div class="w-full">
-            <form @submit.prevent="form.post('/admin/officials/')" class="mx-auto mt-4 space-y-6 rounded-lg bg-white p-8 shadow-lg">
+        <div class="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+            <form @submit.prevent="form.post('/admin/officials/')" class="mx-auto mt-4 space-y-6 rounded-lg bg-white p-8 shadow-lg dark:bg-gray-800">
                 <!-- Name -->
                 <div class="space-y-1">
-                    <label class="block text-sm font-medium text-gray-700">Name</label>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-white">Name</label>
                     <input
                         v-model="form.name"
                         type="text"
-                        class="w-full rounded-md border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200"
+                        class="w-full rounded rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700"
                         placeholder="Enter full name"
                         required
                     />
@@ -99,11 +99,11 @@ function handleCreate() {
 
                 <!-- Position -->
                 <div class="space-y-1">
-                    <label class="block text-sm font-medium text-gray-700">Position</label>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-white">Position</label>
                     <input
                         v-model="form.position"
                         type="text"
-                        class="w-full rounded-md border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200"
+                        class="w-full rounded rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700"
                         placeholder="Enter position"
                         required
                     />
@@ -112,10 +112,10 @@ function handleCreate() {
 
                 <!-- Department -->
                 <div class="space-y-1">
-                    <label class="block text-sm font-medium text-gray-700">Department</label>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-white">Department</label>
                     <select
                         v-model="form.department_id"
-                        class="w-full rounded-md border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200"
+                        class="w-full rounded rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700"
                         required
                     >
                         <option disabled value="">Select department</option>
@@ -127,21 +127,21 @@ function handleCreate() {
                 <!-- Term Dates -->
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div class="space-y-1">
-                        <label class="block text-sm font-medium text-gray-700">Start of Term</label>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-white">Start of Term</label>
                         <input
                             v-model="form.start_of_term"
                             type="date"
-                            class="w-full rounded-md border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200"
+                            class="w-full rounded rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700"
                             required
                         />
                         <p v-if="form.errors.start_of_term" class="text-sm text-red-600">{{ form.errors.start_of_term }}</p>
                     </div>
                     <div class="space-y-1">
-                        <label class="block text-sm font-medium text-gray-700">End of Term</label>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-white">End of Term</label>
                         <input
                             v-model="form.end_of_term"
                             type="date"
-                            class="w-full rounded-md border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200"
+                            class="w-full rounded rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700"
                             required
                         />
                         <p v-if="form.errors.end_of_term" class="text-sm text-red-600">{{ form.errors.end_of_term }}</p>
@@ -150,10 +150,10 @@ function handleCreate() {
 
                 <!-- Status -->
                 <div class="space-y-1">
-                    <label class="block text-sm font-medium text-gray-700">Status</label>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-white">Status</label>
                     <select
                         v-model="form.status"
-                        class="w-full rounded-md border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200"
+                        class="w-full rounded rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700"
                     >
                         <option value="active">Active</option>
                         <option value="inactive">Inactive</option>
@@ -179,7 +179,7 @@ function handleCreate() {
                 </div> -->
                 <!-- Photo Upload -->
                 <div class="space-y-1">
-                    <label class="block text-sm font-medium text-gray-700">Photo</label>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-white">Photo</label>
 
                     <div class="flex w-full items-center justify-center">
                         <!-- If a photo is uploaded, show preview -->
@@ -208,7 +208,7 @@ function handleCreate() {
                         <label
                             v-else
                             for="photo-upload"
-                            class="flex h-32 w-full cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-white transition-colors hover:bg-gray-50 sm:h-40 lg:h-48"
+                            class="flex h-32 w-full cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-white transition-colors hover:bg-gray-50 sm:h-40 lg:h-48 dark:bg-gray-700"
                         >
                             <div class="flex flex-col items-center justify-center pt-4 pb-6">
                                 <svg class="mb-2 h-8 w-8 text-gray-400 sm:mb-3 sm:h-10 sm:w-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -219,7 +219,9 @@ function handleCreate() {
                                         d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
                                     ></path>
                                 </svg>
-                                <p class="mb-1 text-xs text-gray-500 sm:text-sm"><span class="font-semibold">Click to upload</span></p>
+                                <p class="mb-1 text-xs text-gray-500 sm:text-sm dark:text-gray-300">
+                                    <span class="font-semibold">Click to upload</span>
+                                </p>
                                 <p class="text-xs text-gray-400">JPG, PNG or GIF (MAX. 2MB)</p>
                             </div>
                             <input id="photo-upload" type="file" accept="image/*" @change="handlePhotoUpload" class="hidden" />
@@ -231,11 +233,11 @@ function handleCreate() {
 
                 <!-- Bio -->
                 <div class="space-y-1">
-                    <label class="block text-sm font-medium text-gray-700">Bio</label>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-white">Bio</label>
                     <textarea
                         v-model="form.bio"
                         rows="4"
-                        class="w-full rounded-md border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200"
+                        class="w-full rounded rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700"
                         placeholder="Write a short biography..."
                     ></textarea>
                     <p v-if="form.errors.bio" class="text-sm text-red-600">{{ form.errors.bio }}</p>
