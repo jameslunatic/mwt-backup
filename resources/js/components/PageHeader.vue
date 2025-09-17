@@ -18,7 +18,7 @@ withDefaults(defineProps<Props>(), {
 </script>
 
 <template>
-    <div class="mb-8 border-b border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
+    <div class="mt-5 mb-5 rounded-lg border border-b border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800">
         <div class="mx-auto w-full px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between py-6">
                 <div>

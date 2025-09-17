@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, useForm } from '@inertiajs/vue3';
+import { Undo2 } from 'lucide-vue-next';
 
 const form = useForm({
     name: '',
@@ -12,13 +14,24 @@ const form = useForm({
 </script>
 
 <template>
-    <AppLayout>
-        <template #header>
-            <div class="flex items-center justify-between">
-                <h1 class="text-xl font-bold">Add User</h1>
-                <Link href="/admin/users" class="text-blue-600 hover:underline">Back to Users</Link>
-            </div>
-        </template>
+    <AppLayout
+        :breadcrumbs="[
+            { title: 'Dashboard', href: '/admin' },
+            { title: 'Users', href: '/admin/users' },
+            { title: 'Add User', href: '/admin/users/create' },
+        ]"
+    >
+        <PageHeader title="Add User" subtitle="Add a new user to manage the site">
+            <template #actions>
+                <Link
+                    href="/admin/users"
+                    class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
+                >
+                    <Undo2 class="mr-2 -ml-1 h-4 w-4" />
+                    Back to Users
+                </Link>
+            </template>
+        </PageHeader>
         <form @submit.prevent="form.post('/admin/users')" class="mx-auto mt-8 max-w-2xl space-y-6 rounded bg-white p-8 shadow">
             <div>
                 <label class="mb-1 block font-semibold">Name</label>

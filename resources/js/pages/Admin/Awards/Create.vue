@@ -1,22 +1,22 @@
 <template>
-    <AppLayout :breadcrumbs="breadcrumbs">
-        <template #header>
-            <div class="flex items-center justify-between py-4">
-                <div>
-                    <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Create Award</h1>
-                    <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Add a new award or recognition</p>
-                </div>
+    <AppLayout
+        :breadcrumbs="[
+            { title: 'Dashboard', href: '/admin' },
+            { title: 'Awards', href: '/admin/awards' },
+            { title: 'Create Award', href: '/admin/awards/create' },
+        ]"
+    >
+        <PageHeader title="Create Award" subtitle="Add a new award or recognition">
+            <template #actions>
                 <Link
-                    :href="route('admin.awards.index')"
-                    class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
+                    href="/admin/awards"
+                    class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
                 >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                    </svg>
-                    Return to Awards
+                    <Undo2 class="mr-2 -ml-1 h-4 w-4" />
+                    Back to Awards
                 </Link>
-            </div>
-        </template>
+            </template>
+        </PageHeader>
 
         <div class="mx-auto max-w-2xl">
             <form @submit.prevent="submit" class="space-y-6">
@@ -122,8 +122,10 @@
 
 <script setup lang="ts">
 import InputError from '@/components/InputError.vue';
+import PageHeader from '@/components/PageHeader.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, useForm } from '@inertiajs/vue3';
+import { Undo2 } from 'lucide-vue-next';
 import { ref } from 'vue';
 
 const imagePreview = ref<string | null>(null);

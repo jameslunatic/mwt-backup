@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import AppLayout from '@/layouts/AppLayout.vue';
-import PhotoInput from '@/components/PhotoInput.vue';
-import { Link, useForm, router } from '@inertiajs/vue3';
-import { showToast } from '@/stores/toast';
-import { Save, Calendar, FileText, Type } from 'lucide-vue-next';
-import RichTextEditor from '@/components/RichTextEditor.vue';
-import PageHeader from '@/components/PageHeader.vue';
-import { ref } from 'vue';
 import CreatableMultiSelect from '@/components/CreatableMultiSelect.vue';
+import PageHeader from '@/components/PageHeader.vue';
+import PhotoInput from '@/components/PhotoInput.vue';
+import RichTextEditor from '@/components/RichTextEditor.vue';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { showToast } from '@/stores/toast';
+import { Link, router, useForm } from '@inertiajs/vue3';
+import { Calendar, FileText, Save, Type, Undo2 } from 'lucide-vue-next';
+import { ref } from 'vue';
 
 const props = defineProps<{
     categories: { id: number; name: string }[];
@@ -27,8 +27,6 @@ const form = useForm({
     tag_ids: [] as number[],
     tag_names: [] as string[],
 });
-
-
 
 const slugManuallyEdited = ref(false);
 
@@ -62,25 +60,34 @@ function onSlugInput() {
 function onSubmit() {
     // Create a new FormData instance
     const formData = new FormData();
-    
+
     // Define the form fields we want to include
     const formFields = [
-        'title', 'slug', 'excerpt', 'body', 'image', 'published_at', 'status',
-        'category_ids', 'category_names', 'tag_ids', 'tag_names'
+        'title',
+        'slug',
+        'excerpt',
+        'body',
+        'image',
+        'published_at',
+        'status',
+        'category_ids',
+        'category_names',
+        'tag_ids',
+        'tag_names',
     ];
-    
+
     // Add only the form fields we want
-    formFields.forEach(field => {
+    formFields.forEach((field) => {
         // Use type assertion to access form fields
         const value = (form as Record<string, any>)[field];
-        
+
         // Skip undefined values
         if (value === undefined) return;
-        
+
         // Handle arrays (categories and tags)
         if (Array.isArray(value)) {
             // For arrays, append each item individually
-            value.forEach(item => {
+            value.forEach((item) => {
                 if (item !== null && item !== undefined) {
                     formData.append(`${field}[]`, item);
                 }
@@ -110,27 +117,26 @@ function onSubmit() {
         forceFormData: true,
         // Preserve the form state for better UX
         preserveState: true,
-        preserveScroll: true
+        preserveScroll: true,
     });
 }
 </script>
 
 <template>
-    <AppLayout>
-        <PageHeader
-            :breadcrumbs="[
-                { label: 'Dashboard', href: '/admin' },
-                { label: 'News Management', href: '/admin/news' },
-                { label: 'Create Article' },
-            ]"
-            title="Create News Article"
-            subtitle="Add a new article to the municipal website"
-        >
+    <AppLayout
+        :breadcrumbs="[
+            { title: 'Dashboard', href: '/admin' },
+            { title: 'News', href: '/admin/news' },
+            { title: 'Create Article', href: '/admin/news/create' },
+        ]"
+    >
+        <PageHeader title="Create News Article" subtitle="Add a new article to the municipal website">
             <template #actions>
                 <Link
                     href="/admin/news"
-                    class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
+                    class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
                 >
+                    <Undo2 class="mr-2 -ml-1 h-4 w-4" />
                     Back to News
                 </Link>
             </template>
@@ -191,7 +197,7 @@ function onSubmit() {
                 </div>
 
                 <!-- Sidebar Column -->
-                <div class="space-y-6 lg:col-span-1 lg:sticky lg:top-24 self-start">
+                <div class="space-y-6 self-start lg:sticky lg:top-24 lg:col-span-1">
                     <!-- Categories & Tags -->
                     <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                         <h3 class="mb-4 text-sm font-semibold text-gray-900 dark:text-white">Categories & Tags</h3>
@@ -266,14 +272,14 @@ function onSubmit() {
                         <div class="flex gap-2">
                             <Link
                                 href="/admin/news"
-                                class="w-1/2 inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
+                                class="inline-flex w-1/2 items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
                             >
                                 Cancel
                             </Link>
                             <button
                                 type="submit"
                                 :disabled="form.processing"
-                                class="w-1/2 inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white transition-all hover:bg-blue-700 disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-600"
+                                class="inline-flex w-1/2 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white transition-all hover:bg-blue-700 disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-600"
                             >
                                 <Save class="h-4 w-4" />
                                 {{ form.processing ? 'Creating...' : 'Create Article' }}

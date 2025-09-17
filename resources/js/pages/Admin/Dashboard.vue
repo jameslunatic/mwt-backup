@@ -64,7 +64,7 @@ const systemAlerts = [
 </script>
 
 <template>
-    <AppLayout>
+    <AppLayout :breadcrumbs="[{ title: 'Dashboard', href: '/admin' }]">
         <div class="mt-8 space-y-8">
             <!-- Welcome Section -->
             <div class="rounded-2xl bg-gradient-to-r from-blue-600 to-purple-600 p-8 text-white shadow-lg">
