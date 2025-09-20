@@ -87,9 +87,10 @@ const form = useForm({
                     v-model="form.status"
                     class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
                 >
-                    <option value="draft">Draft</option>
-                    <option value="published">Published</option>
-                    <option value="archived">Archived</option>
+                    <option value="open">Open</option>
+                    <option value="closed">Closed</option>
+                    <option value="awarded">Awarded</option>
+                    <option value="cancelled">Cancelled</option>
                 </select>
                 <div v-if="form.errors.status" class="text-sm text-red-600">{{ form.errors.status }}</div>
             </div>

@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import AppLayout from '@/layouts/AppLayout.vue';
-import PhotoInput from '@/components/PhotoInput.vue';
-import { Link, useForm, router } from '@inertiajs/vue3';
-import { showToast } from '@/stores/toast';
-import { Save, Calendar, FileText, Type, Trash2 } from 'lucide-vue-next';
-import RichTextEditor from '@/components/RichTextEditor.vue';
-import PageHeader from '@/components/PageHeader.vue';
-import { ref, computed } from 'vue';
 import CreatableMultiSelect from '@/components/CreatableMultiSelect.vue';
+import PageHeader from '@/components/PageHeader.vue';
+import PhotoInput from '@/components/PhotoInput.vue';
+import RichTextEditor from '@/components/RichTextEditor.vue';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { showToast } from '@/stores/toast';
+import { Link, router, useForm } from '@inertiajs/vue3';
+import { Calendar, FileText, Save, Trash2, Type } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
 
 const props = defineProps<{
     news: any;
@@ -40,7 +40,6 @@ const showExistingImage = computed(() => {
     return !!props.news?.image;
 });
 
-
 // Auto-generate slug from title if slug is empty or user is editing title
 function updateSlug() {
     if (!slugManuallyEdited.value || !form.slug || form.slug.trim().length === 0) {
@@ -71,25 +70,34 @@ function onSlugInput() {
 function onSubmit() {
     // Create a new FormData instance
     const formData = new FormData();
-    
+
     // Define the form fields we want to include
     const formFields = [
-        'title', 'slug', 'excerpt', 'body', 'image', 'published_at', 'status',
-        'category_ids', 'category_names', 'tag_ids', 'tag_names'
+        'title',
+        'slug',
+        'excerpt',
+        'body',
+        'image',
+        'published_at',
+        'status',
+        'category_ids',
+        'category_names',
+        'tag_ids',
+        'tag_names',
     ];
-    
+
     // Add only the form fields we want
-    formFields.forEach(field => {
+    formFields.forEach((field) => {
         // Use type assertion to access form fields
         const value = (form as Record<string, any>)[field];
-        
+
         // Skip undefined values
         if (value === undefined) return;
-        
+
         // Handle arrays (categories and tags)
         if (Array.isArray(value)) {
             // For arrays, append each item individually
-            value.forEach(item => {
+            value.forEach((item) => {
                 if (item !== null && item !== undefined) {
                     formData.append(`${field}[]`, item);
                 }
@@ -130,7 +138,7 @@ function onSubmit() {
         forceFormData: true,
         // Preserve the form state for better UX
         preserveState: true,
-        preserveScroll: true
+        preserveScroll: true,
     });
 }
 </script>
@@ -139,16 +147,15 @@ function onSubmit() {
     <AppLayout>
         <!-- Page Header (matches Index.vue style) -->
         <PageHeader
-            :breadcrumbs="[
-                { label: 'Dashboard', href: '/admin' },
-                { label: 'News Management', href: '/admin/news' },
-                { label: 'Edit Article' }
-            ]"
+            :breadcrumbs="[{ label: 'Dashboard', href: '/admin' }, { label: 'News Management', href: '/admin/news' }, { label: 'Edit Article' }]"
             title="Edit News"
             subtitle="Update the article details and content"
         >
             <template #actions>
-                <Link href="/admin/news" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600">
+                <Link
+                    href="/admin/news"
+                    class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
+                >
                     Back to News
                 </Link>
             </template>
@@ -156,169 +163,174 @@ function onSubmit() {
 
         <!-- Centered container -->
         <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <!-- Compact two-column layout: main content + sticky sidebar -->
-        <form class="grid gap-6 lg:grid-cols-3" @submit.prevent="onSubmit" novalidate>
-            <!-- Main Column -->
-            <div class="lg:col-span-2 space-y-6">
-                <!-- Basics Card -->
-                <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                    <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Article Details</h2>
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <!-- Title -->
-                        <div class="sm:col-span-2">
-                            <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                                <Type class="inline h-4 w-4 mr-1" />
-                                Article Title *
-                            </label>
-                            <input 
-                                v-model="form.title" 
-                                type="text" 
-                                @input="updateSlug"
-                                placeholder="Enter article title..."
-                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400" 
-                            />
-                            <div v-if="form.errors.title" class="mt-1 text-sm text-red-600">{{ form.errors.title }}</div>
-                        </div>
+            <!-- Compact two-column layout: main content + sticky sidebar -->
+            <form class="grid gap-6 lg:grid-cols-3" @submit.prevent="onSubmit" novalidate>
+                <!-- Main Column -->
+                <div class="space-y-6 lg:col-span-2">
+                    <!-- Basics Card -->
+                    <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                        <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Article Details</h2>
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <!-- Title -->
+                            <div class="sm:col-span-2">
+                                <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                    <Type class="mr-1 inline h-4 w-4" />
+                                    Article Title *
+                                </label>
+                                <input
+                                    v-model="form.title"
+                                    type="text"
+                                    @input="updateSlug"
+                                    placeholder="Enter article title..."
+                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+                                />
+                                <div v-if="form.errors.title" class="mt-1 text-sm text-red-600">{{ form.errors.title }}</div>
+                            </div>
 
-                        <!-- Slug -->
-                        <div class="sm:col-span-2">
-                            <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                                <FileText class="inline h-4 w-4 mr-1" />
-                                URL Slug
-                            </label>
-                            <input 
-                                v-model="form.slug" 
-                                type="text" 
-                                placeholder="article-url-slug"
-                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400" 
-                                @input="onSlugInput"
-                            />
-                            <div v-if="form.errors.slug" class="mt-1 text-sm text-red-600">{{ form.errors.slug }}</div>
-                            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Leave empty to auto-generate from title</p>
+                            <!-- Slug -->
+                            <div class="sm:col-span-2">
+                                <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                    <FileText class="mr-1 inline h-4 w-4" />
+                                    URL Slug
+                                </label>
+                                <input
+                                    v-model="form.slug"
+                                    type="text"
+                                    placeholder="article-url-slug"
+                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+                                    @input="onSlugInput"
+                                />
+                                <div v-if="form.errors.slug" class="mt-1 text-sm text-red-600">{{ form.errors.slug }}</div>
+                                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Leave empty to auto-generate from title</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Content Section -->
+                    <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                        <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Article Content</h2>
+                        <div>
+                            <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Content *</label>
+                            <RichTextEditor v-model="form.body" :compact="true" placeholder="Write your article content here..." />
+                            <div v-if="form.errors.body" class="mt-1 text-sm text-red-600">{{ form.errors.body }}</div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Content Section -->
-                <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                    <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Article Content</h2>
-                    <div>
-                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Content *</label>
-                        <RichTextEditor v-model="form.body" :compact="true" placeholder="Write your article content here..." />
-                        <div v-if="form.errors.body" class="mt-1 text-sm text-red-600">{{ form.errors.body }}</div>
+                <!-- Sidebar Column -->
+                <div class="space-y-6 self-start lg:sticky lg:top-24 lg:col-span-1">
+                    <!-- Categories & Tags -->
+                    <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                        <h3 class="mb-4 text-sm font-semibold text-gray-900 dark:text-white">Categories & Tags</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <CreatableMultiSelect
+                                    :options="props.categories"
+                                    v-model:ids="form.category_ids"
+                                    v-model:names="form.category_names"
+                                    label="Categories"
+                                    color="blue"
+                                    placeholder="Search or create category..."
+                                />
+                                <div v-if="form.errors.category_ids" class="mt-1 text-sm text-red-600">{{ form.errors.category_ids }}</div>
+                            </div>
+                            <div>
+                                <CreatableMultiSelect
+                                    :options="props.tags"
+                                    v-model:ids="form.tag_ids"
+                                    v-model:names="form.tag_names"
+                                    label="Tags"
+                                    color="purple"
+                                    placeholder="Search or create tag..."
+                                />
+                                <div v-if="form.errors.tag_ids" class="mt-1 text-sm text-red-600">{{ form.errors.tag_ids }}</div>
+                            </div>
+                        </div>
                     </div>
-                </div>
-            </div>
+                    <!-- Publish Settings -->
+                    <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                        <h3 class="mb-4 text-sm font-semibold text-gray-900 dark:text-white">Publish Settings</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Status</label>
+                                <select
+                                    v-model="form.status"
+                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                >
+                                    <option value="draft">Draft</option>
+                                    <option value="published">Published</option>
+                                    <option value="archived">Archived</option>
+                                </select>
+                                <div v-if="form.errors.status" class="mt-1 text-sm text-red-600">{{ form.errors.status }}</div>
+                            </div>
 
-            <!-- Sidebar Column -->
-            <div class="lg:col-span-1 space-y-6 lg:sticky lg:top-24 self-start">
-                <!-- Categories & Tags -->
-                <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                    <h3 class="mb-4 text-sm font-semibold text-gray-900 dark:text-white">Categories & Tags</h3>
-                    <div class="space-y-4">
-                        <div>
-                            <CreatableMultiSelect
-                                :options="props.categories"
-                                v-model:ids="form.category_ids"
-                                v-model:names="form.category_names"
-                                label="Categories"
-                                color="blue"
-                                placeholder="Search or create category..."
-                            />
-                            <div v-if="form.errors.category_ids" class="mt-1 text-sm text-red-600">{{ form.errors.category_ids }}</div>
-                        </div>
-                        <div>
-                            <CreatableMultiSelect
-                                :options="props.tags"
-                                v-model:ids="form.tag_ids"
-                                v-model:names="form.tag_names"
-                                label="Tags"
-                                color="purple"
-                                placeholder="Search or create tag..."
-                            />
-                            <div v-if="form.errors.tag_ids" class="mt-1 text-sm text-red-600">{{ form.errors.tag_ids }}</div>
+                            <div>
+                                <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                    <Calendar class="mr-1 inline h-4 w-4" />
+                                    Publish Date
+                                </label>
+                                <input
+                                    v-model="form.published_at"
+                                    type="datetime-local"
+                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                />
+                                <div v-if="form.errors.published_at" class="mt-1 text-sm text-red-600">{{ form.errors.published_at }}</div>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <!-- Publish Settings -->
-                <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                    <h3 class="mb-4 text-sm font-semibold text-gray-900 dark:text-white">Publish Settings</h3>
-                    <div class="space-y-4">
-                        <div>
-                            <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Status</label>
-                            <select 
-                                v-model="form.status" 
-                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+
+                    <!-- Image Card -->
+                    <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                        <h3 class="mb-4 text-sm font-semibold text-gray-900 dark:text-white">Featured Image</h3>
+                        <div class="space-y-4">
+                            <div v-if="showExistingImage" class="relative">
+                                <img
+                                    :src="props.news.image"
+                                    :alt="props.news.title"
+                                    class="h-40 w-full rounded-lg border border-gray-200 object-cover"
+                                    @error="
+                                        (event) => {
+                                            const target = event.target as HTMLImageElement;
+                                            if (target) target.src = '/images/logo.png';
+                                        }
+                                    "
+                                />
+                                <button
+                                    type="button"
+                                    @click="form.image = ''"
+                                    class="absolute top-2 right-2 rounded-full bg-red-500 p-1 text-white transition-colors hover:bg-red-600"
+                                    title="Remove current image"
+                                >
+                                    <Trash2 class="h-4 w-4" />
+                                </button>
+                                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Remove to clear current image</p>
+                            </div>
+                            <PhotoInput v-model="form.image" />
+                            <div v-if="form.errors.image" class="mt-1 text-sm text-red-600">{{ form.errors.image }}</div>
+                        </div>
+                    </div>
+
+                    <!-- Actions Card -->
+                    <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                        <div class="flex gap-2">
+                            <Link
+                                href="/admin/news"
+                                class="inline-flex w-1/2 items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
                             >
-                                <option value="draft">Draft</option>
-                                <option value="published">Published</option>
-                                <option value="archived">Archived</option>
-                            </select>
-                            <div v-if="form.errors.status" class="mt-1 text-sm text-red-600">{{ form.errors.status }}</div>
-                        </div>
-
-                        <div>
-                            <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                                <Calendar class="inline h-4 w-4 mr-1" />
-                                Publish Date
-                            </label>
-                            <input 
-                                v-model="form.published_at" 
-                                type="datetime-local" 
-                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white" 
-                            />
-                            <div v-if="form.errors.published_at" class="mt-1 text-sm text-red-600">{{ form.errors.published_at }}</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Image Card -->
-                <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                    <h3 class="mb-4 text-sm font-semibold text-gray-900 dark:text-white">Featured Image</h3>
-                    <div class="space-y-4">
-                        <div v-if="showExistingImage" class="relative">
-                            <img 
-                                :src="props.news.image" 
-                                :alt="props.news.title"
-                                class="w-full h-40 object-cover rounded-lg border border-gray-200"
-                                @error="(event) => { const target = event.target as HTMLImageElement; if (target) target.src = '/images/logo.png'; }"
-                            />
+                                Cancel
+                            </Link>
                             <button
-                                type="button"
-                                @click="form.image = ''"
-                                class="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors"
-                                title="Remove current image"
+                                type="submit"
+                                :disabled="form.processing"
+                                class="inline-flex w-1/2 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white transition-all hover:bg-blue-700 disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-600"
                             >
-                                <Trash2 class="h-4 w-4" />
+                                <Save class="h-4 w-4" />
+                                {{ form.processing ? 'Saving...' : 'Save' }}
                             </button>
-                            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Remove to clear current image</p>
                         </div>
-                        <PhotoInput v-model="form.image" />
-                        <div v-if="form.errors.image" class="mt-1 text-sm text-red-600">{{ form.errors.image }}</div>
                     </div>
                 </div>
-
-                <!-- Actions Card -->
-                <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                    <div class="flex gap-2">
-                        <Link
-                            href="/admin/news"
-                            class="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600 w-1/2"
-                        >
-                            Cancel
-                        </Link>
-                        <button
-                            type="submit"
-                            :disabled="form.processing"
-                            class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white transition-all hover:bg-blue-700 disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-600 w-1/2"
-                        >
-                            <Save class="h-4 w-4" />
-                            {{ form.processing ? 'Saving...' : 'Save' }}
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </form>
+            </form>
         </div>
     </AppLayout>
 </template>
