@@ -54,7 +54,19 @@ const generateSlug = () => {
 };
 
 const handleSubmit = () => {
-    form.post('/admin/events');
+    console.log('Submitting form data:', form.data());
+
+    form.post('/admin/events', {
+        onSuccess: () => {
+            console.log('✅ Success: Event created!');
+        },
+        onError: (errors) => {
+            console.error('❌ Validation errors:', errors);
+        },
+        onFinish: () => {
+            console.log('🔄 Request finished');
+        },
+    });
 };
 
 // Set page title
@@ -513,17 +525,6 @@ document.title = 'Create Event - Admin Dashboard';
                     </div>
                 </div>
             </div>
-        </div>
-
-        <!-- Floating Save Button -->
-        <div class="fixed right-6 bottom-6 z-50">
-            <button
-                @click="handleSubmit"
-                :disabled="form.processing"
-                class="flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg transition-all hover:bg-blue-700 hover:shadow-xl focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none disabled:opacity-50 dark:focus:ring-offset-gray-800"
-            >
-                <Save class="h-6 w-6" />
-            </button>
         </div>
     </AppLayout>
 </template>

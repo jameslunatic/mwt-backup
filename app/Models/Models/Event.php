@@ -34,6 +34,9 @@ class Event extends Model
         'status' => 'string',
     ];
 
+    //to automatically expose full image URLs
+    protected $appends = ['image_url'];
+
     public function author()
     {
         return $this->belongsTo(\App\Models\User::class, 'author_id');
@@ -47,5 +50,11 @@ class Event extends Model
     public function tags(): BelongsToMany
     {
         return $this->belongsToMany(Tag::class, 'event_tag')->withTimestamps();
+    }
+
+    //Accessor for full image URL
+    public function getImageUrlAttribute(): ?string
+    {
+        return $this->image ? asset('storage/' . $this->image) : null;
     }
 }

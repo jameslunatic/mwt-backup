@@ -11,6 +11,7 @@ use App\Http\Requests\Admin\UpdateEventRequest;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Storage;
 
 class EventController extends Controller
 {
@@ -40,6 +41,11 @@ class EventController extends Controller
         unset($data['category_ids'], $data['tag_ids'], $data['category_names'], $data['tag_names']);
         $data['author_id'] = Auth::id();
 
+        //Handle image upload
+        if ($request->hasFile('image')) {
+            $data['image'] = $request->file('image')->store('events', 'public');
+        }
+
         // Admin-only creation of new taxonomy by name
         $user = $request->user();
         $canCreateTaxonomy = method_exists($user, 'isAdmin') ? $user->isAdmin() : false;
@@ -62,14 +68,17 @@ class EventController extends Controller
         }
 
         $event = Event::create($data);
+
         $finalCategoryIds = array_values(array_unique(array_map('intval', $categoryIds)));
         $finalTagIds = array_values(array_unique(array_map('intval', $tagIds)));
+
         if (!empty($finalCategoryIds)) {
             $event->categories()->sync($finalCategoryIds);
         }
         if (!empty($finalTagIds)) {
             $event->tags()->sync($finalTagIds);
         }
+
         return redirect()->route('admin.events.index')->with('success', 'Event created successfully.');
     }
 
@@ -79,42 +88,75 @@ class EventController extends Controller
             'event' => $event,
             'metaTitle' => $event->title,
             'metaDescription' => str()->limit(strip_tags($event->excerpt ?: $event->description), 150),
+            //'metaImage' => $event->image ? asset('storage/' . $event->image) : null,
             'metaImage' => $event->image,
         ]);
     }
 
     public function edit(Event $event)
-    {
-        $event->load([
-            'categories:id,name',
-            'tags:id,name',
-        ]);
-        return Inertia::render('Admin/Events/Edit', [
-            'event' => $event,
+{
+    $event->load([
+        'categories:id,name',
+        'tags:id,name',
+    ]);
+
+    return Inertia::render('Admin/Events/Edit', [
+        'event' => $event->only([
+            'id',
+            'title',
+            'slug',
+            'excerpt',
+            'body',
+            'description',
+            'location',
+            'start_date',
+            'end_date',
+            'image',
+            'image_url', //accessor
+            'status',
+            'published_at',
+        ]) + [
             'categories' => Category::query()->select('id', 'name')->orderBy('name')->get(),
             'tags' => Tag::query()->select('id', 'name')->orderBy('name')->get(),
-        ]);
-    }
+        ],
+    ]);
+}
+
 
     public function update(UpdateEventRequest $request, Event $event): RedirectResponse
     {
         $data = $request->validated();
-        $categoryIds = $data['category_ids'] ?? null; // nullable means no change if omitted
+
+        $categoryIds = $data['category_ids'] ?? null;
         $tagIds = $data['tag_ids'] ?? null;
         $categoryNames = $data['category_names'] ?? [];
         $tagNames = $data['tag_names'] ?? [];
+
         unset($data['category_ids'], $data['tag_ids'], $data['category_names'], $data['tag_names']);
+
+        // Handle new image upload
+        if ($request->hasFile('image')) {
+            // Delete old file and store new one
+            if ($event->image && Storage::disk('public')->exists($event->image)) {
+                Storage::disk('public')->delete($event->image);
+            }
+            $data['image'] = $request->file('image')->store('events', 'public');
+        } elseif (is_string($request->image)) {
+            // Keep existing image path
+            $data['image'] = $request->image;
+        }
 
         $event->update($data);
 
         $user = $request->user();
         $canCreateTaxonomy = method_exists($user, 'isAdmin') ? $user->isAdmin() : false;
 
+        // Sync categories
         if (is_array($categoryIds)) {
-            if ($canCreateTaxonomy && is_array($categoryNames) && !empty($categoryNames)) {
+            if ($canCreateTaxonomy && !empty($categoryNames)) {
                 foreach ($categoryNames as $rawName) {
                     $name = trim(preg_replace('/\s+/', ' ', (string)$rawName));
-                    if ($name === '') { continue; }
+                    if ($name === '') continue;
                     $category = Category::firstOrCreate(['name' => $name]);
                     $categoryIds[] = $category->id;
                 }
@@ -122,11 +164,13 @@ class EventController extends Controller
             $categoryIds = array_values(array_unique(array_map('intval', $categoryIds)));
             $event->categories()->sync($categoryIds);
         }
+
+        // Sync tags
         if (is_array($tagIds)) {
-            if ($canCreateTaxonomy && is_array($tagNames) && !empty($tagNames)) {
+            if ($canCreateTaxonomy && !empty($tagNames)) {
                 foreach ($tagNames as $rawName) {
                     $name = trim(preg_replace('/\s+/', ' ', (string)$rawName));
-                    if ($name === '') { continue; }
+                    if ($name === '') continue;
                     $tag = Tag::firstOrCreate(['name' => $name]);
                     $tagIds[] = $tag->id;
                 }
@@ -134,12 +178,20 @@ class EventController extends Controller
             $tagIds = array_values(array_unique(array_map('intval', $tagIds)));
             $event->tags()->sync($tagIds);
         }
+
         return redirect()->route('admin.events.index')->with('success', 'Event updated successfully.');
     }
 
+
     public function destroy(Event $event): RedirectResponse
     {
+        //delete associated image file
+        if ($event->image && Storage::disk('public')->exists($event->image)) {
+            Storage::disk('public')->delete($event->image);
+        }
+
         $event->delete();
+
         return redirect()->route('admin.events.index')->with('success', 'Event deleted successfully.');
     }
 }

@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import CreatableMultiSelect from '@/components/CreatableMultiSelect.vue';
+import PhotoInput from '@/components/PhotoInput.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, useForm } from '@inertiajs/vue3';
+import dayjs from 'dayjs';
 import { AlertCircle, ArrowLeft, Calendar, Clock, Eye, EyeOff, FileText, Globe, MapPin, Save } from 'lucide-vue-next';
-import { ref } from 'vue';
-import PhotoInput from '@/components/PhotoInput.vue';
-import CreatableMultiSelect from '@/components/CreatableMultiSelect.vue';
+import { computed, onBeforeUnmount, ref } from 'vue';
 
 const props = defineProps<{
     event: {
@@ -18,6 +19,7 @@ const props = defineProps<{
         start_date: string;
         end_date: string;
         image: string;
+        image_url: string;
         status: string;
         published_at: string;
         categories?: { id: number; name: string }[];
@@ -27,6 +29,8 @@ const props = defineProps<{
     tags: { id: number; name: string }[];
 }>();
 
+let previousUrl: string | undefined;
+
 const form = useForm({
     title: props.event.title,
     slug: props.event.slug,
@@ -34,16 +38,29 @@ const form = useForm({
     body: props.event.body,
     description: props.event.description,
     location: props.event.location,
-    start_date: props.event.start_date,
-    end_date: props.event.end_date,
-    image: props.event.image,
-    published_at: props.event.published_at,
+    start_date: props.event.start_date ? dayjs(props.event.start_date).format('YYYY-MM-DDTHH:mm') : '',
+    end_date: props.event.end_date ? dayjs(props.event.end_date).format('YYYY-MM-DDTHH:mm') : '',
+    existing_image: props.event.image_url || '',
+    new_image: null as File | null,
+    published_at: props.event.published_at ? dayjs(props.event.published_at).format('YYYY-MM-DDTHH:mm') : '',
     status: props.event.status,
-    // taxonomy
-    category_ids: (props.event.categories || []).map((c) => c.id) as number[],
-    tag_ids: (props.event.tags || []).map((t) => t.id) as number[],
+    category_ids: (props.event.categories || []).map((c) => c.id),
+    tag_ids: (props.event.tags || []).map((t) => t.id),
     category_names: [] as string[],
     tag_names: [] as string[],
+});
+
+const imageSrc = computed<string | undefined>(() => {
+    if (form.new_image) {
+        previousUrl && URL.revokeObjectURL(previousUrl);
+        previousUrl = URL.createObjectURL(form.new_image);
+        return previousUrl;
+    }
+    return form.existing_image || undefined;
+});
+
+onBeforeUnmount(() => {
+    previousUrl && URL.revokeObjectURL(previousUrl);
 });
 
 const isPreviewMode = ref(false);
@@ -55,9 +72,7 @@ const statusOptions = [
     { value: 'archived', label: 'Archived', color: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400' },
 ];
 
-const getStatusColor = (status: string) => {
-    return statusOptions.find((option) => option.value === status)?.color || statusOptions[0].color;
-};
+const getStatusColor = (status: string) => statusOptions.find((option) => option.value === status)?.color || statusOptions[0].color;
 
 const generateSlug = () => {
     if (form.title) {
@@ -69,10 +84,35 @@ const generateSlug = () => {
 };
 
 const handleSubmit = () => {
-    form.patch(`/admin/events/${props.event.id}`);
+    const formData = new FormData();
+
+    formData.append('title', form.title);
+    formData.append('slug', form.slug);
+    formData.append('excerpt', form.excerpt || '');
+    formData.append('body', form.body || '');
+    formData.append('description', form.description || '');
+    formData.append('location', form.location || '');
+    form.start_date && formData.append('start_date', form.start_date);
+    form.end_date && formData.append('end_date', form.end_date);
+    formData.append('status', form.status);
+    form.published_at && formData.append('published_at', form.published_at);
+
+    // Arrays
+    form.category_ids.forEach((id) => formData.append('category_ids[]', String(id)));
+    form.tag_ids.forEach((id) => formData.append('tag_ids[]', String(id)));
+
+    // File upload
+    if (form.new_image) formData.append('image', form.new_image);
+
+    // Then patch
+    form.patch(`/admin/events/${props.event.id}`, {
+        preserveScroll: true,
+        onSuccess: () => console.log('Updated successfully'),
+        onError: (errors) => console.error(errors),
+    });
 };
 
-// Set page title
+// Page title
 document.title = `Edit Event: ${props.event.title} - Admin Dashboard`;
 </script>
 
@@ -390,11 +430,12 @@ document.title = `Edit Event: ${props.event.title} - Admin Dashboard`;
                                 <div class="space-y-4">
                                     <!-- Featured Image Upload -->
                                     <div>
-                                        <PhotoInput 
-                                            v-model="form.image" 
+                                        <PhotoInput
+                                            v-model:file="form.new_image"
+                                            :existing-url="form.existing_image"
                                             label="Featured Image"
                                             placeholder="Enter image URL or upload an image"
-                                            :error="form.errors.image"
+                                            :error="form.errors.new_image"
                                         />
                                     </div>
 
@@ -540,8 +581,12 @@ document.title = `Edit Event: ${props.event.title} - Admin Dashboard`;
                     <h2 class="mb-4 text-2xl font-bold text-gray-900 dark:text-white">{{ form.title || 'Event Title' }}</h2>
                     <p v-if="form.excerpt" class="mb-6 text-lg text-gray-600 dark:text-gray-400">{{ form.excerpt }}</p>
                     <div v-if="form.body" class="prose dark:prose-invert max-w-none" v-html="form.body"></div>
-                    <div v-if="form.image" class="mt-6">
-                        <img :src="form.image" alt="Event image" class="h-48 w-full rounded-lg object-cover" />
+                    <div v-if="form.new_image || form.existing_image" class="mt-6">
+                        <img
+                            :src="form.new_image ? imageSrc : (form.existing_image ?? undefined)"
+                            alt="Event image"
+                            class="h-48 w-full rounded-lg object-cover"
+                        />
                     </div>
                 </div>
             </div>

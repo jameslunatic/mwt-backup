@@ -252,14 +252,14 @@ document.title = 'Events - Admin Dashboard';
         </div>
 
         <!-- Floating Action Button for Desktop (if header button is hidden) -->
-        <div class="fixed right-6 bottom-6 z-50 hidden lg:block">
+        <!--<div class="fixed right-6 bottom-6 z-50 hidden lg:block">
             <Link
                 href="/admin/events/create"
                 class="flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg transition-all hover:bg-blue-700 hover:shadow-xl focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:focus:ring-offset-gray-800"
             >
                 <Plus class="h-6 w-6" />
             </Link>
-        </div>
+        </div>-->
 
         <!-- Delete Confirmation Modal -->
         <div v-if="showDeleteModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">

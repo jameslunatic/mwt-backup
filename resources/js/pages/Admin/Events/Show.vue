@@ -100,7 +100,7 @@ document.title = `${event.title} - Event Details - Admin Dashboard`;
                         </div>
                         <div v-if="event.image" class="mt-6 lg:mt-0 lg:ml-8">
                             <div class="h-32 w-32 overflow-hidden rounded-lg shadow-lg">
-                                <img :src="event.image" :alt="event.title" class="h-full w-full object-cover" />
+                                <img :src="event.image_url" :alt="event.title" class="h-full w-full object-cover" />
                             </div>
                         </div>
                     </div>
@@ -158,7 +158,7 @@ document.title = `${event.title} - Event Details - Admin Dashboard`;
                             </div>
                         </div>
                         <div class="overflow-hidden rounded-lg">
-                            <img :src="event.image" :alt="event.title" class="w-full object-cover" />
+                            <img :src="event.image_url" :alt="event.title" class="w-full object-cover" />
                         </div>
                     </div>
                 </div>
