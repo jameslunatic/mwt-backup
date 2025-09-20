@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, usePage } from '@inertiajs/vue3';
-const docs = usePage().props.docs as any;
+const docs = usePage().props.transparencyDocs as any;
 </script>
 
 <template>

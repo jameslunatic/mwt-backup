@@ -227,7 +227,7 @@ Route::middleware(['auth'])
         'departments' => DepartmentController::class,
         'downloads' => DownloadController::class,
         'bids' => BidController::class,
-        'transparency' => TransparencyDocController::class,
+        'transparencydocs' => TransparencyDocController::class,
         'pages' => PageController::class,
         'users' => UserController::class,
         'media' => MediaController::class,
@@ -239,7 +239,7 @@ Route::middleware(['auth'])
 
 
     // Redirect /admin/transparencydocs to /admin/transparency
-    Route::redirect('transparencydocs', 'transparency');
+    //Route::redirect('transparencydocs', 'transparency');
     });
 
 // --- Public Site Routes ---

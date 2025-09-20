@@ -28,36 +28,44 @@ class TransparencyDocController extends Controller
     {
         $data = $request->validated();
         TransparencyDoc::create($data);
-        return redirect()->route('admin.transparencydocs.index')->with('success', 'Transparency document created successfully.');
+
+        return redirect()
+            ->route('admin.transparencydocs.index')
+            ->with('success', 'Transparency document created successfully.');
     }
 
-    public function show(TransparencyDoc $transparencyDoc)
+    public function show(TransparencyDoc $transparencydoc)
     {
         return Inertia::render('Admin/TransparencyDocs/Show', [
-            'transparencyDoc' => $transparencyDoc,
-            'metaTitle' => $transparencyDoc->title,
-            'metaDescription' => str()->limit(strip_tags($transparencyDoc->description), 150),
+            'transparencyDoc' => $transparencydoc,
+            'metaTitle' => $transparencydoc->title,
+            'metaDescription' => str()->limit(strip_tags($transparencydoc->description), 150),
             'metaImage' => null,
         ]);
     }
 
-    public function edit(TransparencyDoc $transparencyDoc)
+    public function edit(TransparencyDoc $transparencydoc)
     {
         return Inertia::render('Admin/TransparencyDocs/Edit', [
-            'transparencyDoc' => $transparencyDoc,
+            'transparencyDoc' => $transparencydoc,
         ]);
     }
-
-    public function update(UpdateTransparencyDocRequest $request, TransparencyDoc $transparencyDoc): RedirectResponse
+    public function update(UpdateTransparencyDocRequest $request, TransparencyDoc $transparencydoc): RedirectResponse
     {
         $data = $request->validated();
-        $transparencyDoc->update($data);
-        return redirect()->route('admin.transparencydocs.index')->with('success', 'Transparency document updated successfully.');
+        $transparencydoc->update($data);
+
+        return redirect()
+            ->route('admin.transparencydocs.index')
+            ->with('success', 'Transparency document updated successfully.');
     }
 
-    public function destroy(TransparencyDoc $transparencyDoc): RedirectResponse
+    public function destroy(TransparencyDoc $transparencydoc): RedirectResponse
     {
-        $transparencyDoc->delete();
-        return redirect()->route('admin.transparencydocs.index')->with('success', 'Transparency document deleted successfully.');
+        $transparencydoc->delete();
+
+        return redirect()
+            ->route('admin.transparencydocs.index')
+            ->with('success', 'Transparency document deleted successfully.');
     }
 }
