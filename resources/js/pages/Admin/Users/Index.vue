@@ -5,10 +5,15 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import { Plus } from 'lucide-vue-next';
 
 const users = usePage().props.users as any;
+const page = usePage();
+const currentUser = page.props.auth.user as any;
 
 const deleteUser = (id: number) => {
     if (confirm('Are you sure you want to delete this user?')) {
-        router.delete(`/admin/users/${id}`);
+        router.delete(`/admin/users/${id}`, {
+            preserveScroll: true,
+            preserveState: false, // force fresh users from server
+        });
     }
 };
 </script>
@@ -17,12 +22,12 @@ const deleteUser = (id: number) => {
     <AppLayout
         :breadcrumbs="[
             { title: 'Dashboard', href: '/admin' },
-            { title: 'Users', href: '/admin/users' },
+            { title: 'User Management', href: '/admin/users' },
         ]"
     >
         <div class="mt-5 mb-5 flex items-center justify-between rounded-lg bg-gradient-to-r from-sky-600 to-sky-200 px-6 py-10 shadow-lg">
             <div class="flex flex-col">
-                <h1 class="text-xl font-bold text-white">Users</h1>
+                <h1 class="text-xl font-bold text-white">User Management</h1>
                 <p class="text-white">Manage all users and access</p>
             </div>
             <Link
@@ -64,7 +69,13 @@ const deleteUser = (id: number) => {
                                                 >Edit</Link
                                             >
                                             <Link :href="`/admin/users/${user.id}`" class="mr-3 text-green-600 hover:text-green-900">View</Link>
-                                            <button @click="deleteUser(user.id)" class="text-red-600 hover:text-red-900">Delete</button>
+                                            <button
+                                                @click="deleteUser(user.id)"
+                                                class="text-red-600 hover:text-red-900 disabled:cursor-not-allowed disabled:opacity-40"
+                                                :disabled="user.id === currentUser.id"
+                                            >
+                                                Delete
+                                            </button>
                                         </td>
                                     </tr>
                                 </tbody>
