@@ -1,8 +1,16 @@
 <script setup lang="ts">
+import Pagination from '@/components/ui/pagination/Pagination.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { Link, usePage } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import { Plus } from 'lucide-vue-next';
+
 const users = usePage().props.users as any;
+
+const deleteUser = (id: number) => {
+    if (confirm('Are you sure you want to delete this user?')) {
+        router.delete(`/admin/users/${id}`);
+    }
+};
 </script>
 
 <template>
@@ -26,42 +34,48 @@ const users = usePage().props.users as any;
             </Link>
         </div>
 
-        <div class="mt-6 overflow-x-auto">
-            <table class="min-w-full rounded border bg-white shadow">
-                <thead>
-                    <tr>
-                        <th class="border px-4 py-2 text-gray-700">Name</th>
-                        <th class="border px-4 py-2 text-gray-700">Email</th>
-                        <th class="border px-4 py-2 text-gray-700">Role</th>
-                        <th class="border px-4 py-2 text-gray-700">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="item in users.data" :key="item.id">
-                        <td class="border px-4 py-2 text-gray-700">{{ item.name }}</td>
-                        <td class="border px-4 py-2 text-gray-700">{{ item.email }}</td>
-                        <td class="border px-4 py-2 text-gray-700">{{ item.role }}</td>
-                        <td class="border px-4 py-2">
-                            <Link :href="`/admin/users/${item.id}/edit`" class="mr-2 text-blue-600 hover:underline">Edit</Link>
-                            <Link :href="`/admin/users/${item.id}`" class="mr-2 text-green-600 hover:underline">View</Link>
-                            <form :action="`/admin/users/${item.id}`" method="post" class="inline">
-                                <input type="hidden" name="_method" value="delete" />
-                                <button
-                                    type="submit"
-                                    class="text-red-600 hover:underline"
-                                    @click.prevent="$inertia.delete(`/admin/users/${item.id}`)"
-                                >
-                                    Delete
-                                </button>
-                            </form>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-            <div v-if="users.links" class="mt-4 flex gap-2">
-                <Link v-for="link in users.links" :key="link.url" :href="link.url || '#'" :class="['px-2', { 'font-bold underline': link.active }]">
-                    {{ link.label.replace(/<[^>]+>/g, '') }}
-                </Link>
+        <div class="mt-1 overflow-x-auto py-5">
+            <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
+                <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg">
+                    <div class="p-6 text-gray-900">
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Name</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Email</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Role</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-200 bg-white">
+                                    <tr v-for="user in users.data" :key="user.id">
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="text-sm font-medium text-gray-900">{{ user.name }}</div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="text-sm text-gray-900">{{ user.email }}</div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="text-sm text-gray-900">{{ user.role }}</div>
+                                        </td>
+                                        <td class="px-6 py-4 text-sm font-medium whitespace-nowrap">
+                                            <Link :href="`/admin/users/${user.id}/edit`" class="mr-3 text-indigo-600 hover:text-indigo-900"
+                                                >Edit</Link
+                                            >
+                                            <Link :href="`/admin/users/${user.id}`" class="mr-3 text-green-600 hover:text-green-900">View</Link>
+                                            <button @click="deleteUser(user.id)" class="text-red-600 hover:text-red-900">Delete</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="mt-4" v-if="users.links">
+                            <Pagination :links="users.links" />
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </AppLayout>
