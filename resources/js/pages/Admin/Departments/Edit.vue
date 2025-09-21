@@ -19,7 +19,8 @@ const form = useForm({
     contact_email: department.contact_email || '',
     contact_phone: department.contact_phone || '',
     status: department.status || 'active',
-    logo: null as File | null,
+    // logo: null as File | null,
+    logo: undefined as File | undefined, // ⬅ use undefined, not null
     remove_logo: false,
     _method: 'PUT' as const,
 });
@@ -75,16 +76,23 @@ const removeLogo = () => {
             </Link>
         </div>
 
-        <div class="mx-auto w-full max-w-6xl rounded-lg border p-6 py-10 shadow-lg">
-            <form
-                @submit.prevent="
-                    form.post(`/admin/departments/${department.id}`, {
-                        onSuccess: () => {
-                            // Refresh the page to show updated data
-                            window.location.reload();
-                        },
-                    })
-                "
+        <div class="w-full rounded-lg border p-6 py-10 shadow-lg">
+            <!-- <form @submit.prevent="form.post(`/admin/departments/${department.id}`, {
+                onSuccess: () => {
+                    // Refresh the page to show updated data
+                    window.location.reload();
+                }
+            })" class="space-y-6" enctype="multipart/form-data"> -->
+            <form 
+                @submit.prevent="form.transform(data => {
+                    if (!data.logo) delete data.logo; // don’t send empty logo
+                    return data;
+                }).put(`/admin/departments/${department.id}`, {
+                    preserveScroll: true,
+                    onSuccess: () => {
+                        // No reload needed – Inertia will update automatically
+                    },
+                })"
                 class="space-y-6"
                 enctype="multipart/form-data"
             >
