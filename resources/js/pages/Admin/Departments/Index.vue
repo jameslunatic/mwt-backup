@@ -112,6 +112,8 @@ function cleanLabel(label: string): string {
 }
 </script>
 
+<!-- Previous imports and script setup remain the same until the template section -->
+
 <template>
     <AppLayout
         :breadcrumbs="[
@@ -119,6 +121,7 @@ function cleanLabel(label: string): string {
             { title: 'Departments', href: '/admin/departments' },
         ]"
     >
+        <!-- Header Section -->
         <div class="mt-5 mb-5 flex items-center justify-between rounded-lg bg-gradient-to-r from-sky-600 to-sky-200 px-6 py-10 shadow-lg">
             <div class="flex flex-col">
                 <h1 class="text-xl font-bold text-white">Departments</h1>
@@ -173,9 +176,7 @@ function cleanLabel(label: string): string {
         </div>
 
         <!-- Search and Filter Bar -->
-        <div
-            class="mb-6 flex flex-col gap-4 rounded-lg border border-gray-200 bg-white p-4 shadow-sm md:flex-row md:items-center md:justify-between dark:border-gray-700 dark:bg-gray-800"
-        >
+        <div class="mb-6 flex flex-col gap-4 rounded-lg border border-gray-200 bg-white p-4 shadow-sm md:flex-row md:items-center md:justify-between dark:border-gray-700 dark:bg-gray-800">
             <div class="flex items-center gap-4">
                 <div class="relative flex-1 md:max-w-sm">
                     <Search class="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400" />
@@ -203,9 +204,7 @@ function cleanLabel(label: string): string {
         <!-- Departments Grid -->
         <div class="space-y-4">
             <template v-if="filteredDepartments.length === 0">
-                <div
-                    class="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 py-12 dark:border-gray-600 dark:bg-gray-800"
-                >
+                <div class="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 py-12 dark:border-gray-600 dark:bg-gray-800">
                     <Building2 class="mb-4 h-12 w-12 text-gray-400" />
                     <h3 class="mb-2 text-lg font-medium text-gray-900 dark:text-white">No departments found</h3>
                     <p class="mb-4 text-center text-gray-600 dark:text-gray-400">
@@ -230,14 +229,14 @@ function cleanLabel(label: string): string {
                     <div
                         v-for="department in filteredDepartments"
                         :key="department.id"
-                        class="group relative rounded-lg border border-gray-200 bg-white p-6 shadow-sm transition-all hover:border-blue-300 hover:shadow-md dark:border-gray-700 dark:bg-gray-700 dark:hover:border-blue-600"
+                        class="group relative rounded-lg border border-gray-200 bg-white p-6 shadow-sm transition-all hover:border-blue-300 hover:shadow-md dark:border-gray-700 dark:bg-gray-800 dark:hover:border-blue-600"
                     >
                         <!-- Department Header -->
                         <div class="mb-4 flex items-start justify-between">
                             <div class="flex items-center gap-3">
                                 <!-- Department Logo -->
                                 <div class="h-12 w-12 overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-600">
-                                    <img v-if="department.logo" :src="department.logo" :alt="department.name" class="h-full w-full object-cover" />
+                                    <img v-if="department.logo_url" :src="department.logo_url" :alt="department.name + ' logo'" class="h-12 w-12 rounded-full object-cover">
                                     <div v-else class="flex h-full w-full items-center justify-center">
                                         <Building2 class="h-6 w-6 text-gray-400" />
                                     </div>
@@ -260,28 +259,41 @@ function cleanLabel(label: string): string {
 
                         <!-- Department Details -->
                         <div class="space-y-3">
-                            <div v-if="department.head" class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-                                <User class="h-4 w-4" />
-                                <span class="font-medium">Head:</span>
-                                <span>{{ department.head }}</span>
-                            </div>
-
+                            
+                            <!-- Department Description -->
                             <div v-if="department.description" class="text-sm text-gray-600 dark:text-gray-400">
                                 <p class="line-clamp-3">{{ department.description }}</p>
                             </div>
 
-                            <div v-if="department.contact_info" class="space-y-1 text-sm text-gray-600 dark:text-gray-400">
-                                <div v-if="department.contact_info.phone" class="flex items-center gap-2">
-                                    <Phone class="h-4 w-4" />
-                                    <span>{{ department.contact_info.phone }}</span>
+                            <!-- Contact Information -->
+                            <div v-if="department.contact_info" class="space-y-2 pt-2">
+                                <div v-if="department.contact_info.phone" class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                                    <Phone class="h-4 w-4 flex-shrink-0" />
+                                    <a :href="`tel:${department.contact_info.phone}`" class="truncate hover:text-blue-600 dark:hover:text-blue-400">
+                                        {{ department.contact_info.phone }}
+                                    </a>
                                 </div>
-                                <div v-if="department.contact_info.email" class="flex items-center gap-2">
-                                    <Mail class="h-4 w-4" />
-                                    <span>{{ department.contact_info.email }}</span>
+                                <div v-if="department.contact_info.email" class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                                    <Mail class="h-4 w-4 flex-shrink-0" />
+                                    <a :href="`mailto:${department.contact_info.email}`" class="truncate hover:text-blue-600 dark:hover:text-blue-400">
+                                        {{ department.contact_info.email }}
+                                    </a>
                                 </div>
-                                <div v-if="department.contact_info.address" class="flex items-center gap-2">
-                                    <MapPin class="h-4 w-4" />
-                                    <span class="line-clamp-1">{{ department.contact_info.address }}</span>
+                                <div v-if="department.contact_info.address" class="flex items-start gap-2 text-sm text-gray-600 dark:text-gray-400">
+                                    <MapPin class="h-4 w-4 flex-shrink-0 mt-0.5" />
+                                    <span class="line-clamp-2">{{ department.contact_info.address }}</span>
+                                </div>
+                            </div>
+
+                            <!-- Additional Department Information -->
+                            <div v-if="department.additional_info" class="space-y-2 pt-2">
+                                <div v-if="department.additional_info.employees_count" class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                                    <Users class="h-4 w-4 flex-shrink-0" />
+                                    <span>{{ department.additional_info.employees_count }} employees</span>
+                                </div>
+                                <div v-if="department.additional_info.budget" class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                                    <span class="font-medium">Budget:</span>
+                                    <span>{{ department.additional_info.budget }}</span>
                                 </div>
                             </div>
                         </div>
@@ -324,7 +336,7 @@ function cleanLabel(label: string): string {
                                 'inline-flex items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors',
                                 link.active ? 'bg-blue-600 text-white' : 'text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700',
                             ]"
-                            v-html="link.label"
+                            v-html="cleanLabel(link.label)"
                         />
                     </nav>
                 </div>
@@ -367,14 +379,21 @@ function cleanLabel(label: string): string {
 <style scoped>
 .line-clamp-1 {
     display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
 
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
 
 .line-clamp-3 {
     display: -webkit-box;
-
+    -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
