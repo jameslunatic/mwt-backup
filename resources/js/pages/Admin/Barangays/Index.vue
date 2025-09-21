@@ -19,7 +19,7 @@
             </Link>
         </div>
 
-        <div class="py-12mt-6 overflow-x-auto">
+        <div class="mt-1 overflow-x-auto py-5">
             <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
                 <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg">
                     <div class="p-6 text-gray-900">
@@ -90,9 +90,9 @@
                                             >
                                                 Edit
                                             </Link>
-                                            <Link :href="route('admin.barangays.show', barangay.id)" class="mr-3 text-green-600 hover:text-green-900">
+                                            <!--<Link :href="route('admin.barangays.show', barangay.id)" class="mr-3 text-green-600 hover:text-green-900">
                                                 View
-                                            </Link>
+                                            </Link>-->
                                             <button @click="deleteBarangay(barangay.id)" class="text-red-600 hover:text-red-900">Delete</button>
                                         </td>
                                     </tr>
