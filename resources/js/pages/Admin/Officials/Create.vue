@@ -10,6 +10,7 @@ const departments = usePage().props.departments as Array<{ id: number; name: str
 const form = useForm({
     name: '',
     position: '',
+    official_type: 'appointive',
     department_id: departments?.[0]?.id ?? null,
     start_of_term: '',
     end_of_term: '',
@@ -43,7 +44,7 @@ const showCreateModal = ref(false);
 const official = ref<any>(null);
 
 function openCreateModal() {
-    official.value = { name: form.name, position: form.position };
+    official.value = { name: form.name, position: form.position, official_type: form.official_type };
     showCreateModal.value = true;
 }
 
@@ -110,15 +111,42 @@ function handleCreate() {
                     <p v-if="form.errors.position" class="text-sm text-red-600">{{ form.errors.position }}</p>
                 </div>
 
-                <!-- Department -->
+                <!-- Official Type -->
                 <div class="space-y-1">
-                    <label class="block text-sm font-medium text-gray-700 dark:text-white">Department</label>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-white">Official Type</label>
+                    <select
+                        v-model="form.official_type"
+                        class="w-full rounded rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700"
+                        required
+                    >
+                        <option value="appointive">Appointive</option>
+                        <option value="elective">Elective</option>
+                    </select>
+                    <p v-if="form.errors.official_type" class="text-sm text-red-600">{{ form.errors.official_type }}</p>
+                </div>
+
+                <!-- Department -->
+                <div v-if="form.official_type === 'appointive'" class="space-y-1">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-white">Department <span class="text-red-500">*</span></label>
                     <select
                         v-model="form.department_id"
                         class="w-full rounded rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700"
                         required
                     >
                         <option disabled value="">Select department</option>
+                        <option v-for="dept in departments" :key="dept.id" :value="dept.id">{{ dept.name }}</option>
+                    </select>
+                    <p v-if="form.errors.department_id" class="text-sm text-red-600">{{ form.errors.department_id }}</p>
+                </div>
+
+                <!-- Department (Optional for Elective) -->
+                <div v-else class="space-y-1">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-white">Department (Optional)</label>
+                    <select
+                        v-model="form.department_id"
+                        class="w-full rounded rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700"
+                    >
+                        <option value="">No department assigned</option>
                         <option v-for="dept in departments" :key="dept.id" :value="dept.id">{{ dept.name }}</option>
                     </select>
                     <p v-if="form.errors.department_id" class="text-sm text-red-600">{{ form.errors.department_id }}</p>
@@ -275,6 +303,7 @@ function handleCreate() {
                 <div class="mb-6">
                     <p class="mb-2 text-gray-700 dark:text-gray-300">Are you sure you want to create this official?</p>
                     <p v-if="official" class="font-medium text-gray-900 dark:text-white">{{ official.name }} - {{ official.position }}</p>
+                    <p v-if="official" class="text-sm text-gray-600 dark:text-gray-400">Type: {{ official.official_type === 'appointive' ? 'Appointive' : 'Elective' }}</p>
                     <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">This action creates a new official.</p>
                 </div>
 

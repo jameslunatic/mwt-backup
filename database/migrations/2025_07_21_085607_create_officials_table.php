@@ -12,7 +12,8 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('position');
-            $table->foreignId('department_id')->constrained()->onDelete('cascade');
+            $table->enum('official_type', ['appointive', 'elective'])->default('appointive');
+            $table->foreignId('department_id')->nullable()->constrained()->onDelete('set null');
             $table->date('start_of_term');
             $table->date('end_of_term');
             $table->enum('status', ['active', 'inactive', 'former'])->default('active');

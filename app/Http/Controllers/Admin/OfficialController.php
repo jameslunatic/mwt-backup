@@ -19,6 +19,17 @@ class OfficialController extends Controller
             ->orderBy('department_id')
             ->orderBy('name')
             ->paginate(20);
+            
+        // Add photo URLs to each official
+        $officials->getCollection()->transform(function ($official) {
+            if ($official->photo) {
+                $official->photo_url = asset('storage/' . $official->photo);
+            } else {
+                $official->photo_url = null;
+            }
+            return $official;
+        });
+        
         return Inertia::render('Admin/Officials/Index', [
             'officials' => $officials,
         ]);
@@ -34,16 +45,28 @@ class OfficialController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
+        $officialType = $request->input('official_type', 'appointive');
+        
+        // Define validation rules based on official type
+        $rules = [
             'name' => 'required|string|max:255',
             'position' => 'required|string|max:255',
-            'department_id' => 'required|integer|exists:departments,id',
+            'official_type' => 'required|in:appointive,elective',
             'start_of_term' => 'required|date',
             'end_of_term' => 'required|date|after_or_equal:start_of_term',
             'status' => 'required|string|in:active,inactive,former',
             'photo' => 'nullable|image|max:2048',
-            'bio' => 'nullable|string'
-        ]);
+            'bio' => 'nullable|string',
+        ];
+
+        // Department is required only for appointive officials
+        if ($officialType === 'appointive') {
+            $rules['department_id'] = 'required|integer|exists:departments,id';
+        } else {
+            $rules['department_id'] = 'nullable|integer|exists:departments,id';
+        }
+
+        $validated = $request->validate($rules);
 
         if ($request->hasFile('photo')) {
             // Generate custom filename
@@ -99,15 +122,28 @@ class OfficialController extends Controller
         // Log the incoming request data for debugging
         \Illuminate\Support\Facades\Log::info('Official update request data:', $request->all());
 
-        // Simple validation approach
-        $request->validate([
-            'name' => 'required',
-            'position' => 'required',
-            'department_id' => 'required',
-            'start_of_term' => 'required',
-            'end_of_term' => 'required',
-            'status' => 'required',
-        ]);
+        $officialType = $request->input('official_type', $official->official_type ?? 'appointive');
+        
+        // Define validation rules based on official type
+        $rules = [
+            'name' => 'required|string|max:255',
+            'position' => 'required|string|max:255',
+            'official_type' => 'required|in:appointive,elective',
+            'start_of_term' => 'required|date',
+            'end_of_term' => 'required|date|after_or_equal:start_of_term',
+            'status' => 'required|string|in:active,inactive,former',
+            'photo' => 'nullable|image|max:2048',
+            'bio' => 'nullable|string',
+        ];
+
+        // Department is required only for appointive officials
+        if ($officialType === 'appointive') {
+            $rules['department_id'] = 'required|integer|exists:departments,id';
+        } else {
+            $rules['department_id'] = 'nullable|integer|exists:departments,id';
+        }
+
+        $validated = $request->validate($rules);
 
         // Handle photo upload if present
         if ($request->hasFile('photo')) {
@@ -116,22 +152,11 @@ class OfficialController extends Controller
             $filename = 'official_photo_' . time() . '.' . $extension;
 
             // Store in 'public/officials'
-            $official->photo = $request->file('photo')->storeAs('officials', $filename, 'public');
+            $validated['photo'] = $request->file('photo')->storeAs('officials', $filename, 'public');
         }
 
-        // Update fields directly
-        $official->name = $request->name;
-        $official->position = $request->position;
-        $official->department_id = $request->department_id;
-        $official->start_of_term = $request->start_of_term;
-        $official->end_of_term = $request->end_of_term;
-        $official->status = $request->status;
-
-        if ($request->has('bio')) {
-            $official->bio = $request->bio;
-        }
-
-        $official->save();
+        // Update fields using validated data
+        $official->update($validated);
 
         return to_route('admin.officials.index')->with('success', 'Official updated successfully.');
     }
