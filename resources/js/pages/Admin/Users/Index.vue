@@ -8,7 +8,10 @@ const users = usePage().props.users as any;
 
 const deleteUser = (id: number) => {
     if (confirm('Are you sure you want to delete this user?')) {
-        router.delete(`/admin/users/${id}`);
+        router.delete(`/admin/users/${id}`, {
+            preserveScroll: true,
+            preserveState: false, // force fresh users from server
+        });
     }
 };
 </script>
