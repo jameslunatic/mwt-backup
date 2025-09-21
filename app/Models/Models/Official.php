@@ -14,6 +14,7 @@ class Official extends Model
     protected $fillable = [
         'name',
         'position',
+        'official_type',
         'department_id',
         'start_of_term',
         'end_of_term',

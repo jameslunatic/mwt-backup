@@ -18,6 +18,7 @@ const formatDate = (dateString: string | null) => {
 const form = useForm({
     name: official.name || '',
     position: official.position || '',
+    official_type: official.official_type || 'appointive',
     department_id: official.department_id || '',
     start_of_term: formatDate(official.start_of_term) || '',
     end_of_term: formatDate(official.end_of_term) || '',
@@ -74,6 +75,7 @@ const submit = () => {
     const formData = new FormData();
     formData.append('name', form.name);
     formData.append('position', form.position);
+    formData.append('official_type', form.official_type);
     formData.append('department_id', form.department_id);
     formData.append('start_of_term', form.start_of_term);
     formData.append('end_of_term', form.end_of_term);
@@ -186,15 +188,42 @@ const handleEdit = () => {
                     <p v-if="form.errors.position" class="text-sm text-red-600">{{ form.errors.position }}</p>
                 </div>
 
-                <!-- Department -->
+                <!-- Official Type -->
                 <div class="mt-5 space-y-1">
-                    <label class="block text-sm font-medium text-gray-700">Department</label>
+                    <label class="block text-sm font-medium text-gray-700">Official Type</label>
+                    <select
+                        v-model="form.official_type"
+                        class="w-full rounded-md border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                        required
+                    >
+                        <option value="appointive">Appointive</option>
+                        <option value="elective">Elective</option>
+                    </select>
+                    <p v-if="form.errors.official_type" class="text-sm text-red-600">{{ form.errors.official_type }}</p>
+                </div>
+
+                <!-- Department -->
+                <div v-if="form.official_type === 'appointive'" class="mt-5 space-y-1">
+                    <label class="block text-sm font-medium text-gray-700">Department <span class="text-red-500">*</span></label>
                     <select
                         v-model="form.department_id"
                         class="w-full rounded-md border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                         required
                     >
                         <option disabled value="">Select department</option>
+                        <option v-for="dept in departments" :key="dept.id" :value="dept.id">{{ dept.name }}</option>
+                    </select>
+                    <p v-if="form.errors.department_id" class="text-sm text-red-600">{{ form.errors.department_id }}</p>
+                </div>
+
+                <!-- Department (Optional for Elective) -->
+                <div v-else class="mt-5 space-y-1">
+                    <label class="block text-sm font-medium text-gray-700">Department (Optional)</label>
+                    <select
+                        v-model="form.department_id"
+                        class="w-full rounded-md border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    >
+                        <option value="">No department assigned</option>
                         <option v-for="dept in departments" :key="dept.id" :value="dept.id">{{ dept.name }}</option>
                     </select>
                     <p v-if="form.errors.department_id" class="text-sm text-red-600">{{ form.errors.department_id }}</p>
