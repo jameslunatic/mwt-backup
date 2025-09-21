@@ -29,7 +29,7 @@ const handleLogoChange = (event: Event) => {
     if (target.files && target.files[0]) {
         const file = target.files[0];
         form.logo = file;
-        
+
         // Create preview
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -75,13 +75,19 @@ const removeLogo = () => {
             </Link>
         </div>
 
-        <div class="w-full rounded-lg border p-6 py-10 shadow-lg">
-            <form @submit.prevent="form.post(`/admin/departments/${department.id}`, {
-                onSuccess: () => {
-                    // Refresh the page to show updated data
-                    window.location.reload();
-                }
-            })" class="space-y-6" enctype="multipart/form-data">
+        <div class="mx-auto w-full max-w-6xl rounded-lg border p-6 py-10 shadow-lg">
+            <form
+                @submit.prevent="
+                    form.post(`/admin/departments/${department.id}`, {
+                        onSuccess: () => {
+                            // Refresh the page to show updated data
+                            window.location.reload();
+                        },
+                    })
+                "
+                class="space-y-6"
+                enctype="multipart/form-data"
+            >
                 <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                     <!-- Left Column -->
                     <div class="space-y-6">
@@ -160,20 +166,22 @@ const removeLogo = () => {
                                     <button
                                         type="button"
                                         @click="removeLogo"
-                                        class="absolute -right-2 -top-2 rounded-full bg-red-500 p-1 text-white hover:bg-red-600"
+                                        class="absolute -top-2 -right-2 rounded-full bg-red-500 p-1 text-white hover:bg-red-600"
                                         title="Remove logo"
                                     >
                                         <X class="h-4 w-4" />
                                     </button>
                                 </div>
                                 <div v-else class="flex flex-col items-center space-y-2">
-                                    <div class="flex h-32 w-32 items-center justify-center rounded-full border-2 border-dashed border-gray-300 dark:border-gray-600">
+                                    <div
+                                        class="flex h-32 w-32 items-center justify-center rounded-full border-2 border-dashed border-gray-300 dark:border-gray-600"
+                                    >
                                         <Upload class="h-8 w-8 text-gray-400" />
                                     </div>
                                 </div>
                                 <div class="ml-4">
                                     <label
-                                        class="cursor-pointer rounded-md bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
+                                        class="cursor-pointer rounded-md bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
                                     >
                                         <span>Change Logo</span>
                                         <input type="file" class="sr-only" accept="image/*" @change="handleLogoChange" />
@@ -202,14 +210,14 @@ const removeLogo = () => {
                 <div class="flex justify-end space-x-3 pt-4">
                     <Link
                         :href="`/admin/departments/${department.id}`"
-                        class="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
+                        class="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
                     >
                         Cancel
                     </Link>
                     <button
                         type="submit"
                         :disabled="form.processing"
-                        class="inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50"
+                        class="inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none disabled:opacity-50"
                     >
                         <span v-if="form.processing" class="mr-2 h-4 w-4 animate-spin">↻</span>
                         {{ form.processing ? 'Updating...' : 'Update Department' }}

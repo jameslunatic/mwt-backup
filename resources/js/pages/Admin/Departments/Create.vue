@@ -21,7 +21,7 @@ const handleLogoChange = (event: Event) => {
     if (target.files && target.files[0]) {
         const file = target.files[0];
         form.logo = file;
-        
+
         // Create preview
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -45,20 +45,24 @@ const removeLogo = () => {
             { title: 'Add Department', href: '/admin/departments/create' },
         ]"
     >
-        <div class="mt-5 mb-5 flex items-center justify-between rounded-lg border border-gray-200 bg-white px-6 py-10 shadow-lg dark:border-gray-700 dark:bg-gray-800">
+        <div
+            class="mt-5 mb-5 flex items-center justify-between rounded-lg border border-gray-200 bg-white px-6 py-10 shadow-lg dark:border-gray-700 dark:bg-gray-800"
+        >
             <div class="flex flex-col">
                 <h1 class="text-xl font-bold text-gray-900 dark:text-white">Create New Department</h1>
                 <p class="text-gray-600 dark:text-gray-400">Add a new department to the system</p>
             </div>
             <Link
                 href="/admin/departments"
-                class="inline-flex items-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:bg-blue-700 dark:hover:bg-blue-600"
+                class="inline-flex items-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:bg-blue-700 dark:hover:bg-blue-600"
             >
                 <Undo2 class="mr-2 -ml-1 h-4 w-4" /> Back to Departments
             </Link>
         </div>
 
-        <div class="w-full overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800">
+        <div
+            class="mx-auto w-full max-w-6xl overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800"
+        >
             <form @submit.prevent="form.post('/admin/departments')" class="space-y-6 p-6" enctype="multipart/form-data">
                 <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                     <!-- Left Column -->
@@ -119,7 +123,7 @@ const removeLogo = () => {
                                         <div class="flex text-sm text-gray-600 dark:text-gray-400">
                                             <label
                                                 for="logo-upload"
-                                                class="relative cursor-pointer rounded-md bg-white font-medium text-blue-600 hover:text-blue-500 focus-within:outline-none dark:bg-gray-800 dark:text-blue-500 dark:hover:text-blue-400"
+                                                class="relative cursor-pointer rounded-md bg-white font-medium text-blue-600 focus-within:outline-none hover:text-blue-500 dark:bg-gray-800 dark:text-blue-500 dark:hover:text-blue-400"
                                             >
                                                 <span>Upload a file</span>
                                                 <input
@@ -137,7 +141,7 @@ const removeLogo = () => {
                                     </div>
                                 </label>
                             </div>
-                            
+
                             <!-- Logo Preview -->
                             <div v-if="logoPreview" class="mt-2">
                                 <p class="mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">Preview:</p>
@@ -146,11 +150,15 @@ const removeLogo = () => {
                                     <button
                                         type="button"
                                         @click="removeLogo"
-                                        class="absolute -right-2 -top-2 rounded-full bg-red-500 p-1 text-white hover:bg-red-600"
+                                        class="absolute -top-2 -right-2 rounded-full bg-red-500 p-1 text-white hover:bg-red-600"
                                         title="Remove logo"
                                     >
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                                            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                            <path
+                                                fill-rule="evenodd"
+                                                d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                                                clip-rule="evenodd"
+                                            />
                                         </svg>
                                     </button>
                                 </div>
@@ -203,7 +211,7 @@ const removeLogo = () => {
                     <button
                         type="submit"
                         :disabled="form.processing"
-                        class="inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 dark:bg-blue-700 dark:hover:bg-blue-600"
+                        class="inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none disabled:opacity-50 dark:bg-blue-700 dark:hover:bg-blue-600"
                     >
                         <span v-if="form.processing" class="mr-2 h-4 w-4 animate-spin">↻</span>
                         {{ form.processing ? 'Creating...' : 'Create Department' }}

@@ -140,7 +140,7 @@ document.title = 'Events - Admin Dashboard';
                     </div>
 
                     <!-- Event Content -->
-                    <div class="space-y-3">
+                    <div class="mt-5 space-y-3">
                         <div>
                             <h3 class="line-clamp-2 font-semibold text-gray-900 dark:text-white">
                                 {{ event.title }}

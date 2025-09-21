@@ -168,7 +168,7 @@ document.title = 'Create Event - Admin Dashboard';
                                     </div>
 
                                     <!-- Categories -->
-                                    <div>
+                                    <div class="min-w-0 flex-1">
                                         <CreatableMultiSelect
                                             :options="props.categories"
                                             label="Categories"
@@ -183,7 +183,7 @@ document.title = 'Create Event - Admin Dashboard';
                                     </div>
 
                                     <!-- Tags -->
-                                    <div>
+                                    <div class="min-w-0 flex-1">
                                         <CreatableMultiSelect
                                             :options="props.tags"
                                             label="Tags"
