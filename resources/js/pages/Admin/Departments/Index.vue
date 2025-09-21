@@ -38,6 +38,11 @@ const deleteDepartment = () => {
     if (departmentToDelete.value) {
         router.delete(`/admin/departments/${departmentToDelete.value.id}`, {
             onSuccess: () => {
+                // Remove deleted department from local state
+                departments.data = departments.data.filter(
+                    (dept: Department) => dept.id !== departmentToDelete.value?.id
+                );
+
                 showDeleteModal.value = false;
                 departmentToDelete.value = null;
             },
@@ -48,6 +53,7 @@ const deleteDepartment = () => {
         });
     }
 };
+
 
 const cancelDelete = () => {
     showDeleteModal.value = false;
