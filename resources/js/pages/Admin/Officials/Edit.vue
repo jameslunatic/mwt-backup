@@ -160,7 +160,7 @@ const handleEdit = () => {
             </Link>
         </div>
 
-        <div class="w-full rounded-lg border p-6 py-10 shadow-lg">
+        <div class="mx-auto w-full max-w-4xl rounded-lg border p-6 py-10 shadow-lg">
             <form @submit.prevent="submit" enctype="multipart/form-data">
                 <!-- Name -->
                 <div class="space-y-1">

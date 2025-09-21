@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import CreatableMultiSelect from '@/components/CreatableMultiSelect.vue';
+import PageHeader from '@/components/PageHeader.vue';
 import PhotoInput from '@/components/PhotoInput.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import dayjs from 'dayjs';
-import { AlertCircle, ArrowLeft, Calendar, Clock, Eye, EyeOff, FileText, Globe, MapPin, Save } from 'lucide-vue-next';
+import { AlertCircle, ArrowLeft, Calendar, Clock, Eye, EyeOff, FileText, Globe, MapPin, Save, Undo2 } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, ref } from 'vue';
 
 const props = defineProps<{
@@ -117,36 +118,20 @@ document.title = `Edit Event: ${props.event.title} - Admin Dashboard`;
 </script>
 
 <template>
-    <AppLayout>
-        <template #header>
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div class="flex items-center gap-4">
-                    <Link
-                        href="/admin/events"
-                        class="inline-flex items-center gap-2 text-sm text-gray-600 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
-                    >
-                        <ArrowLeft class="h-4 w-4" />
-                        Back to Events
-                    </Link>
-                    <div>
-                        <!-- Breadcrumbs -->
-                        <nav class="mb-2 flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400">
-                            <Link href="/admin" class="hover:text-gray-700 dark:hover:text-gray-300">Dashboard</Link>
-                            <span>/</span>
-                            <Link href="/admin/events" class="hover:text-gray-700 dark:hover:text-gray-300">Events</Link>
-                            <span>/</span>
-                            <span class="text-gray-900 dark:text-white">Edit</span>
-                        </nav>
-
-                        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Edit Event</h1>
-                        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Update event details and settings</p>
-                    </div>
-                </div>
+    <AppLayout
+        :breadcrumbs="[
+            { title: 'Dashboard', href: '/admin' },
+            { title: 'Events', href: '/admin/events' },
+            { title: 'Edit Event', href: '/admin/events/' + props.event.id + '/edit' },
+        ]"
+    >
+        <PageHeader title="Edit Event" subtitle="Update event details and settings">
+            <template #actions>
                 <div class="flex items-center gap-3">
                     <button
                         @click="isPreviewMode = !isPreviewMode"
                         :class="[
-                            'inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors',
+                            'inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium shadow-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white',
                             isPreviewMode
                                 ? 'bg-blue-600 text-white'
                                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600',
@@ -156,17 +141,17 @@ document.title = `Edit Event: ${props.event.title} - Admin Dashboard`;
                         <EyeOff v-else class="h-4 w-4" />
                         {{ isPreviewMode ? 'Edit Mode' : 'Preview' }}
                     </button>
-                    <button
-                        @click="handleSubmit"
-                        :disabled="form.processing"
-                        class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none disabled:opacity-50 dark:focus:ring-offset-gray-800"
+
+                    <Link
+                        href="/admin/events"
+                        class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
                     >
-                        <Save class="h-5 w-5" />
-                        {{ form.processing ? 'Saving...' : 'Save Changes' }}
-                    </button>
+                        <Undo2 class="mr-2 -ml-1 h-4 w-4" />
+                        Back to Events
+                    </Link>
                 </div>
-            </div>
-        </template>
+            </template>
+        </PageHeader>
 
         <div class="mt-6">
             <!-- Progress Steps -->
@@ -228,7 +213,7 @@ document.title = `Edit Event: ${props.event.title} - Admin Dashboard`;
                                     </div>
 
                                     <!-- Categories -->
-                                    <div>
+                                    <div class="min-w-0 flex-1">
                                         <CreatableMultiSelect
                                             :options="props.categories"
                                             label="Categories"
@@ -243,7 +228,7 @@ document.title = `Edit Event: ${props.event.title} - Admin Dashboard`;
                                     </div>
 
                                     <!-- Tags -->
-                                    <div>
+                                    <div class="min-w-0 flex-1">
                                         <CreatableMultiSelect
                                             :options="props.tags"
                                             label="Tags"
