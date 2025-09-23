@@ -4,12 +4,15 @@ namespace App\Models\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Models\User;
 
 class Barangay extends Model
 {
     use HasFactory;
 
     protected $fillable = [
+        'user_id',
         'name',
         'description',
         'captain',
@@ -25,4 +28,9 @@ class Barangay extends Model
     protected $casts = [
         'is_active' => 'boolean',
     ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 }

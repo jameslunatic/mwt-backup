@@ -6,6 +6,7 @@ namespace App\Models;
 use App\Models\Models\Department;
 use App\Models\Models\Official;
 use App\Models\Models\Award;
+use App\Models\Models\Barangay;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -88,5 +89,10 @@ class User extends Authenticatable
     public function officials()
     {
         return $this->hasMany(Official::class);
+    }
+
+    public function barangays()
+    {
+        return $this->hasMany(Barangay::class);
     }
 }

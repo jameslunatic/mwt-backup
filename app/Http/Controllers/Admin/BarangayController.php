@@ -4,34 +4,46 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Models\Barangay;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Support\Facades\Auth;
+
 
 class BarangayController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    use AuthorizesRequests;
+
+    //Display a listing of the resource
     public function index()
     {
-        $barangays = Barangay::latest()->paginate(10);
-        
+        $user = \Auth::user();
+
+        $query = Barangay::query();
+
+        if (!$user->isAdmin()) {
+            $query->where('user_id', $user->id);
+        }
+
+        $barangays = $query->orderBy('name')->paginate(20);
+
         return Inertia::render('Admin/Barangays/Index', [
-            'barangays' => $barangays
+            'barangays' => $barangays,
+            'can' => [
+                'viewAll' => $user->isAdmin(),
+            ],
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
+
+    //Show the form for creating a new resource.
     public function create()
     {
         return Inertia::render('Admin/Barangays/Create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+    // Store a newly created resource in storage.
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -47,6 +59,7 @@ class BarangayController extends Controller
             'is_active' => 'boolean',
         ]);
 
+        $validated['user_id'] = \Auth::id();
         Barangay::create($validated);
 
         return redirect()->route('admin.barangays.index')
@@ -91,6 +104,10 @@ class BarangayController extends Controller
             'is_active' => 'boolean',
         ]);
 
+        $user = \Auth::user();
+        if ($user->id !== $barangay->user_id && !$user->isAdmin()) {
+            abort(403, 'You can only update your own barangays.');
+        }
         $barangay->update($validated);
 
         return redirect()->route('admin.barangays.index')
@@ -102,6 +119,10 @@ class BarangayController extends Controller
      */
     public function destroy(Barangay $barangay)
     {
+        $user = \Auth::user();
+        if ($user->id !== $barangay->user_id && !$user->isAdmin()) {
+            abort(403, 'You can only delete your own barangays.');
+        }
         $barangay->delete();
 
         return redirect()->route('admin.barangays.index')
