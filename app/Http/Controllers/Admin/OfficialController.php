@@ -6,47 +6,61 @@ use Inertia\Inertia;
 use Illuminate\Http\Request;
 use App\Models\Models\Official;
 use App\Models\Models\Department;
+use App\Models\User;
 use App\Http\Controllers\Controller;
 // use Illuminate\Support\Facades\Request;
 use Illuminate\Http\RedirectResponse;
-
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Support\Facades\Auth;
 
 class OfficialController extends Controller
 {
+    use AuthorizesRequests;
+
     public function index()
     {
-        $officials = Official::with('department')
-            ->orderBy('department_id')
+        $user = Auth::user();
+
+        $query = Official::with('department');
+
+        if (!$user->isAdmin()) {
+            $query->where('user_id', $user->id);
+        }
+
+        $officials = $query->orderBy('department_id')
             ->orderBy('name')
             ->paginate(20);
-            
-        // Add photo URLs to each official
+
         $officials->getCollection()->transform(function ($official) {
-            if ($official->photo) {
-                $official->photo_url = asset('storage/' . $official->photo);
-            } else {
-                $official->photo_url = null;
-            }
+            $official->photo_url = $official->photo ? asset('storage/' . $official->photo) : null;
             return $official;
         });
-        
+
         return Inertia::render('Admin/Officials/Index', [
             'officials' => $officials,
+            'can' => [
+                'viewAll' => $user->isAdmin(),
+            ],
         ]);
     }
 
     public function create()
     {
+        $user = Auth::user();
         $departments = Department::orderBy('name')->get(['id', 'name']);
+
         return Inertia::render('Admin/Officials/Create', [
             'departments' => $departments,
+            'can' => [
+                'viewAll' => $user->isAdmin(),
+            ],
         ]);
     }
 
     public function store(Request $request)
     {
         $officialType = $request->input('official_type', 'appointive');
-        
+
         // Define validation rules based on official type
         $rules = [
             'name' => 'required|string|max:255',
@@ -77,6 +91,7 @@ class OfficialController extends Controller
             $validated['photo'] = $request->file('photo')->storeAs('officials', $filename, 'public');
         }
 
+        $validated['user_id'] = Auth::id();
         Official::create($validated);
 
         return redirect()->route('admin.officials.index')->with('success', 'Official created successfully.');
@@ -119,11 +134,15 @@ class OfficialController extends Controller
 
     public function update(Request $request, Official $official)
     {
+        if (Auth::id() !== $official->user_id && !Auth::user()->isAdmin()) {
+            abort(403, 'You can only update your own officials.');
+        }
+
         // Log the incoming request data for debugging
         \Illuminate\Support\Facades\Log::info('Official update request data:', $request->all());
 
         $officialType = $request->input('official_type', $official->official_type ?? 'appointive');
-        
+
         // Define validation rules based on official type
         $rules = [
             'name' => 'required|string|max:255',
@@ -146,13 +165,20 @@ class OfficialController extends Controller
         $validated = $request->validate($rules);
 
         // Handle photo upload if present
-        if ($request->hasFile('photo')) {
-            // Generate custom filename
+        if ($request->input('remove_photo')) {
+            if ($official->photo) {
+                Storage::disk('public')->delete($official->photo);
+                $validated['photo'] = null;
+            }
+        } elseif ($request->hasFile('photo')) {
+            if ($official->photo) {
+                Storage::disk('public')->delete($official->photo);
+            }
             $extension = $request->file('photo')->getClientOriginalExtension();
             $filename = 'official_photo_' . time() . '.' . $extension;
-
-            // Store in 'public/officials'
             $validated['photo'] = $request->file('photo')->storeAs('officials', $filename, 'public');
+        } else {
+            unset($validated['photo']); // keep old one
         }
 
         // Update fields using validated data
@@ -163,7 +189,16 @@ class OfficialController extends Controller
 
     public function destroy(Official $official)
     {
+        if (Auth::id() !== $official->user_id && !Auth::user()->isAdmin()) {
+            abort(403, 'You can only delete your own officials.');
+        }
+
+        if ($official->photo) {
+            Storage::disk('public')->delete($official->photo);
+        }
+
         $official->delete();
+
         return redirect()->route('admin.officials.index')->with('success', 'Official deleted successfully.');
     }
 }

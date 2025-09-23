@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Models\Models\Department;
+use App\Models\Models\Official;
 use App\Models\Models\Award;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -82,5 +83,10 @@ class User extends Authenticatable
     public function awards()
     {
         return $this->hasMany(Award::class);
+    }
+
+    public function officials()
+    {
+        return $this->hasMany(Official::class);
     }
 }
