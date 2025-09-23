@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\StoreAwardRequest;
-use App\Http\Requests\Admin\UpdateAwardRequest;
+use Illuminate\Support\Facades\Auth;
 use App\Models\Award;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -19,15 +19,20 @@ class AwardsController extends Controller
 
     public function index(Request $request)
     {
+        $user = Auth::user();
+
         $search = $request->input('search');
         $category = $request->input('category');
         $sort = $request->input('sort', 'latest');
 
         $awards = Award::query()
+            ->when(!$user->isAdmin(), function ($query) use ($user) {
+                $query->where('user_id', $user->id);
+            })
             ->when($search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('title', 'like', "%$search%")
-                      ->orWhere('recipient', 'like', "%$search%");
+                    ->orWhere('recipient', 'like', "%$search%");
                 });
             })
             ->when($category && in_array(strtolower($category), self::CATEGORIES), function ($query) use ($category) {
@@ -41,6 +46,7 @@ class AwardsController extends Controller
                     case 'date':   $query->orderBy('date_awarded', 'desc'); break;
                 }
             })
+            ->with('user:id,name')
             ->paginate(10)
             ->withQueryString();
 
@@ -51,25 +57,30 @@ class AwardsController extends Controller
                 'category' => $category,
                 'sort' => $sort,
             ],
-            'categories' => self::CATEGORIES, // send categories to frontend
+            'categories' => self::CATEGORIES,
+            'can' => [
+                'viewAll' => $user->isAdmin(),
+            ],
         ]);
     }
 
-
-    /**
-     * Show the form for creating a new award.
-     */
+    /*Show the form for creating a new award.*/
     public function create()
     {
         return Inertia::render('Admin/Awards/Create');
     }
 
-    /**
-     * Store a newly created award in storage.
-     */
-    public function store(StoreAwardRequest $request)
+    /*Store a newly created award in storage.*/
+    public function store(Request $request)
     {
-        $validated = $request->validated();
+        $validated = $request->validate([
+            'title'        => 'required|string|max:255',
+            'description'  => 'required|string',
+            'recipient'    => 'required|string|max:255',
+            'date_awarded' => 'required|date',
+            'category'     => 'required|in:individual,organization,department',
+            'image'        => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+        ]);
 
         $imagePath = null;
         if ($request->hasFile('image')) {
@@ -77,21 +88,20 @@ class AwardsController extends Controller
         }
 
         Award::create([
-            'title' => $validated['title'],
-            'description' => $validated['description'],
-            'recipient' => $validated['recipient'],
+            'user_id'      => Auth::id(),
+            'title'        => $validated['title'],
+            'description'  => $validated['description'],
+            'recipient'    => $validated['recipient'],
             'date_awarded' => $validated['date_awarded'],
-            'category' => $validated['category'],
-            'image_path' => $imagePath,
+            'category'     => $validated['category'],
+            'image_path'   => $imagePath,
         ]);
 
         return redirect()->route('admin.awards.index')
             ->with('success', 'Award created successfully.');
     }
 
-    /**
-     * Display the specified award.
-     */
+    /*Display the specified award.*/
     public function show(Award $award)
     {
         return Inertia::render('Admin/Awards/Show', [
@@ -112,47 +122,54 @@ class AwardsController extends Controller
     /**
      * Update the specified award in storage.
      */
-    public function update(UpdateAwardRequest $request, Award $award)
+    public function update(Request $request, Award $award)
     {
-        $validated = $request->validated();
+        $user = Auth::user();
 
-        // Keep current image unless a new one is uploaded
+        if ($user->id !== $award->user_id && !$user->isAdmin()) {
+            abort(403, 'You can only update awards you created.');
+        }
+
+        $validated = $request->validate([
+            'title'        => 'required|string|max:255',
+            'description'  => 'required|string',
+            'recipient'    => 'required|string|max:255',
+            'date_awarded' => 'required|date',
+            'category'     => 'required|in:individual,organization,department',
+            'image'        => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+        ]);
+
         $imagePath = $award->image_path;
 
         if ($request->hasFile('image')) {
-            // Delete old image if exists
             if ($award->image_path) {
                 Storage::disk('public')->delete($award->image_path);
             }
-
-            // Store new image
             $imagePath = $request->file('image')->store('awards', 'public');
         }
 
-        // Update award
         $award->update([
             'title'        => $validated['title'],
             'description'  => $validated['description'],
             'recipient'    => $validated['recipient'],
-            'date_awarded' => $validated['date_awarded'], // YYYY-MM-DD
+            'date_awarded' => $validated['date_awarded'],
             'category'     => $validated['category'],
             'image_path'   => $imagePath,
         ]);
 
-        // Return Inertia response if frontend expects it
-        return redirect()
-            ->route('admin.awards.index')
+        return redirect()->route('admin.awards.index')
             ->with('success', 'Award updated successfully.');
     }
 
-
-
-
-    /**
-     * Remove the specified award from storage.
-     */
+    /*Remove the specified award from storage.*/
     public function destroy(Award $award)
     {
+        $user = Auth::user();
+
+        if ($user->id !== $award->user_id && !$user->isAdmin()) {
+            abort(403, 'You can only delete awards you created.');
+        }
+
         // Delete image if exists
         if ($award->image_path) {
             Storage::disk('public')->delete($award->image_path);

@@ -27,6 +27,20 @@ class DatabaseSeeder extends Seeder
             'email' => 'system@municipality.local',
             'password' => bcrypt('AdminPassword123!'), // Change this after first login
             'role' => 'admin',
+        ],);
+
+        User::create([
+            'name' => 'User 1',
+            'email' => 'test1@example.com',
+            'password' => bcrypt('password'),
+            'role' => 'editor',
+        ]);
+
+        User::create([
+            'name' => 'User 2',
+            'email' => 'test2@example.com',
+            'password' => bcrypt('password'),
+            'role' => 'editor',
         ]);
 
         $this->call([
