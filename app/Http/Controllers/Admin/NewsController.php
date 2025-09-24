@@ -12,8 +12,6 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
-use App\Http\Requests\Admin\StoreNewsRequest;
-use App\Http\Requests\Admin\UpdateNewsRequest;
 
 class NewsController extends Controller
 {
@@ -76,30 +74,45 @@ class NewsController extends Controller
         ]);
     }
 
-    public function store(StoreNewsRequest $request): RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
-        // Log the raw request data for debugging
-        Log::info('Raw request data:', $request->all());
+        // Authorization
+        if (!($request->user() && ($request->user()->isEditor() || $request->user()->isAdmin()))) {
+            abort(403);
+        }
 
-        // Get validated data
-        $data = $request->validated();
-        Log::info('Validated data:', $data);
-
-        // Extract category and tag data
-        $categoryIds = is_array($data['category_ids'] ?? null) ? $data['category_ids'] : [];
-        $tagIds = is_array($data['tag_ids'] ?? null) ? $data['tag_ids'] : [];
-        $categoryNames = is_array($data['category_names'] ?? null) ? $data['category_names'] : [];
-        $tagNames = is_array($data['tag_names'] ?? null) ? $data['tag_names'] : [];
-
-        // Log extracted data
-        Log::info('Extracted data:', [
-            'category_ids' => $categoryIds,
-            'tag_ids' => $tagIds,
-            'category_names' => $categoryNames,
-            'tag_names' => $tagNames
+        // Validation (from StoreNewsRequest)
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'slug' => ['sometimes', 'nullable', 'string', 'max:255', 'unique:news,slug'],
+            'excerpt' => ['nullable', 'string', 'max:500'],
+            'body' => ['required', 'string'],
+            'image' => ['nullable', 'image', 'max:2048'],
+            'published_at' => ['nullable', 'date'],
+            'status' => ['required', 'in:draft,published,archived'],
+            'category_ids' => ['sometimes', 'array'],
+            'category_ids.*' => ['integer', 'exists:categories,id'],
+            'category_names' => ['sometimes', 'array'],
+            'category_names.*' => ['string', 'min:1', 'max:50'],
+            'tag_ids' => ['sometimes', 'array'],
+            'tag_ids.*' => ['integer', 'exists:tags,id'],
+            'tag_names' => ['sometimes', 'array'],
+            'tag_names.*' => ['string', 'min:1', 'max:50'],
         ]);
 
-        // Clean up data array
+        // Normalize category/tag input
+        $data['category_ids'] = $this->prepareArrayInput($request, 'category_ids');
+        $data['category_names'] = $this->prepareArrayInput($request, 'category_names');
+        $data['tag_ids'] = $this->prepareArrayInput($request, 'tag_ids');
+        $data['tag_names'] = $this->prepareArrayInput($request, 'tag_names');
+
+        Log::info('Validated data:', $data);
+
+        $categoryIds = $data['category_ids'] ?? [];
+        $tagIds = $data['tag_ids'] ?? [];
+        $categoryNames = $data['category_names'] ?? [];
+        $tagNames = $data['tag_names'] ?? [];
+
         unset($data['category_ids'], $data['tag_ids'], $data['category_names'], $data['tag_names']);
         $data['author_id'] = Auth::id();
 
@@ -123,7 +136,6 @@ class NewsController extends Controller
             $finalCategoryIds = array_merge($finalCategoryIds, $existingCategories);
             Log::info('Existing category IDs:', $existingCategories);
         }
-
         // Handle new category names
         foreach ($categoryNames as $rawName) {
             $name = trim(preg_replace('/\s+/', ' ', (string)$rawName));
@@ -201,29 +213,55 @@ class NewsController extends Controller
         ]);
     }
 
-    public function update(UpdateNewsRequest $request, News $news)
+    public function update(Request $request, News $news): RedirectResponse
     {
-        $data = $request->validated();
+        // Authorization
+        if (!($request->user() && ($request->user()->isEditor() || $request->user()->isAdmin()))) {
+            abort(403);
+        }
 
-        // Extract and normalize input
-        $categoryIds = is_array($data['category_ids'] ?? null) ? $data['category_ids'] : [];
-        $tagIds = is_array($data['tag_ids'] ?? null) ? $data['tag_ids'] : [];
-        $categoryNames = is_array($data['category_names'] ?? null) ? $data['category_names'] : [];
-        $tagNames = is_array($data['tag_names'] ?? null) ? $data['tag_names'] : [];
+        // PATCH: status only
+        if ($request->isMethod('patch')) {
+            $data = $request->validate([
+                'status' => ['required', 'in:draft,published,archived'],
+            ]);
+            $news->update($data);
+            return redirect()->route('admin.news.index')->with('success', 'News status updated successfully.');
+        }
 
-        // Log for debugging
-        Log::info('Updating news with categories/tags', [
-            'news_id' => $news->id,
-            'category_ids' => $categoryIds,
-            'category_names' => $categoryNames,
-            'tag_ids' => $tagIds,
-            'tag_names' => $tagNames
+        // Validation (from UpdateNewsRequest)
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'slug' => ['sometimes', 'nullable', 'string', 'max:255', 'unique:news,slug,' . $news->id],
+            'excerpt' => ['nullable', 'string', 'max:500'],
+            'body' => ['required', 'string'],
+            'image' => ['nullable', 'image', 'max:2048'],
+            'published_at' => ['nullable', 'date'],
+            'status' => ['required', 'in:draft,published,archived'],
+            'category_ids' => ['sometimes', 'array'],
+            'category_ids.*' => ['integer', 'exists:categories,id'],
+            'category_names' => ['sometimes', 'array'],
+            'category_names.*' => ['string', 'min:1', 'max:50'],
+            'tag_ids' => ['sometimes', 'array'],
+            'tag_ids.*' => ['integer', 'exists:tags,id'],
+            'tag_names' => ['sometimes', 'array'],
+            'tag_names.*' => ['string', 'min:1', 'max:50'],
         ]);
 
-        // Clean up data array
+        // Normalize input
+        $data['category_ids'] = $this->prepareArrayInput($request, 'category_ids');
+        $data['category_names'] = $this->prepareArrayInput($request, 'category_names');
+        $data['tag_ids'] = $this->prepareArrayInput($request, 'tag_ids');
+        $data['tag_names'] = $this->prepareArrayInput($request, 'tag_names');
+
+        $categoryIds = $data['category_ids'] ?? [];
+        $tagIds = $data['tag_ids'] ?? [];
+        $categoryNames = $data['category_names'] ?? [];
+        $tagNames = $data['tag_names'] ?? [];
+
         unset($data['category_ids'], $data['tag_ids'], $data['category_names'], $data['tag_names']);
 
-        // Handle image upload
+        // Handle image
         if ($request->hasFile('image')) {
             $path = $request->file('image')->store('news', 'public');
             $data['image'] = Storage::url($path);
@@ -231,36 +269,44 @@ class NewsController extends Controller
             $data['image'] = null;
         }
 
-        // Update the news article
         $news->update($data);
 
-        // Handle categories
+        // Process categories
         $finalCategoryIds = [];
+        if (!empty($categoryIds)) {
+            $existingCategories = Category::whereIn('id', $categoryIds)->pluck('id')->toArray();
+            $finalCategoryIds = array_merge($finalCategoryIds, $existingCategories);
+            Log::info('Existing category IDs (update):', $existingCategories);
+        }
         foreach ($categoryNames as $rawName) {
             $name = trim(preg_replace('/\s+/', ' ', (string)$rawName));
             if (!empty($name)) {
                 $category = Category::firstOrCreate(['name' => $name]);
                 $finalCategoryIds[] = $category->id;
+                Log::info('Created/attached category (update):', ['id' => $category->id, 'name' => $name]);
             }
         }
-        // Add existing category IDs
-        $finalCategoryIds = array_merge($finalCategoryIds, $categoryIds);
-        // Sync all categories (empty array will remove all relations)
-        $news->categories()->sync(array_unique($finalCategoryIds));
+        $finalCategoryIds = array_values(array_unique($finalCategoryIds));
+        $news->categories()->sync($finalCategoryIds);
 
-        // Handle tags
+        // Process tags
         $finalTagIds = [];
+        if (!empty($tagIds)) {
+            $existingTags = Tag::whereIn('id', $tagIds)->pluck('id')->toArray();
+            $finalTagIds = array_merge($finalTagIds, $existingTags);
+            Log::info('Existing tag IDs (update):', $existingTags);
+        }
         foreach ($tagNames as $rawName) {
             $name = trim(preg_replace('/\s+/', ' ', (string)$rawName));
             if (!empty($name)) {
                 $tag = Tag::firstOrCreate(['name' => $name]);
                 $finalTagIds[] = $tag->id;
+                Log::info('Created/attached tag (update):', ['id' => $tag->id, 'name' => $name]);
             }
         }
-        // Add existing tag IDs
-        $finalTagIds = array_merge($finalTagIds, $tagIds);
-        // Sync all tags (empty array will remove all relations)
-        $news->tags()->sync(array_unique($finalTagIds));
+        $finalTagIds = array_values(array_unique($finalTagIds));
+        $news->tags()->sync($finalTagIds);
+
         return redirect()->route('admin.news.index')->with('success', 'News updated successfully.');
     }
 
@@ -279,5 +325,22 @@ class NewsController extends Controller
     {
         $news->delete();
         return redirect()->route('admin.news.index')->with('success', 'News deleted successfully.');
+    }
+
+    private function prepareArrayInput(Request $request, string $key): array
+    {
+        if (!$request->has($key)) return [];
+
+        $value = $request->input($key);
+
+        if (is_string($value)) {
+            return array_filter(explode(',', $value));
+        }
+
+        if (is_array($value)) {
+            return array_values(array_filter($value, fn($item) => $item !== null && $item !== ''));
+        }
+
+        return [];
     }
 }
