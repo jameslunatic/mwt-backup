@@ -4,18 +4,37 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Models\TransparencyDoc;
-use App\Http\Requests\Admin\StoreTransparencyDocRequest;
-use App\Http\Requests\Admin\UpdateTransparencyDocRequest;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
+use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 
 class TransparencyDocController extends Controller
 {
+    use AuthorizesRequests;
+
     public function index()
     {
-        $transparencyDocs = TransparencyDoc::orderByDesc('published_at')->paginate(20);
+        $user = Auth::user();
+
+        $query = TransparencyDoc::query();
+
+        // Non-admins only see their own docs
+        if (!$user->isAdmin()) {
+            $query->where('user_id', $user->id);
+        }
+
+        $transparencyDocs = $query
+            ->with('user:id,name') // eager load owner
+            ->orderByDesc('published_at')
+            ->paginate(20);
+
         return Inertia::render('Admin/TransparencyDocs/Index', [
             'transparencyDocs' => $transparencyDocs,
+            'can' => [
+                'viewAll' => $user->isAdmin(),
+            ],
         ]);
     }
 
@@ -24,10 +43,26 @@ class TransparencyDocController extends Controller
         return Inertia::render('Admin/TransparencyDocs/Create');
     }
 
-    public function store(StoreTransparencyDocRequest $request): RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
-        $data = $request->validated();
-        TransparencyDoc::create($data);
+        $user = Auth::user();
+
+        if (!$user || (!$user->isEditor() && !$user->isAdmin())) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $validated = $request->validate([
+            'title'        => ['required', 'string', 'max:255'],
+            'slug'         => ['required', 'string', 'max:255', 'unique:transparency_docs,slug'],
+            'description'  => ['nullable', 'string'],
+            'file'         => ['required', 'string', 'max:255'],
+            'category'     => ['nullable', 'string', 'max:255'],
+            'published_at' => ['nullable', 'date'],
+        ]);
+
+        $validated['user_id'] = $user->id;
+
+        TransparencyDoc::create($validated);
 
         return redirect()
             ->route('admin.transparencydocs.index')
@@ -36,24 +71,58 @@ class TransparencyDocController extends Controller
 
     public function show(TransparencyDoc $transparencydoc)
     {
+        $user = Auth::user();
+
+        // Only admin or owner can view
+        if (!$user->isAdmin() && $user->id !== $transparencydoc->user_id) {
+            abort(403, 'You can only view your own documents.');
+        }
+
         return Inertia::render('Admin/TransparencyDocs/Show', [
-            'transparencyDoc' => $transparencydoc,
-            'metaTitle' => $transparencydoc->title,
-            'metaDescription' => str()->limit(strip_tags($transparencydoc->description), 150),
-            'metaImage' => null,
+            'transparencyDoc'  => $transparencydoc->load('user:id,name'),
+            'metaTitle'        => $transparencydoc->title,
+            'metaDescription'  => str()->limit(strip_tags($transparencydoc->description), 150),
+            'metaImage'        => null,
         ]);
     }
 
     public function edit(TransparencyDoc $transparencydoc)
     {
+        $user = Auth::user();
+
+        // Only admin or owner can edit
+        if (!$user->isAdmin() && $user->id !== $transparencydoc->user_id) {
+            abort(403, 'You can only edit your own documents.');
+        }
+
         return Inertia::render('Admin/TransparencyDocs/Edit', [
             'transparencyDoc' => $transparencydoc,
         ]);
     }
-    public function update(UpdateTransparencyDocRequest $request, TransparencyDoc $transparencydoc): RedirectResponse
+
+    public function update(Request $request, TransparencyDoc $transparencydoc): RedirectResponse
     {
-        $data = $request->validated();
-        $transparencydoc->update($data);
+        $user = Auth::user();
+
+        if (!$user || (!$user->isEditor() && !$user->isAdmin())) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        // Only admin or owner can update
+        if (!$user->isAdmin() && $user->id !== $transparencydoc->user_id) {
+            abort(403, 'You can only update documents you created.');
+        }
+
+        $validated = $request->validate([
+            'title'        => ['required', 'string', 'max:255'],
+            'slug'         => ['required', 'string', 'max:255', 'unique:transparency_docs,slug,' . $transparencydoc->id],
+            'description'  => ['nullable', 'string'],
+            'file'         => ['required', 'string', 'max:255'],
+            'category'     => ['nullable', 'string', 'max:255'],
+            'published_at' => ['nullable', 'date'],
+        ]);
+
+        $transparencydoc->update($validated);
 
         return redirect()
             ->route('admin.transparencydocs.index')
@@ -62,6 +131,17 @@ class TransparencyDocController extends Controller
 
     public function destroy(TransparencyDoc $transparencydoc): RedirectResponse
     {
+        $user = Auth::user();
+
+        if (!$user || (!$user->isEditor() && !$user->isAdmin())) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        // Only admin or owner can delete
+        if (!$user->isAdmin() && $user->id !== $transparencydoc->user_id) {
+            abort(403, 'You can only delete documents you created.');
+        }
+
         $transparencydoc->delete();
 
         return redirect()

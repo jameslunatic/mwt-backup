@@ -7,6 +7,7 @@ use App\Models\Models\Department;
 use App\Models\Models\Official;
 use App\Models\Models\Award;
 use App\Models\Models\Barangay;
+use App\Models\Models\TransparencyDoc;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -94,5 +95,10 @@ class User extends Authenticatable
     public function barangays()
     {
         return $this->hasMany(Barangay::class);
+    }
+
+    public function tranparencydocs()
+    {
+        return $this->hasMany(TransparencyDoc::class);
     }
 }

@@ -10,6 +10,7 @@ return new class extends Migration
     {
         Schema::create('transparency_docs', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')->constrained('users');
             $table->string('title');
             $table->string('slug')->unique();
             $table->text('description')->nullable();
