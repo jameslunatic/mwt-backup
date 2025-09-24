@@ -17,7 +17,7 @@ class TransparencyDocFactory extends Factory
             'file' => fake()->url(),
             'published_at' => fake()->dateTimeBetween('-1 year', 'now'),
             'status' => fake()->randomElement(['draft', 'published', 'archived']),
-            'category' => fake()->word(),
+            //'category' => fake()->word(),
         ];
     }
 }

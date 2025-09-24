@@ -56,7 +56,8 @@ class TransparencyDocController extends Controller
             'slug'         => ['required', 'string', 'max:255', 'unique:transparency_docs,slug'],
             'description'  => ['nullable', 'string'],
             'file'         => ['required', 'string', 'max:255'],
-            'category'     => ['nullable', 'string', 'max:255'],
+            //'category'     => ['nullable', 'string', 'max:255'],
+            'status'       => ['required', 'in:draft,published,archived'],
             'published_at' => ['nullable', 'date'],
         ]);
 
@@ -118,7 +119,8 @@ class TransparencyDocController extends Controller
             'slug'         => ['required', 'string', 'max:255', 'unique:transparency_docs,slug,' . $transparencydoc->id],
             'description'  => ['nullable', 'string'],
             'file'         => ['required', 'string', 'max:255'],
-            'category'     => ['nullable', 'string', 'max:255'],
+            //'category'     => ['nullable', 'string', 'max:255'],
+            'status'       => ['required', 'in:draft,published,archived'],
             'published_at' => ['nullable', 'date'],
         ]);
 

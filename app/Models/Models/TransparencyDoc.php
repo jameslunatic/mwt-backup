@@ -17,8 +17,9 @@ class TransparencyDoc extends Model
         'slug',
         'description',
         'file',
-        'category',
-        'published_at'
+        //'category',
+        'status',
+        'published_at',
     ];
 
     protected $casts = [
