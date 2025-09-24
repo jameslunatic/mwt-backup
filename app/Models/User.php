@@ -7,6 +7,7 @@ use App\Models\Models\Department;
 use App\Models\Models\Official;
 use App\Models\Models\Award;
 use App\Models\Models\Barangay;
+use App\Models\Models\News;
 use App\Models\Models\TransparencyDoc;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -52,9 +53,14 @@ class User extends Authenticatable
         ];
     }
 
-    public function news()
+    /*public function news()
     {
         return $this->hasMany(\App\Models\Models\News::class, 'author_id');
+    }*/
+
+    public function news()
+    {
+        return $this->hasMany(News::class);
     }
 
     public function media()

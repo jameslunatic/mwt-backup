@@ -15,7 +15,7 @@ class News extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'title', 'slug', 'excerpt', 'body', 'image', 'published_at', 'author_id', 'status'
+        'user_id', 'title', 'slug', 'excerpt', 'body', 'image', 'published_at', 'status'
     ];
 
     protected $casts = [
@@ -33,9 +33,9 @@ class News extends Model
         return $this->belongsToMany(Tag::class, 'news_tag')->withTimestamps();
     }
 
-    public function author(): BelongsTo
+    public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'author_id');
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     /**

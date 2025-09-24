@@ -7,9 +7,11 @@ use App\Models\Models\Tag;
 use App\Models\Models\News;
 use Illuminate\Http\Request;
 use App\Models\Models\Category;
+use App\Models\User;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 
@@ -17,13 +19,19 @@ class NewsController extends Controller
 {
     public function index(Request $request)
     {
+        $user = Auth::user();
+
         $query = News::query()
             ->with([
                 'categories:id,name',
                 'tags:id,name',
-                'author:id,name',
+                'user:id,name',
             ])
             ->orderByDesc('published_at');
+
+        if (!$user->isAdmin()) {
+            $query->where('user_id', $user->id);
+        }
 
         // Search filter
         if ($request->filled('search')) {
@@ -62,6 +70,9 @@ class NewsController extends Controller
             'categories' => Category::query()->select('id', 'name')->orderBy('name')->get(),
             'tags' => Tag::query()->select('id', 'name')->orderBy('name')->get(),
             'filters' => $request->only(['search', 'status', 'category', 'tag']),
+            'can' => [
+                'viewAll' => $user->isAdmin(),
+            ]
         ]);
     }
 
@@ -77,8 +88,9 @@ class NewsController extends Controller
     public function store(Request $request): RedirectResponse
     {
         // Authorization
-        if (!($request->user() && ($request->user()->isEditor() || $request->user()->isAdmin()))) {
-            abort(403);
+        $user = Auth::user();
+        if (!$user || !($user->isEditor() || $user->isAdmin())) {
+            abort(403, 'Unauthorized action.');
         }
 
         // Validation (from StoreNewsRequest)
@@ -114,7 +126,7 @@ class NewsController extends Controller
         $tagNames = $data['tag_names'] ?? [];
 
         unset($data['category_ids'], $data['tag_ids'], $data['category_names'], $data['tag_names']);
-        $data['author_id'] = Auth::id();
+        $data['user_id'] = $user->id;
 
         // Handle image upload
         if ($request->hasFile('image')) {
@@ -190,7 +202,7 @@ class NewsController extends Controller
         $news->load([
             'categories:id,name',
             'tags:id,name',
-            'author:id,name',
+            'user:id,name',
         ]);
         return Inertia::render('Admin/News/Show', [
             'news' => $news,
@@ -216,8 +228,10 @@ class NewsController extends Controller
     public function update(Request $request, News $news): RedirectResponse
     {
         // Authorization
-        if (!($request->user() && ($request->user()->isEditor() || $request->user()->isAdmin()))) {
-            abort(403);
+        $user = Auth::user();
+
+        if ($user->id !== $news->user_id && !$user->isAdmin()) {
+            abort(403, 'Unauthorized action.');
         }
 
         // PATCH: status only
@@ -323,6 +337,12 @@ class NewsController extends Controller
 
     public function destroy(News $news): RedirectResponse
     {
+        $user = Auth::user();
+
+        if ($user->id !== $news->user_id && !$user->isAdmin()) {
+            abort(403, 'Unauthorized action.');
+        }
+
         $news->delete();
         return redirect()->route('admin.news.index')->with('success', 'News deleted successfully.');
     }

@@ -10,13 +10,14 @@ return new class extends Migration
     {
         Schema::create('news', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')->constrained('users');
             $table->string('title');
             $table->string('slug')->unique();
             $table->text('excerpt')->nullable();
             $table->longText('body');
             $table->string('image')->nullable();
             $table->timestamp('published_at')->nullable();
-            $table->foreignId('author_id')->nullable()->constrained('users')->nullOnDelete()->index();
+            //$table->foreignId('author_id')->nullable()->constrained('users')->nullOnDelete()->index();
             $table->enum('status', ['draft', 'published', 'archived'])->default('draft');
             $table->timestamps();
         });

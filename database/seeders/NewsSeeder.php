@@ -11,7 +11,7 @@ class NewsSeeder extends Seeder
     {
         $users = User::pluck('id')->all();
         News::factory(10)->create([
-            'author_id' => fake()->randomElement($users),
+            'user_id' => fake()->randomElement($users),
         ]);
     }
 }

@@ -21,7 +21,7 @@ export interface NewsItem {
     updated_at: string;
     published_at: string | null;
     image?: string;
-    author?: {
+    user?: {
         id: number;
         name: string;
     };

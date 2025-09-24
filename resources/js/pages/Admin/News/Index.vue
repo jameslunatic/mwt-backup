@@ -518,7 +518,7 @@ function getPaginationLabel(label: string): string {
                                     <StatusPill :status="article.status" />
                                 </div>
                                 <div class="mt-3 flex items-center gap-x-2.5 text-xs leading-5 text-gray-500 dark:text-gray-400">
-                                    <p class="truncate">By {{ article.author?.name || 'N/A' }}</p>
+                                    <p class="truncate">By {{ article.user?.name || 'N/A' }}</p>
                                     <svg viewBox="0 0 2 2" class="h-0.5 w-0.5 flex-none fill-gray-300">
                                         <circle cx="1" cy="1" r="1" />
                                     </svg>
