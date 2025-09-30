@@ -53,21 +53,24 @@ const filteredBids = computed(() => {
 // Statistics
 const stats = computed(() => {
     const total = bids.data?.length || 0;
-    const published = bids.data?.filter((bid: any) => bid.status === 'published').length || 0;
-    const draft = bids.data?.filter((bid: any) => bid.status === 'draft').length || 0;
+    const cancelled = bids.data?.filter((bid: any) => bid.status === 'cancelled').length || 0;
+    const awarded = bids.data?.filter((bid: any) => bid.status === 'awarded').length || 0;
     const closed = bids.data?.filter((bid: any) => bid.status === 'closed').length || 0;
+    const open = bids.data?.filter((bid: any) => bid.status === 'open').length || 0;
 
-    return { total, published, draft, closed };
+    return { total, open, closed, awarded, cancelled };
 });
 
 function getStatusColor(status: string) {
     switch (status?.toLowerCase()) {
-        case 'published':
+        case 'awarded':
             return 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900 dark:text-green-200 dark:border-green-700';
-        case 'draft':
+        case 'open':
             return 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900 dark:text-yellow-200 dark:border-yellow-700';
         case 'closed':
             return 'bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700';
+        case 'cancelled':
+            return 'bg-red-100 text-red-800 border-red-200 dark:bg-red-800 dark:text-red-200 dark:border-red-700';
         default:
             return 'bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700';
     }
@@ -154,7 +157,7 @@ function cancelDelete() {
         </div>
 
         <!-- Statistics Cards -->
-        <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <div class="flex items-center">
                     <div class="rounded-lg bg-blue-100 p-2 dark:bg-blue-900">
@@ -173,8 +176,8 @@ function cancelDelete() {
                         <CheckCircle class="h-5 w-5 text-green-600 dark:text-green-400" />
                     </div>
                     <div class="ml-3">
-                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Published</p>
-                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ stats.published }}</p>
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Awarded</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ stats.awarded }}</p>
                     </div>
                 </div>
             </div>
@@ -185,8 +188,20 @@ function cancelDelete() {
                         <AlertCircle class="h-5 w-5 text-yellow-600 dark:text-yellow-400" />
                     </div>
                     <div class="ml-3">
-                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Drafts</p>
-                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ stats.draft }}</p>
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Open</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ stats.open }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                <div class="flex items-center">
+                    <div class="rounded-lg bg-red-100 p-2 dark:bg-red-900">
+                        <AlertCircle class="h-5 w-5 text-red-600 dark:text-red-400" />
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Cancelled</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ stats.cancelled }}</p>
                     </div>
                 </div>
             </div>
@@ -225,8 +240,9 @@ function cancelDelete() {
                             class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                         >
                             <option value="all">All Status</option>
-                            <option value="published">Published</option>
-                            <option value="draft">Draft</option>
+                            <option value="awarded">Awarded</option>
+                            <option value="open">Open</option>
+                            <option value="cancelled">Cancelled</option>
                             <option value="closed">Closed</option>
                         </select>
                     </div>
