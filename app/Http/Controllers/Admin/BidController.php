@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Models\Bid;
-use App\Http\Requests\Admin\StoreBidRequest;
-use App\Http\Requests\Admin\UpdateBidRequest;
 use Inertia\Inertia;
+use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Validation\Rule;
 
 class BidController extends Controller
 {
@@ -24,10 +24,25 @@ class BidController extends Controller
         return Inertia::render('Admin/Bids/Create');
     }
 
-    public function store(StoreBidRequest $request): RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
-        $data = $request->validated();
+        // Authorization (from StoreBidRequest)
+        if (!($request->user() && ($request->user()->isEditor() || $request->user()->isAdmin()))) {
+            abort(403);
+        }
+
+        // Validation (from StoreBidRequest)
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'slug' => ['required', 'string', 'max:255', 'unique:bids,slug'],
+            'description' => ['nullable', 'string'],
+            'file' => ['required', 'string', 'max:255'],
+            'status' => ['required', 'in:open,closed,awarded,cancelled'],
+            'published_at' => ['nullable', 'date'],
+        ]);
+
         Bid::create($data);
+
         return redirect()->route('admin.bids.index')->with('success', 'Bid created successfully.');
     }
 
@@ -48,10 +63,30 @@ class BidController extends Controller
         ]);
     }
 
-    public function update(UpdateBidRequest $request, Bid $bid): RedirectResponse
+    public function update(Request $request, Bid $bid): RedirectResponse
     {
-        $data = $request->validated();
+        // Authorization (from UpdateBidRequest)
+        if (!($request->user() && ($request->user()->isEditor() || $request->user()->isAdmin()))) {
+            abort(403);
+        }
+
+        // Validation (from UpdateBidRequest)
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'slug' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('bids', 'slug')->ignore($bid->id),
+            ],
+            'description' => ['nullable', 'string'],
+            'file' => ['required', 'string', 'max:255'],
+            'status' => ['required', 'in:open,closed,awarded,cancelled'],
+            'published_at' => ['nullable', 'date'],
+        ]);
+
         $bid->update($data);
+
         return redirect()->route('admin.bids.index')->with('success', 'Bid updated successfully.');
     }
 
