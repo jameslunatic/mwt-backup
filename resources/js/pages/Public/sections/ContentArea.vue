@@ -467,6 +467,28 @@ onUnmounted(() => {
                                                 </div>
                                             </div>
                                         </div>
+                                        <div
+                                            class="executiveOrders-section animate-section mt-8 text-center"
+                                            :class="[
+                                                'transform transition-all delay-1200 duration-800',
+                                                executiveOrdersVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
+                                            ]"
+                                        >
+                                            <a
+                                                href="/news"
+                                                class="inline-flex items-center rounded-lg bg-blue-900 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-blue-500"
+                                            >
+                                                <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path
+                                                        stroke-linecap="round"
+                                                        stroke-linejoin="round"
+                                                        stroke-width="2"
+                                                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                                                    ></path>
+                                                </svg>
+                                                View All News
+                                            </a>
+                                        </div>
                                     </div>
 
                                     <!-- Administrative Orders and Executive Orders Section -->
