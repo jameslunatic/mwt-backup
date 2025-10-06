@@ -1035,7 +1035,7 @@ onUnmounted(() => {
                                     <!-- Citizen's Charter -->
                                     <a
                                         href="/CitizensCharter"
-                                        class="block w-full"
+                                        class="mt-5 block w-full"
                                         :class="[
                                             'transform transition-all delay-1000 duration-800',
                                             rightsidebarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
