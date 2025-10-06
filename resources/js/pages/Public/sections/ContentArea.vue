@@ -77,17 +77,27 @@ const fetchNews = async () => {
         news.value = [
             {
                 title: 'Municipal Development Projects',
-                excerpt: 'New infrastructure projects are underway...',
+                excerpt:
+                    'New infrastructure projects are underway to improve our community facilities. These developments will enhance the quality of life for all residents.',
                 image: '/images/construction.jpg',
                 published_at: '2024-07-30T00:00:00.000000Z',
                 slug: 'municipal-development-projects',
             },
             {
                 title: 'Health Services Enhancement',
-                excerpt: 'Enhanced medical services...',
+                excerpt:
+                    'Enhanced medical services and facilities are now available at our municipal health center. New equipment and trained staff to serve our community better.',
                 image: '/images/medical.jpg',
                 published_at: '2024-07-28T00:00:00.000000Z',
                 slug: 'health-services-enhancement',
+            },
+            {
+                title: 'Educational Programs',
+                excerpt:
+                    'New scholarship programs and educational initiatives for our youth. Investing in the future of our community through quality education.',
+                image: '/images/scholarship1.jpg',
+                published_at: '2024-07-25T00:00:00.000000Z',
+                slug: 'educational-programs',
             },
         ];
     } finally {
