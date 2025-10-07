@@ -223,6 +223,7 @@ const headerVisible = ref(false);
 const administrativeVisible = ref(false);
 const rightsidebarVisible = ref(false);
 const missionVisible = ref(false);
+const newsVisible = ref(false); //
 const administrativeOrdersVisible = ref(false);
 const executiveOrdersVisible = ref(false);
 const onlineServicesVisible = ref(false);
@@ -262,6 +263,7 @@ onMounted(() => {
                 if (target.classList.contains('administrative-section')) administrativeVisible.value = true;
                 if (target.classList.contains('mission-section')) missionVisible.value = true;
                 if (target.classList.contains('rightsidebar-section')) rightsidebarVisible.value = true;
+                if (target.classList.contains('news-section')) newsVisible.value = true;
                 if (target.classList.contains('administrativeOrders-section')) administrativeOrdersVisible.value = true;
                 if (target.classList.contains('executiveOrders-section')) executiveOrdersVisible.value = true;
                 if (target.classList.contains('onlineServices-section')) onlineServicesVisible.value = true;
@@ -269,6 +271,8 @@ onMounted(() => {
                 if (target.classList.contains('forms-section')) formsVisible.value = true;
                 if (target.classList.contains('hours-section')) hoursVisible.value = true;
                 if (target.classList.contains('calendar-section')) calendarVisible.value = true;
+
+                observer.unobserve(target);
             }
         });
     }, observerOptions);
@@ -415,79 +419,106 @@ onUnmounted(() => {
                                     </div>
 
                                     <!-- News Section -->
-                                    <h3 class="mt-14 mb-4 text-2xl font-bold text-gray-900">{{ contentTitle }}</h3>
-                                    <div v-if="loading" class="space-y-6">
-                                        <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
-                                            <div class="flex">
-                                                <div class="h-32 w-1/3 animate-pulse bg-gray-200"></div>
-                                                <div class="w-2/3 p-4">
-                                                    <div class="mb-2 h-4 animate-pulse rounded bg-gray-200"></div>
-                                                    <div class="mb-3 h-3 animate-pulse rounded bg-gray-200"></div>
-                                                    <div class="mb-3 h-3 animate-pulse rounded bg-gray-200"></div>
-                                                    <div class="flex items-center justify-between">
-                                                        <div class="h-3 w-24 animate-pulse rounded bg-gray-200"></div>
-                                                        <div class="h-3 w-20 animate-pulse rounded bg-gray-200"></div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div v-else-if="news.length === 0" class="py-8 text-center">
-                                        <p class="text-gray-500">No news available at the moment.</p>
-                                    </div>
-                                    <div v-else class="space-y-6">
-                                        <div
-                                            v-for="(item, index) in news"
-                                            :key="index"
-                                            class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md"
-                                        >
-                                            <div class="flex">
-                                                <div class="w-1/3">
-                                                    <img
-                                                        :src="(item.image || '/images/logo.png') + '?t=' + Date.now()"
-                                                        :alt="item.title"
-                                                        class="h-32 w-full object-cover"
-                                                        @error="$event.target.src = '/images/logo.png'"
-                                                    />
-                                                </div>
-                                                <div class="w-2/3 p-4">
-                                                    <div class="mb-2 flex items-center">
-                                                        <span class="mr-2 inline-block h-2 w-2 rounded-full bg-blue-500"></span>
-                                                        <h4 class="font-semibold text-gray-900">{{ item.title }}</h4>
-                                                    </div>
-                                                    <p class="mb-3 text-sm leading-relaxed text-gray-600">
-                                                        {{ item.excerpt }}
-                                                    </p>
-                                                    <div class="flex items-center justify-between">
-                                                        <span class="text-xs text-gray-500">Posted: {{ formatDate(item.published_at) }}</span>
-                                                        <a :href="`/news/${item.slug}`" class="text-xs font-medium text-blue-600 hover:text-blue-800"
-                                                            >Read More →</a
-                                                        >
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div
-                                            class="executiveOrders-section animate-section mt-8 text-center"
+                                    <div
+                                        class="news-section animate-section"
+                                        :class="[
+                                            // Animate the whole block in, though we will refine individual elements below
+                                            'transform transition-all duration-800',
+                                            newsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
+                                        ]"
+                                    >
+                                        <h3
+                                            class="mt-14 mb-4 text-2xl font-bold text-gray-900"
                                             :class="[
-                                                'transform transition-all delay-1200 duration-800',
-                                                executiveOrdersVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
+                                                'transform transition-all duration-800',
+                                                newsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
                                             ]"
+                                            style="transition-delay: 50ms"
                                         >
-                                            <a
-                                                href="/news"
-                                                class="inline-flex items-center rounded-lg bg-blue-900 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-blue-500"
+                                            {{ contentTitle }}
+                                        </h3>
+                                        <div v-if="loading" class="space-y-6">
+                                            <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+                                                <div class="flex">
+                                                    <div class="h-32 w-1/3 animate-pulse bg-gray-200"></div>
+                                                    <div class="w-2/3 p-4">
+                                                        <div class="mb-2 h-4 animate-pulse rounded bg-gray-200"></div>
+                                                        <div class="mb-3 h-3 animate-pulse rounded bg-gray-200"></div>
+                                                        <div class="mb-3 h-3 animate-pulse rounded bg-gray-200"></div>
+                                                        <div class="flex items-center justify-between">
+                                                            <div class="h-3 w-24 animate-pulse rounded bg-gray-200"></div>
+                                                            <div class="h-3 w-20 animate-pulse rounded bg-gray-200"></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div v-else-if="news.length === 0" class="py-8 text-center">
+                                            <p class="text-gray-500">No news available at the moment.</p>
+                                        </div>
+                                        <div v-else class="space-y-6">
+                                            <div
+                                                v-for="(item, index) in news"
+                                                :key="index"
+                                                class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md"
+                                                :class="[
+                                                    // Apply the animation classes to the item container
+                                                    'transform ease-out', // Keep 'transform ease-out' but remove 'transition-all duration-800' from the class list
+                                                    newsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
+                                                ]"
+                                                :style="{ 'transition-delay': newsVisible ? `${200 + index * 100}ms` : '0ms' }"
                                             >
-                                                <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path
-                                                        stroke-linecap="round"
-                                                        stroke-linejoin="round"
-                                                        stroke-width="2"
-                                                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                                                    ></path>
-                                                </svg>
-                                                View All News
-                                            </a>
+                                                <div class="flex">
+                                                    <div class="w-1/3">
+                                                        <img
+                                                            :src="(item.image || '/images/logo.png') + '?t=' + Date.now()"
+                                                            :alt="item.title"
+                                                            class="h-32 w-full object-cover"
+                                                            @error="$event.target.src = '/images/logo.png'"
+                                                        />
+                                                    </div>
+                                                    <div class="w-2/3 p-4">
+                                                        <div class="mb-2 flex items-center">
+                                                            <span class="mr-2 inline-block h-2 w-2 rounded-full bg-blue-500"></span>
+                                                            <h4 class="font-semibold text-gray-900">{{ item.title }}</h4>
+                                                        </div>
+                                                        <p class="mb-3 text-sm leading-relaxed text-gray-600">
+                                                            {{ item.excerpt }}
+                                                        </p>
+                                                        <div class="flex items-center justify-between">
+                                                            <span class="text-xs text-gray-500">Posted: {{ formatDate(item.published_at) }}</span>
+                                                            <a
+                                                                :href="`/news/${item.slug}`"
+                                                                class="text-xs font-medium text-blue-600 hover:text-blue-800"
+                                                                >Read More →</a
+                                                            >
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div
+                                                class="executiveOrders-section animate-section mt-8 text-center"
+                                                :class="[
+                                                    'transform transition-all duration-800',
+                                                    newsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
+                                                ]"
+                                                style="transition-delay: 800ms"
+                                            >
+                                                <a
+                                                    href="/news"
+                                                    class="inline-flex items-center rounded-lg bg-blue-900 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-blue-500"
+                                                >
+                                                    <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path
+                                                            stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                            stroke-width="2"
+                                                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                                                        ></path>
+                                                    </svg>
+                                                    View All News
+                                                </a>
+                                            </div>
                                         </div>
                                     </div>
 
