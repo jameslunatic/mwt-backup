@@ -31,7 +31,10 @@ class UpdateEventRequest extends FormRequest
         'location' => ['nullable', 'string', 'max:255'],
         'start_date' => ['required', 'date'],
         'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
-        'image' => ['nullable', 'file', 'image', 'max:5120'], // max 5MB
+        'image' => [
+            'nullable',
+            Rule::when($this->hasFile('image'), ['file', 'image', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:5120'], ['string']),
+        ],
         'status' => ['required', 'in:draft,published,archived'],
         'published_at' => ['nullable', 'date'],
         // Taxonomy

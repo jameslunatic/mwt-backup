@@ -132,20 +132,27 @@ class EventController extends Controller
         $categoryNames = $data['category_names'] ?? [];
         $tagNames = $data['tag_names'] ?? [];
 
-        unset($data['category_ids'], $data['tag_ids'], $data['category_names'], $data['tag_names']);
-
-        // Handle new image upload
+        //Handle image upload/replacement/deletion
         if ($request->hasFile('image')) {
-            // Delete old file and store new one
-            if ($event->image && Storage::disk('public')->exists($event->image)) {
+            //If new file is uploaded, delete old and save new path
+            if ($event->iamge && Storage::disk('public')->exists($event->image)) {
                 Storage::disk('public')->delete($event->image);
             }
             $data['image'] = $request->file('image')->store('events', 'public');
-        } elseif (is_string($request->image)) {
-            // Keep existing image path
-            $data['image'] = $request->image;
+        } elseif ($request->filled('image') && $request->input('image') === '') {
+            //explicit signal to delete existing image ('')
+            if ($event->image && Storage::disk('public')->exists($event->iamge)) {
+                Storage::disk('public')->delete($event->image);
+            }
+            $data['image'] = null; //Set image ffield to null
+            console.log('Image deleted successfully');
+        } else {
+            unset($data['image']);
         }
 
+        unset($data['category_ids'], $data['tag_ids'], $data['category_names'], $data['tag_names']);
+
+        //Update event fields
         $event->update($data);
 
         $user = $request->user();

@@ -5,7 +5,7 @@ import PhotoInput from '@/components/PhotoInput.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import dayjs from 'dayjs';
-import { AlertCircle, ArrowLeft, Calendar, Clock, Eye, EyeOff, FileText, Globe, MapPin, Save, Undo2 } from 'lucide-vue-next';
+import { AlertCircle, ArrowLeft, Calendar, Clock, Eye, EyeOff, FileText, Globe, MapPin, Save, Trash2, Undo2 } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, ref } from 'vue';
 
 const props = defineProps<{
@@ -41,8 +41,7 @@ const form = useForm({
     location: props.event.location,
     start_date: props.event.start_date ? dayjs(props.event.start_date).format('YYYY-MM-DDTHH:mm') : '',
     end_date: props.event.end_date ? dayjs(props.event.end_date).format('YYYY-MM-DDTHH:mm') : '',
-    existing_image: props.event.image_url || '',
-    new_image: null as File | null,
+    image: null as File | '' | null,
     published_at: props.event.published_at ? dayjs(props.event.published_at).format('YYYY-MM-DDTHH:mm') : '',
     status: props.event.status,
     category_ids: (props.event.categories || []).map((c) => c.id),
@@ -51,13 +50,11 @@ const form = useForm({
     tag_names: [] as string[],
 });
 
-const imageSrc = computed<string | undefined>(() => {
-    if (form.new_image) {
-        previousUrl && URL.revokeObjectURL(previousUrl);
-        previousUrl = URL.createObjectURL(form.new_image);
-        return previousUrl;
-    }
-    return form.existing_image || undefined;
+const showExistingImage = computed(() => {
+    if (form.image instanceof File) return false;
+    if (form.image === '') return false;
+
+    return !!props.event.image_url;
 });
 
 onBeforeUnmount(() => {
@@ -87,27 +84,52 @@ const generateSlug = () => {
 const handleSubmit = () => {
     const formData = new FormData();
 
-    formData.append('title', form.title);
-    formData.append('slug', form.slug);
-    formData.append('excerpt', form.excerpt || '');
-    formData.append('body', form.body || '');
-    formData.append('description', form.description || '');
-    formData.append('location', form.location || '');
-    form.start_date && formData.append('start_date', form.start_date);
-    form.end_date && formData.append('end_date', form.end_date);
-    formData.append('status', form.status);
-    form.published_at && formData.append('published_at', form.published_at);
+    const formFields = [
+        'title',
+        'slug',
+        'excerpt',
+        'body',
+        'description',
+        'location',
+        'start_date',
+        'end_date',
+        'published_at',
+        'status',
+        'category_ids',
+        'tag_ids',
+        'image',
+    ];
 
-    // Arrays
-    form.category_ids.forEach((id) => formData.append('category_ids[]', String(id)));
-    form.tag_ids.forEach((id) => formData.append('tag_ids[]', String(id)));
+    formFields.forEach((field) => {
+        const value = (form as Record<string, any>)[field];
 
-    // File upload
-    if (form.new_image) formData.append('image', form.new_image);
+        if (value === undefined || value === null) return;
 
-    // Then patch
-    form.patch(`/admin/events/${props.event.id}`, {
+        if (Array.isArray(value)) {
+            value.forEach((item) => {
+                if (item !== null && item !== undefined) {
+                    formData.append(`${field}[]`, item);
+                }
+            });
+        } else if (field === 'image') {
+            if (value instanceof File) {
+                formData.append(field, value); //New file upload
+            } else if (value === '') {
+                formData.append(field, ''); //Explicit clear: send empty string
+            }
+            // else If value is null, skip appending, preserving the existing image
+        } else {
+            formData.append(field, String(value)); //other values are just converted to string
+        }
+    });
+
+    // Add _method for Laravel to recognize as PUT
+    formData.append('_method', 'PUT');
+
+    // Submit the form with the raw FormData using POST and transform
+    form.transform(() => formData).post(`/admin/events/${props.event.id}`, {
         preserveScroll: true,
+        forceFormData: true,
         onSuccess: () => console.log('Updated successfully'),
         onError: (errors) => console.error(errors),
     });
@@ -413,15 +435,36 @@ document.title = `Edit Event: ${props.event.title} - Admin Dashboard`;
                                 </div>
 
                                 <div class="space-y-4">
+                                    <div v-if="showExistingImage" class="relative">
+                                        <img
+                                            :src="props.event.image_url"
+                                            :alt="props.event.title"
+                                            class="h-40 w-full rounded-lg border border-gray-200 object-cover"
+                                            @error="
+                                                (event) => {
+                                                    const target = event.target as HTMLImageElement;
+                                                    if (target) target.src = '/images/logo.png'; // Fallback image
+                                                }
+                                            "
+                                        />
+                                        <button
+                                            type="button"
+                                            @click="form.image = ''"
+                                            class="absolute top-2 right-2 rounded-full bg-red-500 p-1 text-white transition-colors hover:bg-red-600"
+                                            title="Remove current image"
+                                        >
+                                            <Trash2 class="h-4 w-4" />
+                                        </button>
+                                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Remove to clear current image</p>
+                                    </div>
+
                                     <!-- Featured Image Upload -->
                                     <div>
-                                        <PhotoInput
-                                            v-model:file="form.new_image"
-                                            :existing-url="form.existing_image"
-                                            label="Featured Image"
-                                            placeholder="Enter image URL or upload an image"
-                                            :error="form.errors.new_image"
-                                        />
+                                        <PhotoInput v-model="form.image" label="Featured Image" placeholder="Enter image URL or upload an image" />
+                                        <div v-if="form.errors.image" class="mt-1 flex items-center gap-1 text-sm text-red-600">
+                                            <AlertCircle class="h-4 w-4" />
+                                            {{ form.errors.image }}
+                                        </div>
                                     </div>
 
                                     <!-- Status -->
@@ -566,13 +609,13 @@ document.title = `Edit Event: ${props.event.title} - Admin Dashboard`;
                     <h2 class="mb-4 text-2xl font-bold text-gray-900 dark:text-white">{{ form.title || 'Event Title' }}</h2>
                     <p v-if="form.excerpt" class="mb-6 text-lg text-gray-600 dark:text-gray-400">{{ form.excerpt }}</p>
                     <div v-if="form.body" class="prose dark:prose-invert max-w-none" v-html="form.body"></div>
-                    <div v-if="form.new_image || form.existing_image" class="mt-6">
+                    <!-- <div v-if="form.new_image || form.existing_image" class="mt-6">
                         <img
                             :src="form.new_image ? imageSrc : (form.existing_image ?? undefined)"
                             alt="Event image"
                             class="h-48 w-full rounded-lg object-cover"
                         />
-                    </div>
+                    </div> -->
                 </div>
             </div>
         </div>
