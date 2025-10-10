@@ -92,32 +92,6 @@ const fetchNews = async () => {
         news.value = data;
     } catch (error) {
         console.error('Error fetching news:', error);
-        news.value = [
-            {
-                title: 'Municipal Development Projects',
-                excerpt:
-                    'New infrastructure projects are underway to improve our community facilities. These developments will enhance the quality of life for all residents.',
-                image: '/images/construction.jpg',
-                published_at: '2024-07-30T00:00:00.000000Z',
-                slug: 'municipal-development-projects',
-            },
-            {
-                title: 'Health Services Enhancement',
-                excerpt:
-                    'Enhanced medical services and facilities are now available at our municipal health center. New equipment and trained staff to serve our community better.',
-                image: '/images/medical.jpg',
-                published_at: '2024-07-28T00:00:00.000000Z',
-                slug: 'health-services-enhancement',
-            },
-            {
-                title: 'Educational Programs',
-                excerpt:
-                    'New scholarship programs and educational initiatives for our youth. Investing in the future of our community through quality education.',
-                image: '/images/scholarship1.jpg',
-                published_at: '2024-07-25T00:00:00.000000Z',
-                slug: 'educational-programs',
-            },
-        ];
     } finally {
         loading.value = false;
     }
@@ -127,9 +101,6 @@ const fetchEvents = async () => {
     // Only fetch if no events are provided via props
     eventsLoading.value = true;
     try {
-        // const response = await fetch(`/api/events?t=${Date.now()}`);
-        // const data = await response.json();
-        // events.value = data;
         const response = await fetch('/api/events');
         if (response.ok) {
             groupedEvents.value = await response.json();
@@ -1589,9 +1560,17 @@ onUnmounted(() => {
                                         >
                                             <div class="flex items-start justify-between">
                                                 <div class="flex-1">
-                                                    <div class="mb-1 flex items-center space-x-2">
-                                                        <span class="inline-block h-2 w-2 rounded-full bg-green-500"></span>
-                                                        <span class="text-xs font-medium text-green-600">August 12, 2024</span>
+                                                    <div class="mb-1 flex items-center justify-between">
+                                                        <div class="flex items-center space-x-2">
+                                                            <span class="inline-block h-2 w-2 rounded-full bg-green-500"></span>
+                                                            <span class="text-xs font-medium text-green-600">August 12, 2024</span>
+                                                        </div>
+
+                                                        <span
+                                                            class="inline-block rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-800"
+                                                        >
+                                                            Community
+                                                        </span>
                                                     </div>
                                                     <h5 class="mb-1 text-sm font-semibold text-gray-900">Health and Wellness Fair</h5>
                                                     <p class="mb-2 text-xs text-gray-600">
@@ -1608,11 +1587,6 @@ onUnmounted(() => {
                                                         </svg>
                                                         <span>8:00 AM - 4:00 PM</span>
                                                     </div>
-                                                </div>
-                                                <div class="text-right">
-                                                    <span class="inline-block rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-800"
-                                                        >Community</span
-                                                    >
                                                 </div>
                                             </div>
                                         </div>

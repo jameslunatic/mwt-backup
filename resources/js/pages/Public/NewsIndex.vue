@@ -90,8 +90,8 @@ onMounted(() => {
                     Latest News & Updates
                 </h1>
 
-                <div class="grid gap-8 lg:grid-cols-4">
-                    <div class="lg:col-span-3">
+                <div class="grid gap-8 lg:grid-cols-5">
+                    <div class="lg:col-span-4">
                         <div
                             v-if="latestNews"
                             class="mb-8 rounded-lg border-t-4 border-blue-500 bg-white p-8 shadow-lg"
