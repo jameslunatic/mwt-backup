@@ -25,9 +25,27 @@ interface NewsItem {
 }
 const news = ref<NewsItem[]>([]);
 
-const events = ref(props.events || []);
+interface EventItem {
+    id: number;
+    title: string;
+    slug: string;
+    image: string;
+    description: string;
+    excerpt: string;
+    start_date: string;
+    end_date: string;
+    location: string;
+}
+interface GroupedEvents {
+    monthYear: string;
+    events: EventItem[];
+}
+const groupedEvents = ref<GroupedEvents[]>([]);
+const eventsLoading = ref(true); // Set to true to show a loading state initially
+
+//const events = ref(props.events || []);
 const loading = ref(true);
-const eventsLoading = ref(false); // Set to false since we're getting events from props
+//const eventsLoading = ref(false); // Set to false since we're getting events from props
 
 // Calendar state
 const today = new Date();
@@ -107,41 +125,19 @@ const fetchNews = async () => {
 
 const fetchEvents = async () => {
     // Only fetch if no events are provided via props
-    if (props.events && props.events.length > 0) {
-        events.value = props.events;
-        return;
-    }
-
+    eventsLoading.value = true;
     try {
-        const response = await fetch(`/api/events?t=${Date.now()}`);
-        const data = await response.json();
-        events.value = data;
+        // const response = await fetch(`/api/events?t=${Date.now()}`);
+        // const data = await response.json();
+        // events.value = data;
+        const response = await fetch('/api/events');
+        if (response.ok) {
+            groupedEvents.value = await response.json();
+        } else {
+            console.error('Failed to fetch events: ', response.statusText);
+        }
     } catch (error) {
-        console.error('Error fetching events:', error);
-        // Fallback to static events if API fails
-        events.value = [
-            {
-                title: 'Municipal Council Meeting',
-                excerpt: 'Regular session to discuss local ordinances and community development projects.',
-                image: '/images/logo.png',
-                start_date: '2024-08-05T09:00:00.000000Z',
-                location: 'Municipal Hall',
-            },
-            {
-                title: 'Health and Wellness Fair',
-                excerpt: 'Free health check-ups, vaccinations, and wellness activities for all residents.',
-                image: '/images/medical.jpg',
-                start_date: '2024-08-12T08:00:00.000000Z',
-                location: 'Municipal Plaza',
-            },
-            {
-                title: 'Educational Scholarship Program',
-                excerpt: 'Application deadline for municipal scholarship program for deserving students.',
-                image: '/images/scholarship1.jpg',
-                start_date: '2024-08-19T17:00:00.000000Z',
-                location: 'Municipal Office',
-            },
-        ];
+        console.error('Failed to fetch events: ', error);
     } finally {
         eventsLoading.value = false;
     }
@@ -197,18 +193,18 @@ const selectDate = (day: number) => {
     closeCalendarPopup();
 };
 
-const eventsNearSelectedDate = computed(() => {
-    if (!selectedDate.value) {
-        return events.value;
-    }
-    const selectedMonth = selectedDate.value.getMonth();
-    const selectedYear = selectedDate.value.getFullYear();
-    // Filter events where event date is in the same month and year as selected date
-    return events.value.filter((event) => {
-        const eventDate = new Date(event.start_date);
-        return eventDate.getMonth() === selectedMonth && eventDate.getFullYear() === selectedYear;
-    });
-});
+// const eventsNearSelectedDate = computed(() => {
+//     if (!selectedDate.value) {
+//         return events.value;
+//     }
+//     const selectedMonth = selectedDate.value.getMonth();
+//     const selectedYear = selectedDate.value.getFullYear();
+//     // Filter events where event date is in the same month and year as selected date
+//     return events.value.filter((event) => {
+//         const eventDate = new Date(event.start_date);
+//         return eventDate.getMonth() === selectedMonth && eventDate.getFullYear() === selectedYear;
+//     });
+// });
 
 const navigateToArchive = () => {
     if (selectedArchiveMonth.value) {
@@ -248,6 +244,7 @@ const scrollToTop = () => {
 // Intersection Observer for scroll animations
 onMounted(() => {
     fetchNews();
+    fetchEvents();
     window.addEventListener('scroll', handleScroll);
 
     const observerOptions = {
@@ -1509,6 +1506,52 @@ onUnmounted(() => {
                                         >
                                             <div class="flex items-start justify-between">
                                                 <div class="flex-1">
+                                                    <div v-if="eventsLoading" class="py-8 text-center">
+                                                        <p>Loading upcoming events...</p>
+                                                    </div>
+                                                    <div v-else-if="groupedEvents.length === 0" class="py-8 text-center">
+                                                        <p>No upcoming events scheduled at this time.</p>
+                                                    </div>
+                                                    <div v-else>
+                                                        <div v-for="group in groupedEvents" :key="group.monthYear" class="mb-8">
+                                                            <h3 class="mb-4 border-b pb-2 text-xl font-semibold text-primary">
+                                                                {{ group.monthYear }}
+                                                            </h3>
+                                                            <div
+                                                                v-for="event in group.events"
+                                                                :key="event.id"
+                                                                class="group mb-6 flex items-start rounded-lg p-2 transition duration-300 hover:bg-gray-50"
+                                                            >
+                                                                <div
+                                                                    class="mr-4 flex h-16 w-16 flex-shrink-0 flex-col items-center justify-center rounded-lg bg-blue-500 text-white"
+                                                                >
+                                                                    <span class="text-sm font-light">
+                                                                        {{ new Date(event.start_date).toLocaleString('en-US', { month: 'short' }) }}
+                                                                    </span>
+                                                                    <span class="-mt-1 text-2xl font-bold">
+                                                                        {{ new Date(event.start_date).getDate() }}
+                                                                    </span>
+                                                                </div>
+
+                                                                <div>
+                                                                    <a
+                                                                        :href="`/events/${event.slug}`"
+                                                                        class="text-lg font-bold text-gray-800 transition duration-300 hover:text-blue-600"
+                                                                    >
+                                                                        {{ event.title }}
+                                                                    </a>
+                                                                    <p class="mt-1 line-clamp-2 text-sm text-gray-600">
+                                                                        {{ event.excerpt || event.description }}
+                                                                    </p>
+                                                                    <p class="mt-1 text-xs text-gray-500">
+                                                                        <span class="font-medium">Time:</span>
+                                                                        {{ new Date(event.start_date).toLocaleTimeString() }} |
+                                                                        <span class="font-medium">Location:</span> {{ event.location }}
+                                                                    </p>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
                                                     <div class="mb-1 flex items-center space-x-2">
                                                         <span class="inline-block h-2 w-2 rounded-full bg-blue-500"></span>
                                                         <span class="text-xs font-medium text-blue-600">August 5, 2024</span>
