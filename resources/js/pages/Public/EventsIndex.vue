@@ -106,42 +106,55 @@ onMounted(() => {
 
                                 <div class="space-y-6">
                                     <!-- Inner loop iterates over the events in that specific month -->
+
                                     <div
                                         v-for="event in eventsGroup"
                                         :key="event.id"
-                                        class="rounded-lg border p-4 shadow-sm transition duration-300 hover:shadow-md"
+                                        class="flex items-start rounded-lg border p-4 shadow-sm transition duration-300 hover:shadow-md"
                                     >
-                                        <div class="flex items-start justify-between">
-                                            <Link :href="route('public.events.show', { event: event.slug })" class="min-w-0 flex-1 pr-4">
-                                                <h3 class="truncate text-xl font-semibold text-gray-900 transition-colors hover:text-purple-600">
-                                                    {{ event.title }}
-                                                </h3>
-                                            </Link>
-                                            <!-- Optional: Event Tag/Category -->
-                                            <!-- Assuming you have a property like 'category_name' or similar -->
-                                            <span
-                                                v-if="event.category_name"
-                                                class="inline-block flex-shrink-0 rounded-full bg-purple-100 px-3 py-1 text-xs font-medium text-purple-800"
-                                            >
-                                                {{ event.category_name }}
+                                        <div
+                                            class="mr-4 flex h-20 w-20 flex-shrink-0 flex-col items-center justify-center rounded-lg bg-blue-500 text-white"
+                                        >
+                                            <span class="text-sm font-light">
+                                                {{ new Date(event.start_date).toLocaleString('en-US', { month: 'short' }) }}
+                                            </span>
+                                            <span class="-mt-1 text-2xl font-bold">
+                                                {{ new Date(event.start_date).getDate() }}
                                             </span>
                                         </div>
-                                        <p class="mt-2 line-clamp-3 text-gray-600">
-                                            {{ event.excerpt || event.description }}
-                                        </p>
-                                        <p class="mt-3 text-sm text-gray-500">
-                                            <span class="font-medium text-gray-700">Date:</span>
-                                            {{
-                                                new Date(event.start_date).toLocaleDateString('en-US', {
-                                                    year: 'numeric',
-                                                    month: 'long',
-                                                    day: 'numeric',
-                                                })
-                                            }}
-                                            <span v-if="event.location">
-                                                | <span class="font-medium text-gray-700">Location:</span> {{ event.location }}
-                                            </span>
-                                        </p>
+                                        <div class="flex-1">
+                                            <div class="flex items-start justify-between">
+                                                <Link :href="route('public.events.show', { event: event.slug })" class="min-w-0 flex-1 pr-4">
+                                                    <h3 class="truncate text-xl font-semibold text-gray-900 transition-colors hover:text-purple-600">
+                                                        {{ event.title }}
+                                                    </h3>
+                                                </Link>
+                                                <!-- Optional: Event Tag/Category -->
+                                                <!-- Assuming you have a property like 'category_name' or similar -->
+                                                <span
+                                                    v-if="event.category_name"
+                                                    class="inline-block flex-shrink-0 rounded-full bg-purple-100 px-3 py-1 text-xs font-medium text-purple-800"
+                                                >
+                                                    {{ event.category_name }}
+                                                </span>
+                                            </div>
+                                            <p class="mt-2 line-clamp-3 text-gray-600">
+                                                {{ event.excerpt || event.description }}
+                                            </p>
+                                            <p class="mt-3 text-sm text-gray-500">
+                                                <span class="font-medium text-gray-700">Date:</span>
+                                                {{
+                                                    new Date(event.start_date).toLocaleDateString('en-US', {
+                                                        year: 'numeric',
+                                                        month: 'long',
+                                                        day: 'numeric',
+                                                    })
+                                                }}
+                                                <span v-if="event.location">
+                                                    | <span class="font-medium text-gray-700">Location:</span> {{ event.location }}
+                                                </span>
+                                            </p>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
