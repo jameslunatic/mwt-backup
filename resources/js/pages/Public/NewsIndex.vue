@@ -19,13 +19,11 @@ const props = defineProps({
 
 // Local State for Animation
 const newsIndexVisible = ref(false);
+const selectedYear = ref('');
 const contentRef = ref(null);
 
 // --- Logic to group articles by Month/Year (Archive) ---
 const archivedNews = computed(() => {
-    // We'll only show the current page's items, but ideally you'd fetch all
-    // unique published_at dates from a separate endpoint for a full archive listing.
-
     const groups = {};
 
     props.news.data.forEach((article) => {
@@ -42,6 +40,42 @@ const archivedNews = computed(() => {
 
     return groups;
 });
+
+const archivedNewsByYear = computed(() => {
+    const yearlyArchives = {};
+
+    // 1. Group articles by year and count the totals
+    for (const monthYear in archivedNews.value) {
+        const articles = archivedNews.value[monthYear];
+        const year = monthYear.split(' ')[1]; // Extracts the year from "Month YYYY"
+
+        if (!yearlyArchives[year]) {
+            yearlyArchives[year] = {
+                total: 0,
+                months: {}, // Store monthly data under the year
+            };
+        }
+
+        yearlyArchives[year].total += articles.length;
+        yearlyArchives[year].months[monthYear] = articles;
+    }
+
+    // 2. Convert to a sorted array for the dropdown
+    return Object.keys(yearlyArchives)
+        .sort((a, b) => b - a) // Sort by year descending (e.g., 2025, 2024, ...)
+        .map((year) => ({
+            year: year,
+            total: yearlyArchives[year].total,
+        }));
+});
+
+const handleYearChange = () => {
+    if (selectedYear.value) {
+        // Navigate to an archive route filtered by the selected year
+        // Adjust the route name and parameter as needed for your Laravel backend
+        router.get(route('public.news.archive.year', { year: selectedYear.value }));
+    }
+};
 
 // Assuming the newest article is the first one in the list
 const latestNews = computed(() => props.news.data[0]);
@@ -171,28 +205,41 @@ onMounted(() => {
                             ]"
                             style="transition-delay: 400ms"
                         />
-
                         <div
-                            class="mt-8 rounded-lg bg-white p-4 shadow-lg"
+                            class="archives-section animate-section mt-10 rounded-lg bg-gradient-to-br from-gray-50 to-gray-100 p-6 shadow-lg"
                             :class="[
-                                'transform transition-all duration-800 ease-out',
+                                'transform transition-all delay-400 duration-800',
                                 newsIndexVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
                             ]"
-                            style="transition-delay: 500ms"
                         >
-                            <h3 class="mb-3 border-b pb-2 text-lg font-semibold">News Archive</h3>
-                            <details v-for="(articles, monthYear) in archivedNews" :key="monthYear" class="mb-2">
-                                <summary class="cursor-pointer font-medium text-gray-700 hover:text-blue-600">
-                                    {{ monthYear }} ({{ articles.length }})
-                                </summary>
-                                <ul class="mt-2 ml-4 list-disc space-y-1 text-sm">
-                                    <li v-for="article in articles" :key="article.id">
-                                        <Link :href="route('public.news.show', { news: article.slug })" class="hover:underline">
-                                            {{ article.title }}
-                                        </Link>
-                                    </li>
-                                </ul>
-                            </details>
+                            <div class="mb-4 flex items-center justify-between">
+                                <h3 class="text-lg font-bold text-gray-900">News Archives</h3>
+
+                                <svg class="h-6 w-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+                                    ></path>
+                                </svg>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="archive-year" class="mb-2 block text-sm font-medium text-gray-700">Select Year</label>
+                                <select
+                                    id="archive-year"
+                                    v-model="selectedYear"
+                                    @change="handleYearChange"
+                                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-gray-500 focus:outline-none"
+                                >
+                                    <option value="">Choose a year...</option>
+                                    <!-- Loop through the NEW archivedNewsByYear computed property -->
+                                    <option v-for="archiveYear in archivedNewsByYear" :key="archiveYear.year" :value="archiveYear.year">
+                                        {{ archiveYear.year }} ({{ archiveYear.total }})
+                                    </option>
+                                </select>
+                            </div>
                         </div>
                     </div>
                 </div>
