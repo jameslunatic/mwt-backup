@@ -437,6 +437,15 @@ onUnmounted(() => {
                                         >
                                             {{ contentTitle }}
                                         </h3>
+                                        <p
+                                            class="mb-6 leading-relaxed text-gray-600"
+                                            :class="[
+                                                'transform transition-all delay-200 duration-800',
+                                                newsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
+                                            ]"
+                                        >
+                                            Stay informed with the latest news and announcements from our municipality.
+                                        </p>
                                         <div v-if="loading" class="space-y-6">
                                             <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
                                                 <div class="flex">

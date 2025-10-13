@@ -16,7 +16,7 @@ class SiteSettingController extends Controller
     {
         // Get all site settings and convert to a single settings object
         $siteSettings = SiteSettingsHelper::getAll();
-        
+
         return Inertia::render('Admin/SiteSettings/Index', [
             'siteSettings' => $siteSettings,
         ]);
@@ -30,10 +30,10 @@ class SiteSettingController extends Controller
     public function store(StoreSiteSettingRequest $request): RedirectResponse
     {
         $data = $request->validated();
-        
+
         // Create or update site settings
         SiteSettingsHelper::setMultiple($data);
-        
+
         return redirect()->route('admin.sitesettings.index')->with('success', 'Site settings updated successfully.');
     }
 
@@ -48,19 +48,19 @@ class SiteSettingController extends Controller
     {
         // Get all site settings and convert to a single settings object
         $siteSettings = SiteSettingsHelper::getAll();
-        
+
         return Inertia::render('Admin/SiteSettings/Edit', [
-            'siteSetting' => $siteSetting,
+            'settings' => $siteSetting,
         ]);
     }
 
     public function update(UpdateSiteSettingRequest $request, SiteSetting $siteSetting): RedirectResponse
     {
         $data = $request->validated();
-        
+
         // Update site settings
         SiteSettingsHelper::setMultiple($data);
-        
+
         return redirect()->route('admin.sitesettings.index')->with('success', 'Site settings updated successfully.');
     }
 
