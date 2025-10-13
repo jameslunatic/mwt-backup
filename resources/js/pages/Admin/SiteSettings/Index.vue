@@ -17,7 +17,7 @@ const settings = usePage().props.settings as any;
                 <span class="font-semibold text-gray-700">Logo:</span>
                 <img v-if="settings.logo" :src="settings.logo" alt="Logo" class="mt-2 h-12" />
             </div>
-            <div class="mb-4"><span class="font-semibold text-gray-700">Contact:</span> {{ settings.contact }}</div>
+            <div class="mb-4"><span class="font-semibold text-gray-700">Contact:</span> {{ settings.contact_phone }}</div>
             <div class="mb-4"><span class="font-semibold text-gray-700">Links:</span> {{ settings.links }}</div>
             <div class="mt-6 flex justify-end gap-2">
                 <Link href="/admin/sitesettings/edit" class="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">Edit</Link>

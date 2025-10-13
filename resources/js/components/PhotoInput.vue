@@ -137,7 +137,7 @@ const removeImage = () => {
 
             <!-- Preview Image -->
             <div v-if="previewUrl" class="relative">
-                <img :src="previewUrl" alt="Preview" class="h-48 w-full rounded-lg object-cover" />
+                <img :src="previewUrl" alt="Preview" class="h-48 w-full rounded-lg object-contain" />
                 <button
                     v-if="!disabled"
                     type="button"

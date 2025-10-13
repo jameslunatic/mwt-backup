@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import PhotoInput from '@/components/PhotoInput.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
+import { ArrowLeft, FileText, Globe, ImageIcon, Mail, Save } from 'lucide-vue-next';
 const settings = usePage().props.settings as any;
 const form = useForm({
     site_title: settings.site_title || '',
@@ -13,7 +15,7 @@ const form = useForm({
     social_facebook: settings.social_facebook || '',
     social_twitter: settings.social_twitter || '',
     social_instagram: settings.social_instagram || '',
-    og_image: settings.og_image || '',
+    //og_image: settings.og_image || '',
     footer_text: settings.footer_text || '',
     banner_image_1: settings.banner_image_1 || '',
     banner_image_2: settings.banner_image_2 || '',
@@ -60,71 +62,59 @@ const breadcrumbs = [
             </div>
         </template>
 
-        <form @submit.prevent="form.patch('/admin/sitesettings')" class="mx-auto max-w-4xl space-y-6">
+        <form @submit.prevent="form.post('/admin/sitesettings', { _method: 'patch' } as any)" class="mx-auto max-w-4xl space-y-6">
             <!-- General Info -->
             <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">General Information</h2>
-                <div class="space-y-4">
-                    <div>
-                        <label for="site_title" class="block text-sm font-medium text-gray-700 dark:text-gray-300"
-                            >Site Title <span class="text-red-500">*</span></label
-                        >
-                        <input
-                            id="site_title"
-                            v-model="form.site_title"
-                            type="text"
-                            required
-                            placeholder="Municipality of Camarines Sur"
-                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                        />
-                        <div v-if="form.errors.site_title" class="mt-1 text-sm text-red-600">{{ form.errors.site_title }}</div>
-                    </div>
-
-                    <div>
-                        <label for="site_description" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Site Description</label>
-                        <textarea
-                            id="site_description"
-                            v-model="form.site_description"
-                            rows="3"
-                            placeholder="Official website of the municipality"
-                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                        ></textarea>
-                        <div v-if="form.errors.site_description" class="mt-1 text-sm text-red-600">{{ form.errors.site_description }}</div>
-                    </div>
-
-                    <div>
-                        <label for="site_keywords" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Site Keywords</label>
-                        <input
-                            id="site_keywords"
-                            v-model="form.site_keywords"
-                            type="text"
-                            placeholder="municipality, government, local"
-                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                        />
-                        <div v-if="form.errors.site_keywords" class="mt-1 text-sm text-red-600">{{ form.errors.site_keywords }}</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Branding (with PhotoInput for logo and og_image) -->
-            <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <h2 class="mb-4 flex items-center gap-2 text-lg font-semibold text-gray-900 dark:text-white">
-                    <Image class="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                    Branding
+                    <FileText class="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                    General Information
                 </h2>
+                <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+                    <div class="space-y-4 lg:col-span-2">
+                        <div>
+                            <label for="site_title" class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                                >Site Title <span class="text-red-500">*</span></label
+                            >
+                            <input
+                                id="site_title"
+                                v-model="form.site_title"
+                                type="text"
+                                required
+                                placeholder="Municipality of Camarines Sur"
+                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                            />
+                            <div v-if="form.errors.site_title" class="mt-1 text-sm text-red-600">{{ form.errors.site_title }}</div>
+                        </div>
 
-                <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-                    <div>
+                        <div>
+                            <label for="site_description" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Site Description</label>
+                            <textarea
+                                id="site_description"
+                                v-model="form.site_description"
+                                rows="3"
+                                placeholder="Official website of the municipality"
+                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                            ></textarea>
+                            <div v-if="form.errors.site_description" class="mt-1 text-sm text-red-600">{{ form.errors.site_description }}</div>
+                        </div>
+
+                        <div>
+                            <label for="site_keywords" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Site Keywords</label>
+                            <input
+                                id="site_keywords"
+                                v-model="form.site_keywords"
+                                type="text"
+                                placeholder="municipality, government, local"
+                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                            />
+                            <div v-if="form.errors.site_keywords" class="mt-1 text-sm text-red-600">{{ form.errors.site_keywords }}</div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-1">
                         <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Logo</label>
-                        <PhotoInput v-model="form.logo" />
+                        <PhotoInput v-model="form.logo" class="h-52" />
                         <div v-if="form.errors.logo" class="mt-1 text-sm text-red-600">{{ form.errors.logo }}</div>
                     </div>
-
-                    <!-- <div>
-                        <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Open Graph Image</label>
-                        <PhotoInput v-model="form.og_image" />
-                        <div v-if="form.errors.og_image" class="mt-1 text-sm text-red-600">{{ form.errors.og_image }}</div>
-                    </div> -->
                 </div>
             </div>
 
@@ -252,33 +242,6 @@ const breadcrumbs = [
                             type="text"
                             class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                         />
-                    </div>
-                </div>
-            </div>
-
-            <!-- Content Area -->
-            <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                <h2 class="mb-4 flex items-center gap-2 text-lg font-semibold text-gray-900 dark:text-white">
-                    <FileText class="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                    Content Area
-                </h2>
-
-                <div class="space-y-4">
-                    <div>
-                        <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Content Area Title</label>
-                        <input
-                            v-model="form.content_area_title"
-                            type="text"
-                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                        />
-                    </div>
-                    <div>
-                        <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Content Area Subtitle</label>
-                        <textarea
-                            v-model="form.content_area_subtitle"
-                            rows="3"
-                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                        ></textarea>
                     </div>
                 </div>
             </div>
