@@ -35,6 +35,69 @@ const form = useForm({
     content_area_subtitle: settings.content_area_subtitle || 'Stay informed with the latest news and announcements from our municipality.',
 });
 
+const handleSubmit = () => {
+    const formData = new FormData();
+
+    // all fields that must be sent to the backend
+    const formFields = [
+        'site_title',
+        'site_description',
+        'site_keywords',
+        'logo',
+        'contact_email',
+        'contact_phone',
+        'contact_address',
+        'social_facebook',
+        'social_twitter',
+        'social_instagram',
+        'footer_text',
+        'banner_image_1',
+        'banner_image_2',
+        'banner_image_3',
+        'banner_slide_1_title',
+        'banner_slide_1_subtitle',
+        'banner_slide_2_title',
+        'banner_slide_2_subtitle',
+        'banner_slide_3_title',
+        'banner_slide_3_subtitle',
+        'agency_name',
+        'agency_tagline',
+    ];
+
+    // populating the formData object
+    formFields.forEach((field) => {
+        const value = (form as Record<string, any>)[field];
+
+        if (value === undefined || value === null) return;
+
+        // Special handling for PhotoInput fields (Files or URL strings)
+        if (field.includes('image') || field.includes('logo')) {
+            if (value instanceof File) {
+                // New file upload: append the File object
+                formData.append(field, value);
+            } else if (value === '') {
+                // Explicit clear: send empty string (to tell Laravel to delete the old image)
+                formData.append(field, '');
+            }
+            // If value is a string (existing path), we skip appending it.
+        } else {
+            // All other values (text fields) are appended normally
+            formData.append(field, String(value));
+        }
+    });
+
+    // Append _method to tell Laravel to treat this POST as a PATCH
+    formData.append('_method', 'PATCH');
+
+    // Submit the form using form.transform and form.post
+    form.transform(() => formData).post(`/admin/sitesettings`, {
+        preserveScroll: true,
+        // The file submission is now handled correctly by the POST request with FormData.
+        onSuccess: () => console.log('Updated successfully'),
+        onError: (errors) => console.error(errors),
+    });
+};
+
 const breadcrumbs = [
     { title: 'Dashboard', href: '/admin' },
     { title: 'Site Settings', href: '/admin/sitesettings' },
@@ -62,7 +125,7 @@ const breadcrumbs = [
             </div>
         </template>
 
-        <form @submit.prevent="form.post('/admin/sitesettings', { _method: 'patch' } as any)" class="mx-auto max-w-4xl space-y-6">
+        <form @submit.prevent="handleSubmit" class="mx-auto max-w-4xl space-y-6">
             <!-- General Info -->
             <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <h2 class="mb-4 flex items-center gap-2 text-lg font-semibold text-gray-900 dark:text-white">

@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateSiteSettingRequest extends FormRequest
 {
@@ -17,7 +18,13 @@ class UpdateSiteSettingRequest extends FormRequest
             'site_title' => ['required', 'string', 'max:255'],
             'site_description' => ['nullable', 'string', 'max:500'],
             'site_keywords' => ['nullable', 'string', 'max:500'],
-            'logo' => ['nullable', 'string', 'max:500'],
+            'logo' => [
+                'nullable',
+                Rule::when($this->hasFile('logo'),
+                    ['file', 'image', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:5120'], // Rules if a NEW FILE is present
+                    ['string'] // Rules if the field contains an existing string path/URL
+                ),
+            ],
             'contact_email' => ['nullable', 'email', 'max:255'],
             'contact_phone' => ['nullable', 'string', 'max:50'],
             'contact_address' => ['nullable', 'string', 'max:500'],
@@ -26,9 +33,27 @@ class UpdateSiteSettingRequest extends FormRequest
             'social_instagram' => ['nullable', 'url', 'max:255'],
             // 'og_image' => ['nullable', 'url', 'max:500'],
             'footer_text' => ['nullable', 'string', 'max:500'],
-            'banner_image_1' => ['nullable', 'string', 'max:500'],
-            'banner_image_2' => ['nullable', 'string', 'max:500'],
-            'banner_image_3' => ['nullable', 'string', 'max:500'],
+            'banner_image_1' => [
+            'nullable',
+                Rule::when($this->hasFile('banner_image_1'),
+                    ['file', 'image', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:5120'],
+                    ['string']
+                ),
+            ],
+            'banner_image_2' => [
+                'nullable',
+                Rule::when($this->hasFile('banner_image_2'),
+                    ['file', 'image', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:5120'],
+                    ['string']
+                ),
+            ],
+            'banner_image_3' => [
+                'nullable',
+                Rule::when($this->hasFile('banner_image_3'),
+                    ['file', 'image', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:5120'],
+                    ['string']
+                ),
+            ],
             // Banner content
             'banner_slide_1_title' => ['nullable', 'string', 'max:255'],
             'banner_slide_1_subtitle' => ['nullable', 'string', 'max:255'],
