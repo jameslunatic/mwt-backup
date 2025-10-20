@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
 import PhotoInput from '@/components/PhotoInput.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
@@ -106,8 +107,27 @@ const breadcrumbs = [
 </script>
 
 <template>
-    <AppLayout :breadcrumbs="breadcrumbs">
-        <template #header>
+    <AppLayout>
+        <PageHeader
+            :breadcrumbs="[
+                { label: 'Dashboard', href: '/admin' },
+                { label: 'Site Settings', href: '/admin/sitesettings' },
+                { label: 'Edit Site Settings' },
+            ]"
+            title="Edit Site Settings"
+            subtitle="Update your website configuration and branding"
+        >
+            <template #actions>
+                <Link
+                    href="/admin/sitesettings"
+                    class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
+                >
+                    <ArrowLeft class="h-4 w-4" />
+                    Back to Site Settings
+                </Link>
+            </template>
+        </PageHeader>
+        <!-- <template #header>
             <div class="flex items-center justify-between py-4">
                 <div class="flex items-center gap-4">
                     <Link
@@ -123,7 +143,7 @@ const breadcrumbs = [
                     </div>
                 </div>
             </div>
-        </template>
+        </template> -->
 
         <form @submit.prevent="handleSubmit" class="mx-auto max-w-4xl space-y-6">
             <!-- General Info -->
