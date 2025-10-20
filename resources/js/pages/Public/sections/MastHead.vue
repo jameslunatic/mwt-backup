@@ -8,7 +8,8 @@
                         <!-- Agency Logo  -->
                         <a href="/">
                             <img
-                                src="/images/logo.png"
+                                v-if="siteSettings.logo"
+                                :src="siteSettings.logo"
                                 alt="Agency Logo"
                                 class="my-[20px] mr-[16px] ml-[13px] h-[100px] w-[100px] rounded-lg object-cover"
                             />
@@ -18,11 +19,11 @@
                             <span class="font-trajan text-[14px] leading-tight text-gray-700 uppercase">Republic of the Philippines</span>
 
                             <span class="my-1 block h-[1px] w-full max-w-[350px] bg-gray-400"></span>
-                            <!-- 4. Department Name - Clickable, links to home - Trajan Pro Font - 12 pt -->
-                            <a href="/" class="w-fit font-trajan text-[12px] font-bold text-gray-900 hover:underline">{{ agencyName }}</a>
-                            <!-- 5. Agency Name - Clickable, links to home - Trajan Pro Font - 24 pt -->
+                            <!-- <a href="/" class="w-fit font-trajan text-[12px] font-bold text-gray-900 hover:underline">{{ agencyName }}</a> -->
+
+                            <!-- 4. Agency Name - Clickable, links to home - Trajan Pro Font - 24 pt -->
                             <a href="/" class="w-fit font-trajan text-[24px] font-bold text-gray-900 hover:underline">{{ agencyName }}</a>
-                            <!-- 6. Tagline - Trajan Pro Font - 12 pt -->
+                            <!-- 5. Tagline - Trajan Pro Font - 12 pt -->
                             <span class="font-trajan text-[12px] text-gray-600">{{ agencyTagline }}</span>
                         </div>
                     </div>
@@ -44,15 +45,15 @@ import { usePage } from '@inertiajs/vue3';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 const page = usePage();
-const siteSettings = page.props.siteSettings || {};
+const siteSettings = page.props.settings || {};
 
 const currentDate = ref('');
 const currentTime = ref('');
 let timer: number | null = null;
 
 // Dynamic content from site settings
-const agencyName = computed(() => siteSettings.agency_name || 'Municipality of Camarines Sur');
-const agencyTagline = computed(() => siteSettings.agency_tagline || 'Province of Camarines Sur');
+const agencyName = computed(() => siteSettings.agency_name); //|| 'Municipality of Camarines Sur');
+const agencyTagline = computed(() => siteSettings.agency_tagline); //|| 'Province of Camarines Sur');
 
 const updateDateTime = () => {
     const now = new Date();

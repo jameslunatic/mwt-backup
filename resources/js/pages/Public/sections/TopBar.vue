@@ -7,7 +7,12 @@
                     <!-- Logo -->
                     <Link href="/">
                         <div class="flex items-center space-x-4">
-                            <img src="/images/logo.png" alt="Agency Logo" class="my-[15px] ml-[13px] h-9 w-9 rounded-lg object-cover" />
+                            <img
+                                v-if="siteSettings.logo"
+                                :src="siteSettings.logo"
+                                alt="Agency Logo"
+                                class="my-[15px] ml-[13px] h-9 w-9 rounded-lg object-cover"
+                            />
                         </div>
                     </Link>
 
@@ -131,8 +136,11 @@
 </template>
 
 <script setup>
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { ref } from 'vue';
+
+const page = usePage();
+const siteSettings = page.props.settings || {};
 
 const mobileMenuOpen = ref(false);
 const toggleMobileMenu = () => {

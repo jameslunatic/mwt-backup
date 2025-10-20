@@ -12,7 +12,15 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const page = usePage();
-const siteSettings = page.props.siteSettings || {};
+const siteSettings: SiteSettings = (page.props.settings as SiteSettings) || {
+    site_title: '',
+    site_description: '',
+};
+
+interface SiteSettings {
+    site_title: string;
+    site_description: string;
+}
 
 const selectedArchiveMonth = ref('');
 
@@ -62,9 +70,9 @@ function nextMonth() {
 }
 
 // Dynamic content from site settings
-const contentTitle = computed(() => siteSettings.content_area_title || 'Latest News & Updates');
+const contentTitle = computed(() => /*siteSettings.content_area_title ||*/ 'Latest News & Updates');
 const contentSubtitle = computed(
-    () => siteSettings.content_area_subtitle || 'Stay informed with the latest news and announcements from our municipality.',
+    () => /*siteSettings.content_area_subtitle ||*/ 'Stay informed with the latest news and announcements from our municipality.',
 );
 
 const fetchNews = async () => {
@@ -308,7 +316,7 @@ onUnmounted(() => {
                                         headerVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
                                     ]"
                                 >
-                                    Welcome to Municipality of Camarines Sur
+                                    Welcome to the {{ siteSettings.site_title }}
                                 </h2>
 
                                 <div class="prose about-section animate-section max-w-none">
@@ -319,9 +327,7 @@ onUnmounted(() => {
                                             headerVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
                                         ]"
                                     >
-                                        Welcome to the official website of the Municipality of Camarines Sur. We are committed to providing efficient
-                                        and transparent public service to our constituents. Our municipality is dedicated to fostering sustainable
-                                        development, preserving our rich cultural heritage, and improving the quality of life for all our residents.
+                                        {{ siteSettings.site_description }}
                                     </p>
 
                                     <!-- Enhanced Mission and Vision -->
