@@ -45,6 +45,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             CategorySeeder::class,
+            AwardSeeder::class,
             TagSeeder::class,
             NewsSeeder::class,
             EventSeeder::class,
