@@ -34,7 +34,7 @@ class UpdateSiteSettingRequest extends FormRequest
             // 'og_image' => ['nullable', 'url', 'max:500'],
             'footer_text' => ['nullable', 'string', 'max:500'],
             'banner_image_1' => [
-            'nullable',
+                'nullable',
                 Rule::when($this->hasFile('banner_image_1'),
                     ['file', 'image', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:5120'],
                     ['string']

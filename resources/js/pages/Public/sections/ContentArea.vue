@@ -15,11 +15,15 @@ const page = usePage();
 const siteSettings: SiteSettings = (page.props.settings as SiteSettings) || {
     site_title: '',
     site_description: '',
+    mission: '',
+    vision: '',
 };
 
 interface SiteSettings {
     site_title: string;
     site_description: string;
+    mission: string;
+    vision: string;
 }
 
 const selectedArchiveMonth = ref('');
@@ -362,8 +366,7 @@ onUnmounted(() => {
                                                     </div>
 
                                                     <p class="text-lg leading-relaxed text-blue-50">
-                                                        To provide excellent public service and promote sustainable development for a progressive and
-                                                        resilient community, ensuring the welfare and prosperity of all our constituents.
+                                                        {{ siteSettings.mission }}
                                                     </p>
 
                                                     <!-- Decorative elements -->
@@ -408,8 +411,7 @@ onUnmounted(() => {
                                                     </div>
 
                                                     <p class="text-lg leading-relaxed text-green-50">
-                                                        A model municipality known for good governance, economic prosperity, environmental
-                                                        sustainability, and inclusive growth that uplifts the quality of life for all residents.
+                                                        {{ siteSettings.vision }}
                                                     </p>
 
                                                     <!-- Decorative elements -->
