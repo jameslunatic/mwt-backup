@@ -1156,7 +1156,7 @@ onUnmounted(() => {
                                             id="archive-month"
                                             v-model="selectedArchiveMonth"
                                             @change="navigateToArchive"
-                                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-gray-500 focus:ring-2 focus:ring-gray-500 focus:outline-none"
+                                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-600 focus:border-gray-500 focus:ring-2 focus:ring-gray-500 focus:outline-none"
                                         >
                                             <option value="">Choose a month...</option>
                                             <option value="2024-07">July 2024</option>
@@ -1381,15 +1381,15 @@ onUnmounted(() => {
                                     <div class="space-y-2 text-sm">
                                         <div class="flex justify-between">
                                             <span class="text-gray-600">Monday - Friday</span>
-                                            <span class="font-medium">8:00 AM - 5:00 PM</span>
+                                            <span class="font-medium text-gray-600">8:00 AM - 5:00 PM</span>
                                         </div>
                                         <div class="flex justify-between">
                                             <span class="text-gray-600">Saturday</span>
-                                            <span class="font-medium">8:00 AM - 12:00 PM</span>
+                                            <span class="font-medium text-gray-600">8:00 AM - 12:00 PM</span>
                                         </div>
                                         <div class="flex justify-between">
                                             <span class="text-gray-600">Sunday</span>
-                                            <span class="font-medium">Closed</span>
+                                            <span class="font-medium text-gray-600">Closed</span>
                                         </div>
                                     </div>
                                 </div>

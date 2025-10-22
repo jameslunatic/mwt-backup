@@ -129,23 +129,6 @@ const breadcrumbs = [
                 </Link>
             </template>
         </PageHeader>
-        <!-- <template #header>
-            <div class="flex items-center justify-between py-4">
-                <div class="flex items-center gap-4">
-                    <Link
-                        href="/admin/sitesettings"
-                        class="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
-                    >
-                        <ArrowLeft class="h-4 w-4" />
-                        Back to Settings
-                    </Link>
-                    <div>
-                        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Edit Site Settings</h1>
-                        <p class="text-sm text-gray-600 dark:text-gray-400">Update your website configuration and branding</p>
-                    </div>
-                </div>
-            </div>
-        </template> -->
 
         <form @submit.prevent="handleSubmit" class="mx-auto max-w-4xl space-y-6">
             <!-- General Info -->
