@@ -65,8 +65,8 @@ class UpdateSiteSettingRequest extends FormRequest
             'agency_name' => ['nullable', 'string', 'max:255'],
             'agency_tagline' => ['nullable', 'string', 'max:255'],
             // Content area
-            'content_area_title' => ['nullable', 'string', 'max:255'],
-            'content_area_subtitle' => ['nullable', 'string', 'max:500'],
+            'mission' => ['nullable', 'string', 'max:700'],
+            'vision' => ['nullable', 'string', 'max:700'],
         ];
     }
 }

@@ -32,8 +32,8 @@ const form = useForm({
     agency_name: settings.agency_name || 'Municipality of Camarines Sur',
     agency_tagline: settings.agency_tagline || 'Province of Camarines Sur',
     // Content area
-    content_area_title: settings.content_area_title || 'Latest News & Updates',
-    content_area_subtitle: settings.content_area_subtitle || 'Stay informed with the latest news and announcements from our municipality.',
+    mission: settings.mission,
+    vision: settings.vision,
 });
 
 const handleSubmit = () => {
@@ -63,6 +63,8 @@ const handleSubmit = () => {
         'banner_slide_3_subtitle',
         'agency_name',
         'agency_tagline',
+        'mission',
+        'vision',
     ];
 
     // populating the formData object
@@ -325,6 +327,33 @@ const breadcrumbs = [
                             type="text"
                             class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                         />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                <h2 class="mb-4 flex items-center gap-2 text-lg font-semibold text-gray-900 dark:text-white">
+                    <FileText class="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                    Content Area
+                </h2>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Mission</label>
+                        <textarea
+                            v-model="form.mission"
+                            rows="3"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                        />
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Vision</label>
+                        <textarea
+                            v-model="form.vision"
+                            rows="3"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                        ></textarea>
                     </div>
                 </div>
             </div>
