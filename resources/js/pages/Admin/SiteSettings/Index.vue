@@ -30,7 +30,7 @@ const settings = usePage().props.settings as any;
                 <h1 class="text-xl font-bold">Site Settings</h1>
             </div>
         </template> -->
-        <div class="mx-auto mt-8 max-w-xl rounded border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+        <div class="mx-auto mt-8 max-w-4xl space-y-6 rounded border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
             <div class="mb-4 text-gray-600 text-gray-700 dark:text-gray-400">
                 <span class="font-semibold text-gray-900 dark:text-white">Site Title:</span> {{ settings.site_title }}
             </div>

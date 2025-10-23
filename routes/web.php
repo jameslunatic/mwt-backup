@@ -53,9 +53,8 @@ Route::get('/Attractions', function () {
     return Inertia::render('Public/Attractions');
 })->name('Attractions');
 
-Route::get('/Awards&Recognition', function () {
-    return Inertia::render('Public/Awards&Recognition');
-})->name('Awards&Recognition');
+Route::get('/Awards&Recognition', [AwardsController::class, 'publicAwards'])
+    ->name('Awards&Recognition');
 
 Route::get('/Office-Executive', function () {
     return Inertia::render('Public/Office-Executive');
