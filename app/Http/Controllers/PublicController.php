@@ -7,6 +7,7 @@ use Inertia\Inertia;
 use App\Models\Models\News;
 use App\Models\Models\Event;
 use App\Helpers\SiteSettingsHelper;
+use Illuminate\Support\Facades\DB;
 
 class PublicController extends Controller
 {
@@ -17,10 +18,10 @@ class PublicController extends Controller
         if (!view()->exists("js/pages/{$page}.vue")) {
             abort(404);
         }
-        
+
         // Get site settings for the page
         $siteSettings = SiteSettingsHelper::getAll();
-        
+
         // Get events for the home page
         $events = null;
         if ($page === 'Public/Home') {
@@ -30,7 +31,7 @@ class PublicController extends Controller
                 ->limit(5)
                 ->get(['id', 'title', 'slug', 'description', 'excerpt', 'image', 'start_date', 'end_date', 'location']);
         }
-        
+
         return Inertia::render($page, [
             'siteSettings' => $siteSettings,
             'events' => $events
@@ -43,7 +44,7 @@ class PublicController extends Controller
             ->orderByDesc('published_at')
             ->limit(5)
             ->get(['id', 'title', 'slug', 'excerpt', 'image', 'published_at']);
-        
+
         // Add cache-busting headers
         return response()->json($news)
             ->header('Cache-Control', 'no-cache, no-store, must-revalidate')
@@ -58,7 +59,7 @@ class PublicController extends Controller
             ->orderBy('start_date')
             ->limit(5)
             ->get(['id', 'title', 'slug', 'description', 'excerpt', 'image', 'start_date', 'end_date', 'location']);
-        
+
         // Add cache-busting headers
         return response()->json($events)
             ->header('Cache-Control', 'no-cache, no-store, must-revalidate')
@@ -71,7 +72,7 @@ class PublicController extends Controller
         if ($news->status !== 'published') {
             abort(404);
         }
-        
+
         return Inertia::render('Public/NewsShow', [
             'news' => $news,
             'metaTitle' => $news->title,
@@ -85,7 +86,7 @@ class PublicController extends Controller
         if ($event->status !== 'published') {
             abort(404);
         }
-        
+
         return Inertia::render('Public/EventShow', [
             'event' => $event,
             'metaTitle' => $event->title,
@@ -99,7 +100,7 @@ class PublicController extends Controller
         $news = News::where('status', 'published')
             ->orderByDesc('published_at')
             ->paginate(12);
-        
+
         return Inertia::render('Public/NewsIndex', [
             'news' => $news,
             'metaTitle' => 'Latest News & Updates',
@@ -107,17 +108,36 @@ class PublicController extends Controller
         ]);
     }
 
-    public function listEvents()
+    public function listEvents(Request $request)
     {
-        $events = Event::where('status', 'published')
-            ->where('start_date', '>=', now())
-            ->orderBy('start_date')
-            ->paginate(12);
-        
+        $currentYear = date('Y');
+        $selectedYear = $request->input('year', $currentYear);
+
+        $events = Event::query()
+            ->where('status', 'published')
+            ->whereYear('start_date', $selectedYear)
+            ->orderBy('start_date', 'desc')
+            ->get(); // Remove ->paginate(12) to get all events for the year
+
+        $availableYears = Event::query()
+        ->where('status', 'published')
+        // Use DB::raw to select distinct years from start_date
+        ->select(DB::raw('DISTINCT YEAR(start_date) as year'))
+        ->orderBy('year', 'desc')
+        ->pluck('year')
+        ->toArray();
+
+        // Ensure the current year is in the list if no events are recorded for it yet
+        if (!in_array((int)$currentYear, $availableYears)) {
+            array_unshift($availableYears, (int)$currentYear);
+        }
+
         return Inertia::render('Public/EventsIndex', [
             'events' => $events,
-            'metaTitle' => 'Upcoming Events',
-            'metaDescription' => 'Discover upcoming events and activities in the Municipality of Camarines Sur.',
+            'availableYears' => $availableYears, // Pass the list of years
+            'selectedYear' => (int)$selectedYear, // Pass the currently selected year
+            'metaTitle' => 'New & Upcoming Events', // Update meta title
+            'metaDescription' => 'Discover events and activities organized by the Municipality.', // Update meta description
         ]);
     }
 }
