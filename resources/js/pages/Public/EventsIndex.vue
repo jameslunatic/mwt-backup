@@ -207,19 +207,19 @@ onMounted(() => {
                                                             }}
                                                         </span>
                                                         <span v-if="event.location">
-                                                            | <span class="font-medium text-gray-700">Location:</span> {{ event.location }}
+                                                            | <span class="font-medium text-gray-700"> Location:</span> {{ event.location }}
                                                         </span>
                                                     </p>
                                                     <p class="mt-2 line-clamp-2 text-gray-600">
                                                         {{ event.excerpt || event.body }}
                                                     </p>
-                                                    <div v-if="event.image" class="mt-4">
-                                                        <img
-                                                            :src="`/storage/${event.image}`"
-                                                            :alt="event.title"
-                                                            class="h-24 w-24 rounded-md object-cover"
-                                                        />
-                                                    </div>
+                                                </div>
+                                                <div v-if="event.image" class="mx-2 my-2">
+                                                    <img
+                                                        :src="`/storage/${event.image}`"
+                                                        :alt="event.title"
+                                                        class="h-30 w-36 rounded-md border border-gray-200 object-cover"
+                                                    />
                                                 </div>
                                             </div>
                                         </div>
