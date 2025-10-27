@@ -11,7 +11,7 @@ class EventSeeder extends Seeder
     {
         $users = User::pluck('id')->all();
         Event::factory(10)->create([
-            'author_id' => fake()->randomElement($users),
+            'user_id' => fake()->randomElement($users),
         ]);
     }
 }

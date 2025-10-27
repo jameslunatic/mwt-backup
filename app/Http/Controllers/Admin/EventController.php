@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Models\Event;
 use App\Models\Models\Category;
 use App\Models\Models\Tag;
+use App\Models\User;
 use App\Http\Requests\Admin\StoreEventRequest;
 use App\Http\Requests\Admin\UpdateEventRequest;
 use Inertia\Inertia;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
@@ -17,9 +19,24 @@ class EventController extends Controller
 {
     public function index()
     {
+        $user = Auth::user();
+
+        $query = Event::query()
+            ->with([
+                'user:id,name',
+            ])
+            ->orderByDesc('published_at');
+
+        if (!$user->isAdmin()) {
+            $query->where('user_id', $user->id);
+        }
+
         $events = Event::orderByDesc('created_at')->paginate(15);
         return Inertia::render('Admin/Events/Index', [
             'events' => $events,
+            'can' => [
+                'viewAll' => $user->isAdmin(),
+            ]
         ]);
     }
 
@@ -33,13 +50,18 @@ class EventController extends Controller
 
     public function store(StoreEventRequest $request): RedirectResponse
     {
+        $user = Auth::user();
+        if (!$user || !($user->isEditor() || $user->isAdmin())) {
+            abort(403, 'Unauthorized action.');
+        }
+
         $data = $request->validated();
         $categoryIds = $data['category_ids'] ?? [];
         $tagIds = $data['tag_ids'] ?? [];
         $categoryNames = $data['category_names'] ?? [];
         $tagNames = $data['tag_names'] ?? [];
         unset($data['category_ids'], $data['tag_ids'], $data['category_names'], $data['tag_names']);
-        $data['author_id'] = Auth::id();
+        $data['user_id'] = Auth::id();
 
         //Handle image upload
         if ($request->hasFile('image')) {
@@ -84,6 +106,9 @@ class EventController extends Controller
 
     public function show(Event $event)
     {
+        $event->load([
+            'user:id,name',
+        ]);
         return Inertia::render('Admin/Events/Show', [
             'event' => $event,
             'metaTitle' => $event->title,
@@ -125,6 +150,12 @@ class EventController extends Controller
 
     public function update(UpdateEventRequest $request, Event $event): RedirectResponse
     {
+        $user = Auth::user();
+
+        if ($user->id !== $news->user_id && !$user->isAdmin()) {
+            abort(403, 'Unauthorized action.');
+        }
+
         $data = $request->validated();
 
         $categoryIds = $data['category_ids'] ?? null;
@@ -192,6 +223,12 @@ class EventController extends Controller
 
     public function destroy(Event $event): RedirectResponse
     {
+        $user = Auth::user();
+
+        if ($user->id !== $news->user_id && !$user->isAdmin()) {
+            abort(403, 'Unauthorized action.');
+        }
+
         //delete associated image file
         if ($event->image && Storage::disk('public')->exists($event->image)) {
             Storage::disk('public')->delete($event->image);

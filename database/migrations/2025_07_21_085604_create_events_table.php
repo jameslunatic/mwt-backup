@@ -10,6 +10,7 @@ return new class extends Migration
     {
         Schema::create('events', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')->constrained('users');
             $table->string('title');
             $table->string('slug')->unique();
             $table->longText('description');
@@ -21,7 +22,7 @@ return new class extends Migration
             $table->longText('body');
             $table->enum('status', ['draft', 'published', 'archived'])->default('draft');
             $table->dateTime('published_at')->nullable();
-            $table->foreignId('author_id')->nullable()->constrained('users')->nullOnDelete();
+            //$table->foreignId('author_id')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
         });
     }

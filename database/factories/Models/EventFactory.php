@@ -11,13 +11,14 @@ class EventFactory extends Factory
     {
         $title = fake()->sentence(6);
         return [
+            'user_id' => \App\Models\User::factory(),
             'title' => $title,
             'slug' => Str::slug($title) . '-' . fake()->unique()->numberBetween(1, 10000),
             'excerpt' => fake()->paragraph(2),
             'body' => fake()->paragraphs(5, true),
             'image' => fake()->imageUrl(640, 480, 'event'),
             'published_at' => fake()->dateTimeBetween('-1 year', 'now'),
-            'author_id' => 1,
+            //'author_id' => 1,
             'status' => fake()->randomElement(['draft', 'published', 'archived']),
             'description' => fake()->paragraph(2),
             'location' => fake()->city(),

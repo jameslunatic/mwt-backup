@@ -24,7 +24,7 @@ class Event extends Model
         'image',
         'status',
         'published_at',
-        'author_id'
+        'user_id'
     ];
 
     protected $casts = [
@@ -37,9 +37,9 @@ class Event extends Model
     //to automatically expose full image URLs
     protected $appends = ['image_url'];
 
-    public function author()
+    public function user(): BelongsTo
     {
-        return $this->belongsTo(\App\Models\User::class, 'author_id');
+        return $this->belongsTo(\App\Models\User::class, 'user_id');
     }
 
     public function categories(): BelongsToMany
