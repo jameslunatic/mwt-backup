@@ -49,10 +49,6 @@ const calendarYear = ref(today.getFullYear());
 const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 const calendarHeader = computed(() => {
-    if (selectedDate.value) {
-        const day = selectedDate.value.getDate();
-        return `${monthNames[calendarMonth.value]} ${day}, ${calendarYear.value}`;
-    }
     return `${monthNames[calendarMonth.value]} ${calendarYear.value}`;
 });
 
@@ -86,32 +82,6 @@ const fetchNews = async () => {
         news.value = data;
     } catch (error) {
         console.error('Error fetching news:', error);
-        news.value = [
-            {
-                title: 'Municipal Development Projects',
-                excerpt:
-                    'New infrastructure projects are underway to improve our community facilities. These developments will enhance the quality of life for all residents.',
-                image: '/images/construction.jpg',
-                published_at: '2024-07-30T00:00:00.000000Z',
-                slug: 'municipal-development-projects',
-            },
-            {
-                title: 'Health Services Enhancement',
-                excerpt:
-                    'Enhanced medical services and facilities are now available at our municipal health center. New equipment and trained staff to serve our community better.',
-                image: '/images/medical.jpg',
-                published_at: '2024-07-28T00:00:00.000000Z',
-                slug: 'health-services-enhancement',
-            },
-            {
-                title: 'Educational Programs',
-                excerpt:
-                    'New scholarship programs and educational initiatives for our youth. Investing in the future of our community through quality education.',
-                image: '/images/scholarship1.jpg',
-                published_at: '2024-07-25T00:00:00.000000Z',
-                slug: 'educational-programs',
-            },
-        ];
     } finally {
         loading.value = false;
     }
@@ -130,30 +100,6 @@ const fetchEvents = async () => {
         events.value = data;
     } catch (error) {
         console.error('Error fetching events:', error);
-        // Fallback to static events if API fails
-        events.value = [
-            {
-                title: 'Municipal Council Meeting',
-                excerpt: 'Regular session to discuss local ordinances and community development projects.',
-                image: '/images/logo.png',
-                start_date: '2024-08-05T09:00:00.000000Z',
-                location: 'Municipal Hall',
-            },
-            {
-                title: 'Health and Wellness Fair',
-                excerpt: 'Free health check-ups, vaccinations, and wellness activities for all residents.',
-                image: '/images/medical.jpg',
-                start_date: '2024-08-12T08:00:00.000000Z',
-                location: 'Municipal Plaza',
-            },
-            {
-                title: 'Educational Scholarship Program',
-                excerpt: 'Application deadline for municipal scholarship program for deserving students.',
-                image: '/images/scholarship1.jpg',
-                start_date: '2024-08-19T17:00:00.000000Z',
-                location: 'Municipal Office',
-            },
-        ];
     } finally {
         eventsLoading.value = false;
     }
@@ -209,17 +155,26 @@ const selectDate = (day: number) => {
     closeCalendarPopup();
 };
 
-const eventsNearSelectedDate = computed(() => {
-    if (!selectedDate.value) {
-        return events.value;
+const eventsInCurrentMonth = computed(() => {
+    if (!props.events || !Array.isArray(props.events)) {
+        return [];
     }
-    const selectedMonth = selectedDate.value.getMonth();
-    const selectedYear = selectedDate.value.getFullYear();
-    // Filter events where event date is in the same month and year as selected date
-    return events.value.filter((event) => {
-        const eventDate = new Date(event.start_date);
-        return eventDate.getMonth() === selectedMonth && eventDate.getFullYear() === selectedYear;
-    });
+
+    const filteredEvents = props.events
+        .filter((event) => {
+            const eventDate = new Date(event.start_date);
+            const eventMonth = eventDate.getMonth();
+            const eventYear = eventDate.getFullYear();
+
+            return eventMonth === calendarMonth.value && eventYear === calendarYear.value;
+        })
+        .sort((a, b) => {
+            //Sort Events by start_date
+            return new Date(a.start_date).getTime() - new Date(b.start_date).getTime();
+        });
+
+    console.log('2. eventsInCurrentMonth Computed:', filteredEvents.length, 'events matched');
+    return filteredEvents;
 });
 
 const navigateToArchive = () => {
@@ -259,6 +214,14 @@ const scrollToTop = () => {
 
 // Intersection Observer for scroll animations
 onMounted(() => {
+    console.log('--- VUE HOME PAGE EVENT DEBUG ---');
+    console.log('1. Events Prop Received Count:', props.events.length);
+    if (props.events.length > 0) {
+        console.log('1a. First Event Date Received:', props.events[0].start_date);
+    }
+    console.log('1b. Current Month/Year:', monthNames[calendarMonth.value], calendarYear.value);
+    console.log('--- END DEBUG ---');
+
     fetchNews();
     window.addEventListener('scroll', handleScroll);
 
@@ -1517,154 +1480,63 @@ onUnmounted(() => {
 
                                     <!-- Upcoming Events -->
                                     <div class="space-y-3">
-                                        <div
-                                            class="rounded-lg border-l-4 border-blue-500 bg-white p-4 shadow-sm"
-                                            :class="[
-                                                'transform transition-all delay-800 duration-800',
-                                                calendarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
-                                            ]"
-                                        >
-                                            <div class="flex items-start justify-between">
-                                                <div class="flex-1">
-                                                    <div class="mb-1 flex items-center space-x-2">
-                                                        <span class="inline-block h-2 w-2 rounded-full bg-blue-500"></span>
-                                                        <span class="text-xs font-medium text-blue-600">August 5, 2024</span>
-                                                    </div>
-                                                    <h5 class="mb-1 text-sm font-semibold text-gray-900">Municipal Council Meeting</h5>
-                                                    <p class="mb-2 text-xs text-gray-600">
-                                                        Regular session to discuss local ordinances and community development projects.
-                                                    </p>
-                                                    <div class="flex items-center space-x-2 text-xs text-gray-500">
-                                                        <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path
-                                                                stroke-linecap="round"
-                                                                stroke-linejoin="round"
-                                                                stroke-width="2"
-                                                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                                                            ></path>
-                                                        </svg>
-                                                        <span>9:00 AM - 12:00 PM</span>
-                                                    </div>
-                                                </div>
-                                                <div class="text-right">
-                                                    <span class="inline-block rounded-full bg-blue-100 px-2 py-1 text-xs font-medium text-blue-800"
-                                                        >Official</span
-                                                    >
-                                                </div>
-                                            </div>
-                                        </div>
+                                        <template v-if="eventsInCurrentMonth.length > 0">
+                                            <div
+                                                v-for="(event, index) in eventsInCurrentMonth"
+                                                :key="event.id"
+                                                :class="[
+                                                    'flex items-start space-x-4 rounded-lg bg-white p-4 shadow-sm transition duration-300 hover:shadow-md',
+                                                    'transform transition-all delay-800 duration-800', // Keep animation classes
+                                                    calendarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
+                                                ]"
+                                                :style="{ 'transition-delay': `${800 + index * 100}ms` }"
+                                            >
+                                                <a
+                                                    :href="route('public.events.show', event.slug)"
+                                                    class="flex h-16 w-16 flex-shrink-0 flex-col items-center justify-center rounded-lg bg-blue-600 text-center font-bold text-white transition hover:bg-blue-700"
+                                                >
+                                                    <span class="text-2xl leading-none">
+                                                        {{ new Date(event.start_date).toLocaleString('en-US', { day: 'numeric' }) }}
+                                                    </span>
+                                                    <span class="mt-0.5 text-xs leading-none uppercase">
+                                                        {{ new Date(event.start_date).toLocaleString('en-US', { month: 'short' }) }}
+                                                    </span>
+                                                </a>
 
-                                        <div
-                                            class="rounded-lg border-l-4 border-green-500 bg-white p-4 shadow-sm"
-                                            :class="[
-                                                'transform transition-all delay-1000 duration-800',
-                                                calendarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
-                                            ]"
-                                        >
-                                            <div class="flex items-start justify-between">
-                                                <div class="flex-1">
-                                                    <div class="mb-1 flex items-center space-x-2">
-                                                        <span class="inline-block h-2 w-2 rounded-full bg-green-500"></span>
-                                                        <span class="text-xs font-medium text-green-600">August 12, 2024</span>
-                                                    </div>
-                                                    <h5 class="mb-1 text-sm font-semibold text-gray-900">Health and Wellness Fair</h5>
-                                                    <p class="mb-2 text-xs text-gray-600">
-                                                        Free health check-ups, vaccinations, and wellness activities for all residents.
-                                                    </p>
-                                                    <div class="flex items-center space-x-2 text-xs text-gray-500">
-                                                        <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path
-                                                                stroke-linecap="round"
-                                                                stroke-linejoin="round"
-                                                                stroke-width="2"
-                                                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                                                            ></path>
-                                                        </svg>
-                                                        <span>8:00 AM - 4:00 PM</span>
-                                                    </div>
-                                                </div>
-                                                <div class="text-right">
-                                                    <span class="inline-block rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-800"
-                                                        >Community</span
+                                                <div class="min-w-0 flex-1">
+                                                    <a
+                                                        :href="route('public.events.show', event.slug)"
+                                                        class="line-clamp-1 text-base font-semibold text-gray-900 hover:text-blue-600"
                                                     >
-                                                </div>
-                                            </div>
-                                        </div>
+                                                        {{ event.title }}
+                                                    </a>
 
-                                        <div
-                                            class="rounded-lg border-l-4 border-purple-500 bg-white p-4 shadow-sm"
-                                            :class="[
-                                                'transform transition-all delay-1200 duration-800',
-                                                calendarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
-                                            ]"
-                                        >
-                                            <div class="flex items-start justify-between">
-                                                <div class="flex-1">
-                                                    <div class="mb-1 flex items-center space-x-2">
-                                                        <span class="inline-block h-2 w-2 rounded-full bg-purple-500"></span>
-                                                        <span class="text-xs font-medium text-purple-600">August 19, 2024</span>
-                                                    </div>
-                                                    <h5 class="mb-1 text-sm font-semibold text-gray-900">Educational Scholarship Program</h5>
-                                                    <p class="mb-2 text-xs text-gray-600">
-                                                        Application deadline for municipal scholarship program for deserving students.
+                                                    <p class="mt-1 text-xs text-gray-500">
+                                                        <span class="font-medium text-gray-700">Date:</span>
+                                                        {{
+                                                            new Date(event.start_date).toLocaleDateString('en-US', {
+                                                                year: 'numeric',
+                                                                month: 'long',
+                                                                day: 'numeric',
+                                                            })
+                                                        }}
+                                                        <span v-if="event.end_date && event.end_date !== event.start_date">
+                                                            to {{ new Date(event.end_date).toLocaleDateString('en-US', { day: 'numeric' }) }}
+                                                        </span>
+                                                        <span v-if="event.location">
+                                                            | <span class="font-medium text-gray-700">Location:</span> {{ event.location }}
+                                                        </span>
                                                     </p>
-                                                    <div class="flex items-center space-x-2 text-xs text-gray-500">
-                                                        <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path
-                                                                stroke-linecap="round"
-                                                                stroke-linejoin="round"
-                                                                stroke-width="2"
-                                                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                                                            ></path>
-                                                        </svg>
-                                                        <span>Deadline: 5:00 PM</span>
-                                                    </div>
-                                                </div>
-                                                <div class="text-right">
-                                                    <span
-                                                        class="inline-block rounded-full bg-purple-100 px-2 py-1 text-xs font-medium text-purple-800"
-                                                        >Education</span
-                                                    >
-                                                </div>
-                                            </div>
-                                        </div>
 
-                                        <div
-                                            class="rounded-lg border-l-4 border-orange-500 bg-white p-4 shadow-sm"
-                                            :class="[
-                                                'transform transition-all delay-1400 duration-800',
-                                                calendarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
-                                            ]"
-                                        >
-                                            <div class="flex items-start justify-between">
-                                                <div class="flex-1">
-                                                    <div class="mb-1 flex items-center space-x-2">
-                                                        <span class="inline-block h-2 w-2 rounded-full bg-orange-500"></span>
-                                                        <span class="text-xs font-medium text-orange-600">August 26, 2024</span>
-                                                    </div>
-                                                    <h5 class="mb-1 text-sm font-semibold text-gray-900">Infrastructure Project Groundbreaking</h5>
-                                                    <p class="mb-2 text-xs text-gray-600">
-                                                        Ceremony for the new municipal road improvement project in Barangay San Jose.
+                                                    <p class="mt-1 line-clamp-2 text-sm text-gray-600">
+                                                        {{ event.excerpt }}
                                                     </p>
-                                                    <div class="flex items-center space-x-2 text-xs text-gray-500">
-                                                        <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path
-                                                                stroke-linecap="round"
-                                                                stroke-linejoin="round"
-                                                                stroke-width="2"
-                                                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                                                            ></path>
-                                                        </svg>
-                                                        <span>10:00 AM - 11:30 AM</span>
-                                                    </div>
-                                                </div>
-                                                <div class="text-right">
-                                                    <span
-                                                        class="inline-block rounded-full bg-orange-100 px-2 py-1 text-xs font-medium text-orange-800"
-                                                        >Infrastructure</span
-                                                    >
                                                 </div>
                                             </div>
+                                        </template>
+
+                                        <div v-else class="rounded-lg border bg-white py-6 text-center text-gray-500">
+                                            No events scheduled for {{ calendarHeader }}.
                                         </div>
                                     </div>
 

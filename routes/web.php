@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\SeoController;
+use App\Http\Controllers\PublicController;
 use App\Http\Controllers\Admin\NewsController;
 use App\Http\Controllers\Admin\EventController;
 use App\Http\Controllers\Admin\GalleryController;
@@ -17,8 +18,12 @@ use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\BarangayController;
 use App\Http\Controllers\Admin\AwardsController;
 
+
 Route::get('/', function () {
-    return Inertia::render('Public/Home');
+    $controller = new PublicController();
+    $data = $controller->getHomeData();
+
+    return Inertia::render('Public/Home', $data);
 })->name('home');
 
 Route::get('/contact', function () {

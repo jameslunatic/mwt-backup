@@ -11,6 +11,30 @@ use Illuminate\Support\Facades\DB;
 
 class PublicController extends Controller
 {
+    public function getHomeData() {
+        // Fetch Events (Remove the restrictive filter)
+        $events = Event::where('status', 'published')
+            // We are removing the ->where('start_date', '>=', now()) filter here
+            ->orderBy('start_date', 'desc')
+            ->get(['id', 'title', 'slug', 'description', 'excerpt', 'image', 'start_date', 'end_date', 'location']);
+
+        // Fetch News (Copy from your existing show method logic)
+        $news = News::where('published_at', '<=', now())
+            ->orderBy('published_at', 'desc')
+            ->limit(3)
+            ->get(['title', 'excerpt', 'image', 'published_at', 'slug']);
+
+        $siteSettings = SiteSettingsHelper::getAll();
+
+        return [
+            'events' => $events,
+            'news' => $news,
+            'siteSettings' => $siteSettings,
+            'metaTitle' => $siteSettings['site_title'],
+            'metaDescription' => $siteSettings['site_description'],
+        ];
+    }
+
     public function show(Request $request, $any = null)
     {
         // Map $any to a Vue page, e.g. /about -> Public/About.vue
@@ -19,23 +43,17 @@ class PublicController extends Controller
             abort(404);
         }
 
-        // Get site settings for the page
-        $siteSettings = SiteSettingsHelper::getAll();
+        $data = [];
 
-        // Get events for the home page
-        $events = null;
         if ($page === 'Public/Home') {
-            $events = Event::where('status', 'published')
-                ->where('start_date', '>=', now())
-                ->orderBy('start_date')
-                ->limit(5)
-                ->get(['id', 'title', 'slug', 'description', 'excerpt', 'image', 'start_date', 'end_date', 'location']);
+            // Use the new helper method for the home page
+            $data = $this->getHomeData();
+        } else {
+            // Get site settings for non-home pages if not already done
+            $data['siteSettings'] = SiteSettingsHelper::getAll();
         }
 
-        return Inertia::render($page, [
-            'siteSettings' => $siteSettings,
-            'events' => $events
-        ]);
+        return Inertia::render($page, $data);
     }
 
     public function getNews()
