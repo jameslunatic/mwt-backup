@@ -1516,16 +1516,20 @@ onUnmounted(() => {
                                                         {{
                                                             new Date(event.start_date).toLocaleDateString('en-US', {
                                                                 year: 'numeric',
-                                                                month: 'long',
+                                                                month: 'short',
                                                                 day: 'numeric',
                                                             })
                                                         }}
                                                         <span v-if="event.end_date && event.end_date !== event.start_date">
-                                                            to {{ new Date(event.end_date).toLocaleDateString('en-US', { day: 'numeric' }) }}
+                                                            to {{ new Date(event.end_date).toLocaleDateString('en-US', {
+                                                                year: 'numeric',
+                                                                month: 'short',
+                                                                day: 'numeric',
+                                                            }) }}
                                                         </span>
-                                                        <span v-if="event.location">
-                                                            | <span class="font-medium text-gray-700">Location:</span> {{ event.location }}
-                                                        </span>
+                                                        <p v-if="event.location">
+                                                            <span class="font-medium text-gray-700">Location:</span> {{ event.location }}
+                                                        </p>
                                                     </p>
 
                                                     <p class="mt-1 line-clamp-2 text-sm text-gray-600">
@@ -1535,7 +1539,7 @@ onUnmounted(() => {
                                             </div>
                                         </template>
 
-                                        <div v-else class="rounded-lg border bg-white py-6 text-center text-gray-500">
+                                        <div v-else class="shadow-sm rounded-lg bg-white px-4 py-6 text-center text-gray-500 hover:shadow-md">
                                             No events scheduled for {{ calendarHeader }}.
                                         </div>
                                     </div>
