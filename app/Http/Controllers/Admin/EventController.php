@@ -31,7 +31,7 @@ class EventController extends Controller
             $query->where('user_id', $user->id);
         }
 
-        $events = Event::orderByDesc('created_at')->paginate(15);
+        $events = $query->orderByDesc('created_at')->paginate(15);
         return Inertia::render('Admin/Events/Index', [
             'events' => $events,
             'can' => [
@@ -152,7 +152,7 @@ class EventController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->id !== $news->user_id && !$user->isAdmin()) {
+        if ($user->id !== $event->user_id && !$user->isAdmin()) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -225,7 +225,7 @@ class EventController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->id !== $news->user_id && !$user->isAdmin()) {
+        if ($user->id !== $event->user_id && !$user->isAdmin()) {
             abort(403, 'Unauthorized action.');
         }
 

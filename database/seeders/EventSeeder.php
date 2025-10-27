@@ -10,8 +10,11 @@ class EventSeeder extends Seeder
     public function run(): void
     {
         $users = User::pluck('id')->all();
+
         Event::factory(10)->create([
-            'user_id' => fake()->randomElement($users),
+            'user_id' => function () use ($users) {
+                return fake()->randomElement($users);
+            },
         ]);
     }
 }
