@@ -5,10 +5,12 @@ import MunicipalityMap from './MunicipalityMap.vue';
 
 interface Props {
     events?: any[];
+    news: NewsItem[];
 }
 
 const props = withDefaults(defineProps<Props>(), {
     events: () => [],
+    news: () => [],
 });
 
 const page = usePage();
@@ -35,10 +37,13 @@ interface NewsItem {
     published_at: string;
     slug: string;
 }
-const news = ref<NewsItem[]>([]);
+//const news = ref<NewsItem[]>([]);
+const homeNews = computed(() => {
+    return props.news.length > 0 ? props.news : (page.props.news as NewsItem[]) || [];
+});
 
 const events = ref(props.events || []);
-const loading = ref(true);
+const loading = ref(false);
 const eventsLoading = ref(false); // Set to false since we're getting events from props
 
 // Calendar state
@@ -75,17 +80,17 @@ const contentSubtitle = computed(
     () => /*siteSettings.content_area_subtitle ||*/ 'Stay informed with the latest news and announcements from our municipality.',
 );
 
-const fetchNews = async () => {
-    try {
-        const response = await fetch(`/api/news?t=${Date.now()}`);
-        const data: NewsItem[] = await response.json();
-        news.value = data;
-    } catch (error) {
-        console.error('Error fetching news:', error);
-    } finally {
-        loading.value = false;
-    }
-};
+// const fetchNews = async () => {
+//     try {
+//         const response = await fetch(`/api/news?t=${Date.now()}`);
+//         const data: NewsItem[] = await response.json();
+//         news.value = data;
+//     } catch (error) {
+//         console.error('Error fetching news:', error);
+//     } finally {
+//         loading.value = false;
+//     }
+// };
 
 const fetchEvents = async () => {
     // Only fetch if no events are provided via props
@@ -222,7 +227,7 @@ onMounted(() => {
     console.log('1b. Current Month/Year:', monthNames[calendarMonth.value], calendarYear.value);
     console.log('--- END DEBUG ---');
 
-    fetchNews();
+    //fetchNews();
     window.addEventListener('scroll', handleScroll);
 
     const observerOptions = {
@@ -433,17 +438,16 @@ onUnmounted(() => {
                                                 </div>
                                             </div>
                                         </div>
-                                        <div v-else-if="news.length === 0" class="py-8 text-center">
+                                        <div v-else-if="homeNews.length === 0" class="py-8 text-center">
                                             <p class="text-gray-500">No news available at the moment.</p>
                                         </div>
                                         <div v-else class="space-y-6">
                                             <div
-                                                v-for="(item, index) in news"
-                                                :key="index"
+                                                v-for="(item, index) in homeNews"
+                                                :key="item.slug"
                                                 class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md"
                                                 :class="[
-                                                    // Apply the animation classes to the item container
-                                                    'transform ease-out', // Keep 'transform ease-out' but remove 'transition-all duration-800' from the class list
+                                                    'transform ease-out',
                                                     newsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
                                                 ]"
                                                 :style="{ 'transition-delay': newsVisible ? `${200 + index * 100}ms` : '0ms' }"
