@@ -8,20 +8,35 @@ use App\Models\Models\News;
 use App\Models\Models\Event;
 use App\Helpers\SiteSettingsHelper;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+
 
 class PublicController extends Controller
 {
     public function getHomeData() {
+        $userId = Auth::id();
+
         // Fetch Events (Remove the restrictive filter)
-        $events = Event::where('status', 'published')
-            // We are removing the ->where('start_date', '>=', now()) filter here
-            ->orderBy('start_date', 'desc')
+        $eventsQuery = Event::where('status', 'published')
+            ->orderBy('start_date', 'desc');
+
+        if ($userId) {
+            $eventsQuery->where('user_id', $userId);
+        }
+
+        $events = $eventsQuery
             ->get(['id', 'title', 'slug', 'description', 'excerpt', 'image', 'start_date', 'end_date', 'location']);
 
         // Fetch News (Copy from your existing show method logic)
-        $news = News::where('published_at', '<=', now())
+        $newsQuery = News::where('published_at', '<=', now())
             ->orderBy('published_at', 'desc')
-            ->limit(3)
+            ->limit(3);
+
+        if ($userId) {
+            $newsQuery->where('user_id', $userId);
+        }
+
+        $news = $newsQuery
             ->get(['title', 'excerpt', 'image', 'published_at', 'slug']);
 
         $siteSettings = SiteSettingsHelper::getAll();
@@ -113,11 +128,19 @@ class PublicController extends Controller
         ]);
     }
 
-    public function listNews()
+    public function listNews(Request $request)
     {
-        $news = News::where('status', 'published')
-            ->orderByDesc('published_at')
-            ->paginate(12);
+        $userId = Auth::id();
+
+        $query = News::where('published_at', '<=', now())
+            ->where('status', 'published')
+            ->orderByDesc('published_at');
+
+        if ($userId) {
+            $query->where('user_id', $userId);
+        }
+
+        $news = $query->paginate(12)->withQueryString();
 
         return Inertia::render('Public/NewsIndex', [
             'news' => $news,
@@ -128,22 +151,34 @@ class PublicController extends Controller
 
     public function listEvents(Request $request)
     {
+        $userId = Auth::id();
         $currentYear = date('Y');
         $selectedYear = $request->input('year', $currentYear);
 
-        $events = Event::query()
+        $eventsQuery = Event::query()
             ->where('status', 'published')
-            ->whereYear('start_date', $selectedYear)
-            ->orderBy('start_date', 'desc')
-            ->get(); // Remove ->paginate(12) to get all events for the year
+            ->whereYear('start_date', $selectedYear);
 
-        $availableYears = Event::query()
-        ->where('status', 'published')
-        // Use DB::raw to select distinct years from start_date
-        ->select(DB::raw('DISTINCT YEAR(start_date) as year'))
-        ->orderBy('year', 'desc')
-        ->pluck('year')
-        ->toArray();
+        if ($userId) {
+            $eventsQuery->where('user_id', $userId);
+        }
+
+        $events = $eventsQuery
+            ->orderBy('start_date', 'desc')
+            ->get();
+
+        $availableYearsQuery = Event::query()
+            ->where('status', 'published');
+
+        if ($userId) {
+            $availableYearsQuery->where('user_id', $userId);
+        }
+
+        $availableYears = $availableYearsQuery
+            ->select(DB::raw('DISTINCT YEAR(start_date) as year'))
+            ->orderBy('year', 'desc')
+            ->pluck('year')
+            ->toArray();
 
         // Ensure the current year is in the list if no events are recorded for it yet
         if (!in_array((int)$currentYear, $availableYears)) {
