@@ -7,13 +7,11 @@ import RightSideBar from './sections/RightSideBar.vue';
 import StandardFooter from './sections/StandardFooter.vue';
 import TopBar from './sections/TopBar.vue';
 
-// 1. Define the 'news' prop that the Laravel controller passes
 const props = defineProps({
     news: {
-        type: Object, // The entire News model instance
+        type: Object,
         required: true,
     },
-    // You are also passing meta tags, though they are often handled in the layout
 });
 
 const showVisible = ref(false);
@@ -53,7 +51,7 @@ onMounted(() => {
                 <div class="lg:col-span-3">
                     <div class="mb-8 rounded-lg bg-white p-8 shadow-lg">
                         <div class="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
-                            <div ref="contentRef" class="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+                            <div ref="contentRef" class="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:px-8">
                                 <a
                                     :href="route('public.news.index')"
                                     class="mb-6 block text-blue-600 hover:underline"
@@ -111,15 +109,14 @@ onMounted(() => {
                                 </div>
 
                                 <div
-                                    class="prose max-w-none"
+                                    class="prose prose-lg dark:prose-invert max-w-none text-gray-600"
                                     :class="[
                                         'transform transition-all duration-800 ease-out',
                                         showVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
                                     ]"
                                     style="transition-delay: 550ms"
-                                >
-                                    <div v-html="props.news.body"></div>
-                                </div>
+                                    v-html="props.news.body"
+                                ></div>
                             </div>
                         </div>
                     </div>

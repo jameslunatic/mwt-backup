@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class NewsController extends Controller
 {
@@ -98,7 +99,7 @@ class NewsController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'slug' => ['sometimes', 'nullable', 'string', 'max:255', 'unique:news,slug'],
             'excerpt' => ['nullable', 'string', 'max:500'],
-            'body' => ['required', 'string'],
+            'body' => ['required'],
             'image' => ['nullable', 'image', 'max:2048'],
             'published_at' => ['nullable', 'date'],
             'status' => ['required', 'in:draft,published,archived'],
@@ -234,7 +235,6 @@ class NewsController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
-        // PATCH: status only
         if ($request->isMethod('patch')) {
             $data = $request->validate([
                 'status' => ['required', 'in:draft,published,archived'],
@@ -248,7 +248,7 @@ class NewsController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'slug' => ['sometimes', 'nullable', 'string', 'max:255', 'unique:news,slug,' . $news->id],
             'excerpt' => ['nullable', 'string', 'max:500'],
-            'body' => ['required', 'string'],
+            'body' => ['required'],
             'image' => ['nullable', 'image', 'max:2048'],
             'published_at' => ['nullable', 'date'],
             'status' => ['required', 'in:draft,published,archived'],
