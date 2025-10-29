@@ -14,14 +14,14 @@ use Illuminate\Support\Facades\Auth;
 class PublicController extends Controller
 {
     public function getHomeData() {
-        $userId = Auth::id();
+        $user = Auth::user();
 
         // Fetch Events (Remove the restrictive filter)
         $eventsQuery = Event::where('status', 'published')
             ->orderBy('start_date', 'desc');
 
-        if ($userId) {
-            $eventsQuery->where('user_id', $userId);
+        if ($user && !$user->isAdmin()) {
+            $eventsQuery->where('user_id', $user);
         }
 
         $events = $eventsQuery
@@ -33,8 +33,8 @@ class PublicController extends Controller
             ->orderBy('published_at', 'desc')
             ->limit(4);
 
-        if ($userId) {
-            $newsQuery->where('user_id', $userId);
+        if ($user && !$user->isAdmin()) {
+            $newsQuery->where('user_id', $user);
         }
 
         $news = $newsQuery
@@ -131,14 +131,14 @@ class PublicController extends Controller
 
     public function listNews(Request $request)
     {
-        $userId = Auth::id();
+        $user = Auth::user();
 
         $query = News::where('published_at', '<=', now())
             ->where('status', 'published')
             ->orderByDesc('published_at');
 
-        if ($userId) {
-            $query->where('user_id', $userId);
+        if ($user && !$user->isAdmin()) {
+            $query->where('user_id', $user);
         }
 
         $news = $query->paginate(12)->withQueryString();
@@ -152,7 +152,8 @@ class PublicController extends Controller
 
     public function listEvents(Request $request)
     {
-        $userId = Auth::id();
+        $user = Auth::user();
+
         $currentYear = date('Y');
         $selectedYear = $request->input('year', $currentYear);
 
@@ -160,8 +161,8 @@ class PublicController extends Controller
             ->where('status', 'published')
             ->whereYear('start_date', $selectedYear);
 
-        if ($userId) {
-            $eventsQuery->where('user_id', $userId);
+        if ($user && !$user->isAdmin()) {
+            $eventsQuery->where('user_id', $user);
         }
 
         $events = $eventsQuery
@@ -171,8 +172,8 @@ class PublicController extends Controller
         $availableYearsQuery = Event::query()
             ->where('status', 'published');
 
-        if ($userId) {
-            $availableYearsQuery->where('user_id', $userId);
+        if ($user && !$user->isAdmin()) {
+            $availableYearsQuery->where('user_id', $user);
         }
 
         $availableYears = $availableYearsQuery
