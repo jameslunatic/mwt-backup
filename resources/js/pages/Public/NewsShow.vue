@@ -1,5 +1,6 @@
-<script setup>
-import { defineProps, onMounted, ref } from 'vue';
+<script setup lang="ts">
+import { usePage } from '@inertiajs/vue3';
+import { onMounted, ref } from 'vue';
 import AgencyFooter from './sections/AgencyFooter.vue';
 import BackToTop from './sections/BackToTop.vue';
 import MastHead from './sections/MastHead.vue';
@@ -7,12 +8,7 @@ import RightSideBar from './sections/RightSideBar.vue';
 import StandardFooter from './sections/StandardFooter.vue';
 import TopBar from './sections/TopBar.vue';
 
-const props = defineProps({
-    news: {
-        type: Object,
-        required: true,
-    },
-});
+const { news } = usePage().props as any;
 
 const showVisible = ref(false);
 const contentRef = ref(null);
@@ -72,7 +68,7 @@ onMounted(() => {
                                     ]"
                                     style="transition-delay: 150ms"
                                 >
-                                    {{ props.news.title }}
+                                    {{ news.title }}
                                 </h1>
 
                                 <p
@@ -82,7 +78,7 @@ onMounted(() => {
                                         showVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
                                     ]"
                                 >
-                                    Posted: {{ new Date(props.news.published_at).toLocaleDateString('en-US', { dateStyle: 'long' }) }}
+                                    Posted: {{ new Date(news.published_at).toLocaleDateString('en-US', { dateStyle: 'long' }) }}
                                 </p>
 
                                 <p
@@ -93,11 +89,11 @@ onMounted(() => {
                                     ]"
                                     style="transition-delay: 350ms"
                                 >
-                                    {{ props.news.excerpt }}
+                                    {{ news.excerpt }}
                                 </p>
 
                                 <div
-                                    v-if="props.news.image"
+                                    v-if="news.image"
                                     class="mb-8"
                                     :class="[
                                         'transform transition-all duration-800 ease-out',
@@ -105,7 +101,7 @@ onMounted(() => {
                                     ]"
                                     style="transition-delay: 450ms"
                                 >
-                                    <img :src="props.news.image" :alt="props.news.title" class="h-96 w-full rounded-lg object-cover shadow-lg" />
+                                    <img :src="news.image" :alt="news.title" class="h-96 w-full rounded-lg object-cover shadow-lg" />
                                 </div>
 
                                 <div
@@ -115,7 +111,7 @@ onMounted(() => {
                                         showVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
                                     ]"
                                     style="transition-delay: 550ms"
-                                    v-html="props.news.body"
+                                    v-html="news.body"
                                 ></div>
                             </div>
                         </div>

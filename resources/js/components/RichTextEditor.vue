@@ -190,66 +190,118 @@ watch(
 }
 </style>
 
-<!-- Unscoped overrides to ensure dark mode styles apply even if CDN CSS loads later -->
 <style>
-/* 1. Universal List Resets - Ensure no extra space is added by the list tags */
+/* 1. List Container (OL/UL) - Primary Indentation and Style Reset */
 .prose ul,
 .prose ol {
-    margin-top: 0;
-    margin-bottom: 0;
-    /* Ensure list items wrap correctly without excessive margin/padding */
-    padding-left: 1.5rem !important;
-}
-
-/* 2. Style for Nested Lists (ol or ul inside a list item li) */
-.prose li > ol,
-.prose li > ul {
-    /* Remove padding and margin from the parent element */
     margin-top: 0 !important;
     margin-bottom: 0 !important;
 
-    /* CRITICAL: Use a negative margin to pull the list markers left to counteract
-       the parent <li>'s padding, and a corresponding padding-left for the content. */
-    margin-left: -1.75rem !important;
+    /* Remove default padding from the container, we'll apply it to the LI content */
+    padding-left: 0 !important;
+    margin-left: 0 !important;
 
-    /* Add padding for the nested list content */
-    padding-left: 4rem !important;
+    /* Ensure no markers show up here, we use custom pseudo-elements */
+    list-style-type: none !important;
 }
 
-/* 3. Nested Marker Types */
+/* 2. List Item (LI) - Positioning and Spacing Setup */
+.prose li {
+    list-style-type: none !important;
+
+    /* CRITICAL FIX: Make room for the custom marker and add spacing to the content */
+    padding-left: 1.5rem !important; /* Pushes the *content* away from the absolute marker */
+
+    position: relative; /* Base for absolute positioning of the custom markers */
+    margin-left: 0 !important;
+    line-height: 1.75; /* Optional: improve readability */
+}
+
+/* 3. *** ORDERED LIST (OL) FIX: CSS COUNTERS (Specific to OL) *** */
 .prose ol {
-    /* Ensures primary numbering (1., 2., 3.) */
-    list-style-type: decimal !important;
-    padding-left: 1.5em !important;
-}
-.prose li > ol {
-    /* Use letters for nested numbering (a., b., c.) for clarity */
-    list-style-type: lower-alpha !important;
-}
-.prose li > ul {
-    /* Use circles for nested bullet points */
-    list-style-type: circle !important;
+    /* Initialize the list counter */
+    counter-reset: list-counter !important;
 }
 
-/* 4. Handling custom indentation classes (for simple indents, not nested lists) */
-/* These classes are used when you click the indent button without creating a nested list. */
+.prose ol li {
+    /* Increment the counter only for OL items */
+    counter-increment: list-counter !important;
+}
+
+.prose ol li::before {
+    /* Display the counter value (e.g., "1.", "2.", etc.) */
+    content: counter(list-counter) '.';
+
+    /* Positioning the number */
+    position: absolute;
+    left: 0; /* Align the number to the start of the LI padding */
+    top: 0;
+
+    font-weight: 600; /* Bold numbers */
+    color: currentColor;
+    min-width: 1.25rem; /* Ensure enough space for 10+ numbers */
+    text-align: right;
+}
+
+/* 4. *** UNORDERED LIST (UL) FIX: PSEUDO-ELEMENT BULLETS (Specific to UL) *** */
+.prose ul li::before {
+    content: '\2022'; /* Unicode character for a simple bullet */
+
+    /* Positioning the bullet */
+    position: absolute;
+    left: 0;
+    top: 0;
+
+    font-size: 1.1em; /* Slightly larger bullet */
+    line-height: 1.75; /* Align vertically with text */
+    font-weight: bold;
+    color: currentColor;
+}
+
+/* 5. Style for Nested Lists (ol or ul inside a list item li) */
+/* Reset and re-indent nested list containers */
+.prose li > ol,
+.prose li > ul {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding-left: 0 !important; /* Nested list container gets no padding */
+}
+
+/* Nested Ordered List - Use a different counter for sub-levels (e.g., 1, a, i) */
+.prose li > ol {
+    counter-reset: sub-list-counter !important;
+}
+.prose li > ol li {
+    counter-increment: sub-list-counter !important;
+}
+.prose li > ol li::before {
+    content: counter(list-counter) '.' counter(sub-list-counter); /* e.g., "1.1" */
+}
+
+/* Nested Unordered List items - Use a different bullet */
+.prose li > ul li::before {
+    content: '\25E6'; /* Hollow circle bullet for nested lists */
+    font-weight: normal;
+}
+
+/* 6. Handling custom indentation classes (from Quill) */
 .prose .ql-indent-1 {
-    padding-left: 3em !important;
+    padding-left: 3rem !important; /* Increased indentation for clearer visual separation */
 }
 .prose .ql-indent-2 {
-    padding-left: 4.5em !important;
+    padding-left: 4.5rem !important;
 }
 .prose .ql-indent-3 {
-    padding-left: 6em !important;
+    padding-left: 6rem !important;
 }
-/* Extend as needed if deep indentation is supported by your Quill toolbar */
 
 /* Base minor tweaks */
 .rte .ql-editor {
     min-height: 180px;
 }
 
-/* Dark mode explicit overrides */
+/* Dark mode explicit overrides (Your original CSS) */
+/* ... rest of your dark mode CSS here ... */
 .dark .rte .ql-toolbar.ql-snow {
     background-color: #1f2937; /* gray-800 */
     border-color: #374151; /* gray-700 */
