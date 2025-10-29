@@ -31,7 +31,7 @@ class PublicController extends Controller
         $newsQuery = News::where('published_at', '<=', now())
             ->where('status', 'published')
             ->orderBy('published_at', 'desc')
-            ->limit(3);
+            ->limit(4);
 
         if ($userId) {
             $newsQuery->where('user_id', $userId);

@@ -141,8 +141,8 @@ const breadcrumbs = [
                     <div class="space-y-4 lg:col-span-2">
                         <div>
                             <label for="site_title" class="block text-sm font-medium text-gray-700 dark:text-gray-300"
-                                >Site Title <span class="text-red-500">*</span></label
-                            >
+                                >Site Title <span class="text-red-500">*</span>
+                            </label>
                             <input
                                 id="site_title"
                                 v-model="form.site_title"

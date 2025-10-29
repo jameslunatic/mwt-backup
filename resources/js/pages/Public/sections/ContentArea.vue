@@ -178,7 +178,7 @@ const eventsInCurrentMonth = computed(() => {
             return new Date(a.start_date).getTime() - new Date(b.start_date).getTime();
         });
 
-    console.log('2. eventsInCurrentMonth Computed:', filteredEvents.length, 'events matched');
+    //console.log('2. eventsInCurrentMonth Computed:', filteredEvents.length, 'events matched');
     return filteredEvents;
 });
 
@@ -219,15 +219,14 @@ const scrollToTop = () => {
 
 // Intersection Observer for scroll animations
 onMounted(() => {
-    console.log('--- VUE HOME PAGE EVENT DEBUG ---');
-    console.log('1. Events Prop Received Count:', props.events.length);
-    if (props.events.length > 0) {
-        console.log('1a. First Event Date Received:', props.events[0].start_date);
-    }
-    console.log('1b. Current Month/Year:', monthNames[calendarMonth.value], calendarYear.value);
-    console.log('--- END DEBUG ---');
+    // console.log('--- VUE HOME PAGE EVENT DEBUG ---');
+    // console.log('1. Events Prop Received Count:', props.events.length);
+    // if (props.events.length > 0) {
+    //     console.log('1a. First Event Date Received:', props.events[0].start_date);
+    // }
+    // console.log('1b. Current Month/Year:', monthNames[calendarMonth.value], calendarYear.value);
+    // console.log('--- END DEBUG ---');
 
-    //fetchNews();
     window.addEventListener('scroll', handleScroll);
 
     const observerOptions = {
