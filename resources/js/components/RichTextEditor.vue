@@ -191,108 +191,66 @@ watch(
 </style>
 
 <style>
-/* 1. List Container (OL/UL) - Primary Indentation and Style Reset */
+/* 1. List Container (OL/UL) - Primary Indentation and Style Enforcement */
 .prose ul,
 .prose ol {
     margin-top: 0 !important;
     margin-bottom: 0 !important;
 
-    /* Remove default padding from the container, we'll apply it to the LI content */
+    /* Set the standard indentation here, relying on the browser to handle markers */
+    padding-left: 1.5rem !important;
+    margin-left: 0 !important;
+
+    /* Allow the browser to position markers */
+    list-style-position: outside !important;
+}
+
+/* 2. List Item (LI) - Reset to default behavior */
+.prose li {
+    /* Set back to initial/inherit so it takes the marker type from the parent OL/UL */
+    list-style-type: initial !important;
+
+    /* Ensure LIs do not add extra padding/margin from previous hacks */
     padding-left: 0 !important;
     margin-left: 0 !important;
-
-    /* Ensure no markers show up here, we use custom pseudo-elements */
-    list-style-type: none !important;
+    position: initial !important;
 }
 
-/* 2. List Item (LI) - Positioning and Spacing Setup */
-.prose li {
-    list-style-type: none !important;
-
-    /* CRITICAL FIX: Make room for the custom marker and add spacing to the content */
-    padding-left: 1.5rem !important; /* Pushes the *content* away from the absolute marker */
-
-    position: relative; /* Base for absolute positioning of the custom markers */
-    margin-left: 0 !important;
-    line-height: 1.75; /* Optional: improve readability */
-}
-
-/* 3. *** ORDERED LIST (OL) FIX: CSS COUNTERS (Specific to OL) *** */
+/* 3. Explicitly force primary list types */
 .prose ol {
-    /* Initialize the list counter */
-    counter-reset: list-counter !important;
+    /* CRITICAL FIX: Explicitly enforce decimal numbering */
+    list-style-type: decimal !important;
+}
+.prose ul {
+    /* CRITICAL FIX: Explicitly enforce disc bulleting */
+    list-style-type: disc !important;
 }
 
-.prose ol li {
-    /* Increment the counter only for OL items */
-    counter-increment: list-counter !important;
-}
-
-.prose ol li::before {
-    /* Display the counter value (e.g., "1.", "2.", etc.) */
-    content: counter(list-counter) '.';
-
-    /* Positioning the number */
-    position: absolute;
-    left: 0; /* Align the number to the start of the LI padding */
-    top: 0;
-
-    font-weight: 600; /* Bold numbers */
-    color: currentColor;
-    min-width: 1.25rem; /* Ensure enough space for 10+ numbers */
-    text-align: right;
-}
-
-/* 4. *** UNORDERED LIST (UL) FIX: PSEUDO-ELEMENT BULLETS (Specific to UL) *** */
-.prose ul li::before {
-    content: '\2022'; /* Unicode character for a simple bullet */
-
-    /* Positioning the bullet */
-    position: absolute;
-    left: 0;
-    top: 0;
-
-    font-size: 1.1em; /* Slightly larger bullet */
-    line-height: 1.75; /* Align vertically with text */
-    font-weight: bold;
-    color: currentColor;
-}
-
-/* 5. Style for Nested Lists (ol or ul inside a list item li) */
-/* Reset and re-indent nested list containers */
+/* 4. Style for Nested Lists (ol or ul inside a list item li) */
 .prose li > ol,
 .prose li > ul {
     margin-top: 0 !important;
     margin-bottom: 0 !important;
-    padding-left: 0 !important; /* Nested list container gets no padding */
+    padding-left: 1.5rem !important;
+    list-style-position: outside !important;
 }
 
-/* Nested Ordered List - Use a different counter for sub-levels (e.g., 1, a, i) */
 .prose li > ol {
-    counter-reset: sub-list-counter !important;
+    list-style-type: lower-alpha !important;
 }
-.prose li > ol li {
-    counter-increment: sub-list-counter !important;
-}
-.prose li > ol li::before {
-    content: counter(list-counter) '.' counter(sub-list-counter); /* e.g., "1.1" */
+.prose li > ul {
+    list-style-type: circle !important;
 }
 
-/* Nested Unordered List items - Use a different bullet */
-.prose li > ul li::before {
-    content: '\25E6'; /* Hollow circle bullet for nested lists */
-    font-weight: normal;
-}
-
-/* 6. Handling custom indentation classes (from Quill) */
+/* 5. Handling custom indentation classes (from Quill) */
 .prose .ql-indent-1 {
-    padding-left: 3rem !important; /* Increased indentation for clearer visual separation */
+    padding-left: 3em !important;
 }
 .prose .ql-indent-2 {
-    padding-left: 4.5rem !important;
+    padding-left: 4.5em !important;
 }
 .prose .ql-indent-3 {
-    padding-left: 6rem !important;
+    padding-left: 6em !important;
 }
 
 /* Base minor tweaks */
@@ -301,7 +259,6 @@ watch(
 }
 
 /* Dark mode explicit overrides (Your original CSS) */
-/* ... rest of your dark mode CSS here ... */
 .dark .rte .ql-toolbar.ql-snow {
     background-color: #1f2937; /* gray-800 */
     border-color: #374151; /* gray-700 */
