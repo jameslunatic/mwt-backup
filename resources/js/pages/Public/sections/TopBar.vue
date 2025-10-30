@@ -28,7 +28,19 @@
                                 class="invisible absolute top-full left-0 z-50 min-w-[150px] rounded bg-gray-800 text-xs text-white opacity-0 shadow-lg transition-all duration-200 group-hover:visible group-hover:opacity-100"
                             >
                                 <Link href="/TheMunicipality" class="block px-4 py-2 hover:bg-gray-700">The Municipality</Link>
-                                <Link href="/BarangayLanding" class="block px-4 py-2 hover:bg-gray-700">The Barangays</Link>
+
+                                <div class="relative">
+                                    <Link href="/BarangayLanding" class="peer block px-4 py-2 hover:bg-gray-700"> The Barangays </Link>
+
+                                    <div
+                                        class="invisible absolute top-0 left-full z-50 min-w-[150px] rounded bg-gray-800 text-xs text-white opacity-0 shadow-lg transition-all duration-200 peer-hover:visible peer-hover:opacity-100 hover:visible hover:opacity-100"
+                                    >
+                                        <Link href="/BarangayCadlan" class="block px-4 py-2 hover:bg-gray-700">Brgy Cadlan</Link>
+                                        <Link href="/BarangayAnayan" class="block px-4 py-2 hover:bg-gray-700">Brgy Anayan</Link>
+                                        <Link href="/BarangayBinanwaanan" class="block px-4 py-2 hover:bg-gray-700">Brgy Binanwaanan</Link>
+                                        <Link href="/BarangayCaroyroyan" class="block px-4 py-2 hover:bg-gray-700">Brgy Caroyroyan</Link>
+                                    </div>
+                                </div>
                                 <a href="/Attractions" class="block px-4 py-2 hover:bg-gray-700">Attractions</a>
                                 <a href="/Awards&Recognition" class="block px-4 py-2 hover:bg-gray-700">Awards and Recognition</a>
                             </div>
