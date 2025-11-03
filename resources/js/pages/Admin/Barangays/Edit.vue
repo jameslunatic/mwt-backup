@@ -38,12 +38,21 @@
                                     </div>
                                 </div>
 
-                                <div>
+                                <!-- <div>
                                     <label for="captain" class="block text-sm font-medium text-gray-700 dark:text-white"> Barangay Captain </label>
                                     <input
                                         type="text"
                                         id="captain"
                                         v-model="form.captain"
+                                        class="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+                                    />
+                                </div> -->
+                                <div>
+                                    <label for="address" class="block text-sm font-medium text-gray-700 dark:text-white"> Address </label>
+                                    <input
+                                        type="text"
+                                        id="address"
+                                        v-model="form.address"
                                         class="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
                                     />
                                 </div>
@@ -91,16 +100,6 @@
                                     />
                                 </div>
 
-                                <div class="md:col-span-2">
-                                    <label for="address" class="block text-sm font-medium text-gray-700 dark:text-white"> Address </label>
-                                    <input
-                                        type="text"
-                                        id="address"
-                                        v-model="form.address"
-                                        class="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
-                                    />
-                                </div>
-
                                 <div>
                                     <label for="coordinates" class="block text-sm font-medium text-gray-700 dark:text-white"> Coordinates </label>
                                     <input
@@ -125,13 +124,11 @@
                                 </div>
 
                                 <div class="md:col-span-2">
-                                    <label for="description" class="block text-sm font-medium text-gray-700 dark:text-white"> Description </label>
-                                    <textarea
-                                        id="description"
-                                        v-model="form.description"
-                                        rows="4"
-                                        class="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
-                                    ></textarea>
+                                    <label for="description" class="mb-2 block text-sm font-medium text-gray-700 dark:text-white">
+                                        Description
+                                    </label>
+                                    <RichTextEditor v-model="form.description" :compact="true" placeholder="Write your article content here..." />
+                                    <div v-if="form.errors.description" class="mt-1 text-sm text-red-600">{{ form.errors.description }}</div>
                                 </div>
                             </div>
 
@@ -160,6 +157,7 @@
 
 <script setup>
 import PageHeader from '@/components/PageHeader.vue';
+import RichTextEditor from '@/components/RichTextEditor.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import { Undo2 } from 'lucide-vue-next';

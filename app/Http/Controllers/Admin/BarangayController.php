@@ -49,13 +49,23 @@ class BarangayController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'captain' => 'nullable|string|max:255',
+            //'captain' => 'nullable|string|max:255',
             'contact_number' => 'nullable|string|max:20',
             'email' => 'nullable|email|max:255',
             'address' => 'nullable|string',
             'population' => 'nullable|integer',
             'land_area' => 'nullable|string|max:50',
-            'coordinates' => 'nullable|string|max:255',
+            //'coordinates' => 'nullable|string|max:255',
+
+            'map_embed' => 'nullable|string',
+            'image_path' => 'nullable|string|max:255',
+
+            // Validate JSON columns as arrays since they store structured data
+            'brgy_captain' => 'nullable|array',
+            'sk_chairman' => 'nullable|array',
+            'brgy_councilors' => 'nullable|array',
+            'sk_councilors' => 'nullable|array',
+
             'is_active' => 'boolean',
         ]);
 
@@ -94,13 +104,22 @@ class BarangayController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'captain' => 'nullable|string|max:255',
+            //'captain' => 'nullable|string|max:255',
             'contact_number' => 'nullable|string|max:20',
             'email' => 'nullable|email|max:255',
             'address' => 'nullable|string',
             'population' => 'nullable|integer',
             'land_area' => 'nullable|string|max:50',
-            'coordinates' => 'nullable|string|max:255',
+            //'coordinates' => 'nullable|string|max:255',
+
+            'map_embed' => 'nullable|string',
+            'image_path' => 'nullable|string|max:255',
+
+            'brgy_captain' => 'nullable|array',
+            'sk_chairman' => 'nullable|array',
+            'brgy_councilors' => 'nullable|array',
+            'sk_councilors' => 'nullable|array',
+
             'is_active' => 'boolean',
         ]);
 
