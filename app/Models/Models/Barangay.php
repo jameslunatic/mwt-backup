@@ -48,7 +48,7 @@ class Barangay extends Model
                 }
                 // Use a regular expression to replace width/height attributes in the iframe tag
                 $modifiedValue = preg_replace(
-                    '/(width|height)=["\'](\d+|[^\'"]+)["\']/',
+                    '/(width|height)=["\']\s*[^"\']*["\']/',
                     '$1="100%"',
                     $value
                 );

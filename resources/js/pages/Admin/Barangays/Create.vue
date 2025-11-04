@@ -502,6 +502,15 @@ const submit = () => {
     const brgy_captain_data = form.brgy_captain_name ? { name: form.brgy_captain_name, profile_picture: '' } : null;
     const sk_chairman_data = form.sk_chairman_name ? { name: form.sk_chairman_name, profile_picture: '' } : null;
 
+    const sk_councilors_for_submission = form.sk_councilors.map((c) => ({
+        name: c.name,
+        file: c.file,
+    }));
+
+    const brgy_councilors_for_submission = form.brgy_councilors.map((c) => ({
+        name: c.name,
+        file: c.file,
+    }));
     // 2. Map councilors data for submission
     // Since we are using forceFormData: true, Inertia will flatten the array,
     // sending the 'file' objects correctly as sk_councilors[0][file], etc.
@@ -513,6 +522,9 @@ const submit = () => {
         // The backend expects 'brgy_captain' and 'sk_chairman' to be arrays/objects
         brgy_captain: brgy_captain_data,
         sk_chairman: sk_chairman_data,
+
+        sk_councilors: sk_councilors_for_submission,
+        brgy_councilors: brgy_councilors_for_submission,
 
         // Rename the image file fields for simpler backend parsing
         main_image: data.main_image,

@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 
 class BarangayController extends Controller
@@ -58,16 +59,91 @@ class BarangayController extends Controller
             //'coordinates' => 'nullable|string|max:255',
 
             'map_embed' => 'nullable|string',
-            'image_path' => 'nullable|string|max:255',
 
-            // Validate JSON columns as arrays since they store structured data
+            // Files are validated as 'file' objects
+            'main_image' => 'nullable|file|mimes:jpeg,png,jpg,gif|max:2048',
+            'brgy_captain_file' => 'nullable|file|mimes:jpeg,png,jpg,gif|max:2048',
+            'sk_chairman_file' => 'nullable|file|mimes:jpeg,png,jpg,gif|max:2048',
+
+            // JSON fields are validated as arrays (will be reconstructed below)
             'brgy_captain' => 'nullable|array',
             'sk_chairman' => 'nullable|array',
-            'brgy_councilors' => 'nullable|array',
+
             'sk_councilors' => 'nullable|array',
+            'sk_councilors.*.name' => 'nullable|string|max:255',
+            'sk_councilors.*.file' => 'nullable|file|mimes:jpeg,png,jpg,gif|max:2048',
+
+            'brgy_councilors' => 'nullable|array',
+            'brgy_councilors.*.name' => 'nullable|string|max:255',
+            'brgy_councilors.*.file' => 'nullable|file|mimes:jpeg,png,jpg,gif|max:2048',
 
             'is_active' => 'boolean',
         ]);
+
+        $storagePath = 'barangays/';
+        $data = $validated;
+
+        // Handle Main Image (for 'image_path')
+        if ($request->hasFile('main_image')) {
+            $data['image_path'] = $request->file('main_image')->store($storagePath . 'images', 'public');
+        } else {
+            $data['image_path'] = null;
+        }
+
+        // Handle Barangay Captain Profile Picture
+        if ($request->hasFile('brgy_captain_file') && $data['brgy_captain']) {
+            $path = $request->file('brgy_captain_file')->store($storagePath . 'profiles', 'public');
+            // Update the JSON structure with the final file path
+            $data['brgy_captain']['profile_picture'] = $path;
+        }
+
+        // Handle SK Chairman Profile Picture
+        if ($request->hasFile('sk_chairman_file') && $data['sk_chairman']) {
+            $path = $request->file('sk_chairman_file')->store($storagePath . 'profiles', 'public');
+            // Update the JSON structure with the final file path
+            $data['sk_chairman']['profile_picture'] = $path;
+        }
+
+        // Handle SK Councilors
+        if (!empty($data['sk_councilors'])) {
+            $processedCouncilors = [];
+            foreach ($data['sk_councilors'] as $councilor) {
+                $councilorData = [
+                    'name' => $councilor['name'] ?? null,
+                    'profile_picture' => null,
+                ];
+
+                if (isset($councilor['file']) && $councilor['file'] instanceof \Illuminate\Http\UploadedFile) {
+                    $path = $councilor['file']->store($storagePath . 'profiles/sk_councilors', 'public');
+                    $councilorData['profile_picture'] = $path;
+                }
+
+                $processedCouncilors[] = $councilorData;
+            }
+            $data['sk_councilors'] = $processedCouncilors;
+        }
+
+        // Handle Brgy Councilors
+        if (!empty($data['brgy_councilors'])) {
+            $processedCouncilors = [];
+            foreach ($data['brgy_councilors'] as $councilor) {
+                $councilorData = [
+                    'name' => $councilor['name'] ?? null,
+                    'profile_picture' => null,
+                ];
+
+                if (isset($councilor['file']) && $councilor['file'] instanceof \Illuminate\Http\UploadedFile) {
+                    $path = $councilor['file']->store($storagePath . 'profiles/brgy_councilors', 'public');
+                    $councilorData['profile_picture'] = $path;
+                }
+
+                $processedCouncilors[] = $councilorData;
+            }
+            $data['sk_councilors'] = $processedCouncilors;
+        }
+
+        // Remove the temporary file fields that are not columns in the DB
+        unset($data['main_image'], $data['brgy_captain_file'], $data['sk_chairman_file']);
 
         $validated['user_id'] = \Auth::id();
         Barangay::create($validated);
