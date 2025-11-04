@@ -191,7 +191,9 @@
                                             <img :src="form.brgy_captain_preview" alt="Preview" class="h-16 w-16 rounded-full object-cover" />
                                         </div>
                                     </div>
-                                    <div v-if="form.errors.brgy_captain" class="mt-1 text-sm text-red-600">{{ form.errors.brgy_captain }}</div>
+                                    <div v-if="form.errors.brgy_captain_file" class="mt-1 text-sm text-red-600">
+                                        {{ form.errors.brgy_captain_file }}
+                                    </div>
                                 </div>
 
                                 <div class="space-y-4">
@@ -222,7 +224,9 @@
                                             <img :src="form.sk_chairman_preview" alt="Preview" class="h-16 w-16 rounded-full object-cover" />
                                         </div>
                                     </div>
-                                    <div v-if="form.errors.sk_chairman" class="mt-1 text-sm text-red-600">{{ form.errors.sk_chairman }}</div>
+                                    <div v-if="form.errors.sk_chairman_file" class="mt-1 text-sm text-red-600">
+                                        {{ form.errors.sk_chairman_file }}
+                                    </div>
                                 </div>
                             </div>
 
