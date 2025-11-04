@@ -109,6 +109,9 @@
                                         placeholder="e.g., (Embed link from Google Maps)"
                                     />
                                 </div>
+                                <div v-if="form.errors.map_embed" class="mt-1 text-sm text-red-600">
+                                    {{ form.errors.map_embed }}
+                                </div>
 
                                 <!-- Status -->
                                 <div>
@@ -121,6 +124,29 @@
                                         <option :value="true">Active</option>
                                         <option :value="false">Inactive</option>
                                     </select>
+                                </div>
+
+                                <div class="md:col-span-2">
+                                    <label for="main_image" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"
+                                        >Main Image (Image Path)</label
+                                    >
+                                    <input
+                                        id="main_image"
+                                        type="file"
+                                        @change="(event) => handleMainImageUpload(event)"
+                                        accept="image/*"
+                                        class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:rounded-full file:border-0 file:bg-indigo-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100 dark:file:bg-gray-700 dark:file:text-gray-300 dark:hover:file:bg-gray-600"
+                                    />
+                                    <div v-if="form.errors.main_image" class="mt-1 text-sm text-red-600">
+                                        {{ form.errors.main_image }}
+                                    </div>
+                                    <div v-if="form.mainImagePreview" class="mt-4">
+                                        <img
+                                            :src="form.mainImagePreview"
+                                            alt="Preview"
+                                            class="h-32 w-32 rounded-lg object-cover dark:border-gray-600"
+                                        />
+                                    </div>
                                 </div>
 
                                 <!-- Description -->
@@ -211,7 +237,7 @@
                                 >
                                     <button
                                         type="button"
-                                        @click="removeSkCouncilor(index)"
+                                        @click="removeBrgyCouncilor(index)"
                                         class="absolute top-2 right-2 text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-600"
                                         aria-label="Remove Councilor"
                                     >
@@ -245,7 +271,7 @@
                                             <input
                                                 :id="`brgy_councilor_image_${index}`"
                                                 type="file"
-                                                @change="(event) => handleSkCouncilorImageUpload(index, event)"
+                                                @change="(event) => handleBrgyCouncilorImageUpload(index, event)"
                                                 accept="image/*"
                                                 class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:rounded-full file:border-0 file:bg-indigo-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100 dark:file:bg-gray-700 dark:file:text-gray-300 dark:hover:file:bg-gray-600"
                                             />
