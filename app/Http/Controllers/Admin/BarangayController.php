@@ -44,38 +44,35 @@ class BarangayController extends Controller
         return Inertia::render('Admin/Barangays/Create');
     }
 
-    // Store a newly created resource in storage.
     public function store(Request $request)
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
-            //'captain' => 'nullable|string|max:255',
             'contact_number' => 'nullable|string|max:20',
             'email' => 'nullable|email|max:255',
             'address' => 'nullable|string',
             'population' => 'nullable|integer',
             'land_area' => 'nullable|string|max:50',
-            //'coordinates' => 'nullable|string|max:255',
-
             'map_embed' => 'nullable|string',
 
-            // Files are validated as 'file' objects
+            // Validation for single FILE uploads
             'main_image' => 'nullable|file|mimes:jpeg,png,jpg,gif|max:2048',
             'brgy_captain_file' => 'nullable|file|mimes:jpeg,png,jpg,gif|max:2048',
             'sk_chairman_file' => 'nullable|file|mimes:jpeg,png,jpg,gif|max:2048',
 
-            // JSON fields are validated as arrays (will be reconstructed below)
+            // Validation for the JSON containers
             'brgy_captain' => 'nullable|array',
             'sk_chairman' => 'nullable|array',
+
+            // Validation for dynamic array items (Councilors)
+            'brgy_councilors' => 'nullable|array',
+            'brgy_councilors.*.name' => 'nullable|string|max:255',
+            'brgy_councilors.*.file' => 'nullable|file|mimes:jpeg,png,jpg,gif|max:2048',
 
             'sk_councilors' => 'nullable|array',
             'sk_councilors.*.name' => 'nullable|string|max:255',
             'sk_councilors.*.file' => 'nullable|file|mimes:jpeg,png,jpg,gif|max:2048',
-
-            'brgy_councilors' => 'nullable|array',
-            'brgy_councilors.*.name' => 'nullable|string|max:255',
-            'brgy_councilors.*.file' => 'nullable|file|mimes:jpeg,png,jpg,gif|max:2048',
 
             'is_active' => 'boolean',
         ]);
@@ -83,78 +80,67 @@ class BarangayController extends Controller
         $storagePath = 'barangays/';
         $data = $validated;
 
-        // Handle Main Image (for 'image_path')
+        // Barangay Captain
+        if ($request->hasFile('brgy_captain_file') && is_array($data['brgy_captain'])) {
+            $path = $request->file('brgy_captain_file')->store($storagePath . 'profiles', 'public');
+            $data['brgy_captain']['profile_picture'] = $path;
+            $request->files->remove('brgy_captain_file');
+        }
+
+        // SK Chairman
+        if ($request->hasFile('sk_chairman_file') && is_array($data['sk_chairman'])) {
+            $path = $request->file('sk_chairman_file')->store($storagePath . 'profiles', 'public');
+            $data['sk_chairman']['profile_picture'] = $path;
+            $request->files->remove('sk_chairman_file');
+        }
+
+        // Handle Main Image (for 'image_path' column)
         if ($request->hasFile('main_image')) {
             $data['image_path'] = $request->file('main_image')->store($storagePath . 'images', 'public');
+            $request->files->remove('main_image');
         } else {
             $data['image_path'] = null;
         }
 
-        // Handle Barangay Captain Profile Picture
-        if ($request->hasFile('brgy_captain_file') && $data['brgy_captain']) {
-            $path = $request->file('brgy_captain_file')->store($storagePath . 'profiles', 'public');
-            // Update the JSON structure with the final file path
-            $data['brgy_captain']['profile_picture'] = $path;
-        }
-
-        // Handle SK Chairman Profile Picture
-        if ($request->hasFile('sk_chairman_file') && $data['sk_chairman']) {
-            $path = $request->file('sk_chairman_file')->store($storagePath . 'profiles', 'public');
-            // Update the JSON structure with the final file path
-            $data['sk_chairman']['profile_picture'] = $path;
-        }
-
-        // Handle SK Councilors
-        if (!empty($data['sk_councilors'])) {
-            $processedCouncilors = [];
-            foreach ($data['sk_councilors'] as $councilor) {
+        // Helper function to process councilor arrays and files
+        $processCouncilors = function(array $councilors, string $subfolder) use ($storagePath, $request) {
+            $processed = [];
+            foreach ($councilors as $index => $councilor) {
                 $councilorData = [
                     'name' => $councilor['name'] ?? null,
                     'profile_picture' => null,
                 ];
 
                 if (isset($councilor['file']) && $councilor['file'] instanceof \Illuminate\Http\UploadedFile) {
-                    $path = $councilor['file']->store($storagePath . 'profiles/sk_councilors', 'public');
+                    $path = $councilor['file']->store($storagePath . 'profiles/' . $subfolder, 'public');
                     $councilorData['profile_picture'] = $path;
+
+                    $request->files->remove(sprintf('%s.%d.file', $subfolder, $index));
                 }
-
-                $processedCouncilors[] = $councilorData;
+                $processed[] = $councilorData;
             }
-            $data['sk_councilors'] = $processedCouncilors;
-        }
+            return $processed;
+        };
 
-        // Handle Brgy Councilors
+        // Process Brgy Councilors
         if (!empty($data['brgy_councilors'])) {
-            $processedCouncilors = [];
-            foreach ($data['brgy_councilors'] as $councilor) {
-                $councilorData = [
-                    'name' => $councilor['name'] ?? null,
-                    'profile_picture' => null,
-                ];
-
-                if (isset($councilor['file']) && $councilor['file'] instanceof \Illuminate\Http\UploadedFile) {
-                    $path = $councilor['file']->store($storagePath . 'profiles/brgy_councilors', 'public');
-                    $councilorData['profile_picture'] = $path;
-                }
-
-                $processedCouncilors[] = $councilorData;
-            }
-            $data['sk_councilors'] = $processedCouncilors;
+            $data['brgy_councilors'] = $processCouncilors($data['brgy_councilors'], 'brgy_councilors');
         }
 
-        // Remove the temporary file fields that are not columns in the DB
+        // Process SK Councilors
+        if (!empty($data['sk_councilors'])) {
+            $data['sk_councilors'] = $processCouncilors($data['sk_councilors'], 'sk_councilors');
+        }
+
         unset($data['main_image'], $data['brgy_captain_file'], $data['sk_chairman_file']);
 
-        $validated['user_id'] = \Auth::id();
-        Barangay::create($validated);
+        $data['user_id'] = \Auth::id();
+        Barangay::create($data);
 
         return redirect()->route('admin.barangays.index')
             ->with('success', 'Barangay created successfully.');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(Barangay $barangay)
     {
         return Inertia::render('Admin/Barangays/Show', [
@@ -162,9 +148,6 @@ class BarangayController extends Controller
         ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Barangay $barangay)
     {
         return Inertia::render('Admin/Barangays/Edit', [
@@ -172,9 +155,6 @@ class BarangayController extends Controller
         ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, Barangay $barangay)
     {
         $validated = $request->validate([
@@ -209,9 +189,6 @@ class BarangayController extends Controller
             ->with('success', 'Barangay updated successfully.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Barangay $barangay)
     {
         $user = \Auth::user();

@@ -494,11 +494,7 @@ const handleBrgyCouncilorImageUpload = (index: number, event: Event) => {
     }
 };
 
-// const submit = () => {
-//     form.post(route('admin.barangays.store'));
-// };
 const submit = () => {
-    // Manually construct the final JSON objects for officials. The names need to match the validation rules in the controller.
     const brgy_captain_data = form.brgy_captain_name ? { name: form.brgy_captain_name, profile_picture: '' } : null;
     const sk_chairman_data = form.sk_chairman_name ? { name: form.sk_chairman_name, profile_picture: '' } : null;
 
@@ -511,15 +507,10 @@ const submit = () => {
         name: c.name,
         file: c.file,
     }));
-    // 2. Map councilors data for submission
-    // Since we are using forceFormData: true, Inertia will flatten the array,
-    // sending the 'file' objects correctly as sk_councilors[0][file], etc.
-    // The backend should handle processing the files and reconstructing the JSON array.
 
-    // We update the form data payload just before submission
     form.transform((data) => ({
         ...data,
-        // The backend expects 'brgy_captain' and 'sk_chairman' to be arrays/objects
+
         brgy_captain: brgy_captain_data,
         sk_chairman: sk_chairman_data,
 
@@ -530,14 +521,14 @@ const submit = () => {
         main_image: data.main_image,
         brgy_captain_file: data.brgy_captain_file,
         sk_chairman_file: data.sk_chairman_file,
-
-        // The 'sk_councilors' array structure is correct for Inertia file upload
-        // The backend will receive sk_councilors[0][name], sk_councilors[0][file], etc.
     })).post(route('admin.barangays.store'), {
         forceFormData: true,
         onSuccess: () => {
             // Reset form fields after successful submission
             form.reset();
+        },
+        onError: (errors) => {
+            console.error('Inertia Form Submission Errors: ', errors);
         },
     });
 };
