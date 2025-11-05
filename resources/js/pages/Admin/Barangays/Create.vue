@@ -161,7 +161,7 @@
 
                             <span class="mx-auto my-10 block h-[1px] w-full max-w-[100%] bg-gray-500 text-center"></span>
 
-                            <h1 class="pb-6 text-3xl font-bold text-gray-700 dark:text-white">Barangay Officials</h1>
+                            <h1 class="pt-7 pb-7 text-3xl font-bold text-gray-700 dark:text-white">Barangay Officials</h1>
                             <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                                 <div class="space-y-4">
                                     <h2 class="text-xl font-semibold text-gray-600 dark:text-gray-200">Barangay Captain</h2>
@@ -230,138 +230,152 @@
                                 </div>
                             </div>
 
-                            <!-- Barangay Councilors -->
-                            <div class="mt-8 rounded-lg border p-4 md:col-span-2 dark:border-gray-700">
-                                <h2 class="mb-4 text-xl font-semibold text-gray-600 dark:text-gray-200">Barangay Councilors</h2>
+                            <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+                                <div class="rounded-lg border p-4 dark:border-gray-700">
+                                    <h2 class="mb-4 text-xl font-semibold text-gray-600 dark:text-gray-200">Barangay Councilors</h2>
 
-                                <div
-                                    v-for="(councilor, index) in form.brgy_councilors"
-                                    :key="index"
-                                    class="relative mb-6 rounded-md border p-4 dark:border-gray-600"
-                                >
-                                    <button
-                                        type="button"
-                                        @click="removeBrgyCouncilor(index)"
-                                        class="absolute top-2 right-2 text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-600"
-                                        aria-label="Remove Councilor"
+                                    <div
+                                        v-for="(councilor, index) in form.brgy_councilors"
+                                        :key="`brgy-${index}`"
+                                        class="relative mb-4 rounded-md border p-3 dark:border-gray-600"
                                     >
-                                        <X class="h-4 w-4" />
-                                    </button>
-                                    <h3 class="mb-3 font-medium text-gray-700 dark:text-gray-300">Councilor #{{ index + 1 }}</h3>
+                                        <button
+                                            type="button"
+                                            @click="removeBrgyCouncilor(index)"
+                                            class="absolute top-1 right-1 z-10 text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-600"
+                                            aria-label="Remove Councilor"
+                                        >
+                                            <X class="h-4 w-4" />
+                                        </button>
+                                        <h3 class="mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">Councilor #{{ index + 1 }}</h3>
 
-                                    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                        <div>
-                                            <label
-                                                :for="`brgy_councilor_name_${index}`"
-                                                class="block text-sm font-medium text-gray-700 dark:text-white"
-                                            >
-                                                Name
-                                            </label>
-                                            <input
-                                                type="text"
-                                                :id="`brgy_councilor_name_${index}`"
-                                                v-model="councilor.name"
-                                                class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
-                                            />
-                                        </div>
+                                        <div class="grid grid-cols-5 items-start gap-3">
+                                            <div class="col-span-3">
+                                                <label :for="`brgy_councilor_name_${index}`" class="sr-only"> Name </label>
+                                                <input
+                                                    type="text"
+                                                    :id="`brgy_councilor_name_${index}`"
+                                                    v-model="councilor.name"
+                                                    placeholder="Councilor Name"
+                                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+                                                />
+                                            </div>
 
-                                        <div>
-                                            <label
-                                                :for="`brgy_councilor_image_${index}`"
-                                                class="block text-sm font-medium text-gray-700 dark:text-white"
-                                            >
-                                                Profile Picture
-                                            </label>
-                                            <input
-                                                :id="`brgy_councilor_image_${index}`"
-                                                type="file"
-                                                @change="(event) => handleBrgyCouncilorImageUpload(index, event)"
-                                                accept="image/*"
-                                                class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:rounded-full file:border-0 file:bg-indigo-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100 dark:file:bg-gray-700 dark:file:text-gray-300 dark:hover:file:bg-gray-600"
-                                            />
-                                            <div v-if="councilor.preview" class="mt-2">
-                                                <img :src="councilor.preview" alt="Preview" class="h-12 w-12 rounded-full object-cover" />
+                                            <div class="col-span-2 flex items-center justify-end gap-2">
+                                                <div v-if="councilor.preview" class="mr-2">
+                                                    <img :src="councilor.preview" alt="Preview" class="h-10 w-10 rounded-full object-cover" />
+                                                </div>
+                                                <div>
+                                                    <label
+                                                        :for="`brgy_councilor_image_${index}`"
+                                                        :class="[
+                                                            'inline-flex cursor-pointer items-center rounded-md border border-gray-300 bg-white px-2 py-1 text-xs font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600',
+                                                            { 'px-3 py-2': !councilor.file },
+                                                        ]"
+                                                    >
+                                                        {{ councilor.file ? 'Change' : 'Choose File' }}
+                                                        <input
+                                                            :id="`brgy_councilor_image_${index}`"
+                                                            type="file"
+                                                            @change="(event) => handleBrgyCouncilorImageUpload(index, event)"
+                                                            accept="image/*"
+                                                            class="sr-only"
+                                                        />
+                                                    </label>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-span-5">
+                                                <div v-if="form.errors[`brgy_councilors.${index}.file`]" class="mt-1 text-sm text-red-600">
+                                                    {{ form.errors[`brgy_councilors.${index}.file`] }}
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
-                                </div>
 
-                                <button
-                                    type="button"
-                                    @click="addBrgyCouncilor"
-                                    class="mt-4 inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
-                                >
-                                    <Plus class="mr-2 -ml-1 h-4 w-4" />
-                                    Add Barangay Councilor
-                                </button>
-                                <div v-if="form.errors.brgy_councilors" class="mt-2 text-sm text-red-600">{{ form.errors.brgy_councilors }}</div>
-                            </div>
-
-                            <!-- SK Councilors -->
-                            <div class="mt-8 rounded-lg border p-4 md:col-span-2 dark:border-gray-700">
-                                <h2 class="mb-4 text-xl font-semibold text-gray-600 dark:text-gray-200">SK Councilors</h2>
-
-                                <div
-                                    v-for="(councilor, index) in form.sk_councilors"
-                                    :key="index"
-                                    class="relative mb-6 rounded-md border p-4 dark:border-gray-600"
-                                >
                                     <button
                                         type="button"
-                                        @click="removeSkCouncilor(index)"
-                                        class="absolute top-2 right-2 text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-600"
-                                        aria-label="Remove Councilor"
+                                        @click="addBrgyCouncilor"
+                                        class="mt-1 inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
                                     >
-                                        <X class="h-4 w-4" />
+                                        <Plus class="mr-2 -ml-1 h-4 w-4" />
+                                        Add Barangay Councilor
                                     </button>
-                                    <h3 class="mb-3 font-medium text-gray-700 dark:text-gray-300">Councilor #{{ index + 1 }}</h3>
+                                    <div v-if="form.errors.brgy_councilors" class="mt-2 text-sm text-red-600">{{ form.errors.brgy_councilors }}</div>
+                                </div>
 
-                                    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                        <div>
-                                            <label
-                                                :for="`sk_councilor_name_${index}`"
-                                                class="block text-sm font-medium text-gray-700 dark:text-white"
-                                            >
-                                                Name
-                                            </label>
-                                            <input
-                                                type="text"
-                                                :id="`sk_councilor_name_${index}`"
-                                                v-model="councilor.name"
-                                                class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
-                                            />
-                                        </div>
+                                <div class="rounded-lg border p-4 dark:border-gray-700">
+                                    <h2 class="mb-4 text-xl font-semibold text-gray-600 dark:text-gray-200">SK Councilors</h2>
 
-                                        <div>
-                                            <label
-                                                :for="`sk_councilor_image_${index}`"
-                                                class="block text-sm font-medium text-gray-700 dark:text-white"
-                                            >
-                                                Profile Picture
-                                            </label>
-                                            <input
-                                                :id="`sk_councilor_image_${index}`"
-                                                type="file"
-                                                @change="(event) => handleSkCouncilorImageUpload(index, event)"
-                                                accept="image/*"
-                                                class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:rounded-full file:border-0 file:bg-indigo-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100 dark:file:bg-gray-700 dark:file:text-gray-300 dark:hover:file:bg-gray-600"
-                                            />
-                                            <div v-if="councilor.preview" class="mt-2">
-                                                <img :src="councilor.preview" alt="Preview" class="h-12 w-12 rounded-full object-cover" />
+                                    <div
+                                        v-for="(councilor, index) in form.sk_councilors"
+                                        :key="`sk-${index}`"
+                                        class="relative mb-4 rounded-md border p-3 dark:border-gray-600"
+                                    >
+                                        <button
+                                            type="button"
+                                            @click="removeSkCouncilor(index)"
+                                            class="absolute top-1 right-1 z-10 text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-600"
+                                            aria-label="Remove Councilor"
+                                        >
+                                            <X class="h-4 w-4" />
+                                        </button>
+                                        <h3 class="mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">Councilor #{{ index + 1 }}</h3>
+
+                                        <div class="grid grid-cols-5 items-start gap-3">
+                                            <div class="col-span-3">
+                                                <label :for="`sk_councilor_name_${index}`" class="sr-only"> Name </label>
+                                                <input
+                                                    type="text"
+                                                    :id="`sk_councilor_name_${index}`"
+                                                    v-model="councilor.name"
+                                                    placeholder="Councilor Name"
+                                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+                                                />
+                                            </div>
+
+                                            <div class="col-span-2 flex items-center justify-end gap-2">
+                                                <div v-if="councilor.preview" class="mr-2">
+                                                    <img :src="councilor.preview" alt="Preview" class="h-10 w-10 rounded-full object-cover" />
+                                                </div>
+                                                <div>
+                                                    <label
+                                                        :for="`sk_councilor_image_${index}`"
+                                                        :class="[
+                                                            'inline-flex cursor-pointer items-center rounded-md border border-gray-300 bg-white px-2 py-1 text-xs font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600',
+                                                            { 'px-3 py-2': !councilor.file },
+                                                        ]"
+                                                    >
+                                                        {{ councilor.file ? 'Change' : 'Choose File' }}
+                                                        <input
+                                                            :id="`sk_councilor_image_${index}`"
+                                                            type="file"
+                                                            @change="(event) => handleSkCouncilorImageUpload(index, event)"
+                                                            accept="image/*"
+                                                            class="sr-only"
+                                                        />
+                                                    </label>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-span-5">
+                                                <div v-if="form.errors[`sk_councilors.${index}.file`]" class="mt-1 text-sm text-red-600">
+                                                    {{ form.errors[`sk_councilors.${index}.file`] }}
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
-                                </div>
 
-                                <button
-                                    type="button"
-                                    @click="addSkCouncilor"
-                                    class="mt-4 inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
-                                >
-                                    <Plus class="mr-2 -ml-1 h-4 w-4" />
-                                    Add SK Councilor
-                                </button>
-                                <div v-if="form.errors.sk_councilors" class="mt-2 text-sm text-red-600">{{ form.errors.sk_councilors }}</div>
+                                    <button
+                                        type="button"
+                                        @click="addSkCouncilor"
+                                        class="mt-4 inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
+                                    >
+                                        <Plus class="mr-2 -ml-1 h-4 w-4" />
+                                        Add SK Councilor
+                                    </button>
+                                    <div v-if="form.errors.sk_councilors" class="mt-2 text-sm text-red-600">{{ form.errors.sk_councilors }}</div>
+                                </div>
                             </div>
 
                             <div class="mt-6 flex items-center justify-end space-x-3">
