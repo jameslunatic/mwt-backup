@@ -143,8 +143,16 @@ class BarangayController extends Controller
 
     public function show(Barangay $barangay)
     {
+        $user = \Auth::user();
+        if ($user->id !== $barangay->user_id && !$user->isAdmin()) {
+            abort(403, 'You can only view your own barangays.');
+        }
+
+        // Pass the Barangay object to the new Inertia component
         return Inertia::render('Admin/Barangays/Show', [
-            'barangay' => $barangay
+            'barangay' => $barangay,
+            // Optional: Pass the storage URL base for images
+            'storageUrl' => url('storage') . '/',
         ]);
     }
 

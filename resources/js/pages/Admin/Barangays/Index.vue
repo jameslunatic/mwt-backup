@@ -85,6 +85,12 @@
                                         </td>
                                         <td class="px-6 py-4 text-sm font-medium whitespace-nowrap">
                                             <Link
+                                                :href="route('admin.barangays.show', barangay.id)"
+                                                class="mr-3 text-indigo-600 hover:text-indigo-900"
+                                            >
+                                                View
+                                            </Link>
+                                            <Link
                                                 :href="route('admin.barangays.edit', barangay.id)"
                                                 class="mr-3 text-indigo-600 hover:text-indigo-900"
                                             >
