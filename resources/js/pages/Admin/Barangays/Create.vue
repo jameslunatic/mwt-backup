@@ -130,22 +130,34 @@
                                     <label for="main_image" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"
                                         >Main Image (Image Path)</label
                                     >
-                                    <input
-                                        id="main_image"
-                                        type="file"
-                                        @change="(event) => handleMainImageUpload(event)"
-                                        accept="image/*"
-                                        class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:rounded-full file:border-0 file:bg-indigo-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100 dark:file:bg-gray-700 dark:file:text-gray-300 dark:hover:file:bg-gray-600"
-                                    />
+                                    <div class="flex items-center gap-3">
+                                        <div v-if="form.mainImagePreview" class="flex-shrink-0">
+                                            <img
+                                                :src="form.mainImagePreview"
+                                                alt="Preview"
+                                                class="h-16 w-16 rounded-lg border border-gray-300 object-cover dark:border-gray-600"
+                                            />
+                                        </div>
+                                        <label
+                                            for="main_image"
+                                            class="inline-flex cursor-pointer items-center rounded-full border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
+                                        >
+                                            Choose File
+                                            <input
+                                                id="main_image"
+                                                type="file"
+                                                @change="(event) => handleMainImageUpload(event)"
+                                                accept="image/*"
+                                                class="sr-only"
+                                            />
+                                        </label>
+                                        <span v-if="form.mainImageName" class="text-sm text-gray-500 dark:text-gray-400">
+                                            {{ form.mainImageName }}
+                                        </span>
+                                        <span v-else class="text-sm text-gray-400 dark:text-gray-500"> No file chosen </span>
+                                    </div>
                                     <div v-if="form.errors.main_image" class="mt-1 text-sm text-red-600">
                                         {{ form.errors.main_image }}
-                                    </div>
-                                    <div v-if="form.mainImagePreview" class="mt-4">
-                                        <img
-                                            :src="form.mainImagePreview"
-                                            alt="Preview"
-                                            class="h-32 w-32 rounded-lg object-cover dark:border-gray-600"
-                                        />
                                     </div>
                                 </div>
 
@@ -180,19 +192,35 @@
                                         <label :for="`brgy_captain_file`" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"
                                             >Profile Picture</label
                                         >
-                                        <input
-                                            :id="`brgy_captain_file`"
-                                            type="file"
-                                            @change="(event) => handleOfficialImageUpload('brgy_captain', event)"
-                                            accept="image/*"
-                                            class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:rounded-full file:border-0 file:bg-indigo-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100 dark:file:bg-gray-700 dark:file:text-gray-300 dark:hover:file:bg-gray-600"
-                                        />
-                                        <div v-if="form.brgy_captain_preview" class="mt-4">
-                                            <img :src="form.brgy_captain_preview" alt="Preview" class="h-16 w-16 rounded-full object-cover" />
+                                        <div class="flex items-center gap-3">
+                                            <div v-if="form.brgy_captain_preview" class="flex-shrink-0">
+                                                <img
+                                                    :src="form.brgy_captain_preview"
+                                                    alt="Preview"
+                                                    class="h-10 w-10 rounded-full border border-gray-300 object-cover dark:border-gray-600"
+                                                />
+                                            </div>
+                                            <label
+                                                :for="`brgy_captain_file`"
+                                                class="inline-flex cursor-pointer items-center rounded-full border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
+                                            >
+                                                Choose File
+                                                <input
+                                                    :id="`brgy_captain_file`"
+                                                    type="file"
+                                                    @change="(event) => handleOfficialImageUpload('brgy_captain', event)"
+                                                    accept="image/*"
+                                                    class="sr-only"
+                                                />
+                                            </label>
+                                            <span v-if="form.brgy_captain_fileName" class="text-sm text-gray-500 dark:text-gray-400">
+                                                {{ form.brgy_captain_fileName }}
+                                            </span>
+                                            <span v-else class="text-sm text-gray-400 dark:text-gray-500"> No file chosen </span>
                                         </div>
-                                    </div>
-                                    <div v-if="form.errors.brgy_captain_file" class="mt-1 text-sm text-red-600">
-                                        {{ form.errors.brgy_captain_file }}
+                                        <div v-if="form.errors.brgy_captain_file" class="mt-1 text-sm text-red-600">
+                                            {{ form.errors.brgy_captain_file }}
+                                        </div>
                                     </div>
                                 </div>
 
@@ -213,19 +241,35 @@
                                         <label :for="`sk_chairman_file`" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"
                                             >Profile Picture</label
                                         >
-                                        <input
-                                            :id="`sk_chairman_file`"
-                                            type="file"
-                                            @change="(event) => handleOfficialImageUpload('sk_chairman', event)"
-                                            accept="image/*"
-                                            class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:rounded-full file:border-0 file:bg-indigo-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100 dark:file:bg-gray-700 dark:file:text-gray-300 dark:hover:file:bg-gray-600"
-                                        />
-                                        <div v-if="form.sk_chairman_preview" class="mt-4">
-                                            <img :src="form.sk_chairman_preview" alt="Preview" class="h-16 w-16 rounded-full object-cover" />
+                                        <div class="flex items-center gap-3">
+                                            <div v-if="form.sk_chairman_preview" class="flex-shrink-0">
+                                                <img
+                                                    :src="form.sk_chairman_preview"
+                                                    alt="Preview"
+                                                    class="h-10 w-10 rounded-full border border-gray-300 object-cover dark:border-gray-600"
+                                                />
+                                            </div>
+                                            <label
+                                                :for="`sk_chairman_file`"
+                                                class="inline-flex cursor-pointer items-center rounded-full border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
+                                            >
+                                                Choose File
+                                                <input
+                                                    :id="`sk_chairman_file`"
+                                                    type="file"
+                                                    @change="(event) => handleOfficialImageUpload('sk_chairman', event)"
+                                                    accept="image/*"
+                                                    class="sr-only"
+                                                />
+                                            </label>
+                                            <span v-if="form.sk_chairman_fileName" class="text-sm text-gray-500 dark:text-gray-400">
+                                                {{ form.sk_chairman_fileName }}
+                                            </span>
+                                            <span v-else class="text-sm text-gray-400 dark:text-gray-500"> No file chosen </span>
                                         </div>
-                                    </div>
-                                    <div v-if="form.errors.sk_chairman_file" class="mt-1 text-sm text-red-600">
-                                        {{ form.errors.sk_chairman_file }}
+                                        <div v-if="form.errors.sk_chairman_file" class="mt-1 text-sm text-red-600">
+                                            {{ form.errors.sk_chairman_file }}
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -263,13 +307,17 @@
 
                                             <div class="col-span-2 flex items-center justify-end gap-2">
                                                 <div v-if="councilor.preview" class="mr-2">
-                                                    <img :src="councilor.preview" alt="Preview" class="h-10 w-10 rounded-full object-cover" />
+                                                    <img
+                                                        :src="councilor.preview"
+                                                        alt="Preview"
+                                                        class="h-10 w-10 rounded-full border border-gray-300 object-cover dark:border-gray-600"
+                                                    />
                                                 </div>
                                                 <div>
                                                     <label
                                                         :for="`brgy_councilor_image_${index}`"
                                                         :class="[
-                                                            'inline-flex cursor-pointer items-center rounded-md border border-gray-300 bg-white px-2 py-1 text-xs font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600',
+                                                            'inline-flex cursor-pointer items-center rounded-full border border-gray-300 bg-white px-2 py-1 text-xs font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600',
                                                             { 'px-3 py-2': !councilor.file },
                                                         ]"
                                                     >
@@ -336,13 +384,17 @@
 
                                             <div class="col-span-2 flex items-center justify-end gap-2">
                                                 <div v-if="councilor.preview" class="mr-2">
-                                                    <img :src="councilor.preview" alt="Preview" class="h-10 w-10 rounded-full object-cover" />
+                                                    <img
+                                                        :src="councilor.preview"
+                                                        alt="Preview"
+                                                        class="h-10 w-10 rounded-full border border-gray-300 object-cover dark:border-gray-600"
+                                                    />
                                                 </div>
                                                 <div>
                                                     <label
                                                         :for="`sk_councilor_image_${index}`"
                                                         :class="[
-                                                            'inline-flex cursor-pointer items-center rounded-md border border-gray-300 bg-white px-2 py-1 text-xs font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600',
+                                                            'inline-flex cursor-pointer items-center rounded-full border border-gray-300 bg-white px-2 py-1 text-xs font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600',
                                                             { 'px-3 py-2': !councilor.file },
                                                         ]"
                                                     >
@@ -369,7 +421,7 @@
                                     <button
                                         type="button"
                                         @click="addSkCouncilor"
-                                        class="mt-4 inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
+                                        class="mt-1 inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
                                     >
                                         <Plus class="mr-2 -ml-1 h-4 w-4" />
                                         Add SK Councilor
@@ -427,16 +479,19 @@ const form = useForm({
 
     main_image: null as File | null,
     mainImagePreview: null as string | null,
+    mainImageName: '' as string,
 
     // Barangay Captain
     brgy_captain_name: '',
     brgy_captain_file: null as File | null,
     brgy_captain_preview: null as string | null,
+    brgy_captain_fileName: '' as string,
 
     // SK Chairman
     sk_chairman_name: '',
     sk_chairman_file: null as File | null,
     sk_chairman_preview: null as string | null,
+    sk_chairman_fileName: '' as string,
 
     // Dynamic arrays for councilors
     brgy_councilors: [] as Councilor[],
@@ -447,11 +502,16 @@ const handleMainImageUpload = (event: Event) => {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (file) {
         form.main_image = file;
+        form.mainImageName = file.name;
         const reader = new FileReader();
         reader.onload = (e) => {
             form.mainImagePreview = e.target?.result as string;
         };
         reader.readAsDataURL(file);
+    } else {
+        form.main_image = null;
+        form.mainImageName = '';
+        form.mainImagePreview = null;
     }
 };
 
@@ -461,13 +521,19 @@ const handleOfficialImageUpload = (official: 'brgy_captain' | 'sk_chairman', eve
     if (file) {
         const fileKey = `${official}_file` as 'brgy_captain_file' | 'sk_chairman_file';
         const previewKey = `${official}_preview` as 'brgy_captain_preview' | 'sk_chairman_preview';
+        const fileNameKey = `${official}_fileName` as 'brgy_captain_fileName' | 'sk_chairman_fileName';
 
         form[fileKey] = file;
+        form[fileNameKey] = file.name;
         const reader = new FileReader();
         reader.onload = (e) => {
             form[previewKey] = e.target?.result as string;
         };
         reader.readAsDataURL(file);
+    } else {
+        form[`${official}_file` as 'brgy_captain_file' | 'sk_chairman_file'] = null;
+        form[`${official}_fileName` as 'brgy_captain_fileName' | 'sk_chairman_fileName'] = '';
+        form[`${official}_preview` as 'brgy_captain_preview' | 'sk_chairman_preview'] = null;
     }
 };
 
