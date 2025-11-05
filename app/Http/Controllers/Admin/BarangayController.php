@@ -69,7 +69,6 @@ class BarangayController extends Controller
             'brgy_councilors' => 'nullable|array',
             'brgy_councilors.*.name' => 'nullable|string|max:255',
             'brgy_councilors.*.file' => 'nullable|file|mimes:jpeg,png,jpg,gif|max:2048',
-
             'sk_councilors' => 'nullable|array',
             'sk_councilors.*.name' => 'nullable|string|max:255',
             'sk_councilors.*.file' => 'nullable|file|mimes:jpeg,png,jpg,gif|max:2048',
@@ -77,33 +76,39 @@ class BarangayController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        $storagePath = 'barangays/';
+        $basePath = 'barangays/';
         $data = $validated;
+        $disk = 'public';
+
+        $imagePath = $basePath . 'images';
+        $brgyCaptainPath = $basePath . 'profiles/brgy_captain';
+        $skChairmanPath = $basePath . 'profiles/sk_chairman';
+        $brgyCouncilorPath = $basePath . 'profiles/brgy_councilors';
+        $skCouncilorPath = $basePath . 'profiles/sk_councilors';
 
         // Barangay Captain
         if ($request->hasFile('brgy_captain_file') && is_array($data['brgy_captain'])) {
-            $path = $request->file('brgy_captain_file')->store($storagePath . 'profiles', 'public');
+            $path = $request->file('brgy_captain_file')->store($brgyCaptainPath, $disk);
             $data['brgy_captain']['profile_picture'] = $path;
             $request->files->remove('brgy_captain_file');
         }
 
         // SK Chairman
         if ($request->hasFile('sk_chairman_file') && is_array($data['sk_chairman'])) {
-            $path = $request->file('sk_chairman_file')->store($storagePath . 'profiles', 'public');
+            $path = $request->file('sk_chairman_file')->store($skChairmanPath, $disk);
             $data['sk_chairman']['profile_picture'] = $path;
             $request->files->remove('sk_chairman_file');
         }
 
-        // Handle Main Image (for 'image_path' column)
+        // Handle Main Image (path remains the same)
         if ($request->hasFile('main_image')) {
-            $data['image_path'] = $request->file('main_image')->store($storagePath . 'images', 'public');
+            $data['image_path'] = $request->file('main_image')->store($imagePath, $disk);
             $request->files->remove('main_image');
         } else {
             $data['image_path'] = null;
         }
 
-        // Helper function to process councilor arrays and files
-        $processCouncilors = function(array $councilors, string $subfolder) use ($storagePath, $request) {
+        $processCouncilors = function(array $councilors, string $path) use ($request, $disk) {
             $processed = [];
             foreach ($councilors as $index => $councilor) {
                 $councilorData = [
@@ -112,9 +117,11 @@ class BarangayController extends Controller
                 ];
 
                 if (isset($councilor['file']) && $councilor['file'] instanceof \Illuminate\Http\UploadedFile) {
-                    $path = $councilor['file']->store($storagePath . 'profiles/' . $subfolder, 'public');
-                    $councilorData['profile_picture'] = $path;
+                    $subfolder = str_contains($path, 'brgy_councilors') ? 'brgy_councilors' : 'sk_councilors';
+                    // The councilors are already nested correctly, use the provided $path variable
+                    $councilorData['profile_picture'] = $councilor['file']->store($path, $disk);
 
+                    // Remove file from request files array to prevent errors later
                     $request->files->remove(sprintf('%s.%d.file', $subfolder, $index));
                 }
                 $processed[] = $councilorData;
@@ -122,14 +129,14 @@ class BarangayController extends Controller
             return $processed;
         };
 
-        // Process Brgy Councilors
+        // Process Brgy Councilors (pass the correct path)
         if (!empty($data['brgy_councilors'])) {
-            $data['brgy_councilors'] = $processCouncilors($data['brgy_councilors'], 'brgy_councilors');
+            $data['brgy_councilors'] = $processCouncilors($data['brgy_councilors'], $brgyCouncilorPath);
         }
 
-        // Process SK Councilors
+        // Process SK Councilors (pass the correct path)
         if (!empty($data['sk_councilors'])) {
-            $data['sk_councilors'] = $processCouncilors($data['sk_councilors'], 'sk_councilors');
+            $data['sk_councilors'] = $processCouncilors($data['sk_councilors'], $skCouncilorPath);
         }
 
         unset($data['main_image'], $data['brgy_captain_file'], $data['sk_chairman_file']);
@@ -158,40 +165,135 @@ class BarangayController extends Controller
 
     public function edit(Barangay $barangay)
     {
+        $user = \Auth::user();
+        if ($user->id !== $barangay->user_id && !$user->isAdmin()) {
+            abort(403, 'You can only edit your own barangays.');
+        }
+
         return Inertia::render('Admin/Barangays/Edit', [
-            'barangay' => $barangay
+            'barangay' => $barangay,
+            'storageUrl' => url('storage') . '/',
         ]);
     }
 
     public function update(Request $request, Barangay $barangay)
     {
+        $user = \Auth::user();
+        if ($user->id !== $barangay->user_id && !$user->isAdmin()) {
+            abort(403, 'You can only update your own barangays.');
+        }
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
-            //'captain' => 'nullable|string|max:255',
             'contact_number' => 'nullable|string|max:20',
             'email' => 'nullable|email|max:255',
             'address' => 'nullable|string',
             'population' => 'nullable|integer',
             'land_area' => 'nullable|string|max:50',
-            //'coordinates' => 'nullable|string|max:255',
-
             'map_embed' => 'nullable|string',
-            'image_path' => 'nullable|string|max:255',
+            'is_active' => 'boolean',
+
+            'main_image' => 'nullable|image|max:2048',
+            'brgy_captain_file' => 'nullable|image|max:2048',
+            'sk_chairman_file' => 'nullable|image|max:2048',
 
             'brgy_captain' => 'nullable|array',
             'sk_chairman' => 'nullable|array',
             'brgy_councilors' => 'nullable|array',
             'sk_councilors' => 'nullable|array',
-
-            'is_active' => 'boolean',
         ]);
 
-        $user = \Auth::user();
-        if ($user->id !== $barangay->user_id && !$user->isAdmin()) {
-            abort(403, 'You can only update your own barangays.');
+        $dataToUpdate = $validated;
+        $disk = 'public';
+
+        $basePath = 'barangays/';
+        $imagePath = $basePath . 'images';
+        $brgyCaptainPath = $basePath . 'profiles/brgy_captain';
+        $skChairmanPath = $basePath . 'profiles/sk_chairman';
+        $brgyCouncilorPath = $basePath . 'profiles/brgy_councilors';
+        $skCouncilorPath = $basePath . 'profiles/sk_councilors';
+
+        if ($request->hasFile('main_image')) {
+            if ($barangay->image_path) {
+                Storage::disk($disk)->delete($barangay->image_path);
+            }
+            $dataToUpdate['image_path'] = $request->file('main_image')->store($imagePath, $disk);
+        } else {
+             unset($dataToUpdate['main_image']);
         }
-        $barangay->update($validated);
+
+        $brgy_captain = $barangay->brgy_captain ?? ['name' => null, 'profile_picture' => null];
+        if ($request->hasFile('brgy_captain_file')) {
+            if ($brgy_captain['profile_picture']) {
+                Storage::disk($disk)->delete($brgy_captain['profile_picture']);
+            }
+
+            $brgy_captain_path = $request->file('brgy_captain_file')->store($brgyCaptainPath, $disk);
+            $brgy_captain['profile_picture'] = $brgy_captain_path;
+        }
+        $brgy_captain['name'] = $request->input('brgy_captain.name');
+        $dataToUpdate['brgy_captain'] = $brgy_captain;
+        unset($dataToUpdate['brgy_captain_file']);
+
+        $sk_chairman = $barangay->sk_chairman ?? ['name' => null, 'profile_picture' => null];
+        if ($request->hasFile('sk_chairman_file')) {
+            if ($sk_chairman['profile_picture']) {
+                Storage::disk($disk)->delete($sk_chairman['profile_picture']);
+            }
+
+            $sk_chairman_path = $request->file('sk_chairman_file')->store($skChairmanPath, $disk);
+            $sk_chairman['profile_picture'] = $sk_chairman_path;
+        }
+        $sk_chairman['name'] = $request->input('sk_chairman.name');
+        $dataToUpdate['sk_chairman'] = $sk_chairman;
+        unset($dataToUpdate['sk_chairman_file']);
+
+        $brgy_councilors = [];
+        foreach ($request->input('brgy_councilors', []) as $index => $councilorData) {
+            $currentCouncilor = $barangay->brgy_councilors[$index] ?? ['name' => null, 'profile_picture' => null];
+
+            $fileKey = "brgy_councilors.{$index}.file";
+            $councilorPath = $currentCouncilor['profile_picture'];
+
+            if ($request->hasFile($fileKey)) {
+                if ($currentCouncilor['profile_picture']) {
+                    Storage::disk($disk)->delete($currentCouncilor['profile_picture']);
+                }
+
+                $councilorPath = $request->file($fileKey)->store($brgyCouncilorPath, $disk);
+            }
+
+            $brgy_councilors[] = [
+                'name' => $councilorData['name'],
+                'profile_picture' => $councilorPath,
+            ];
+        }
+        $dataToUpdate['brgy_councilors'] = $brgy_councilors;
+
+        $sk_councilors = [];
+        foreach ($request->input('sk_councilors', []) as $index => $councilorData) {
+            $currentCouncilor = $barangay->sk_councilors[$index] ?? ['name' => null, 'profile_picture' => null];
+
+            $fileKey = "sk_councilors.{$index}.file";
+            $councilorPath = $currentCouncilor['profile_picture'];
+
+            if ($request->hasFile($fileKey)) {
+                if ($currentCouncilor['profile_picture']) {
+                    Storage::disk($disk)->delete($currentCouncilor['profile_picture']);
+                }
+
+                $councilorPath = $request->file($fileKey)->store($skCouncilorPath, $disk);
+            }
+
+            $sk_councilors[] = [
+                'name' => $councilorData['name'],
+                'profile_picture' => $councilorPath,
+            ];
+        }
+        $dataToUpdate['sk_councilors'] = $sk_councilors;
+
+        $barangay->update($dataToUpdate);
 
         return redirect()->route('admin.barangays.index')
             ->with('success', 'Barangay updated successfully.');
