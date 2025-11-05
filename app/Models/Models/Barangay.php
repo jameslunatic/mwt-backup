@@ -39,25 +39,6 @@ class Barangay extends Model
         'sk_councilors' => 'array',
     ];
 
-    protected function mapEmbed(): Attribute
-    {
-        return Attribute::make(
-            get: function (string|null $value) {
-                if (!$value) {
-                    return null;
-                }
-                // Use a regular expression to replace width/height attributes in the iframe tag
-                $modifiedValue = preg_replace(
-                    '/(width|height)=["\']\s*[^"\']*["\']/',
-                    '$1="100%"',
-                    $value
-                );
-
-                return $modifiedValue;
-            },
-        );
-    }
-
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

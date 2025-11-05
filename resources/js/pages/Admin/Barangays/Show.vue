@@ -5,7 +5,6 @@ import { Link } from '@inertiajs/vue3';
 import { Undo2 } from 'lucide-vue-next';
 import { computed } from 'vue';
 
-// Define the expected props structure (matching data passed from the controller)
 const props = defineProps<{
     barangay: {
         id: number;
@@ -16,7 +15,7 @@ const props = defineProps<{
         address: string;
         population: number;
         land_area: string;
-        map_embed: string; // Will contain the 100% width/height iframe (due to accessor)
+        map_embed: string;
         image_path: string | null;
         brgy_captain: { name: string; profile_picture: string | null } | null;
         sk_chairman: { name: string; profile_picture: string | null } | null;
@@ -27,35 +26,37 @@ const props = defineProps<{
     storageUrl: string;
 }>();
 
-// --- COMPUTED PROPERTIES FOR DISPLAY ---
-
-// Function to safely generate a profile picture URL
 const getProfilePictureUrl = (path: string | null): string => {
     return path ? props.storageUrl + path : 'https://via.placeholder.com/150/0000FF/FFFFFF?text=No+Image'; // Placeholder for missing image
 };
 
-// Computed property for the main barangay image
 const mainImageUrl = computed(() => {
     return getProfilePictureUrl(props.barangay.image_path);
 });
 
-// Computed property for the Captain's profile picture
 const captainImageUrl = computed(() => {
     return props.barangay.brgy_captain
         ? getProfilePictureUrl(props.barangay.brgy_captain.profile_picture)
         : 'https://via.placeholder.com/150/0000FF/FFFFFF?text=No+Captain';
 });
 
-// Computed property for the Chairman's profile picture
 const chairmanImageUrl = computed(() => {
     return props.barangay.sk_chairman
         ? getProfilePictureUrl(props.barangay.sk_chairman.profile_picture)
         : 'https://via.placeholder.com/150/0000FF/FFFFFF?text=No+Chairman';
 });
 
-// Computed property for the active status
 const activeStatusText = computed(() => {
     return props.barangay.is_active ? 'Active' : 'Inactive';
+});
+
+const responsiveMapEmbed = computed(() => {
+    let html = props.barangay.map_embed;
+    if (!html) return null;
+
+    html = html.replace(/(width|height)=["'][^"']*["']/g, '$1="100%"');
+
+    return html;
 });
 </script>
 
@@ -210,11 +211,9 @@ const activeStatusText = computed(() => {
                         <h2 class="mb-4 border-b pb-2 text-xl font-semibold text-gray-900 dark:text-white">Location Map</h2>
 
                         <div class="w-full" style="height: 500px">
-                            <div
-                                v-if="props.barangay.map_embed"
-                                class="h-150 w-full overflow-hidden rounded-lg shadow-lg"
-                                v-html="props.barangay.map_embed"
-                            ></div>
+                            <div v-if="responsiveMapEmbed" class="h-full w-full">
+                                <div class="h-full w-full" v-html="responsiveMapEmbed"></div>
+                            </div>
                             <div v-else class="flex h-full w-full items-center justify-center rounded-lg border border-dashed text-gray-500">
                                 No map embed code available.
                             </div>
