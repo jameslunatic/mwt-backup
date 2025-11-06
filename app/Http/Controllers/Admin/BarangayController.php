@@ -10,6 +10,7 @@ use Inertia\Inertia;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 
 class BarangayController extends Controller
@@ -48,6 +49,7 @@ class BarangayController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
+
             'description' => 'nullable|string',
             'contact_number' => 'nullable|string|max:20',
             'email' => 'nullable|email|max:255',
@@ -78,6 +80,7 @@ class BarangayController extends Controller
 
         $basePath = 'barangays/';
         $data = $validated;
+        $data['slug'] = 'brgy-' . Str::slug($data['name']); //for slug generation
         $disk = 'public';
 
         $imagePath = $basePath . 'images';
@@ -205,6 +208,10 @@ class BarangayController extends Controller
         ]);
 
         $dataToUpdate = $validated;
+        // Update the slug only if the name has changed
+        if ($barangay->name !== $dataToUpdate['name']) {
+            $dataToUpdate['slug'] = 'brgy-' . Str::slug($dataToUpdate['name']);
+        }
         $disk = 'public';
 
         $basePath = 'barangays/';

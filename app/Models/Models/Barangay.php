@@ -14,6 +14,7 @@ class Barangay extends Model
     protected $fillable = [
         'user_id',
         'name',
+        'slug',
         'description',
         'contact_number',
         'email',
