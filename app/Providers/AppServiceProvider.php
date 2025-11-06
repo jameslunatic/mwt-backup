@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use App\Models\Models\Barangay;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
 
@@ -22,9 +23,16 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Inertia::share([
-        'auth' => fn () => [
-            'user' => Auth::user(),
-        ],
-    ]);
+            'auth' => fn () => [
+                'user' => Auth::user(),
+            ],
+            'activeBarangays' => function () {
+                // Fetch only active barangays, ordered by name, with only necessary columns
+                return Barangay::where('is_active', true)
+                    ->orderBy('name')
+                    ->select('name', 'slug')
+                    ->get();
+            },
+        ]);
     }
 }

@@ -30,15 +30,20 @@
                                 <Link href="/TheMunicipality" class="block px-4 py-2 hover:bg-gray-700">The Municipality</Link>
 
                                 <div class="relative">
-                                    <Link href="/BarangayLanding" class="peer block px-4 py-2 hover:bg-gray-700"> The Barangays </Link>
+                                    <Link href="/barangays" class="peer block px-4 py-2 hover:bg-gray-700"> The Barangays </Link>
 
                                     <div
                                         class="invisible absolute top-0 left-full z-50 min-w-[150px] rounded bg-gray-800 text-xs text-white opacity-0 shadow-lg transition-all duration-200 peer-hover:visible peer-hover:opacity-100 hover:visible hover:opacity-100"
                                     >
-                                        <Link href="/BarangayCadlan" class="block px-4 py-2 hover:bg-gray-700">Brgy Cadlan</Link>
-                                        <Link href="/BarangayAnayan" class="block px-4 py-2 hover:bg-gray-700">Brgy Anayan</Link>
-                                        <Link href="/BarangayBinanwaanan" class="block px-4 py-2 hover:bg-gray-700">Brgy Binanwaanan</Link>
-                                        <Link href="/BarangayCaroyroyan" class="block px-4 py-2 hover:bg-gray-700">Brgy Caroyroyan</Link>
+                                        <Link
+                                            v-for="barangay in barangays"
+                                            :key="barangay.slug"
+                                            :href="route('public.barangay.show', { slug: barangay.slug })"
+                                            class="block px-3 py-2 hover:bg-gray-700"
+                                        >
+                                            Brgy. {{ barangay.name }}
+                                        </Link>
+                                        <div v-if="!activeBarangays.length" class="block px-4 py-2 text-gray-400 italic">No Barangays</div>
                                     </div>
                                 </div>
                                 <a href="/Attractions" class="block px-4 py-2 hover:bg-gray-700">Attractions</a>
@@ -149,13 +154,22 @@
 
 <script setup>
 import { Link, usePage } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
+
+// Define the shape of the data for clarity
+/**
+ * @typedef {object} Barangay
+ * @property {string} name
+ * @property {string} slug
+ */
 
 const page = usePage();
 const siteSettings = page.props.settings || {};
+const activeBarangays = page.props.activeBarangays || [];
 
 const mobileMenuOpen = ref(false);
 const toggleMobileMenu = () => {
     mobileMenuOpen.value = !mobileMenuOpen.value;
 };
+const barangays = computed(() => page.props.barangays || []);
 </script>

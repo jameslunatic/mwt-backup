@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\PublicController;
+use App\Http\Controllers\Public\BarangayPublicController;
 use App\Http\Controllers\Admin\NewsController;
 use App\Http\Controllers\Admin\EventController;
 use App\Http\Controllers\Admin\GalleryController;
@@ -34,25 +35,10 @@ Route::get('/TheMunicipality', function () {
     return Inertia::render('Public/TheMunicipality');
 })->name('TheMunicipality');
 
-Route::get('/BarangayAnayan', function () {
-    return Inertia::render('Public/BarangayAnayan');
-})->name('BarangayAnayan');
-
-Route::get('/BarangayBinanwaanan', function () {
-    return Inertia::render('Public/BarangayBinanwaanan');
-})->name('BarangayBinanwaanan');
-
-Route::get('/BarangayBinongbong', function () {
-    return Inertia::render('Public/BarangayBinongbong');
-})->name('BarangayBinongbong');
-
+// Remove indiv brgy routes soon (Cadlan as old format)
 Route::get('/BarangayCadlan', function () {
     return Inertia::render('Public/BarangayCadlan');
 })->name('BarangayCadlan');
-
-Route::get('/BarangayCaroyroyan', function () {
-    return Inertia::render('Public/BarangayCaroyroyan');
-})->name('BarangayCaroyroyan');
 
 Route::get('/Attractions', function () {
     return Inertia::render('Public/Attractions');
@@ -189,10 +175,6 @@ Route::get('/HistoryMunicipality', function () {
     return Inertia::render('Public/HistoryMunicipality');
 })->name('HistoryMunicipality');
 
-Route::get('/BarangayLanding', function () {
-    return Inertia::render('Public/BarangayLanding');
-})->name('BarangayLanding');
-
 Route::get('dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
@@ -259,6 +241,10 @@ Route::get('/news', [App\Http\Controllers\PublicController::class, 'listNews'])-
 Route::get('/news/{news:slug}', [App\Http\Controllers\PublicController::class, 'showNews'])->name('public.news.show');
 Route::get('/events', [App\Http\Controllers\PublicController::class, 'listEvents'])->name('public.events.index');
 Route::get('/events/{event:slug}', [App\Http\Controllers\PublicController::class, 'showEvent'])->name('public.events.show');
+
+// --- Public Barangay Routes ---
+Route::get('/barangays', [App\Http\Controllers\PublicController::class, 'listBarangays'])->name('public.barangays.index');
+Route::get('/barangays/{barangay:slug}', [App\Http\Controllers\PublicController::class, 'showBarangay'])->name('public.barangay.show');
 
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';

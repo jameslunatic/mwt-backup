@@ -6,9 +6,11 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Models\Models\News;
 use App\Models\Models\Event;
+use App\Models\Models\Barangay;
 use App\Helpers\SiteSettingsHelper;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 
 class PublicController extends Controller
@@ -40,11 +42,14 @@ class PublicController extends Controller
         $news = $newsQuery
             ->get(['title', 'excerpt', 'image', 'published_at', 'slug']);
 
+        $barangays = $this->getFilteredBarangays();
+
         $siteSettings = SiteSettingsHelper::getAll();
 
         return [
             'events' => $events,
             'news' => $news,
+            'barangays' => $barangays,
             'siteSettings' => $siteSettings,
             'metaTitle' => $siteSettings['site_title'],
             'metaDescription' => $siteSettings['site_description'],
@@ -193,6 +198,52 @@ class PublicController extends Controller
             'selectedYear' => (int)$selectedYear, // Pass the currently selected year
             'metaTitle' => 'New & Upcoming Events', // Update meta title
             'metaDescription' => 'Discover events and activities organized by the Municipality.', // Update meta description
+        ]);
+    }
+
+    public function showBarangay(string $slug)
+    {
+        // Find the barangay by slug, and ensure it is active. Fails if not found.
+        $barangay = Barangay::where('slug', $slug)
+            ->where('is_active', true)
+            ->firstOrFail();
+
+        // Pass the storage URL for the frontend to correctly load images
+        $storageUrl = Storage::url('');
+
+
+        return Inertia::render('Public/BarangayShow', [
+            'barangay' => $barangay,
+            'storageUrl' => $storageUrl,
+        ]);
+    }
+
+    private function getFilteredBarangays()
+    {
+        $user = Auth::user();
+
+        $query = Barangay::where('is_active', true)
+            ->orderBy('name');
+
+        // Apply the access control filter
+        if ($user && !$user->isAdmin()) {
+            $query->where('user_id', $user->id);
+        }
+
+        return $query->get(['name', 'slug']);
+    }
+
+    public function listBarangays()
+    {
+        $barangays = $this->getFilteredBarangays();
+
+        $siteSettings = SiteSettingsHelper::getAll();
+
+        return Inertia::render('Public/BarangayIndex', [
+            'barangays' => $barangays,
+            'siteSettings' => $siteSettings,
+            'metaTitle' => 'Barangays of the Municipality',
+            'metaDescription' => 'Explore the various barangays of our municipality.',
         ]);
     }
 }
