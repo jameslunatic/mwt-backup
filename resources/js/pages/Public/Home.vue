@@ -9,15 +9,14 @@ import { usePage } from '@inertiajs/vue3';
 import BackToTop from './sections/BackToTop.vue';
 
 const page = usePage();
-const events = ((page.props as any).events as any[]) || [];
-const news = ((page.props as any).news as any[]) || [];
+const events = page.props.events;
 </script>
 
 <template>
     <TopBar/>
     <MastHead/>
     <Banner/>
-    <ContentArea :events="events" :news="news"/>
+    <ContentArea :events="events"/>
     <AgencyFooter/>
     <StandardFooter/>
     <BackToTop/>

@@ -45,7 +45,7 @@ import { usePage } from '@inertiajs/vue3';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 const page = usePage();
-const siteSettings: any = (page.props.siteSettings || page.props.settings) || {};
+const siteSettings = page.props.settings || {};
 
 const currentDate = ref('');
 const currentTime = ref('');
