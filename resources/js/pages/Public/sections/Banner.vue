@@ -56,7 +56,7 @@ import { usePage } from '@inertiajs/vue3';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 const page = usePage();
-const siteSettings = page.props.settings || {};
+const siteSettings: any = (page.props.siteSettings || page.props.settings) || {};
 
 const currentSlide = ref(0);
 let autoSlideTimer: number | null = null;
@@ -84,11 +84,15 @@ const slides = computed(() => [
 ]);
 
 const nextSlide = () => {
-    currentSlide.value = (currentSlide.value + 1) % slides.value.length;
+    const len = slides.value.length;
+    if (!len) return;
+    currentSlide.value = (currentSlide.value + 1) % len;
 };
 
 const prevSlide = () => {
-    currentSlide.value = currentSlide.value === 0 ? slides.value.length - 1 : currentSlide.value - 1;
+    const len = slides.value.length;
+    if (!len) return;
+    currentSlide.value = currentSlide.value === 0 ? len - 1 : currentSlide.value - 1;
 };
 
 const goToSlide = (index: number) => {

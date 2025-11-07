@@ -14,7 +14,7 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const page = usePage();
-const siteSettings: SiteSettings = (page.props.settings as SiteSettings) || {
+const siteSettings: SiteSettings = ((page.props as any).siteSettings as SiteSettings) || ((page.props as any).settings as SiteSettings) || {
     site_title: '',
     site_description: '',
     mission: '',
@@ -457,7 +457,7 @@ onUnmounted(() => {
                                                             :src="(item.image || '/images/logo.png') + '?t=' + Date.now()"
                                                             :alt="item.title"
                                                             class="h-32 w-full object-cover"
-                                                            @error="$event.target.src = '/images/logo.png'"
+                                                            @error="(e) => { const t = e?.target as HTMLImageElement | null; if (t) t.src = '/images/logo.png'; }"
                                                         />
                                                     </div>
                                                     <div class="w-2/3 p-4">

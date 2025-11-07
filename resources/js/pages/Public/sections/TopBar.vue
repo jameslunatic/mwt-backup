@@ -125,7 +125,7 @@
                             </button>
                         </div>
                         <Link href="/contact" class="text-xs hover:text-blue-400">Contact Us</Link>
-                        <Link v-if="$page.props.auth.user" :href="route('dashboard')" class="text-xs hover:text-blue-400">Dashboard</Link>
+                        <Link v-if="$page.props && $page.props.auth && $page.props.auth.user" :href="route('dashboard')" class="text-xs hover:text-blue-400">Dashboard</Link>
                         <template v-else>
                             <Link :href="route('login')" class="text-xs hover:text-blue-400">Login</Link>
                             <Link :href="route('register')" class="text-xs hover:text-blue-400">Register</Link>
@@ -164,7 +164,7 @@ import { computed, ref } from 'vue';
  */
 
 const page = usePage();
-const siteSettings = page.props.settings || {};
+const siteSettings = (page.props.siteSettings || page.props.settings) || {};
 const activeBarangays = page.props.activeBarangays || [];
 
 const mobileMenuOpen = ref(false);
