@@ -51,8 +51,8 @@ class PublicController extends Controller
             'news' => $news,
             'barangays' => $barangays,
             'siteSettings' => $siteSettings,
-            'metaTitle' => $siteSettings['site_title'],
-            'metaDescription' => $siteSettings['site_description'],
+            'metaTitle' => $siteSettings['site_title'] ?? 'Municipality Website',
+            'metaDescription' => $siteSettings['site_description'] ?? 'Official website of the Municipality.',
         ];
     }
 
@@ -237,11 +237,8 @@ class PublicController extends Controller
     {
         $barangays = $this->getFilteredBarangays();
 
-        $siteSettings = SiteSettingsHelper::getAll();
-
         return Inertia::render('Public/BarangayIndex', [
             'barangays' => $barangays,
-            'siteSettings' => $siteSettings,
             'metaTitle' => 'Barangays of the Municipality',
             'metaDescription' => 'Explore the various barangays of our municipality.',
         ]);
