@@ -96,7 +96,9 @@ const responsiveMapEmbed = computed(() => {
                     >
                         <img :src="mainImageUrl" :alt="`Image of Barangay ${props.barangay.name}`" class="h-96 w-full object-cover" />
                         <div class="absolute inset-0 flex items-end p-8">
-                            <h1 class="text-5xl leading-tight font-extrabold text-white">Barangay {{ props.barangay.name }}</h1>
+                            <h1 class="text-5xl leading-tight font-extrabold text-gray-50" :style="{ 'text-shadow': '0 4px 6px rgba(0, 0, 0, 0.5)' }">
+                                Barangay {{ props.barangay.name }}
+                            </h1>
                         </div>
                     </div>
 
@@ -208,67 +210,75 @@ const responsiveMapEmbed = computed(() => {
                                 <h2 class="mb-6 border-b pb-2 text-2xl font-semibold text-gray-900">Barangay Officials</h2>
 
                                 <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-                                    <div class="flex items-center rounded-lg bg-gray-50 p-4 shadow-md">
-                                        <img
-                                            :src="captainImageUrl"
-                                            alt="Captain Photo"
-                                            class="mr-4 h-20 w-20 rounded-full border-2 border-blue-500 object-cover"
-                                        />
+                                    <!-- Barangay Officials -->
+                                    <div>
+                                        <div class="flex items-center rounded-lg bg-gray-50 p-4 shadow-md">
+                                            <img
+                                                :src="captainImageUrl"
+                                                alt="Captain Photo"
+                                                class="mr-4 h-20 w-20 rounded-full border-2 border-blue-500 object-cover"
+                                            />
+                                            <div>
+                                                <p class="text-sm font-medium text-gray-500">Barangay Captain</p>
+                                                <p class="text-xl font-bold text-gray-900">{{ props.barangay.brgy_captain?.name ?? 'Not Listed' }}</p>
+                                            </div>
+                                        </div>
                                         <div>
-                                            <p class="text-sm font-medium text-gray-500">Barangay Captain</p>
-                                            <p class="text-xl font-bold text-gray-900">{{ props.barangay.brgy_captain?.name ?? 'Not Listed' }}</p>
+                                            <h3 class="mt-8 mb-4 text-lg font-semibold text-gray-900">Barangay Councilors</h3>
+                                            <div class="grid grid-cols-2 gap-4 sm:grid-cols-2">
+                                                <div
+                                                    v-for="councilor in props.barangay.brgy_councilors"
+                                                    :key="councilor.name"
+                                                    class="flex flex-col items-center text-center"
+                                                >
+                                                    <img
+                                                        :src="getProfilePictureUrl(councilor.profile_picture)"
+                                                        :alt="councilor.name"
+                                                        class="mb-1 h-16 w-16 rounded-full border border-gray-300 object-cover"
+                                                    />
+                                                    <p class="text-sm text-gray-700">{{ councilor.name }}</p>
+                                                </div>
+                                                <p v-if="!props.barangay.brgy_councilors?.length" class="col-span-3 text-gray-500 italic">
+                                                    No Barangay Councilors listed.
+                                                </p>
+                                            </div>
                                         </div>
                                     </div>
 
-                                    <div class="flex items-center rounded-lg bg-gray-50 p-4 shadow-md">
-                                        <img
-                                            :src="skChairmanImageUrl"
-                                            alt="SK Chairman Photo"
-                                            class="mr-4 h-20 w-20 rounded-full border-2 border-red-500 object-cover"
-                                        />
+                                    <!-- SK MEMBERS -->
+                                    <div>
+                                        <div class="flex items-center rounded-lg bg-gray-50 p-4 shadow-md">
+                                            <img
+                                                :src="skChairmanImageUrl"
+                                                alt="SK Chairman Photo"
+                                                class="mr-4 h-20 w-20 rounded-full border-2 border-red-500 object-cover"
+                                            />
+                                            <div>
+                                                <p class="text-sm font-medium text-gray-500">SK Chairman</p>
+                                                <p class="text-xl font-bold text-gray-900">{{ props.barangay.sk_chairman?.name ?? 'Not Listed' }}</p>
+                                            </div>
+                                        </div>
                                         <div>
-                                            <p class="text-sm font-medium text-gray-500">SK Chairman</p>
-                                            <p class="text-xl font-bold text-gray-900">{{ props.barangay.sk_chairman?.name ?? 'Not Listed' }}</p>
+                                            <h3 class="mt-8 mb-4 text-lg font-semibold text-gray-900">SK Councilors</h3>
+                                            <div class="grid grid-cols-2 gap-4 sm:grid-cols-2">
+                                                <div
+                                                    v-for="councilor in props.barangay.sk_councilors"
+                                                    :key="councilor.name"
+                                                    class="flex flex-col items-center text-center"
+                                                >
+                                                    <img
+                                                        :src="getProfilePictureUrl(councilor.profile_picture)"
+                                                        :alt="councilor.name"
+                                                        class="mb-1 h-16 w-16 rounded-full border border-gray-300 object-cover"
+                                                    />
+                                                    <p class="text-sm text-gray-700">{{ councilor.name }}</p>
+                                                </div>
+                                                <p v-if="!props.barangay.sk_councilors?.length" class="col-span-3 text-gray-500 italic">
+                                                    No SK Councilors listed.
+                                                </p>
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-
-                                <h3 class="mt-8 mb-4 text-lg font-semibold text-gray-900">Sangguniang Barangay Members</h3>
-                                <div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
-                                    <div
-                                        v-for="councilor in props.barangay.brgy_councilors"
-                                        :key="councilor.name"
-                                        class="flex flex-col items-center text-center"
-                                    >
-                                        <img
-                                            :src="getProfilePictureUrl(councilor.profile_picture)"
-                                            :alt="councilor.name"
-                                            class="mb-1 h-16 w-16 rounded-full border border-gray-300 object-cover"
-                                        />
-                                        <p class="text-sm text-gray-700">{{ councilor.name }}</p>
-                                    </div>
-                                    <p v-if="!props.barangay.brgy_councilors?.length" class="col-span-3 text-gray-500 italic">
-                                        No Barangay Councilors listed.
-                                    </p>
-                                </div>
-
-                                <h3 class="mt-8 mb-4 text-lg font-semibold text-gray-900">Sangguniang Kabataan Members</h3>
-                                <div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
-                                    <div
-                                        v-for="councilor in props.barangay.sk_councilors"
-                                        :key="councilor.name"
-                                        class="flex flex-col items-center text-center"
-                                    >
-                                        <img
-                                            :src="getProfilePictureUrl(councilor.profile_picture)"
-                                            :alt="councilor.name"
-                                            class="mb-1 h-16 w-16 rounded-full border border-gray-300 object-cover"
-                                        />
-                                        <p class="text-sm text-gray-700">{{ councilor.name }}</p>
-                                    </div>
-                                    <p v-if="!props.barangay.sk_councilors?.length" class="col-span-3 text-gray-500 italic">
-                                        No SK Councilors listed.
-                                    </p>
                                 </div>
                             </div>
                         </div>

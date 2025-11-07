@@ -47,6 +47,7 @@ onMounted(() => {
                         <h1 class="mb-10 text-center text-4xl font-extrabold text-gray-800">Barangays</h1>
 
                         <div
+                            v-if="props.barangays && props.barangays.length > 0"
                             :class="[
                                 'mx-auto grid max-w-4xl grid-cols-1 gap-6 px-6 sm:grid-cols-2 lg:grid-cols-3', // Keep existing grid classes
                                 'transform transition-all delay-100 duration-800', // Delay for stagger effect
@@ -66,6 +67,10 @@ onMounted(() => {
                                 />
                                 <h2 class="text-lg font-semibold text-gray-800">Barangay {{ barangay.name }}</h2>
                             </Link>
+                        </div>
+                        <div v-else class="mx-auto max-w-4xl px-6 py-12 text-center text-gray-500">
+                            <p class="text-xl font-medium">No barangays are currently listed or available for viewing.</p>
+                            <p class="text-sm">Please check back later or contact the administrator if you believe this is an error.</p>
                         </div>
                     </section>
                 </div>

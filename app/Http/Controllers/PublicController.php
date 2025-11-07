@@ -208,12 +208,17 @@ class PublicController extends Controller
             ->where('is_active', true)
             ->firstOrFail();
 
+        $activeBarangays = $this->getFilteredBarangays()
+            ->filter(fn($b) => $b->slug !== $slug)
+            ->values();
+
         // Pass the storage URL for the frontend to correctly load images
         $storageUrl = Storage::url('');
 
 
         return Inertia::render('Public/BarangayShow', [
             'barangay' => $barangay,
+            'activeBarangays' => $activeBarangays,
             'storageUrl' => $storageUrl,
         ]);
     }
@@ -225,7 +230,6 @@ class PublicController extends Controller
         $query = Barangay::where('is_active', true)
             ->orderBy('name');
 
-        // Apply the access control filter
         if ($user && !$user->isAdmin()) {
             $query->where('user_id', $user->id);
         }
