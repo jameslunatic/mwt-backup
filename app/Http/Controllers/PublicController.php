@@ -23,7 +23,7 @@ class PublicController extends Controller
             ->orderBy('start_date', 'desc');
 
         if ($user && !$user->isAdmin()) {
-            $eventsQuery->where('user_id', $user);
+            $eventsQuery->where('user_id', $user->id);
         }
 
         $events = $eventsQuery
@@ -36,7 +36,7 @@ class PublicController extends Controller
             ->limit(4);
 
         if ($user && !$user->isAdmin()) {
-            $newsQuery->where('user_id', $user);
+            $newsQuery->where('user_id', $user->id);
         }
 
         $news = $newsQuery
@@ -143,7 +143,7 @@ class PublicController extends Controller
             ->orderByDesc('published_at');
 
         if ($user && !$user->isAdmin()) {
-            $query->where('user_id', $user);
+            $query->where('user_id', $user->id);
         }
 
         $news = $query->paginate(12)->withQueryString();
@@ -167,7 +167,7 @@ class PublicController extends Controller
             ->whereYear('start_date', $selectedYear);
 
         if ($user && !$user->isAdmin()) {
-            $eventsQuery->where('user_id', $user);
+            $eventsQuery->where('user_id', $user->id);
         }
 
         $events = $eventsQuery
@@ -178,7 +178,7 @@ class PublicController extends Controller
             ->where('status', 'published');
 
         if ($user && !$user->isAdmin()) {
-            $availableYearsQuery->where('user_id', $user);
+            $availableYearsQuery->where('user_id', $user->id);
         }
 
         $availableYears = $availableYearsQuery
