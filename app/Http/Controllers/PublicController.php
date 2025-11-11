@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use App\Models\Award;
 use App\Models\Models\News;
 use App\Models\Models\Event;
 use App\Models\Models\Barangay;
@@ -22,9 +23,10 @@ class PublicController extends Controller
         $eventsQuery = Event::where('status', 'published')
             ->orderBy('start_date', 'desc');
 
-        if ($user && !$user->isAdmin()) {
-            $eventsQuery->where('user_id', $user->id);
-        }
+        // User Filter commented out, for potential use
+        // if ($user && !$user->isAdmin()) {
+        //     $eventsQuery->where('user_id', $user->id);
+        // }
 
         $events = $eventsQuery
             ->get(['id', 'title', 'slug', 'description', 'excerpt', 'image', 'start_date', 'end_date', 'location']);
@@ -42,7 +44,10 @@ class PublicController extends Controller
         $news = $newsQuery
             ->get(['title', 'excerpt', 'image', 'published_at', 'slug']);
 
-        $barangays = $this->getFilteredBarangays();
+        //$barangays = $this->getFilteredBarangays();
+        $barangays = Barangay::where('is_active', true)
+            ->orderBy('name')
+            ->get(['name', 'slug']);
 
         $siteSettings = SiteSettingsHelper::getAll();
 
@@ -157,7 +162,7 @@ class PublicController extends Controller
 
     public function listEvents(Request $request)
     {
-        $user = Auth::user();
+        //$user = Auth::user();
 
         $currentYear = date('Y');
         $selectedYear = $request->input('year', $currentYear);
@@ -166,9 +171,9 @@ class PublicController extends Controller
             ->where('status', 'published')
             ->whereYear('start_date', $selectedYear);
 
-        if ($user && !$user->isAdmin()) {
-            $eventsQuery->where('user_id', $user->id);
-        }
+        // if ($user && !$user->isAdmin()) {
+        //     $eventsQuery->where('user_id', $user->id);
+        // }
 
         $events = $eventsQuery
             ->orderBy('start_date', 'desc')
@@ -177,9 +182,9 @@ class PublicController extends Controller
         $availableYearsQuery = Event::query()
             ->where('status', 'published');
 
-        if ($user && !$user->isAdmin()) {
-            $availableYearsQuery->where('user_id', $user->id);
-        }
+        // if ($user && !$user->isAdmin()) {
+        //     $availableYearsQuery->where('user_id', $user->id);
+        // }
 
         $availableYears = $availableYearsQuery
             ->select(DB::raw('DISTINCT YEAR(start_date) as year'))
@@ -208,13 +213,17 @@ class PublicController extends Controller
             ->where('is_active', true)
             ->firstOrFail();
 
-        $activeBarangays = $this->getFilteredBarangays()
-            ->filter(fn($b) => $b->slug !== $slug)
-            ->values();
+        //$activeBarangays = $this->getFilteredBarangays()
+        //    ->filter(fn($b) => $b->slug !== $slug)
+        //    ->values();
+        $activeBarangays = Barangay::where('is_active', true)
+            ->where('slug', '!=', $slug)
+            ->orderBy('name')
+            ->get(['name', 'slug']);
+
 
         // Pass the storage URL for the frontend to correctly load images
         $storageUrl = Storage::url('');
-
 
         return Inertia::render('Public/BarangayShow', [
             'barangay' => $barangay,
@@ -223,28 +232,46 @@ class PublicController extends Controller
         ]);
     }
 
-    private function getFilteredBarangays()
-    {
-        $user = Auth::user();
+    // private function getFilteredBarangays()
+    // {
+    //     $user = Auth::user();
 
-        $query = Barangay::where('is_active', true)
-            ->orderBy('name');
+    //     $query = Barangay::where('is_active', true)
+    //         ->orderBy('name');
 
-        if ($user && !$user->isAdmin()) {
-            $query->where('user_id', $user->id);
-        }
+    //     if ($user && !$user->isAdmin()) {
+    //         $query->where('user_id', $user->id);
+    //     }
 
-        return $query->get(['name', 'slug']);
-    }
+    //     return $query->get(['name', 'slug']);
+    // }
 
     public function listBarangays()
     {
-        $barangays = $this->getFilteredBarangays();
+        // $barangays = $this->getFilteredBarangays();
+        $barangays = Barangay::where('is_active', true)
+            ->orderBy('name')
+            ->get(['name', 'slug']);
 
         return Inertia::render('Public/BarangayIndex', [
             'barangays' => $barangays,
             'metaTitle' => 'Barangays of the Municipality',
             'metaDescription' => 'Explore the various barangays of our municipality.',
+        ]);
+    }
+
+    public function listAwards(Request $request)
+    {
+
+        $awardsQuery = Award::query()
+            ->orderBy('date_awarded', 'desc')
+            ->get()
+            ->groupBy(function ($award) {
+                return \Carbon\Carbon::parse($award->date_awarded)->year;
+            });
+
+        return Inertia::render('Public/Awards&Recognition', [
+            'awardsByYear' => $awardsQuery,
         ]);
     }
 }

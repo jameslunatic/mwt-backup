@@ -44,7 +44,7 @@ Route::get('/Attractions', function () {
     return Inertia::render('Public/Attractions');
 })->name('Attractions');
 
-Route::get('/Awards&Recognition', [AwardsController::class, 'publicAwards'])
+Route::get('/Awards&Recognition', [App\Http\Controllers\PublicController::class, 'listAwards'])
     ->name('Awards&Recognition');
 
 Route::get('/Office-Executive', function () {

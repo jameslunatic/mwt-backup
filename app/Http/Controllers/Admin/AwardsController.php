@@ -64,25 +64,6 @@ class AwardsController extends Controller
         ]);
     }
 
-    public function publicAwards (Request $request) {
-        $user = Auth::user();
-
-        $awardsQuery = Award::query()
-            ->when($user && !$user->isAdmin(), function ($query) use ($user) {
-                $query->where('user_id', $user->id);
-            })
-
-            ->orderBy('date_awarded', 'desc')
-            ->get()
-            ->groupBy(function ($award) {
-                return \Carbon\Carbon::parse($award->date_awarded)->year;
-            });
-
-        return Inertia::render('Public/Awards&Recognition', [ // For clarification later
-            'awardsByYear' => $awardsQuery,
-        ]);
-    }
-
     /*Show the form for creating a new award.*/
     public function create()
     {
