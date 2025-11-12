@@ -34,6 +34,8 @@ const form = useForm({
     // Content area
     mission: settings.mission,
     vision: settings.vision,
+    // Map Location
+    map_embed: settings.map_embed,
 });
 
 const handleSubmit = () => {
@@ -65,6 +67,7 @@ const handleSubmit = () => {
         'agency_tagline',
         'mission',
         'vision',
+        'map_embed',
     ];
 
     // populating the formData object
@@ -100,12 +103,6 @@ const handleSubmit = () => {
         onError: (errors) => console.error(errors),
     });
 };
-
-const breadcrumbs = [
-    { title: 'Dashboard', href: '/admin' },
-    { title: 'Site Settings', href: '/admin/sitesettings' },
-    { title: 'Edit Settings', href: '#' },
-];
 </script>
 
 <template>
@@ -176,6 +173,18 @@ const breadcrumbs = [
                                 class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                             />
                             <div v-if="form.errors.site_keywords" class="mt-1 text-sm text-red-600">{{ form.errors.site_keywords }}</div>
+                        </div>
+
+                        <div>
+                            <label for="map_embed" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Location Embed</label>
+                            <input
+                                id="map_embed"
+                                v-model="form.map_embed"
+                                type="text"
+                                placeholder="Google Maps embed"
+                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                            />
+                            <div v-if="form.errors.map_embed" class="mt-1 text-sm text-red-600">{{ form.errors.map_embed }}</div>
                         </div>
                     </div>
                     <div class="lg:col-span-1">

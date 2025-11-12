@@ -210,7 +210,7 @@ const responsiveMapEmbed = computed(() => {
                     <div class="p-6">
                         <h2 class="mb-4 border-b pb-2 text-xl font-semibold text-gray-900 dark:text-white">Location Map</h2>
 
-                        <div class="w-full" style="height: 500px">
+                        <div class="h-96 w-full overflow-hidden rounded-lg shadow-lg" style="height: 500px">
                             <div v-if="responsiveMapEmbed" class="h-full w-full">
                                 <div class="h-full w-full" v-html="responsiveMapEmbed"></div>
                             </div>

@@ -21,6 +21,7 @@ class SiteSettingSeeder extends Seeder
             'social_instagram' => 'https://instagram.com/municipality',
             'og_image' => '/images/og-image.jpg',
             'footer_text' => '© 2024 Municipality of Camarines Sur. All rights reserved.',
+            'map_embed' => '<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d198594.7385844096!2d123.22094758770929!3d13.586284584089475!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x33a192149dfb1497%3A0xd9265b20c2a5c804!2sPili%2C%20Camarines%20Sur!5e1!3m2!1sen!2sph!4v1762913765594!5m2!1sen!2sph" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>',
             // Banner images
             'banner_image_1' => '/images/Munispyo2.jpg',
             'banner_image_2' => '/images/Museum.jpg',
