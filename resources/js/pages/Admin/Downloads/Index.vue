@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Pagination from '@/components/ui/pagination/Pagination.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { AlertCircle, CheckCircle, Plus, Trash2, XCircle } from 'lucide-vue-next';
@@ -166,13 +167,13 @@ function cancelDelete() {
     <AppLayout
         :breadcrumbs="[
             { title: 'Dashboard', href: '/admin' },
-            { title: 'Bids', href: '/admin/downloads' },
+            { title: 'Downloads', href: '/admin/downloads' },
         ]"
     >
         <div class="mt-5 mb-5 flex items-center justify-between rounded-lg bg-gradient-to-r from-sky-600 to-sky-200 px-6 py-10 shadow-lg">
             <div class="flex flex-col">
-                <h1 class="text-xl font-bold text-white">Downloads</h1>
-                <p class="text-white">Oversee and manage all downloads made</p>
+                <h1 class="text-xl font-bold text-white">Download Management</h1>
+                <p class="text-white">Oversee and manage all downloads</p>
             </div>
             <Link
                 href="/admin/downloads/create"
@@ -183,53 +184,77 @@ function cancelDelete() {
             </Link>
         </div>
 
-        <div class="mt-6 overflow-x-auto">
-            <table class="min-w-full rounded border bg-white shadow">
-                <thead>
-                    <tr>
-                        <th class="border px-4 py-2 text-gray-700">Title</th>
-                        <th class="border px-4 py-2 text-gray-700">Status</th>
-                        <th class="border px-4 py-2 text-gray-700">Published</th>
-                        <th class="border px-4 py-2 text-gray-700">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="item in downloads.data" :key="item.id">
-                        <td class="border px-4 py-2 text-gray-700">{{ item.title }}</td>
-                        <td class="border px-4 py-2 text-gray-700">{{ item.status }}</td>
-                        <td class="border px-4 py-2 text-gray-700">
-                            {{ item.published_at ? new Date(item.published_at).toLocaleDateString() : '-' }}
-                        </td>
-                        <td class="border px-4 py-2">
-                            <Link :href="`/admin/downloads/${item.id}/edit`" class="mr-2 text-blue-600 hover:underline">Edit</Link>
-                            <Link :href="`/admin/downloads/${item.id}`" class="mr-2 text-green-600 hover:underline">View</Link>
-                            <form :action="`/admin/downloads/${item.id}`" method="post" class="inline">
-                                <input type="hidden" name="_method" value="delete" />
-                                <button
-                                    @click="confirmDelete(download)"
-                                    class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900"
-                                >
-                                    Delete
-                                </button>
-                            </form>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-            <div v-if="downloads.links" class="mt-4 flex gap-2">
-                <Link
-                    v-for="link in downloads.links"
-                    :key="link.url"
-                    :href="link.url || '#'"
-                    :class="['px-2', { 'font-bold underline': link.active }]"
-                >
-                    {{ link.label.replace(/<[^>]+>/g, '') }}
-                </Link>
+        <div class="mt-1 overflow-x-auto py-5">
+            <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
+                <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg">
+                    <div class="p-6 text-gray-900">
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Title</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">File</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Status</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Published</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-200 bg-white">
+                                    <tr v-for="item in filteredDownloads" :key="item.id">
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="text-sm font-medium text-gray-900">{{ item.title }}</div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="flex items-center">
+                                                <span class="mr-2 text-lg">{{ getFileIcon(item.file) }}</span>
+                                                <div class="text-sm text-gray-900">{{ item.file }}</div>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span
+                                                :class="[
+                                                    'inline-flex rounded-full px-2 text-xs leading-5 font-semibold',
+                                                    item.status === 'published'
+                                                        ? 'bg-green-100 text-green-800'
+                                                        : item.status === 'draft'
+                                                          ? 'bg-yellow-100 text-yellow-800'
+                                                          : item.status === 'archived'
+                                                            ? 'bg-gray-100 text-gray-800'
+                                                            : 'bg-red-100 text-red-800', // fallback if unknown status
+                                                ]"
+                                            >
+                                                {{ item.status }}
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="text-sm text-gray-900">
+                                                {{ formatDate(item.published_at) }}
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 text-sm font-medium whitespace-nowrap">
+                                            <Link :href="`/admin/downloads/${item.id}/edit`" class="mr-3 text-indigo-600 hover:text-indigo-900"
+                                                >Edit</Link
+                                            >
+                                            <Link :href="`/admin/downloads/${item.id}`" class="mr-3 text-green-600 hover:text-green-900">View</Link>
+                                            <button @click="confirmDelete(item)" class="text-red-600 hover:text-red-900">Delete</button>
+                                        </td>
+                                    </tr>
+                                    <tr v-if="!filteredDownloads.length">
+                                        <td colspan="5" class="px-6 py-4 text-center text-gray-500">No downloads found.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="mt-4" v-if="downloads.links">
+                            <Pagination :links="downloads.links" />
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </AppLayout>
 
-    <!-- Delete Confirmation Modal -->
     <div v-if="showDeleteModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
         <div class="mx-4 w-full max-w-md rounded-lg bg-white p-6 shadow-xl dark:bg-gray-800">
             <div class="flex items-center gap-3">
