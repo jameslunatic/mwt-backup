@@ -19,6 +19,7 @@ class Download extends Model
     protected $casts = [
         'published_at' => 'datetime',
         'status' => 'string',
+        'file' => 'array',
     ];
 
     public function categories(): BelongsToMany

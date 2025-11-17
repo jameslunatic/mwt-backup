@@ -4,6 +4,7 @@ import PageHeader from '@/components/PageHeader.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { Undo2 } from 'lucide-vue-next';
+// import { watch } from 'vue';
 
 const page = usePage();
 const categories = (page.props.categories || []) as { id: number; name: string }[];
@@ -13,7 +14,7 @@ const form = useForm({
     title: '',
     slug: '',
     description: '',
-    file: '',
+    attached_file: null as File | null,
     published_at: '',
     status: 'draft',
     // taxonomy fields
@@ -22,6 +23,40 @@ const form = useForm({
     category_names: [] as string[],
     tag_names: [] as string[],
 });
+
+// const slugGen = (text: string) => {
+//     return text
+//         .toLowerCase()
+//         .trim()
+//         .replace(/[^a-z0-9\s-]/g, '') // remove non-alphanumeric chars except space and hyphen
+//         .replace(/[\s_-]+/g, '-') // replace multiple spaces or hyphens with a single hyphen
+//         .replace(/^-+|-+$/g, ''); // remove leading/trailing hyphens
+// };
+
+// watch(
+//     () => form.title,
+//     (newTitle) => {
+//         if (!form.slug || form.slug === slugGen(form.title)) {
+//             form.slug = slugGen(newTitle);
+//         }
+//     },
+// );
+
+const submitForm = () => {
+    console.log('Form Data before POST:', form.data());
+
+    form.post('/admin/downloads', {
+        onError: (errors) => {
+            console.error('Inertia Form Errors:', errors);
+        },
+        onSuccess: () => {
+            console.log('Form submission successful!');
+        },
+        onFinish: () => {
+            console.log('Form submission finished.');
+        },
+    });
+};
 </script>
 
 <template>
@@ -47,7 +82,7 @@ const form = useForm({
             <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
                 <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg dark:bg-gray-800">
                     <div class="p-6 text-gray-900">
-                        <form @submit.prevent="form.post('/admin/downloads')">
+                        <form @submit.prevent="submitForm">
                             <h1 class="pb-6 text-3xl font-bold text-gray-700 dark:text-white">Download Details</h1>
                             <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                                 <div>
@@ -60,27 +95,6 @@ const form = useForm({
                                         required
                                     />
                                     <div v-if="form.errors.title" class="mt-1 text-sm text-red-600">{{ form.errors.title }}</div>
-                                </div>
-                                <div>
-                                    <label for="slug" class="block text-sm font-medium text-gray-700 dark:text-white">Slug</label>
-                                    <input
-                                        v-model="form.slug"
-                                        type="text"
-                                        id="slug"
-                                        class="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
-                                        required
-                                    />
-                                    <div v-if="form.errors.slug" class="mt-1 text-sm text-red-600">{{ form.errors.slug }}</div>
-                                </div>
-                                <div>
-                                    <label for="file" class="block text-sm font-medium text-gray-700 dark:text-white">File URL</label>
-                                    <input
-                                        v-model="form.file"
-                                        type="text"
-                                        id="file"
-                                        class="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
-                                    />
-                                    <div v-if="form.errors.file" class="mt-1 text-sm text-red-600">{{ form.errors.file }}</div>
                                 </div>
                                 <div>
                                     <label for="published_at" class="block text-sm font-medium text-gray-700 dark:text-white">Published At</label>
@@ -105,6 +119,26 @@ const form = useForm({
                                     </select>
                                     <div v-if="form.errors.status" class="mt-1 text-sm text-red-600">{{ form.errors.status }}</div>
                                 </div>
+                                <div class="col-span-1">
+                                    <label for="attached_file" class="block text-sm font-medium text-gray-700 dark:text-white">Attached File</label>
+                                    <input
+                                        @input="form.attached_file = ($event.target as HTMLInputElement).files?.[0] || null"
+                                        type="file"
+                                        id="attached_file"
+                                        class="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm file:mr-4 file:rounded-lg file:border-0 file:bg-blue-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-blue-700 hover:file:bg-blue-100 focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+                                        required
+                                    />
+                                    <progress
+                                        v-if="form.progress"
+                                        :value="form.progress.percentage"
+                                        max="100"
+                                        class="mt-2 h-1 w-full rounded-full bg-gray-200"
+                                    >
+                                        {{ form.progress.percentage }}%
+                                    </progress>
+                                    <div v-if="form.errors.attached_file" class="mt-1 text-sm text-red-600">{{ form.errors.attached_file }}</div>
+                                </div>
+                                <div class="col-span-1"></div>
                             </div>
 
                             <div class="mt-6">

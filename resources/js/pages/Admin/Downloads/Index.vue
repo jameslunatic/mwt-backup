@@ -2,7 +2,7 @@
 import Pagination from '@/components/ui/pagination/Pagination.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { AlertCircle, CheckCircle, Plus, Trash2, XCircle } from 'lucide-vue-next';
+import { AlertCircle, CheckCircle, Plus, Search, Trash2, XCircle } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 const downloads = usePage().props.downloads as any;
@@ -14,10 +14,10 @@ const sortBy = ref('latest');
 const showDeleteModal = ref(false);
 const downloadToDelete = ref<any>(null);
 
-const breadcrumbs = [
-    { title: 'Dashboard', href: '/admin' },
-    { title: 'Download Management', href: '#' },
-];
+// const breadcrumbs = [
+//     { title: 'Dashboard', href: '/admin' },
+//     { title: 'Download Management', href: '#' },
+// ];
 
 // Filter and sort downloads
 const filteredDownloads = computed(() => {
@@ -29,7 +29,9 @@ const filteredDownloads = computed(() => {
             (download: any) =>
                 download.title.toLowerCase().includes(search.value.toLowerCase()) ||
                 download.description?.toLowerCase().includes(search.value.toLowerCase()) ||
-                download.category?.toLowerCase().includes(search.value.toLowerCase()),
+                //download.category?.toLowerCase().includes(search.value.toLowerCase()),
+                download.categories?.some((c: any) => c.name.toLowerCase().includes(search.value.toLowerCase())) ||
+                download.tags?.some((t: any) => t.name.toLowerCase().includes(search.value.toLowerCase())),
         );
     }
 
@@ -40,7 +42,8 @@ const filteredDownloads = computed(() => {
 
     // Category filter
     if (categoryFilter.value !== 'all') {
-        filtered = filtered.filter((download: any) => download.category === categoryFilter.value);
+        //filtered = filtered.filter((download: any) => download.category === categoryFilter.value);
+        filtered = filtered.filter((download: any) => download.categories?.some((c: any) => c.name === categoryFilter.value));
     }
 
     // Sort
@@ -110,14 +113,16 @@ function formatDate(dateString: string) {
     });
 }
 
-function getFileExtension(filename: string) {
-    if (!filename) return '';
-    const parts = filename.split('.');
+function getFileExtension(file: any) {
+    if (!file || typeof file !== 'string') return '';
+    const parts = file.split('.');
     return parts.length > 1 ? parts[parts.length - 1].toUpperCase() : '';
 }
 
-function getFileIcon(filename: string) {
-    const ext = getFileExtension(filename).toLowerCase();
+function getFileIcon(file: any) {
+    if (!file || typeof file !== 'string') return '📁';
+
+    const ext = getFileExtension(file).toLowerCase();
     if (['pdf'].includes(ext)) return '📄';
     if (['doc', 'docx'].includes(ext)) return '📝';
     if (['xls', 'xlsx'].includes(ext)) return '📊';
@@ -186,17 +191,66 @@ function cancelDelete() {
 
         <div class="mt-1 overflow-x-auto py-5">
             <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
-                <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg">
+                <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg dark:border-gray-700 dark:bg-gray-800">
                     <div class="p-6 text-gray-900">
-                        <div class="overflow-x-auto">
-                            <table class="min-w-full divide-y divide-gray-200">
-                                <thead class="bg-gray-50">
+                        <!-- Filters -->
+                        <div class="mb-4 flex flex-wrap gap-4">
+                            <div class="relative max-w-md flex-1">
+                                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                                    <Search class="h-5 w-5 text-gray-400" />
+                                </div>
+                                <input
+                                    v-model="search"
+                                    type="text"
+                                    placeholder="Search by title or description..."
+                                    class="block w-full rounded-md border border-gray-300 bg-white py-2 pr-3 pl-10 leading-5 text-gray-400 placeholder-gray-500 focus:border-indigo-500 focus:placeholder-gray-400 focus:ring-1 focus:ring-indigo-500 focus:outline-none sm:text-sm"
+                                />
+                            </div>
+                            <select
+                                v-model="statusFilter"
+                                class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                            >
+                                <option value="all">All Statuses</option>
+                                <option value="published">Published</option>
+                                <option value="draft">Draft</option>
+                                <option value="archived">Archived</option>
+                            </select>
+                            <select
+                                v-model="categoryFilter"
+                                class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                            >
+                                <option value="all">All Categories</option>
+                                <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
+                            </select>
+                            <select
+                                v-model="sortBy"
+                                class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                            >
+                                <option value="latest">Latest</option>
+                                <option value="oldest">Oldest</option>
+                                <option value="title">Title (A-Z)</option>
+                            </select>
+                        </div>
+
+                        <div class="overflow-x-auto rounded-lg">
+                            <table class="min-w-full divide-y divide-gray-200 rounded-lg">
+                                <thead class="bg-gray-50 dark:bg-gray-700">
                                     <tr>
-                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Title</th>
-                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">File</th>
-                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Status</th>
-                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Published</th>
-                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Actions</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-200">
+                                            Title
+                                        </th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-200">
+                                            File
+                                        </th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-200">
+                                            Status
+                                        </th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-200">
+                                            Published
+                                        </th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-200">
+                                            Actions
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-gray-200 bg-white">
@@ -205,10 +259,11 @@ function cancelDelete() {
                                             <div class="text-sm font-medium text-gray-900">{{ item.title }}</div>
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap">
-                                            <div class="flex items-center">
+                                            <div v-if="item.file" class="flex items-center">
                                                 <span class="mr-2 text-lg">{{ getFileIcon(item.file) }}</span>
-                                                <div class="text-sm text-gray-900">{{ item.file }}</div>
+                                                <div class="line-clamp-1 max-w-xs text-sm text-gray-900">{{ item.file.original_name }}</div>
                                             </div>
+                                            <div v-else class="text-sm text-gray-500">No File</div>
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap">
                                             <span

@@ -6,17 +6,19 @@ use App\Http\Controllers\Controller;
 use App\Models\Models\Download;
 use App\Models\Models\Category;
 use App\Models\Models\Tag;
-use App\Http\Requests\Admin\StoreDownloadRequest;
-use App\Http\Requests\Admin\UpdateDownloadRequest;
 use Inertia\Inertia;
+use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class DownloadController extends Controller
 {
     public function index()
     {
-        $downloads = Download::orderByDesc('published_at')->paginate(20);
+        $downloads = Download::with(['categories:id,name', 'tags:id,name'])->orderByDesc('published_at')->paginate(20);
         return Inertia::render('Admin/Downloads/Index', [
             'downloads' => $downloads,
         ]);
@@ -30,14 +32,73 @@ class DownloadController extends Controller
         ]);
     }
 
-    public function store(StoreDownloadRequest $request): RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
-        $data = $request->validated();
+        $validatedData = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'slug' => ['nullable', 'string', 'max:255', 'unique:downloads,slug'],
+            'description' => ['nullable', 'string'],
+            'status' => ['required', 'string', 'in:draft,published,archived'],
+            'published_at' => ['nullable', 'date'],
+            'attached_file' => ['required', 'file', 'max:102400'],
+            'category_ids' => ['sometimes', 'array'],
+            'category_ids.*' => ['integer', 'exists:categories,id'],
+            'tag_ids' => ['sometimes', 'array'],
+            'tag_ids.*' => ['integer', 'exists:tags,id'],
+            'category_names' => ['sometimes', 'array'],
+            'category_names.*' => ['string', 'max:255'],
+            'tag_names' => ['sometimes', 'array'],
+            'tag_names.*' => ['string', 'max:255'],
+        ]);
+
+        Log::info('DownloadController@store: Initial Validation Passed.', ['title' => $validatedData['title']]);
+
+        $data = $validatedData;
         $categoryIds = $data['category_ids'] ?? [];
         $tagIds = $data['tag_ids'] ?? [];
         $categoryNames = $data['category_names'] ?? [];
         $tagNames = $data['tag_names'] ?? [];
-        unset($data['category_ids'], $data['tag_ids'], $data['category_names'], $data['tag_names']);
+        $attachedFile = $request->file('attached_file');
+
+        unset($data['category_ids'], $data['tag_ids'], $data['category_names'], $data['tag_names'], $data['attached_file']);
+
+        // Slug generation
+        $slug = Str::slug($data['title']);
+        $originalSlug = $slug;
+        $count = 1;
+        while (Download::where('slug', $slug)->exists()) {
+            $slug = $originalSlug . '-' . $count++;
+        }
+        $data['slug'] = $slug;
+
+        unset($data['category']);
+        Log::info('DownloadController@store: Final Slug Used.', ['slug' => $data['slug']]);
+
+        // Fille Upload
+        try {
+            $filename = time() . '_' . uniqid() . '_' . $attachedFile->getClientOriginalName();
+            $path = $attachedFile->storeAs('downloads', $filename, 'public');
+
+            if ($path) {
+                $fileMetadata = [
+                    'original_name' => $attachedFile->getClientOriginalName(),
+                    'filename' => $filename,
+                    'path' => $path,
+                    'size' => $attachedFile->getSize(),
+                    'mime_type' => $attachedFile->getMimeType(),
+                    'uploaded_at' => now()->toISOString(),
+                ];
+
+                $data['file'] = $fileMetadata;
+                Log::info('DownloadController@store: File stored successfully.', ['metadata' => $fileMetadata]);
+            } else {
+                Log::error('DownloadController@store: Failed to store the uploaded file.');
+                return redirect()->back()->withErrors(['attached_file' => 'Failed to store the uploaded file.']);
+            }
+        } catch (\Exception $e) {
+            Log::error('DownloadController@store: File upload error: ' . $e->getMessage());
+            return redirect()->back()->withErrors(['attached_file' => 'An error occurred during file upload.']);
+        }
 
         $user = $request->user();
         $canCreateTaxonomy = method_exists($user, 'isAdmin') ? $user->isAdmin() : false;
@@ -94,14 +155,77 @@ class DownloadController extends Controller
         ]);
     }
 
-    public function update(UpdateDownloadRequest $request, Download $download): RedirectResponse
+    public function update(Request $request, Download $download): RedirectResponse
     {
-        $data = $request->validated();
+        $validatedData = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'slug' => ['required', 'string', 'max:255', 'unique:downloads,slug,' . $download->id],
+            'description' => ['nullable', 'string'],
+            'status' => ['required', 'string', 'in:draft,published,archived'],
+            'published_at' => ['nullable', 'date'],
+            'attached_file' => ['nullable', 'file', 'max:102400'],
+            'category_ids' => ['sometimes', 'array'],
+            'category_ids.*' => ['integer', 'exists:categories,id'],
+            'tag_ids' => ['sometimes', 'array'],
+            'tag_ids.*' => ['integer', 'exists:tags,id'],
+            'category_names' => ['sometimes', 'array'],
+            'category_names.*' => ['string', 'max:255'],
+            'tag_names' => ['sometimes', 'array'],
+            'tag_names.*' => ['string', 'max:255'],
+        ]);
+
+        $data = $validatedData;
         $categoryIds = $data['category_ids'] ?? null; // nullable means no change if omitted
         $tagIds = $data['tag_ids'] ?? null;
         $categoryNames = $data['category_names'] ?? [];
         $tagNames = $data['tag_names'] ?? [];
-        unset($data['category_ids'], $data['tag_ids'], $data['category_names'], $data['tag_names']);
+        $attachedFile = $request->file('attached_file');
+
+        unset($data['category_ids'], $data['tag_ids'], $data['category_names'], $data['tag_names'], $data['attached_file']);
+        unset($data['category']);
+
+        if ($data['title'] !== $download->title) {
+            $slug = Str::slug($data['title']);
+            $originalSlug = $slug;
+            $count = 1;
+            // Check for uniqueness, ignoring the current download's ID
+            while (Download::where('slug', $slug)->where('id', '!=', $download->id)->exists()) {
+                $slug = $originalSlug . '-' . $count++;
+            }
+            $data['slug'] = $slug;
+            Log::info('DownloadController@update: New unique slug generated.', ['slug' => $data['slug']]);
+        } else {
+            // Title didn't change, keep the existing slug
+            $data['slug'] = $download->slug;
+        }
+
+        if ($attachedFile) {
+            try {
+                // Delete old file if it exists
+                if ($download->file && isset($download->file['path'])) {
+                    Storage::disk('public')->delete($download->file['path']);
+                }
+                $filename = time() . '_' . uniqid() . '_' . $attachedFile->getClientOriginalName();
+                $path = $attachedFile->storeAs('downloads', $filename, 'public');
+
+                if ($path) {
+                    $fileMetadata = [
+                        'original_name' => $attachedFile->getClientOriginalName(),
+                        'filename' => $filename,
+                        'path' => $path,
+                        'size' => $attachedFile->getSize(),
+                        'mime_type' => $attachedFile->getMimeType(),
+                        'uploaded_at' => now()->toISOString(),
+                    ];
+                    $data['file'] = $fileMetadata;
+                } else {
+                    return redirect()->back()->withErrors(['attached_file' => 'Failed to store the uploaded file.']);
+                }
+            } catch (\Exception $e) {
+                Log::error('Download file update error: ' . $e->getMessage());
+                return redirect()->back()->withErrors(['attached_file' => 'An error occurred during file upload.']);
+            }
+        }
 
         $download->update($data);
 
@@ -137,6 +261,10 @@ class DownloadController extends Controller
 
     public function destroy(Download $download): RedirectResponse
     {
+        if ($download->file && isset($download->file['path'])) {
+            Storage::disk('public')->delete($download->file['path']);
+        }
+
         $download->delete();
         return redirect()->route('admin.downloads.index')->with('success', 'Download deleted successfully.');
     }
