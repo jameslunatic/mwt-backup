@@ -24,24 +24,6 @@ const form = useForm({
     tag_names: [] as string[],
 });
 
-// const slugGen = (text: string) => {
-//     return text
-//         .toLowerCase()
-//         .trim()
-//         .replace(/[^a-z0-9\s-]/g, '') // remove non-alphanumeric chars except space and hyphen
-//         .replace(/[\s_-]+/g, '-') // replace multiple spaces or hyphens with a single hyphen
-//         .replace(/^-+|-+$/g, ''); // remove leading/trailing hyphens
-// };
-
-// watch(
-//     () => form.title,
-//     (newTitle) => {
-//         if (!form.slug || form.slug === slugGen(form.title)) {
-//             form.slug = slugGen(newTitle);
-//         }
-//     },
-// );
-
 const submitForm = () => {
     console.log('Form Data before POST:', form.data());
 
@@ -128,14 +110,14 @@ const submitForm = () => {
                                         class="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm file:mr-4 file:rounded-lg file:border-0 file:bg-blue-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-blue-700 hover:file:bg-blue-100 focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
                                         required
                                     />
-                                    <progress
+                                    <!-- <progress
                                         v-if="form.progress"
                                         :value="form.progress.percentage"
                                         max="100"
                                         class="mt-2 h-1 w-full rounded-full bg-gray-200"
                                     >
                                         {{ form.progress.percentage }}%
-                                    </progress>
+                                    </progress> -->
                                     <div v-if="form.errors.attached_file" class="mt-1 text-sm text-red-600">{{ form.errors.attached_file }}</div>
                                 </div>
                                 <div class="col-span-1"></div>

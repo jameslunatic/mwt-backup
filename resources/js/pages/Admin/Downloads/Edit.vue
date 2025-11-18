@@ -10,11 +10,14 @@ const download = page.props.download as any;
 const categories = (page.props.categories || []) as { id: number; name: string }[];
 const tags = (page.props.tags || []) as { id: number; name: string }[];
 
+const hasExistingFile = download.file && download.file.original_name && download.file.path;
+
 const form = useForm({
     title: download.title,
     slug: download.slug,
     description: download.description,
-    file: download.file,
+    attached_file: null as File | null,
+    //file: download.file,
     published_at: download.published_at,
     status: download.status,
     // taxonomy
@@ -23,6 +26,25 @@ const form = useForm({
     category_names: [] as string[],
     tag_names: [] as string[],
 });
+
+const submitForm = () => {
+    console.log('Form Data before POST:', form.data());
+
+    form.transform((data) => ({
+        ...data,
+        _method: 'patch',
+    })).post(`/admin/downloads/${download.id}`, {
+        onError: (errors) => {
+            console.error('Inertia Form Submission Errors:', errors);
+        },
+        onSuccess: () => {
+            console.log('Form submission successful!');
+        },
+        onFinish: () => {
+            console.log('Form submission finished.');
+        },
+    });
+};
 </script>
 
 <template>
@@ -49,7 +71,7 @@ const form = useForm({
             <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
                 <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg dark:bg-gray-800">
                     <div class="p-6 text-gray-900">
-                        <form @submit.prevent="form.patch(`/admin/downloads/${download.id}`)">
+                        <form @submit.prevent="submitForm">
                             <h1 class="pb-6 text-3xl font-bold text-gray-700 dark:text-white">Download Details</h1>
                             <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                                 <div>
@@ -62,27 +84,6 @@ const form = useForm({
                                         required
                                     />
                                     <div v-if="form.errors.title" class="mt-1 text-sm text-red-600">{{ form.errors.title }}</div>
-                                </div>
-                                <div>
-                                    <label for="slug" class="block text-sm font-medium text-gray-700 dark:text-white">Slug</label>
-                                    <input
-                                        v-model="form.slug"
-                                        type="text"
-                                        id="slug"
-                                        class="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
-                                        required
-                                    />
-                                    <div v-if="form.errors.slug" class="mt-1 text-sm text-red-600">{{ form.errors.slug }}</div>
-                                </div>
-                                <div>
-                                    <label for="file" class="block text-sm font-medium text-gray-700 dark:text-white">File URL</label>
-                                    <input
-                                        v-model="form.file"
-                                        type="text"
-                                        id="file"
-                                        class="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
-                                    />
-                                    <div v-if="form.errors.file" class="mt-1 text-sm text-red-600">{{ form.errors.file }}</div>
                                 </div>
                                 <div>
                                     <label for="published_at" class="block text-sm font-medium text-gray-700 dark:text-white">Published At</label>
@@ -106,6 +107,27 @@ const form = useForm({
                                         <option value="archived">Archived</option>
                                     </select>
                                     <div v-if="form.errors.status" class="mt-1 text-sm text-red-600">{{ form.errors.status }}</div>
+                                </div>
+                                <div>
+                                    <label for="attached_file" class="block text-sm font-medium text-gray-700 dark:text-white">Attached File</label>
+
+                                    <input
+                                        type="file"
+                                        @input="form.attached_file = ($event.target as HTMLInputElement).files?.[0]"
+                                        id="attached_file"
+                                        class="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+                                    />
+                                    <p v-if="hasExistingFile && !form.attached_file" class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                                        Upload a new file above to replace the current one.
+                                    </p>
+                                    <div v-if="hasExistingFile && !form.attached_file" class="mt-1 mb-2 text-sm text-gray-500 dark:text-gray-400">
+                                        Current File:
+                                        <a :href="`/storage/${download.file.path}`" target="_blank" class="text-blue-600 hover:underline">
+                                            {{ download.file.original_name }}
+                                            ({{ (download.file.size / 1024 / 1024)?.toFixed(2) }} MB)
+                                        </a>
+                                    </div>
+                                    <div v-else-if="form.errors.attached_file" class="mt-1 text-sm text-red-600">{{ form.errors.attached_file }}</div>
                                 </div>
                             </div>
 
