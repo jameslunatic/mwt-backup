@@ -182,6 +182,13 @@ function closeFilePreview() {
                                     <p v-else class="pt-2 text-sm text-gray-500 dark:text-gray-400">No file attached.</p>
                                 </div>
 
+                                <div class="mt-8 border-t border-gray-200 pt-4 dark:border-gray-700">
+                                    <h2 class="mb-4 text-2xl font-bold text-gray-700 dark:text-white">Description</h2>
+                                    <p class="text-base whitespace-pre-wrap text-gray-700 dark:text-gray-300">
+                                        {{ download.description || 'No description provided.' }}
+                                    </p>
+                                </div>
+
                                 <!-- <div class="text-sm">
                                     <p class="font-medium text-gray-500 dark:text-gray-400">Categories</p>
                                     <div class="flex flex-wrap gap-2 pt-2">
@@ -210,13 +217,6 @@ function closeFilePreview() {
                                     </div>
                                 </div> -->
                             </div>
-                        </div>
-
-                        <div class="mt-8 border-t border-gray-200 pt-4 dark:border-gray-700">
-                            <h2 class="mb-4 text-2xl font-bold text-gray-700 dark:text-white">Description</h2>
-                            <p class="text-base whitespace-pre-wrap text-gray-700 dark:text-gray-300">
-                                {{ download.description || 'No description provided.' }}
-                            </p>
                         </div>
 
                         <div class="mt-8 border-t border-gray-200 pt-4 text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">

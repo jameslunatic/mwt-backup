@@ -5,6 +5,20 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { Undo2 } from 'lucide-vue-next';
 
+interface DownloadFormData {
+    title: string;
+    slug: string;
+    description: string;
+    attached_file: File | null;
+    file: any;
+    published_at: string; // Now a formatted string: YYYY-MM-DDThh:mm
+    status: 'draft' | 'published' | 'archived';
+    category_ids: number[];
+    tag_ids: number[];
+    category_names: string[];
+    tag_names: string[];
+}
+
 const page = usePage();
 const download = page.props.download as any;
 const categories = (page.props.categories || []) as { id: number; name: string }[];
@@ -12,13 +26,21 @@ const tags = (page.props.tags || []) as { id: number; name: string }[];
 
 const hasExistingFile = download.file && download.file.original_name && download.file.path;
 
+// Utility to format ISO date string for datetime-local input
+const formatForInput = (isoString: string | null): string => {
+    if (!isoString) {
+        return '';
+    }
+    return isoString?.substring(0, 16);
+};
+
 const form = useForm({
     title: download.title,
     slug: download.slug,
     description: download.description,
     attached_file: null as File | null,
-    //file: download.file,
-    published_at: download.published_at,
+    file: download.file,
+    published_at: formatForInput(download.published_at),
     status: download.status,
     // taxonomy
     category_ids: (download.categories || []).map((c: any) => c.id) as number[],
