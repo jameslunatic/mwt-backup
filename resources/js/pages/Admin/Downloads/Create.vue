@@ -3,17 +3,19 @@ import CreatableMultiSelect from '@/components/CreatableMultiSelect.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
-import { Undo2 } from 'lucide-vue-next';
-// import { watch } from 'vue';
+import { ImageIcon, Search, Trash2, Undo2, XCircle } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
 
 const page = usePage();
 const categories = (page.props.categories || []) as { id: number; name: string }[];
 const tags = (page.props.tags || []) as { id: number; name: string }[];
+const availableIcons = (page.props.availableIcons || []) as string[];
 
 const form = useForm({
     title: '',
     slug: '',
     description: '',
+    icon_path: '',
     attached_file: null as File | null,
     published_at: '',
     status: 'draft',
@@ -23,6 +25,27 @@ const form = useForm({
     category_names: [] as string[],
     tag_names: [] as string[],
 });
+
+// Icon Modal State
+const showIconModal = ref(false);
+const iconSearch = ref('');
+
+const filteredIcons = computed(() => {
+    if (!iconSearch.value) {
+        return availableIcons;
+    }
+    const searchTerm = iconSearch.value.toLowerCase();
+    return availableIcons.filter((icon) => icon.toLowerCase().includes(searchTerm));
+});
+
+const selectIcon = (iconPath: string) => {
+    form.icon_path = iconPath;
+    showIconModal.value = false;
+};
+
+const clearIcon = () => {
+    form.icon_path = '';
+};
 
 const submitForm = () => {
     console.log('Form Data before POST:', form.data());
@@ -88,6 +111,46 @@ const submitForm = () => {
                                     />
                                     <div v-if="form.errors.published_at" class="mt-1 text-sm text-red-600">{{ form.errors.published_at }}</div>
                                 </div>
+
+                                <!-- Icon Path Selector -->
+                                <div>
+                                    <label for="icon_path" class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300"
+                                        >Icon (Optional)</label
+                                    >
+                                    <div class="flex">
+                                        <!-- Display Selected Icon and Open Modal Button -->
+                                        <div
+                                            class="flex h-10 flex-1 items-center rounded-l-md border border-gray-300 bg-white p-2 text-sm text-gray-900 shadow-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                        >
+                                            <template v-if="form.icon_path">
+                                                <img :src="`/${form.icon_path}`" class="mr-2 h-6 w-6 flex-shrink-0" :alt="form.icon_path" />
+                                                <span class="truncate">{{ form.icon_path.split('/').pop() }}</span>
+                                            </template>
+                                            <span v-else class="text-gray-500 dark:text-gray-400">No icon selected</span>
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            @click="showIconModal = true"
+                                            class="rounded-r-md border border-l-0 border-gray-300 bg-gray-50 px-4 py-2 text-gray-700 transition-colors hover:bg-gray-100 dark:border-gray-600 dark:bg-gray-600 dark:text-white dark:hover:bg-gray-500"
+                                            title="Select Icon"
+                                        >
+                                            <ImageIcon class="h-5 w-5" />
+                                        </button>
+                                        <button
+                                            v-if="form.icon_path"
+                                            type="button"
+                                            @click="clearIcon"
+                                            class="rounded-r-md border border-l-0 border-gray-300 bg-red-100 px-4 py-2 text-red-600 transition-colors hover:bg-red-200 dark:border-gray-600 dark:bg-red-700 dark:text-white dark:hover:bg-red-600"
+                                            title="Clear Icon"
+                                        >
+                                            <Trash2 class="h-5 w-5" />
+                                        </button>
+                                    </div>
+                                    <input type="hidden" v-model="form.icon_path" />
+                                    <div v-if="form.errors.icon_path" class="mt-1 text-sm text-red-600">{{ form.errors.icon_path }}</div>
+                                </div>
+
                                 <div>
                                     <label for="status" class="block text-sm font-medium text-gray-700 dark:text-white">Status</label>
                                     <select
@@ -184,4 +247,94 @@ const submitForm = () => {
             </div>
         </div>
     </AppLayout>
+
+    <!-- Icon Selection Modal -->
+    <div v-if="showIconModal" class="relative z-50" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <!-- Background backdrop, show/hide based on modal state. -->
+        <div class="bg-opacity-80 fixed inset-0 bg-black backdrop-blur-sm transition-opacity"></div>
+
+        <div class="fixed inset-0 z-50 overflow-y-auto">
+            <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+                <div
+                    class="relative transform overflow-hidden rounded-lg bg-white text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-xl dark:bg-gray-800"
+                >
+                    <!-- Modal Header -->
+                    <div class="border-b border-gray-200 bg-white px-4 py-3 sm:px-6 dark:border-gray-700 dark:bg-gray-900">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white" id="modal-title">Select Icon</h3>
+                        <button
+                            type="button"
+                            class="absolute top-0 right-0 mt-4 mr-4 text-gray-400 hover:text-gray-500 dark:text-gray-500 dark:hover:text-gray-400"
+                            @click="showIconModal = false"
+                        >
+                            <XCircle class="h-6 w-6" />
+                        </button>
+                    </div>
+
+                    <!-- Modal Body -->
+                    <div class="p-6">
+                        <!-- Search Bar -->
+                        <div
+                            class="mb-4 flex items-center rounded-md border border-gray-300 bg-white p-2 shadow-sm dark:border-gray-600 dark:bg-gray-700"
+                        >
+                            <Search class="h-5 w-5 text-gray-400 dark:text-gray-500" />
+                            <input
+                                type="text"
+                                v-model="iconSearch"
+                                placeholder="Search icons..."
+                                class="w-full border-none p-0 focus:ring-0 dark:bg-gray-700 dark:text-white"
+                            />
+                        </div>
+
+                        <!-- Icon List (Scrollable) -->
+                        <div
+                            v-if="filteredIcons.length > 0"
+                            class="grid max-h-96 grid-cols-5 gap-4 overflow-y-auto rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-900"
+                        >
+                            <div
+                                v-for="(iconPath, index) in filteredIcons"
+                                :key="index"
+                                @click="selectIcon(iconPath)"
+                                class="flex cursor-pointer flex-col items-center justify-center rounded-md border border-gray-300 bg-white p-3 shadow-sm transition-shadow hover:shadow-lg dark:border-gray-600 dark:bg-gray-800"
+                            >
+                                <img
+                                    :src="iconPath"
+                                    :alt="iconPath.split('/').pop()"
+                                    class="h-10 w-10 object-contain"
+                                    onerror="this.onerror=null; this.src='https://placehold.co/40x40/DDDDDD/333333?text=N/A';"
+                                />
+                                <span class="mt-2 h-8 text-[10px] leading-tight text-gray-700 dark:text-gray-300">{{
+                                    iconPath.split('/').pop()
+                                }}</span>
+                            </div>
+                        </div>
+                        <div v-else class="py-10 text-center text-gray-500">
+                            No icons found in your `public/icons` directory, or no search results.
+                        </div>
+                    </div>
+
+                    <!-- Modal Footer -->
+                    <div class="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6 dark:bg-gray-900">
+                        <button
+                            type="button"
+                            class="mt-3 inline-flex w-full justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-base font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
+                            @click="showIconModal = false"
+                        >
+                            Close
+                        </button>
+                        <button
+                            v-if="form.icon_path"
+                            type="button"
+                            class="mt-3 inline-flex w-full justify-center rounded-md border border-gray-300 bg-red-100 px-4 py-2 text-base font-medium text-red-700 shadow-sm transition-colors hover:bg-red-200 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
+                            @click="
+                                clearIcon();
+                                showIconModal = false;
+                            "
+                        >
+                            Clear Selection
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </template>

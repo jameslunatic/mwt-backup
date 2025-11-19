@@ -11,11 +11,27 @@ use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class DownloadController extends Controller
 {
+    private function getAvailableIcons(): array
+    {
+        $directory = public_path('icons');
+
+        if (!File::exists($directory)) {
+            return [];
+        }
+
+        $files = File::files($directory);
+
+        return array_map(function ($file) {
+            return 'icons/' . $file->getFilename();
+        }, $files);
+    }
+
     public function index()
     {
         $downloads = Download::with(['categories:id,name', 'tags:id,name'])->orderByDesc('published_at')->paginate(20);
@@ -29,6 +45,7 @@ class DownloadController extends Controller
         return Inertia::render('Admin/Downloads/Create', [
             'categories' => Category::query()->select('id', 'name')->orderBy('name')->get(),
             'tags' => Tag::query()->select('id', 'name')->orderBy('name')->get(),
+            'availableIcons' => $this->getAvailableIcons(),
         ]);
     }
 
@@ -38,6 +55,7 @@ class DownloadController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'slug' => ['nullable', 'string', 'max:255', 'unique:downloads,slug'],
             'description' => ['nullable', 'string'],
+            'icon_path' => ['nullable', 'string', 'max:255'],
             'status' => ['required', 'string', 'in:draft,published,archived'],
             'published_at' => ['nullable', 'date'],
             'attached_file' => ['required', 'file', 'max:102400'],
@@ -152,6 +170,7 @@ class DownloadController extends Controller
             'download' => $download,
             'categories' => Category::query()->select('id', 'name')->orderBy('name')->get(),
             'tags' => Tag::query()->select('id', 'name')->orderBy('name')->get(),
+            'availableIcons' => $this->getAvailableIcons(),
         ]);
     }
 
@@ -161,6 +180,7 @@ class DownloadController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', 'unique:downloads,slug,' . $download->id],
             'description' => ['nullable', 'string'],
+            'icon_path' => ['nullable', 'string', 'max:255'],
             'status' => ['required', 'string', 'in:draft,published,archived'],
             'published_at' => ['nullable', 'date'],
             'attached_file' => ['nullable', 'file', 'max:102400'],
