@@ -271,7 +271,7 @@ const submitForm = () => {
                     </div>
 
                     <!-- Modal Body -->
-                    <div class="p-6">
+                    <div class="bg-white p-4 sm:p-6 sm:pb-4 dark:bg-gray-800">
                         <!-- Search Bar -->
                         <div
                             class="mb-4 flex items-center rounded-md border border-gray-300 bg-white p-2 shadow-sm dark:border-gray-600 dark:bg-gray-700"

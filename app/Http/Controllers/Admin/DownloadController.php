@@ -28,7 +28,7 @@ class DownloadController extends Controller
         $files = File::files($directory);
 
         return array_map(function ($file) {
-            return 'icons/' . $file->getFilename();
+            return '/icons/' . $file->getFilename();
         }, $files);
     }
 
