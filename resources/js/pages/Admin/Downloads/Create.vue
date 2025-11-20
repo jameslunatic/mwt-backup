@@ -123,7 +123,12 @@ const submitForm = () => {
                                             class="flex h-10 flex-1 items-center rounded-l-md border border-gray-300 bg-white p-2 text-sm text-gray-900 shadow-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                                         >
                                             <template v-if="form.icon_path">
-                                                <img :src="`/${form.icon_path}`" class="mr-2 h-6 w-6 flex-shrink-0" :alt="form.icon_path" />
+                                                <img
+                                                    :src="form.icon_path"
+                                                    class="mr-2 h-6 w-6 flex-shrink-0"
+                                                    :alt="form.icon_path.split('/').pop()"
+                                                    onerror="this.onerror=null;this.src='https://placehold.co/24x24/ef4444/ffffff?text=X';"
+                                                />
                                                 <span class="truncate">{{ form.icon_path.split('/').pop() }}</span>
                                             </template>
                                             <span v-else class="text-gray-500 dark:text-gray-400">No icon selected</span>
