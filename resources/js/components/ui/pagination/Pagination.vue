@@ -2,8 +2,8 @@
     <nav class="flex items-center justify-between px-4 py-3 bg-white border-t border-gray-200 sm:px-6 dark:bg-gray-800 dark:border-gray-700">
         <div class="flex justify-between flex-1 sm:hidden">
             <Link
-                v-if="links.prev"
-                :href="links.prev"
+                v-if="links.links.prev"
+                :href="links.links.prev"
                 class="relative inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-600"
             >
                 Previous
@@ -12,8 +12,8 @@
                 Previous
             </span>
             <Link
-                v-if="links.next"
-                :href="links.next"
+                v-if="links.links.next"
+                :href="links.links.next"
                 class="relative inline-flex items-center px-4 py-2 ml-3 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-600"
             >
                 Next
@@ -22,6 +22,7 @@
                 Next
             </span>
         </div>
+
         <div class="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
             <div>
                 <p class="text-sm text-gray-700 dark:text-gray-300">
@@ -37,8 +38,8 @@
             <div>
                 <nav class="relative z-0 inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination">
                     <Link
-                        v-if="links.prev"
-                        :href="links.prev"
+                        v-if="links.links.prev"
+                        :href="links.links.prev"
                         class="relative inline-flex items-center px-2 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-l-md hover:bg-gray-50 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-600"
                     >
                         <span class="sr-only">Previous</span>
@@ -52,7 +53,7 @@
                             <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
                         </svg>
                     </span>
-                    <template v-for="(link, index) in links.links" :key="index">
+                    <template v-for="(link, index) in links.links.links" :key="index">
                         <span v-if="link.url === null" class="relative inline-flex items-center px-4 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 cursor-not-allowed dark:bg-gray-700 dark:border-gray-600 dark:text-gray-400">
                             {{ link.label }}
                         </span>
@@ -68,8 +69,8 @@
                         </span>
                     </template>
                     <Link
-                        v-if="links.next"
-                        :href="links.next"
+                        v-if="links.links.next"
+                        :href="links.links.next"
                         class="relative inline-flex items-center px-2 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-r-md hover:bg-gray-50 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-600"
                     >
                         <span class="sr-only">Next</span>

@@ -17,13 +17,6 @@ const downloadToDelete = ref<any>(null);
 const showFilePreviewModal = ref(false);
 const fileToPreview = ref<FileDisplayItem | null>(null);
 
-interface DownloadFile {
-    original_name: string;
-    path: string;
-    mime_type: string;
-    size: number;
-}
-
 interface FileDisplayItem {
     id?: number;
     fileName: string;
@@ -373,7 +366,7 @@ function closeFilePreview() {
                         </div>
 
                         <div class="mt-4" v-if="downloads.links">
-                            <Pagination :links="downloads.links" />
+                            <Pagination :links="downloads" />
                         </div>
                     </div>
                 </div>
