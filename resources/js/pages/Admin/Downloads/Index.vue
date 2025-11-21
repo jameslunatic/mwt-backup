@@ -375,7 +375,7 @@ function closeFilePreview() {
     </AppLayout>
 
     <div v-if="showFilePreviewModal" class="fixed inset-0 z-[100] overflow-y-auto">
-        <div class="fixed inset-0 bg-black/80 transition-opacity" @click="closeFilePreview"></div>
+        <div class="fixed inset-0 bg-black/30 backdrop-blur-sm transition-opacity" @click="closeFilePreview"></div>
 
         <div class="relative mx-auto flex min-h-full items-center justify-center p-4">
             <div

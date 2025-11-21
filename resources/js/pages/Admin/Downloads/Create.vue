@@ -256,7 +256,7 @@ const submitForm = () => {
     <!-- Icon Selection Modal -->
     <div v-if="showIconModal" class="relative z-50" aria-labelledby="modal-title" role="dialog" aria-modal="true">
         <!-- Background backdrop, show/hide based on modal state. -->
-        <div class="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity"></div>
+        <div class="fixed inset-0 bg-black/30 backdrop-blur-sm transition-opacity"></div>
 
         <div class="fixed inset-0 z-50 overflow-y-auto">
             <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
