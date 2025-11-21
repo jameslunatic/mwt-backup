@@ -107,7 +107,7 @@
                         </div>
 
                         <div class="mt-4">
-                            <Pagination :links="barangays.links" />
+                            <Pagination :links="barangays" />
                         </div>
                     </div>
                 </div>
