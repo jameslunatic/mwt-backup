@@ -17,6 +17,7 @@ interface DownloadEntry {
     title: string;
     slug: string;
     description: string;
+    excerpt:string;
     file: DownloadFile | null;
     published_at: string | null;
     status: 'draft' | 'published' | 'archived';
@@ -143,11 +144,10 @@ function closeFilePreview() {
                             </div>
 
                             <div class="space-y-4">
-                                <h2 class="mb-4 border-b pb-2 text-2xl font-bold text-gray-700 dark:text-white">Attached File</h2>
+                                <h2 class="mb-3 border-b pb-1 text-2xl font-bold text-gray-700 dark:text-white">Attached File</h2>
 
                                 <div>
-                                    <p class="font-medium text-gray-500 dark:text-gray-400">Attached File</p>
-                                    <div v-if="allDisplayFiles.length" class="flex flex-wrap gap-2 pt-2">
+                                    <div v-if="allDisplayFiles.length" class="flex flex-wrap gap-2 pt-1">
                                         <div
                                             v-for="(file, index) in allDisplayFiles"
                                             :key="file.id ?? file.fileName + index"
@@ -185,7 +185,10 @@ function closeFilePreview() {
                                 <div class="mt-8 border-t border-gray-200 pt-4 dark:border-gray-700">
                                     <h2 class="mb-4 text-2xl font-bold text-gray-700 dark:text-white">Description</h2>
                                     <p class="text-base whitespace-pre-wrap text-gray-700 dark:text-gray-300">
-                                        {{ download.description || 'No description provided.' }}
+                                        <p class="font-medium text-gray-500 dark:text-gray-400">Excerpt</p>
+                                        <p class="text-lg">{{ download.excerpt }}</p>
+                                        <p class="mt-3 font-medium text-gray-500 dark:text-gray-400">Full Description</p>
+                                        <p class="text-lg">{{ download.description || 'No description provided.' }}</p>
                                     </p>
                                 </div>
 
