@@ -15,6 +15,7 @@ const form = useForm({
     title: '',
     slug: '',
     description: '',
+    excerpt: '',
     icon_path: '',
     attached_file: null as File | null,
     published_at: '',
@@ -96,6 +97,7 @@ const submitForm = () => {
                                         v-model="form.title"
                                         type="text"
                                         id="title"
+                                        placeholder="Name of service on form"
                                         class="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
                                         required
                                     />
@@ -169,6 +171,8 @@ const submitForm = () => {
                                     </select>
                                     <div v-if="form.errors.status" class="mt-1 text-sm text-red-600">{{ form.errors.status }}</div>
                                 </div>
+
+                                <!-- Attached File  -->
                                 <div class="col-span-1">
                                     <label for="attached_file" class="block text-sm font-medium text-gray-700 dark:text-white">Attached File</label>
                                     <input
@@ -188,7 +192,20 @@ const submitForm = () => {
                                     </progress> -->
                                     <div v-if="form.errors.attached_file" class="mt-1 text-sm text-red-600">{{ form.errors.attached_file }}</div>
                                 </div>
-                                <div class="col-span-1"></div>
+
+                                <!-- Excerpt -->
+                                <div>
+                                    <label for="excerpt" class="block text-sm font-medium text-gray-700 dark:text-white">Excerpt</label>
+                                    <input
+                                        v-model="form.excerpt"
+                                        type="text"
+                                        id="excerpt"
+                                        placeholder="Short description that displays on home page"
+                                        class="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+                                        required
+                                    />
+                                    <div v-if="form.errors.excerpt" class="mt-1 text-sm text-red-600">{{ form.errors.excerpt }}</div>
+                                </div>
                             </div>
 
                             <div class="mt-6">

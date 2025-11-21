@@ -13,6 +13,7 @@ return new class extends Migration
             $table->string('title');
             $table->string('slug')->unique();
             $table->text('description')->nullable();
+            $table->text('excerpt')->nullable();
             $table->json('file');
             $table->string('icon_path')->nullable();
             $table->dateTime('published_at')->nullable();

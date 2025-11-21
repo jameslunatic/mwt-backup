@@ -6,21 +6,6 @@ import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { ImageIcon, Trash2, Undo2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
-interface DownloadFormData {
-    title: string;
-    slug: string;
-    description: string;
-    attached_file: File | null;
-    file: any;
-    published_at: string; // Now a formatted string: YYYY-MM-DDThh:mm
-    status: 'draft' | 'published' | 'archived';
-    icon_path: string;
-    category_ids: number[];
-    tag_ids: number[];
-    category_names: string[];
-    tag_names: string[];
-}
-
 const page = usePage();
 const download = page.props.download as any;
 const categories = (page.props.categories || []) as { id: number; name: string }[];
@@ -41,6 +26,7 @@ const form = useForm({
     title: download.title,
     slug: download.slug,
     description: download.description,
+    excerpt: download.excerpt,
     attached_file: null as File | null,
     file: download.file,
     published_at: formatForInput(download.published_at),
@@ -128,6 +114,7 @@ const submitForm = () => {
                                         v-model="form.title"
                                         type="text"
                                         id="title"
+                                        placeholder="Name of service on form"
                                         class="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
                                         required
                                     />
@@ -220,6 +207,20 @@ const submitForm = () => {
                                         </a>
                                     </div>
                                     <div v-else-if="form.errors.attached_file" class="mt-1 text-sm text-red-600">{{ form.errors.attached_file }}</div>
+                                </div>
+
+                                <!-- Excerpt -->
+                                <div>
+                                    <label for="excerpt" class="block text-sm font-medium text-gray-700 dark:text-white">Excerpt</label>
+                                    <input
+                                        v-model="form.excerpt"
+                                        type="text"
+                                        id="excerpt"
+                                        placeholder="Short description that displays on home page"
+                                        class="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+                                        required
+                                    />
+                                    <div v-if="form.errors.excerpt" class="mt-1 text-sm text-red-600">{{ form.errors.excerpt }}</div>
                                 </div>
                             </div>
 
