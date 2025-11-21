@@ -135,9 +135,9 @@ Route::get('/OnlineServices', function () {
     return Inertia::render('Public/OnlineServices');
 })->name('OnlineServices');
 
-Route::get('/DownloadableForms', function () {
-    return Inertia::render('Public/DownloadableForms');
-})->name('DownloadableForms');
+// Route::get('/DownloadableForms', function () {
+//     return Inertia::render('Public/DownloadableForms');
+// })->name('DownloadableForms');
 
 Route::get('/MunicipalEvents', function () {
     return Inertia::render('Public/MunicipalEvents');
@@ -235,6 +235,7 @@ Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
 // API Routes for public content
 Route::get('/api/news', [App\Http\Controllers\PublicController::class, 'getNews'])->name('api.news');
 Route::get('/api/events', [App\Http\Controllers\PublicController::class, 'getEvents'])->name('api.events');
+Route::get('/api/downloads', [App\Http\Controllers\PublicController::class, 'getDownloads'])->name('api.downloads');
 
 // Public content routes
 Route::get('/news', [App\Http\Controllers\PublicController::class, 'listNews'])->name('public.news.index');
@@ -245,6 +246,10 @@ Route::get('/events/{event:slug}', [App\Http\Controllers\PublicController::class
 // --- Public Barangay Routes ---
 Route::get('/barangays', [App\Http\Controllers\PublicController::class, 'listBarangays'])->name('public.barangays.index');
 Route::get('/barangays/{barangay:slug}', [App\Http\Controllers\PublicController::class, 'showBarangay'])->name('public.barangay.show');
+
+// --- Public Downloadables Routes ---
+Route::get('/downloadableforms', [App\Http\Controllers\PublicController::class, 'listDownloads'])->name('public.downloadableforms.index');
+Route::get('/downloadableforms/{barangay:slug}', [App\Http\Controllers\PublicController::class, 'showDownload'])->name('public.downloadableforms.show');
 
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';

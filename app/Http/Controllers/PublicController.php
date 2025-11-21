@@ -8,16 +8,17 @@ use App\Models\Award;
 use App\Models\Models\News;
 use App\Models\Models\Event;
 use App\Models\Models\Barangay;
+use App\Models\Models\Download;
 use App\Helpers\SiteSettingsHelper;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Auth;
+//use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
 
 class PublicController extends Controller
 {
     public function getHomeData() {
-        $user = Auth::user();
+        //$user = Auth::user();
 
         // Fetch Events (Remove the restrictive filter)
         $eventsQuery = Event::where('status', 'published')
@@ -37,9 +38,10 @@ class PublicController extends Controller
             ->orderBy('published_at', 'desc')
             ->limit(4);
 
-        if ($user && !$user->isAdmin()) {
-            $newsQuery->where('user_id', $user->id);
-        }
+        // User Filter commented out, for potential use
+        // if ($user && !$user->isAdmin()) {
+        //     $newsQuery->where('user_id', $user->id);
+        // }
 
         $news = $newsQuery
             ->get(['title', 'excerpt', 'image', 'published_at', 'slug']);
@@ -49,12 +51,18 @@ class PublicController extends Controller
             ->orderBy('name')
             ->get(['name', 'slug']);
 
+        $downloads = Download::where('status', 'published')
+            ->orderBy('title')
+            ->limit(6)
+            ->get(['title', 'slug', 'description', 'file', 'icon_path']);
+
         $siteSettings = SiteSettingsHelper::getAll();
 
         return [
             'events' => $events,
             'news' => $news,
             'barangays' => $barangays,
+            'downloads' => $downloads,
             'siteSettings' => $siteSettings,
             'metaTitle' => $siteSettings['site_title'] ?? 'Municipality Website',
             'metaDescription' => $siteSettings['site_description'] ?? 'Official website of the Municipality.',
@@ -111,6 +119,18 @@ class PublicController extends Controller
             ->header('Expires', '0');
     }
 
+    public function getDownloads()
+    {
+        $downloads = Download::where('status', 'published')
+            ->orderBy('title')
+            ->get(['title', 'slug', 'description', 'file', 'icon_path']);
+
+        return response()->json($events)
+            ->header('Cache-Control', 'no-cache, no-store, must-revalidate')
+            ->header('Pragma', 'no-cache')
+            ->header('Expires', '0');
+    }
+
     public function showNews(News $news)
     {
         if ($news->status !== 'published') {
@@ -141,15 +161,15 @@ class PublicController extends Controller
 
     public function listNews(Request $request)
     {
-        $user = Auth::user();
+        //$user = Auth::user();
 
         $query = News::where('published_at', '<=', now())
             ->where('status', 'published')
             ->orderByDesc('published_at');
 
-        if ($user && !$user->isAdmin()) {
-            $query->where('user_id', $user->id);
-        }
+        // if ($user && !$user->isAdmin()) {
+        //     $query->where('user_id', $user->id);
+        // }
 
         $news = $query->paginate(12)->withQueryString();
 
@@ -272,6 +292,32 @@ class PublicController extends Controller
 
         return Inertia::render('Public/Awards&Recognition', [
             'awardsByYear' => $awardsQuery,
+        ]);
+    }
+
+    public function showDownload (Download $download)
+    {
+        if ($download->status !== 'published') {
+            abort(404);
+        }
+
+        return Inertia::render('Public/DownloadShow', [
+            'download' => $download,
+            'metaTitle' => $download->title,
+            //'metaDescription' => $download->excerpt ?? str()->limit(strip_tags($event->description), 150),
+        ]);
+    }
+
+    public function listDownloads (Request $request)
+    {
+        $downloads = Download::where('status', 'published')
+            ->orderByDesc('created_at')
+            ->paginate(20)->withQueryString();
+
+        return Inertia::render('Public/DownloadableForms', [
+            'downloads' => $downloads,
+            'metaTitle' => '',
+            'metaDescription' => '',
         ]);
     }
 }
