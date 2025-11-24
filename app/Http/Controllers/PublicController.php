@@ -54,7 +54,7 @@ class PublicController extends Controller
         $downloads = Download::where('status', 'published')
             ->orderBy('title')
             ->limit(6)
-            ->get(['title', 'slug', 'description', 'file', 'icon_path']);
+            ->get(['title', 'slug', 'excerpt', 'file', 'icon_path']);
 
         $siteSettings = SiteSettingsHelper::getAll();
 
@@ -125,7 +125,7 @@ class PublicController extends Controller
             ->orderBy('title')
             ->get(['title', 'slug', 'description', 'file', 'icon_path']);
 
-        return response()->json($events)
+        return response()->json($downloads)
             ->header('Cache-Control', 'no-cache, no-store, must-revalidate')
             ->header('Pragma', 'no-cache')
             ->header('Expires', '0');
@@ -301,10 +301,13 @@ class PublicController extends Controller
             abort(404);
         }
 
+        $storageUrl = Storage::url('');
+
         return Inertia::render('Public/DownloadShow', [
             'download' => $download,
+            'storageUrl' => $storageUrl,
             'metaTitle' => $download->title,
-            //'metaDescription' => $download->excerpt ?? str()->limit(strip_tags($event->description), 150),
+            'metaDescription' => $download->excerpt ?? str()->limit(strip_tags($download->description), 150),
         ]);
     }
 
@@ -316,8 +319,8 @@ class PublicController extends Controller
 
         return Inertia::render('Public/DownloadableForms', [
             'downloads' => $downloads,
-            'metaTitle' => '',
-            'metaDescription' => '',
+            'metaTitle' => 'Downloadable Forms',
+            'metaDescription' => 'List of downloadable forms and documents for public use.',
         ]);
     }
 }

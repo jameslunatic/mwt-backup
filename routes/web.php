@@ -249,7 +249,7 @@ Route::get('/barangays/{barangay:slug}', [App\Http\Controllers\PublicController:
 
 // --- Public Downloadables Routes ---
 Route::get('/downloadableforms', [App\Http\Controllers\PublicController::class, 'listDownloads'])->name('public.downloadableforms.index');
-Route::get('/downloadableforms/{barangay:slug}', [App\Http\Controllers\PublicController::class, 'showDownload'])->name('public.downloadableforms.show');
+Route::get('/downloadableforms/{download:slug}', [App\Http\Controllers\PublicController::class, 'showDownload'])->name('public.downloadableforms.show');
 
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';
