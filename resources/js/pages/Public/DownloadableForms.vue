@@ -47,7 +47,7 @@ const getIconUrl = (path: string | null) => {
                                 v-for="download in props.downloads.data"
                                 :key="download.slug"
                                 :href="route('public.downloadableforms.show', download.slug)"
-                                class="group flex flex-col items-center rounded-xl bg-gray-100 p-6 text-center shadow-md transition-all duration-300 hover:bg-gray-200 hover:shadow-xl"
+                                class="group flex flex-col items-center rounded-xl p-6 text-center shadow-md transition-all duration-300 hover:bg-gray-50 hover:shadow-xl"
                             >
                                 <img
                                     :src="getIconUrl(download.icon_path)"

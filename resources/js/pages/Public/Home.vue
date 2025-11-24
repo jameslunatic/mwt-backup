@@ -10,14 +10,15 @@ import TopBar from './sections/TopBar.vue';
 
 const page = usePage();
 const events = page.props.events;
-const news = page.props.ews;
+const news = page.props.news;
+const downloads = page.props.downloads;
 </script>
 
 <template>
     <TopBar />
     <MastHead />
     <Banner />
-    <ContentArea :events="events" :news="news" />
+    <ContentArea :events="events" :news="news" :downloads="downloads" />
     <AgencyFooter />
     <StandardFooter />
     <BackToTop />

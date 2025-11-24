@@ -6,11 +6,13 @@ import MunicipalityMap from './MunicipalityMap.vue';
 interface Props {
     events?: any[];
     news: NewsItem[];
+    downloads: DownloadItem[];
 }
 
 const props = withDefaults(defineProps<Props>(), {
     events: () => [],
     news: () => [],
+    downloads: () => [],
 });
 
 const page = usePage();
@@ -20,6 +22,13 @@ const siteSettings: SiteSettings = (page.props.settings as SiteSettings) || {
     mission: '',
     vision: '',
 };
+
+interface DownloadItem {
+    title: string;
+    slug: string;
+    icon_path: string | null;
+    excerpt: string | null;
+}
 
 interface SiteSettings {
     site_title: string;
@@ -785,7 +794,69 @@ onUnmounted(() => {
                                         </div>
                                     </div>
 
-                                    <!-- Downloadable Forms Section -->
+                                    <!-- NEW Downloadable Forms Section -->
+                                    <div class="py-12">
+                                        <h3
+                                            class="mb-6 flex items-center text-2xl font-bold text-gray-900"
+                                            :class="[
+                                                'transform transition-all delay-200 duration-800',
+                                                formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
+                                            ]"
+                                        >
+                                            Downloadable Forms
+                                        </h3>
+                                        <p
+                                            class="mb-8 text-gray-600"
+                                            :class="[
+                                                'transform transition-all delay-300 duration-800',
+                                                formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
+                                            ]"
+                                        >
+                                            Download official forms and documents. No need to visit the office - get everything you need right here.
+                                        </p>
+
+                                        <div class="max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 px-6">
+
+                                            <a
+                                                v-for="download in props.downloads"
+                                                :key="download.slug"
+                                                :href="route('public.downloadableforms.show', download.slug)"
+                                                class="group bg-white p-6 rounded-xl shadow-md hover:shadow-xl hover:bg-gray-50 transition-all duration-300 flex flex-col items-center text-center"
+                                            >
+                                                <img
+                                                    :src="download.icon_path || '/icons/briefcase.png'"
+                                                    :alt="download.title + ' Icon'"
+                                                    class="w-10 h-10 mb-4 group-hover:scale-110 transition"
+                                                />
+                                                <h3 class="text-lg font-semibold text-gray-800">{{ download.title }}</h3>
+                                                <p v-if="download.excerpt" class="text-sm text-gray-500 line-clamp-2 mt-1">{{ download.excerpt }}</p>
+                                            </a>
+                                        </div>
+                                        <div
+                                            class="mt-8 text-center"
+                                            :class="[
+                                                'transform transition-all delay-1600 duration-800',
+                                                formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
+                                            ]"
+                                        >
+                                            <a
+                                                href="/downloadableforms"
+                                                class="inline-flex items-center rounded-lg bg-green-600 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-green-700"
+                                            >
+                                                <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path
+                                                        stroke-linecap="round"
+                                                        stroke-linejoin="round"
+                                                        stroke-width="2"
+                                                        d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                                                    ></path>
+                                                </svg>
+                                                View All Downloadable Forms
+                                            </a>
+                                        </div>
+                                    </div>
+
+                                    <!-- OLD Downloadable Forms Section -->
                                     <div class="forms-section animate-section mt-12">
                                         <h3
                                             class="mb-6 flex items-center text-2xl font-bold text-gray-900"
