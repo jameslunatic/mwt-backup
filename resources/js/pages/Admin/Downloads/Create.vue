@@ -316,7 +316,7 @@ const submitForm = () => {
                                 v-for="(iconPath, index) in filteredIcons"
                                 :key="index"
                                 @click="selectIcon(iconPath)"
-                                class="flex cursor-pointer flex-col items-center justify-center rounded-md border border-gray-300 bg-white p-3 shadow-sm transition-shadow hover:shadow-lg dark:border-gray-600 dark:bg-gray-800"
+                                class="flex cursor-pointer flex-col items-center justify-center rounded-md border border-gray-300 bg-white p-3 shadow-sm transition-shadow hover:shadow-lg dark:border-gray-600 dark:bg-gray-600"
                             >
                                 <img
                                     :src="iconPath"
@@ -324,7 +324,7 @@ const submitForm = () => {
                                     class="h-10 w-10 object-contain"
                                     onerror="this.onerror=null; this.src='https://placehold.co/40x40/DDDDDD/333333?text=N/A';"
                                 />
-                                <span class="mt-2 h-8 text-[10px] leading-tight text-gray-700 dark:text-gray-300">{{
+                                <span class="mt-2 h-8 text-[10px] leading-tight text-gray-700 dark:text-gray-200">{{
                                     iconPath.split('/').pop()
                                 }}</span>
                             </div>

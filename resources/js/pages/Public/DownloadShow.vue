@@ -137,9 +137,12 @@ const formatFileSize = (bytes: number | undefined) => {
                             </div>
                             <div class="mt-12">
                                 <h2 class="mb-4 text-2xl font-bold text-gray-800">Description</h2>
-                                <div class="prose prose-lg dark:prose-invert max-w-none text-gray-600" v-html="props.download.description"></div>
+                                <div
+                                    class="prose prose-lg dark:prose-invert max-w-none whitespace-pre-wrap text-gray-600"
+                                    v-html="props.download.description"
+                                ></div>
                             </div>
-                            <p v-if="!fileToPreview" class="mt-10 text-center text-gray-500 italic">No file available for this download entry.</p>
+                            <p v-if="!fileToPreview" class="my-10 text-center text-gray-500 italic">No file available for this download entry.</p>
                         </div>
                     </div>
                 </div>

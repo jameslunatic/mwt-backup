@@ -327,7 +327,7 @@ const submitForm = () => {
                                 v-for="(iconPath, index) in filteredIcons"
                                 :key="index"
                                 @click="selectIcon(iconPath)"
-                                class="flex cursor-pointer flex-col items-center justify-center rounded-md border border-gray-300 bg-white p-3 shadow-sm transition-shadow hover:shadow-lg dark:border-gray-600 dark:bg-gray-800"
+                                class="flex cursor-pointer flex-col items-center justify-center rounded-md border border-gray-300 bg-white p-3 shadow-sm transition-shadow hover:shadow-lg dark:border-gray-600 dark:bg-gray-600"
                             >
                                 <img
                                     :src="iconPath"
