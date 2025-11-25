@@ -219,9 +219,14 @@ const getPublicFileUrl = (download: DownloadItem) => {
 };
 
 const getFileTypeAndSize = (download: DownloadItem) => {
-    if (!download.file) return 'No file attached';
-    const mimeParts = download.file.mime_type.split('/');
-    const type = mimeParts.length > 1 ? mimeParts[1].toUpperCase() : download.file.mime_type.toUpperCase();
+    if (!download.file || !download.file.mime_type) {
+        return 'File missing or type unknown';
+    }
+
+    const mimeType = download.file.mime_type || 'application/octet-stream';
+    const mimeParts = mimeType.split('/');
+    const type = mimeParts.length > 1 ? mimeParts[1].toUpperCase() : mimeType.toUpperCase();
+
     return `${type} Format • ${formatFileSize(download.file.size)}`;
 };
 
@@ -842,8 +847,10 @@ onUnmounted(() => {
                                             Download official forms and documents. No need to visit the office - get everything you need right here.
                                         </p>
 
-                                        <div class="max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-
+                                        <div
+                                            v-if="props.downloads && props.downloads.length > 0"
+                                            class="max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+                                        >
                                             <Link
                                                 v-for="download in props.downloads"
                                                 :key="download.slug"
@@ -882,6 +889,18 @@ onUnmounted(() => {
                                                     {{ getFileTypeAndSize(download) }}
                                                 </a>
                                             </Link>
+                                        </div>
+                                        <div
+                                            v-else
+                                            class="max-w-4xl mx-auto p-12 bg-gray-200/50 rounded-xl border-2 border-dashed border-gray-300 text-center"
+                                            :class="[
+                                                'transform transition-all delay-300 duration-800',
+                                                formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
+                                            ]"
+                                        >
+                                            <FileIcon class="w-12 h-12 text-gray-500 mx-auto mb-4" />
+                                            <p class="text-xl font-semibold text-gray-700 mb-2">No Downloadable Forms Available</p>
+                                            <p class="text-gray-600">Please check back later, or contact the administrator if you believe this is an error.</p>
                                         </div>
 
                                         <div
