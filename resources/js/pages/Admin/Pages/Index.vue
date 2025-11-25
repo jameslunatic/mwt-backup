@@ -94,7 +94,7 @@ const deletePage = (id: number) => {
 
                         <!-- Pagination -->
                         <div class="mt-4" v-if="pages.links">
-                            <Pagination :links="pages.links" />
+                            <Pagination :links="pages" />
                         </div>
                     </div>
                 </div>

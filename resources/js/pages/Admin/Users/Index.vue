@@ -83,7 +83,7 @@ const deleteUser = (id: number) => {
                         </div>
 
                         <div class="mt-4" v-if="users.links">
-                            <Pagination :links="users.links" />
+                            <Pagination :links="users" />
                         </div>
                     </div>
                 </div>

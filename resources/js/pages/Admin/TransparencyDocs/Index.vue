@@ -93,7 +93,7 @@ const deleteDoc = (id: number) => {
 
                         <!-- Pagination -->
                         <div class="mt-4" v-if="docs.links">
-                            <Pagination :links="docs.links" />
+                            <Pagination :links="docs" />
                         </div>
                     </div>
                 </div>
