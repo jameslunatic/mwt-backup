@@ -2,6 +2,7 @@
 import { usePage } from '@inertiajs/vue3';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import MunicipalityMap from './MunicipalityMap.vue';
+import { Download, File as FileIcon } from 'lucide-vue-next';
 
 interface Props {
     events?: any[];
@@ -23,11 +24,19 @@ const siteSettings: SiteSettings = (page.props.settings as SiteSettings) || {
     vision: '',
 };
 
+interface DownloadFile {
+    original_name: string;
+    mime_type: string;
+    size: number;
+    path: string;
+}
+
 interface DownloadItem {
     title: string;
     slug: string;
     icon_path: string | null;
     excerpt: string | null;
+    file: DownloadFile | null;
 }
 
 interface SiteSettings {
@@ -196,6 +205,24 @@ const navigateToArchive = () => {
         // Navigate to the selected archive month
         window.location.href = `/archives/${selectedArchiveMonth.value}`;
     }
+};
+
+const formatFileSize = (bytes: number | undefined) => {
+    if (bytes === undefined) return '';
+    const i = bytes === 0 ? 0 : Math.floor(Math.log(bytes) / Math.log(1024));
+    return (bytes / Math.pow(1024, i)).toFixed(2) + ' ' + ['B', 'KB', 'MB', 'GB', 'TB'][i];
+};
+
+const getPublicFileUrl = (download: DownloadItem) => {
+    if (!download.file?.path) return '#';
+    return `/storage/${download.file.path}`;
+};
+
+const getFileTypeAndSize = (download: DownloadItem) => {
+    if (!download.file) return 'No file attached';
+    const mimeParts = download.file.mime_type.split('/');
+    const type = mimeParts.length > 1 ? mimeParts[1].toUpperCase() : download.file.mime_type.toUpperCase();
+    return `${type} Format • ${formatFileSize(download.file.size)}`;
 };
 
 // Animation state management
@@ -795,7 +822,7 @@ onUnmounted(() => {
                                     </div>
 
                                     <!-- NEW Downloadable Forms Section -->
-                                    <div class="py-12">
+                                    <div class="forms-section animate-section py-12">
                                         <h3
                                             class="mb-6 flex items-center text-2xl font-bold text-gray-900"
                                             :class="[
@@ -808,30 +835,55 @@ onUnmounted(() => {
                                         <p
                                             class="mb-8 text-gray-600"
                                             :class="[
-                                                'transform transition-all delay-300 duration-800',
+                                                'transform transition-all delay-400 duration-800',
                                                 formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
                                             ]"
                                         >
                                             Download official forms and documents. No need to visit the office - get everything you need right here.
                                         </p>
 
-                                        <div class="max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 px-6">
+                                        <div class="max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
 
-                                            <a
+                                            <Link
                                                 v-for="download in props.downloads"
                                                 :key="download.slug"
                                                 :href="route('public.downloadableforms.show', download.slug)"
-                                                class="group bg-white p-6 rounded-xl shadow-md hover:shadow-xl hover:bg-gray-50 transition-all duration-300 flex flex-col items-center text-center"
+                                                class="group bg-white p-6 rounded-xl shadow-md hover:shadow-xl hover:bg-gray-50 transition-all duration-300 flex flex-col justify-between text-center"
+                                                :class="[
+                                                    'transform transition-all delay-300 duration-800',
+                                                    formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
+                                                ]"
+                                                as="a"
                                             >
-                                                <img
-                                                    :src="download.icon_path || '/icons/briefcase.png'"
-                                                    :alt="download.title + ' Icon'"
-                                                    class="w-10 h-10 mb-4 group-hover:scale-110 transition"
-                                                />
-                                                <h3 class="text-lg font-semibold text-gray-800">{{ download.title }}</h3>
-                                                <p v-if="download.excerpt" class="text-sm text-gray-500 line-clamp-2 mt-1">{{ download.excerpt }}</p>
-                                            </a>
+                                                <div>
+                                                    <div class="flex items-center space-x-4 mb-3">
+                                                        <img
+                                                            :src="download.icon_path || '/icons/briefcase.png'"
+                                                            :alt="download.title + ' Icon'"
+                                                            class="w-10 h-10 flex-shrink-0 group-hover:scale-110 transition"
+                                                        />
+                                                        <h3 class="text-left text-lg font-semibold text-gray-800 line-clamp-2">
+                                                            {{ download.title }}
+                                                        </h3>
+                                                    </div>
+
+                                                    <p v-if="download.excerpt" class="text-left text-sm text-gray-500 line-clamp-3 mb-4">
+                                                        {{ download.excerpt }}
+                                                    </p>
+                                                </div>
+
+                                                <a
+                                                    :href="getPublicFileUrl(download)"
+                                                    target="_blank"
+                                                    download
+                                                    class="inline-flex w-full items-center justify-center rounded-lg bg-purple-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-purple-700 mt-auto"
+                                                >
+                                                    <Download class="mr-1 h-4 w-4" />
+                                                    {{ getFileTypeAndSize(download) }}
+                                                </a>
+                                            </Link>
                                         </div>
+
                                         <div
                                             class="mt-8 text-center"
                                             :class="[
@@ -840,251 +892,10 @@ onUnmounted(() => {
                                             ]"
                                         >
                                             <a
-                                                href="/downloadableforms"
+                                                :href="route('public.downloadableforms.index')"
                                                 class="inline-flex items-center rounded-lg bg-green-600 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-green-700"
                                             >
-                                                <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path
-                                                        stroke-linecap="round"
-                                                        stroke-linejoin="round"
-                                                        stroke-width="2"
-                                                        d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                                                    ></path>
-                                                </svg>
-                                                View All Downloadable Forms
-                                            </a>
-                                        </div>
-                                    </div>
-
-                                    <!-- OLD Downloadable Forms Section -->
-                                    <div class="forms-section animate-section mt-12">
-                                        <h3
-                                            class="mb-6 flex items-center text-2xl font-bold text-gray-900"
-                                            :class="[
-                                                'transform transition-all delay-200 duration-800',
-                                                formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
-                                            ]"
-                                        >
-                                            Downloadable Forms
-                                        </h3>
-                                        <p
-                                            class="mb-8 text-gray-600"
-                                            :class="[
-                                                'transform transition-all delay-300 duration-800',
-                                                formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
-                                            ]"
-                                        >
-                                            Download official forms and documents. No need to visit the office - get everything you need right here.
-                                        </p>
-
-                                        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                                            <!-- Business Permit Application -->
-                                            <div
-                                                class="rounded-lg border border-gray-200 bg-white p-6 transition-all duration-300 hover:shadow-lg"
-                                                :class="[
-                                                    'transform transition-all delay-400 duration-800',
-                                                    formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
-                                                ]"
-                                            >
-                                                <div class="mb-4 flex items-start justify-between">
-                                                    <div class="flex-1">
-                                                        <h4 class="mb-2 text-lg font-semibold text-gray-900">Business Permit Application</h4>
-                                                        <p class="mb-4 text-sm text-gray-600">
-                                                            Application form for new business permits and renewals.
-                                                        </p>
-                                                    </div>
-                                                </div>
-                                                <a
-                                                    href="/forms/business-permit-application.pdf"
-                                                    class="inline-flex w-full items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700"
-                                                >
-                                                    <svg class="mr-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path
-                                                            stroke-linecap="round"
-                                                            stroke-linejoin="round"
-                                                            stroke-width="2"
-                                                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                                                        ></path>
-                                                    </svg>
-                                                    PDF Format • 245 KB
-                                                </a>
-                                            </div>
-
-                                            <!-- Building Permit Application -->
-                                            <div
-                                                class="rounded-lg border border-gray-200 bg-white p-6 transition-all duration-300 hover:shadow-lg"
-                                                :class="[
-                                                    'transform transition-all delay-600 duration-800',
-                                                    formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
-                                                ]"
-                                            >
-                                                <div class="mb-4 flex items-start justify-between">
-                                                    <div class="flex-1">
-                                                        <h4 class="mb-2 text-lg font-semibold text-gray-900">Building Permit Application</h4>
-                                                        <p class="mb-4 text-sm text-gray-600">
-                                                            Application form for construction and renovation permits.
-                                                        </p>
-                                                    </div>
-                                                </div>
-                                                <a
-                                                    href="/forms/building-permit-application.pdf"
-                                                    class="inline-flex w-full items-center justify-center rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-green-700"
-                                                >
-                                                    <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path
-                                                            stroke-linecap="round"
-                                                            stroke-linejoin="round"
-                                                            stroke-width="2"
-                                                            d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                                                        ></path>
-                                                    </svg>
-                                                    PDF Format • 312 KB
-                                                </a>
-                                            </div>
-
-                                            <!-- Real Property Tax Declaration -->
-                                            <div
-                                                class="rounded-lg border border-gray-200 bg-white p-6 transition-all duration-300 hover:shadow-lg"
-                                                :class="[
-                                                    'transform transition-all delay-800 duration-800',
-                                                    formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
-                                                ]"
-                                            >
-                                                <div class="mb-4 flex items-start justify-between">
-                                                    <div class="flex-1">
-                                                        <h4 class="mb-2 text-lg font-semibold text-gray-900">Real Property Tax Declaration</h4>
-                                                        <p class="mb-4 text-sm text-gray-600">Declaration form for real property tax assessment.</p>
-                                                    </div>
-                                                </div>
-                                                <a
-                                                    href="/forms/real-property-tax-declaration.pdf"
-                                                    class="inline-flex w-full items-center justify-center rounded-lg bg-purple-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-purple-700"
-                                                >
-                                                    <svg class="mr-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path
-                                                            stroke-linecap="round"
-                                                            stroke-linejoin="round"
-                                                            stroke-width="2"
-                                                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                                                        ></path>
-                                                    </svg>
-                                                    PDF Format • 189 KB
-                                                </a>
-                                            </div>
-
-                                            <!-- Health Certificate Application -->
-                                            <div
-                                                class="rounded-lg border border-gray-200 bg-white p-6 transition-all duration-300 hover:shadow-lg"
-                                                :class="[
-                                                    'transform transition-all delay-1000 duration-800',
-                                                    formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
-                                                ]"
-                                            >
-                                                <div class="mb-4 flex items-start justify-between">
-                                                    <div class="flex-1">
-                                                        <h4 class="mb-2 text-lg font-semibold text-gray-900">Health Certificate Application</h4>
-                                                        <p class="mb-4 text-sm text-gray-600">
-                                                            Application form for health certificates and medical clearances.
-                                                        </p>
-                                                    </div>
-                                                </div>
-                                                <a
-                                                    href="/forms/health-certificate-application.pdf"
-                                                    class="inline-flex w-full items-center justify-center rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700"
-                                                >
-                                                    <svg class="mr-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path
-                                                            stroke-linecap="round"
-                                                            stroke-linejoin="round"
-                                                            stroke-width="2"
-                                                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                                                        ></path>
-                                                    </svg>
-                                                    PDF Format • 156 KB
-                                                </a>
-                                            </div>
-
-                                            <!-- Scholarship Application -->
-                                            <div
-                                                class="rounded-lg border border-gray-200 bg-white p-6 transition-all duration-300 hover:shadow-lg"
-                                                :class="[
-                                                    'transform transition-all delay-1200 duration-800',
-                                                    formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
-                                                ]"
-                                            >
-                                                <div class="mb-4 flex items-start justify-between">
-                                                    <div class="flex-1">
-                                                        <h4 class="mb-2 text-lg font-semibold text-gray-900">Scholarship Application</h4>
-                                                        <p class="mb-4 text-sm text-gray-600">Application form for municipal scholarship programs.</p>
-                                                    </div>
-                                                </div>
-                                                <a
-                                                    href="/forms/scholarship-application.pdf"
-                                                    class="inline-flex w-full items-center justify-center rounded-lg bg-yellow-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-yellow-700"
-                                                >
-                                                    <svg class="mr-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path
-                                                            stroke-linecap="round"
-                                                            stroke-linejoin="round"
-                                                            stroke-width="2"
-                                                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                                                        ></path>
-                                                    </svg>
-                                                    PDF Format • 278 KB
-                                                </a>
-                                            </div>
-
-                                            <!-- Complaint Form -->
-                                            <div
-                                                class="rounded-lg border border-gray-200 bg-white p-6 transition-all duration-300 hover:shadow-lg"
-                                                :class="[
-                                                    'transform transition-all delay-1400 duration-800',
-                                                    formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
-                                                ]"
-                                            >
-                                                <div class="mb-4 flex items-start justify-between">
-                                                    <div class="flex-1">
-                                                        <h4 class="mb-2 text-lg font-semibold text-gray-900">Complaint Form</h4>
-                                                        <p class="mb-4 text-sm text-gray-600">Official form for filing complaints and grievances.</p>
-                                                    </div>
-                                                </div>
-                                                <a
-                                                    href="/forms/complaint-form.pdf"
-                                                    class="inline-flex w-full items-center justify-center rounded-lg bg-orange-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-orange-700"
-                                                >
-                                                    <svg class="mr-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path
-                                                            stroke-linecap="round"
-                                                            stroke-linejoin="round"
-                                                            stroke-width="2"
-                                                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                                                        ></path>
-                                                    </svg>
-                                                    PDF Format • 134 KB
-                                                </a>
-                                            </div>
-                                        </div>
-
-                                        <!-- View All Forms Button -->
-                                        <div
-                                            class="mt-8 text-center"
-                                            :class="[
-                                                'transform transition-all delay-1600 duration-800',
-                                                formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
-                                            ]"
-                                        >
-                                            <a
-                                                href="/downloadableforms"
-                                                class="inline-flex items-center rounded-lg bg-green-600 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-green-700"
-                                            >
-                                                <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path
-                                                        stroke-linecap="round"
-                                                        stroke-linejoin="round"
-                                                        stroke-width="2"
-                                                        d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                                                    ></path>
-                                                </svg>
+                                                <Download class="mr-2 h-4 w-4" />
                                                 View All Downloadable Forms
                                             </a>
                                         </div>
