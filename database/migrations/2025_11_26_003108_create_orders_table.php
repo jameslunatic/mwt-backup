@@ -13,9 +13,9 @@ return new class extends Migration
     {
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
-            $table->string('title');
-            $table->string('slug')->unique();
             $table->enum('category', ['administrative', 'executive']);
+            $table->integer('order_number')->unique();
+            $table->string('slug')->unique();
             $table->enum('status', ['draft', 'published', 'archived'])->default('draft');
             $table->text('description');
             $table->string('file');

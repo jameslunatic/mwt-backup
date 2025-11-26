@@ -155,6 +155,11 @@ const editorNavItems: NavItem[] = [
         icon: Shield,
     },
     {
+        title: 'AO & EO',
+        href: '/admin/orders',
+        icon: FileArchive,
+    },
+    {
         title: 'Downloads',
         href: '/admin/downloads',
         icon: Download,
