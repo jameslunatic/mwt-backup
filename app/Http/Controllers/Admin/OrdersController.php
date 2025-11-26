@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Carbon\Carbon;
 
 class OrdersController extends Controller
 {
@@ -28,9 +30,65 @@ class OrdersController extends Controller
         return Inertia::render('Admin/Orders/Create');
     }
 
-    public function store()
+    public function store(Request $request): RedirectResponse
     {
-        //
+        $validatedData = $request->validate([
+            'category' => ['required', 'string', Rule::in(['administrative', 'executive'])],
+            'order_number' => ['required', 'integer', 'min:1', 'unique:orders,order_number'],
+            'description' => ['nullable', 'string'], // No separate 'excerpt' validation
+            'status' => ['required', 'string', Rule::in(['draft', 'published', 'archived'])],
+            'published_at' => ['required', 'date'],
+            'attached_file' => ['required', 'file', 'max:102400'], // Max 100MB
+        ]);
+
+        $data = $validatedData;
+        $attachedFile = $request->file('attached_file');
+
+        unset($data['attached_file']);
+
+        // Slug generation (example: ao-001-2025)
+        $categoryPrefix = strtolower(substr($data['category'], 0, 1) . 'o');
+        $orderNumberPadded = str_pad($data['order_number'], 3, '0', STR_PAD_LEFT);
+        $year = Carbon::parse($data['published_at'])->format('Y');
+
+        $slug = "{$categoryPrefix}-{$orderNumberPadded}-{$year}";
+
+        // Ensure slug is unique
+        $originalSlug = $slug;
+        $count = 1;
+        while (Order::where('slug', $slug)->exists()) {
+             $slug = $originalSlug . '-' . $count++;
+        }
+        $data['slug'] = $slug;
+
+        // Single File Upload
+        try {
+            $filename = time() . '_' . uniqid() . '_' . $attachedFile->getClientOriginalName();
+            $path = $attachedFile->storeAs('orders', $filename, 'public'); // Store in 'orders' directory
+
+            if ($path) {
+                $fileMetadata = [
+                    'original_name' => $attachedFile->getClientOriginalName(),
+                    'filename' => $filename,
+                    'path' => $path,
+                    'size' => $attachedFile->getSize(),
+                    'mime_type' => $attachedFile->getMimeType(),
+                    'uploaded_at' => now()->toISOString(),
+                ];
+
+                // Store file metadata as a JSON string in the string column
+                $data['file'] = json_encode($fileMetadata);
+            } else {
+                return redirect()->back()->withErrors(['attached_file' => 'Failed to store the uploaded file.']);
+            }
+        } catch (\Exception $e) {
+            Log::error('OrdersController@store: File upload error: ' . $e->getMessage());
+            return redirect()->back()->withErrors(['attached_file' => 'An error occurred during file upload.']);
+        }
+
+        Order::create($data);
+
+        return redirect()->route('admin.orders.index')->with('success', 'Order created successfully.');
     }
 
     public function show(Order $order)
@@ -50,6 +108,13 @@ class OrdersController extends Controller
 
     public function destroy(Order $order): RedirectResponse
     {
+        if ($order->file) {
+            $fileData = json_decode($order->file, true);
+            if (isset($fileData['path'])) {
+                Storage::disk('public')->delete($fileData['path']);
+            }
+        }
+
         $order->delete();
         return redirect()->route('admin.orders.index')->with('success', 'Order deleted successfully.');
     }
