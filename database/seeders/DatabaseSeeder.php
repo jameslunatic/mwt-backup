@@ -56,6 +56,7 @@ class DatabaseSeeder extends Seeder
             PageSeeder::class,
             SiteSettingSeeder::class,
             MediaSeeder::class,
+            OrderSeeder::class,
         ]);
     }
 }

@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\BarangayController;
 use App\Http\Controllers\Admin\AwardsController;
+use App\Http\Controllers\Admin\OrdersController;
 
 
 Route::get('/', function () {
@@ -219,6 +220,7 @@ Route::middleware(['auth'])
         'media' => MediaController::class,
         'barangays' => BarangayController::class,
         'awards' => AwardsController::class,
+        'orders' => OrdersController::class,
         // 'settings' => SettingController::class,
     ]);
 
