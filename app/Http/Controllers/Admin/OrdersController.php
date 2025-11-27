@@ -11,17 +11,60 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Carbon\Carbon;
 
 class OrdersController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $orders = Order::orderByDesc('published_at')->paginate(20);
+        $filters = $request->only(['search', 'status', 'category', 'year']);
+
+        $ordersQuery = Order::query()
+            // Search filter: targets order number or description
+            ->when($filters['search'] ?? null, function ($query, $search) {
+                $query->where(function ($query) use ($search) {
+                    $query->where('order_number', 'like', "%{$search}%")
+                        ->orWhere('description', 'like', "%{$search}%");
+                });
+            })
+            // Status filter
+            ->when($filters['status'] ?? null, function ($query, $status) {
+                if ($status !== 'all') {
+                    $query->where('status', $status);
+                }
+            })
+            // Category filter
+            ->when($filters['category'] ?? null, function ($query, $category) {
+                if ($category !== 'all') {
+                    $query->where('category', $category);
+                }
+            })
+            // Year filter (uses WHERE YEAR(published_at) = ?)
+            ->when($filters['year'] ?? null, function ($query, $year) {
+                if ($year !== 'all') {
+                    $query->whereYear('published_at', $year);
+                }
+            })
+            ->orderByDesc('published_at');
+
+        $orders = $ordersQuery->paginate(20)->withQueryString();
+
+        // Get all unique published years for the filter dropdown
+        $publishedYears = Order::select(DB::raw('YEAR(published_at) as year'))
+            ->whereNotNull('published_at') // Ensure we only count orders with a published_at date
+            ->distinct()
+            ->pluck('year')
+            ->sortDesc()
+            ->values()
+            ->toArray();
+
         return Inertia::render('Admin/Orders/Index', [
             'orders' => $orders,
+            'publishedYears' => $publishedYears,
+            'filters' => $filters, // Pass current filters back to Vue
         ]);
     }
 
