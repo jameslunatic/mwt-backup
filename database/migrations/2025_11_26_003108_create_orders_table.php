@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('slug')->unique();
             $table->enum('status', ['draft', 'published', 'archived'])->default('draft');
             $table->text('description');
-            $table->string('file');
+            $table->json('file')->nullable();
             $table->dateTime('published_at');
             $table->timestamps();
         });

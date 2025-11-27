@@ -19,12 +19,24 @@ class OrderFactory extends Factory
 
         $slug = "{$categoryPrefix}-{$orderNumberPadded}-{$year}";
 
+        $fakeFileName = fake()->slug() . '.pdf';
+        $fakeFilePath = 'orders/' . $fakeFileName;
+
+        $fileMetadata = [
+            'original_name' => $fakeFileName,
+            'filename' => fake()->uuid() . '_' . $fakeFileName,
+            'path' => $fakeFilePath,
+            'size' => fake()->numberBetween(10000, 500000), // Fake file size in bytes
+            'mime_type' => 'application/pdf',
+            'uploaded_at' => now()->toIso8601String(),
+        ];
+
         return [
             'order_number' => $order_number,
             'category' => $category_string,
             'slug' => $slug,
             'description' => fake()->paragraph(2),
-            'file' => fake()->url(),
+            'file' => json_encode($fileMetadata),
             'status' => fake()->randomElement(['draft', 'published', 'archived']),
             'published_at' => $published_at_string,
         ];
