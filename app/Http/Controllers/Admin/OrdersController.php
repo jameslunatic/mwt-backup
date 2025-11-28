@@ -120,7 +120,7 @@ class OrdersController extends Controller
                 ];
 
                 // Store file metadata as a JSON string in the string column
-                $data['file'] = json_encode($fileMetadata);
+                $data['file'] = $fileMetadata;
             } else {
                 return redirect()->back()->withErrors(['attached_file' => 'Failed to store the uploaded file.']);
             }
