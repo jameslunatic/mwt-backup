@@ -73,8 +73,8 @@ class PublicController extends Controller
             'barangays' => $barangays,
             'downloads' => $downloads,
             'orders' => [
-                'administrative' => $administrativeOrders->take(5)->toArray(),
-                'executive' => $executiveOrders->take(5)->toArray(),
+                'administrative' => $administrativeOrders->take(3)->toArray(),
+                'executive' => $executiveOrders->take(3)->toArray(),
             ],
             'siteSettings' => $siteSettings,
             'metaTitle' => $siteSettings['site_title'] ?? 'Municipality Website',
@@ -139,6 +139,18 @@ class PublicController extends Controller
             ->get(['title', 'slug', 'description', 'file', 'icon_path']);
 
         return response()->json($downloads)
+            ->header('Cache-Control', 'no-cache, no-store, must-revalidate')
+            ->header('Pragma', 'no-cache')
+            ->header('Expires', '0');
+    }
+
+    public function getOrders()
+    {
+        $orders = Order::where('status', 'published')
+            ->orderByDesc('published_at')
+            ->get(['id', 'order_number', 'category', 'description', 'slug', 'file', 'published_at']);
+
+        return response()->json($orders)
             ->header('Cache-Control', 'no-cache, no-store, must-revalidate')
             ->header('Pragma', 'no-cache')
             ->header('Expires', '0');
@@ -334,6 +346,35 @@ class PublicController extends Controller
             'downloads' => $downloads,
             'metaTitle' => 'Downloadable Forms',
             'metaDescription' => 'List of downloadable forms and documents for public use.',
+        ]);
+    }
+
+    public function showOrder (Order $order)
+    {
+        if ($download->status !== 'published') {
+            abort(404);
+        }
+
+        $storageUrl = Storage::url('');
+
+        return Inertia::render('Public/OrderShow', [
+            'order' => $order,
+            'storageUrl' => $storageUrl,
+            'metaTitle' => $download->title,
+            'metaDescription' => $download->excerpt ?? str()->limit(strip_tags($download->description), 150),
+        ]);
+    }
+
+    public function listOrders (Request $request)
+    {
+        $orders = Order::where('status', 'published')
+            ->orderByDesc('published_at')
+            ->paginate(20)->withQueryString();
+
+        return Inertia::render('Public/OrdersIndex', [
+            'downloads' => $downloads,
+            'metaTitle' => 'Administrative and Executive Orders',
+            'metaDescription' => 'List of administrative and executive orders from the government',
         ]);
     }
 }

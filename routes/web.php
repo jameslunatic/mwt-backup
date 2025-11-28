@@ -238,6 +238,7 @@ Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
 Route::get('/api/news', [App\Http\Controllers\PublicController::class, 'getNews'])->name('api.news');
 Route::get('/api/events', [App\Http\Controllers\PublicController::class, 'getEvents'])->name('api.events');
 Route::get('/api/downloads', [App\Http\Controllers\PublicController::class, 'getDownloads'])->name('api.downloads');
+Route::get('/api/orders', [App\Http\Controllers\PublicController::class, 'getOrders'])->name('api.orders');
 
 // Public content routes
 Route::get('/news', [App\Http\Controllers\PublicController::class, 'listNews'])->name('public.news.index');
@@ -252,6 +253,10 @@ Route::get('/barangays/{barangay:slug}', [App\Http\Controllers\PublicController:
 // --- Public Downloadables Routes ---
 Route::get('/downloadableforms', [App\Http\Controllers\PublicController::class, 'listDownloads'])->name('public.downloadableforms.index');
 Route::get('/downloadableforms/{download:slug}', [App\Http\Controllers\PublicController::class, 'showDownload'])->name('public.downloadableforms.show');
+
+// --- Public Orders Routes ---
+Route::get('/orders', [App\Http\Controllers\PublicController::class, 'listOrders'])->name('public.orders.index');
+Route::get('/orders/{order:slug}', [App\Http\Controllers\PublicController::class, 'showOrder'])->name('public.orders.show');
 
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';
