@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Models\Award;
+use App\Models\Order;
 use App\Models\Models\News;
 use App\Models\Models\Event;
 use App\Models\Models\Barangay;
@@ -20,7 +21,6 @@ class PublicController extends Controller
     public function getHomeData() {
         //$user = Auth::user();
 
-        // Fetch Events (Remove the restrictive filter)
         $eventsQuery = Event::where('status', 'published')
             ->orderBy('start_date', 'desc');
 
@@ -56,6 +56,15 @@ class PublicController extends Controller
             ->limit(6)
             ->get(['title', 'slug', 'excerpt', 'file', 'icon_path']);
 
+        $orders = Order::query()
+            ->where('status', 'published')
+            ->orderByDesc('published_at')
+            ->get(['id', 'order_number', 'category', 'description', 'slug', 'file', 'published_at']);
+
+        $ordersByCategory = $orders->groupBy('category')->all();
+        $administrativeOrders = $ordersByCategory['administrative'] ?? collect([]);
+        $executiveOrders = $ordersByCategory['executive'] ?? collect([]);
+
         $siteSettings = SiteSettingsHelper::getAll();
 
         return [
@@ -63,6 +72,10 @@ class PublicController extends Controller
             'news' => $news,
             'barangays' => $barangays,
             'downloads' => $downloads,
+            'orders' => [
+                'administrative' => $administrativeOrders->take(5)->toArray(),
+                'executive' => $executiveOrders->take(5)->toArray(),
+            ],
             'siteSettings' => $siteSettings,
             'metaTitle' => $siteSettings['site_title'] ?? 'Municipality Website',
             'metaDescription' => $siteSettings['site_description'] ?? 'Official website of the Municipality.',

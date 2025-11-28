@@ -2,18 +2,20 @@
 import { usePage } from '@inertiajs/vue3';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import MunicipalityMap from './MunicipalityMap.vue';
-import { Download, File as FileIcon } from 'lucide-vue-next';
+import { Download, File as FileIcon, ArrowRight } from 'lucide-vue-next';
 
 interface Props {
     events?: any[];
     news: NewsItem[];
     downloads: DownloadItem[];
+    orders: OrdersData;
 }
 
 const props = withDefaults(defineProps<Props>(), {
     events: () => [],
     news: () => [],
     downloads: () => [],
+    orders: () => ({administrative: [], executive: []}),
 });
 
 const page = usePage();
@@ -37,6 +39,20 @@ interface DownloadItem {
     icon_path: string | null;
     excerpt: string | null;
     file: DownloadFile | null;
+}
+
+interface OrderItem {
+    id: number;
+    formatted_title: string;
+    description: string;
+    category: string;
+    slug: string;
+    published_at: string;
+}
+
+interface OrdersData {
+    administrative: OrderItem[];
+    executive: OrderItem[];
 }
 
 interface SiteSettings {
@@ -260,14 +276,6 @@ const scrollToTop = () => {
 
 // Intersection Observer for scroll animations
 onMounted(() => {
-    // console.log('--- VUE HOME PAGE EVENT DEBUG ---');
-    // console.log('1. Events Prop Received Count:', props.events.length);
-    // if (props.events.length > 0) {
-    //     console.log('1a. First Event Date Received:', props.events[0].start_date);
-    // }
-    // console.log('1b. Current Month/Year:', monthNames[calendarMonth.value], calendarYear.value);
-    // console.log('--- END DEBUG ---');
-
     window.addEventListener('scroll', handleScroll);
 
     const observerOptions = {
@@ -574,51 +582,31 @@ onUnmounted(() => {
                                                     </h4>
                                                 </div>
                                                 <div class="administrativeOrders-section animate-section space-y-3">
-                                                    <div
-                                                        class="rounded-lg bg-white p-4 shadow-sm"
-                                                        :class="[
-                                                            'transform transition-all delay-400 duration-800',
-                                                            administrativeOrdersVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
-                                                        ]"
-                                                    >
-                                                        <div class="mb-2 flex items-start justify-between">
-                                                            <h5 class="text-sm font-semibold text-gray-900">AO No. 2024-001</h5>
-                                                            <span class="text-xs text-gray-500">July 30, 2024</span>
+                                                    <template v-if="props.orders.administrative.length">
+                                                        <div
+                                                            v-for="(order, index) in props.orders.administrative"
+                                                            :key="order.id"
+                                                            class="rounded-lg bg-white p-4 shadow-sm"
+                                                            :class="[
+                                                                // Dynamic delay calculation: (index * 200) + 400
+                                                                `transform transition-all delay-${(index * 200) + 400} duration-800`,
+                                                                administrativeOrdersVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
+                                                            ]"
+                                                        >
+                                                            <div class="mb-2 flex items-start justify-between">
+                                                                <h5 class="text-sm font-semibold text-gray-900">{{ order.formatted_title }}</h5>
+                                                                <span class="text-xs text-gray-500">{{ formatDate(order.published_at) }}</span>
+                                                            </div>
+                                                            <p class="mb-2 text-xs text-gray-600">
+                                                                {{ order.description }}
+                                                            </p>
+                                                            <a :href="`/orders/${order.slug}`" class="text-xs font-medium text-blue-600 hover:text-blue-800">
+                                                                View Document →
+                                                            </a>
                                                         </div>
-                                                        <p class="mb-2 text-xs text-gray-600">
-                                                            Guidelines for Municipal Infrastructure Development Projects
-                                                        </p>
-                                                        <a href="#" class="text-xs font-medium text-blue-600 hover:text-blue-800">View Document →</a>
-                                                    </div>
-                                                    <div
-                                                        class="rounded-lg bg-white p-4 shadow-sm"
-                                                        :class="[
-                                                            'transform transition-all delay-600 duration-800',
-                                                            administrativeOrdersVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
-                                                        ]"
-                                                    >
-                                                        <div class="mb-2 flex items-start justify-between">
-                                                            <h5 class="text-sm font-semibold text-gray-900">AO No. 2024-002</h5>
-                                                            <span class="text-xs text-gray-500">April 25, 2024</span>
-                                                        </div>
-                                                        <p class="mb-2 text-xs text-gray-600">Implementation of Enhanced Health Services Program</p>
-                                                        <a href="#" class="text-xs font-medium text-blue-600 hover:text-blue-800">View Document →</a>
-                                                    </div>
-                                                    <div
-                                                        class="rounded-lg bg-white p-4 shadow-sm"
-                                                        :class="[
-                                                            'transform transition-all delay-800 duration-800',
-                                                            administrativeOrdersVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
-                                                        ]"
-                                                    >
-                                                        <div class="mb-2 flex items-start justify-between">
-                                                            <h5 class="text-sm font-semibold text-gray-900">AO No. 2024-003</h5>
-                                                            <span class="text-xs text-gray-500">February 20, 2024</span>
-                                                        </div>
-                                                        <p class="mb-2 text-xs text-gray-600">
-                                                            Environmental Protection and Waste Management Guidelines
-                                                        </p>
-                                                        <a href="#" class="text-xs font-medium text-blue-600 hover:text-blue-800">View Document →</a>
+                                                    </template>
+                                                    <div v-else class="rounded-lg bg-white p-4 shadow-sm text-sm text-gray-500 italic">
+                                                        No published Administrative Orders available.
                                                     </div>
                                                 </div>
                                             </div>
@@ -639,55 +627,31 @@ onUnmounted(() => {
                                                     </h4>
                                                 </div>
                                                 <div class="space-y-3">
-                                                    <div
-                                                        class="rounded-lg bg-white p-4 shadow-sm"
-                                                        :class="[
-                                                            'transform transition-all delay-400 duration-800',
-                                                            executiveOrdersVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
-                                                        ]"
-                                                    >
-                                                        <div class="mb-2 flex items-start justify-between">
-                                                            <h5 class="text-sm font-semibold text-gray-900">EO No. 2024-001</h5>
-                                                            <span class="text-xs text-gray-500">July 28, 2024</span>
-                                                        </div>
-                                                        <p class="mb-2 text-xs text-gray-600">Declaration of State of Calamity in Affected Areas</p>
-                                                        <a href="#" class="text-xs font-medium text-green-600 hover:text-green-800"
-                                                            >View Document →</a
+                                                    <template v-if="props.orders.executive.length">
+                                                        <div
+                                                            v-for="(order, index) in props.orders.executive"
+                                                            :key="order.id"
+                                                            class="rounded-lg bg-white p-4 shadow-sm"
+                                                            :class="[
+                                                                // Dynamic delay calculation: (index * 200) + 400
+                                                                `transform transition-all delay-${(index * 200) + 400} duration-800`,
+                                                                executiveOrdersVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
+                                                            ]"
                                                         >
-                                                    </div>
-                                                    <div
-                                                        class="rounded-lg bg-white p-4 shadow-sm"
-                                                        :class="[
-                                                            'transform transition-all delay-600 duration-800',
-                                                            executiveOrdersVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
-                                                        ]"
-                                                    >
-                                                        <div class="mb-2 flex items-start justify-between">
-                                                            <h5 class="text-sm font-semibold text-gray-900">EO No. 2024-002</h5>
-                                                            <span class="text-xs text-gray-500">March 22, 2024</span>
+                                                            <div class="mb-2 flex items-start justify-between">
+                                                                <h5 class="text-sm font-semibold text-gray-900">{{ order.formatted_title }}</h5>
+                                                                <span class="text-xs text-gray-500">{{ formatDate(order.published_at) }}</span>
+                                                            </div>
+                                                            <p class="mb-2 text-xs text-gray-600">
+                                                                {{ order.description }}
+                                                            </p>
+                                                            <a :href="`/orders/${order.slug}`" class="text-xs font-medium text-green-600 hover:text-green-800">
+                                                                View Document →
+                                                            </a>
                                                         </div>
-                                                        <p class="mb-2 text-xs text-gray-600">
-                                                            Establishment of Municipal Task Force for COVID-19 Response
-                                                        </p>
-                                                        <a href="#" class="text-xs font-medium text-green-600 hover:text-green-800"
-                                                            >View Document →</a
-                                                        >
-                                                    </div>
-                                                    <div
-                                                        class="rounded-lg bg-white p-4 shadow-sm"
-                                                        :class="[
-                                                            'transform transition-all delay-800 duration-800',
-                                                            executiveOrdersVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
-                                                        ]"
-                                                    >
-                                                        <div class="mb-2 flex items-start justify-between">
-                                                            <h5 class="text-sm font-semibold text-gray-900">EO No. 2024-003</h5>
-                                                            <span class="text-xs text-gray-500">January 18, 2024</span>
-                                                        </div>
-                                                        <p class="mb-2 text-xs text-gray-600">Implementation of Educational Scholarship Program</p>
-                                                        <a href="#" class="text-xs font-medium text-green-600 hover:text-green-800"
-                                                            >View Document →</a
-                                                        >
+                                                    </template>
+                                                    <div v-else class="rounded-lg bg-white p-4 shadow-sm text-sm text-gray-500 italic">
+                                                        No published Executive Orders available.
                                                     </div>
                                                 </div>
                                             </div>
