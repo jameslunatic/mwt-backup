@@ -372,7 +372,7 @@ class PublicController extends Controller
             ->paginate(20)->withQueryString();
 
         return Inertia::render('Public/OrdersIndex', [
-            'downloads' => $downloads,
+            'orders' => $orders,
             'metaTitle' => 'Administrative and Executive Orders',
             'metaDescription' => 'List of administrative and executive orders from the government',
         ]);

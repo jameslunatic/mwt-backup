@@ -11,7 +11,7 @@ import TopBar from './sections/TopBar.vue';
     <TopBar />
     <MastHead />
 
-    <div class="grid gap-2 gap-6 px-4 md:gap-6 md:px-6 lg:grid-cols-4 lg:px-8">
+    <div class="grid gap-2 gap-6 bg-white px-4 py-16 md:gap-6 md:px-6 lg:grid-cols-4 lg:px-8">
         <div class="lg:col-span-3">
             <nav class="flex flex-wrap justify-center bg-gray-800 py-2">
                 <a
@@ -30,7 +30,7 @@ import TopBar from './sections/TopBar.vue';
 
             <!-- Administrative Orders Section -->
             <section class="px-4 py-8">
-                <h2 class="mb-6 text-center text-2xl font-semibold md:text-3xl">Administrative Orders</h2>
+                <h2 class="mb-6 text-center text-2xl font-semibold text-gray-800 md:text-3xl">Administrative Orders</h2>
                 <div class="mx-auto max-w-3xl space-y-4">
                     <!-- 2025 -->
                     <a href="#" class="mb-4 block">

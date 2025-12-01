@@ -666,7 +666,7 @@ onUnmounted(() => {
                                             ]"
                                         >
                                             <a
-                                                href="/Administrative&ExecutiveOrder"
+                                                :href="route('public.orders.index')"
                                                 class="inline-flex items-center rounded-lg bg-gray-900 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-gray-800"
                                             >
                                                 <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
