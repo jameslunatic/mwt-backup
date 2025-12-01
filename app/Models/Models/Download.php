@@ -13,7 +13,15 @@ class Download extends Model
     use HasFactory;
 
     protected $fillable = [
-        'title', 'slug', 'description', 'excerpt', 'file', 'icon_path', 'status', 'category', 'published_at'
+        'title',
+        'slug',
+        'description',
+        'excerpt',
+        'file',
+        'icon_path',
+        'status',
+        'category',
+        'published_at'
     ];
 
     protected $casts = [

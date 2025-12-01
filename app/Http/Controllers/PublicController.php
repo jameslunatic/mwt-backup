@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Models\Award;
+use App\Models\Order;
 use App\Models\Models\News;
 use App\Models\Models\Event;
 use App\Models\Models\Barangay;
@@ -20,7 +21,6 @@ class PublicController extends Controller
     public function getHomeData() {
         //$user = Auth::user();
 
-        // Fetch Events (Remove the restrictive filter)
         $eventsQuery = Event::where('status', 'published')
             ->orderBy('start_date', 'desc');
 
@@ -56,6 +56,15 @@ class PublicController extends Controller
             ->limit(6)
             ->get(['title', 'slug', 'excerpt', 'file', 'icon_path']);
 
+        $orders = Order::query()
+            ->where('status', 'published')
+            ->orderByDesc('published_at')
+            ->get(['id', 'order_number', 'category', 'description', 'slug', 'file', 'published_at']);
+
+        $ordersByCategory = $orders->groupBy('category')->all();
+        $administrativeOrders = $ordersByCategory['administrative'] ?? collect([]);
+        $executiveOrders = $ordersByCategory['executive'] ?? collect([]);
+
         $siteSettings = SiteSettingsHelper::getAll();
 
         return [
@@ -63,6 +72,10 @@ class PublicController extends Controller
             'news' => $news,
             'barangays' => $barangays,
             'downloads' => $downloads,
+            'orders' => [
+                'administrative' => $administrativeOrders->take(3)->toArray(),
+                'executive' => $executiveOrders->take(3)->toArray(),
+            ],
             'siteSettings' => $siteSettings,
             'metaTitle' => $siteSettings['site_title'] ?? 'Municipality Website',
             'metaDescription' => $siteSettings['site_description'] ?? 'Official website of the Municipality.',
@@ -126,6 +139,18 @@ class PublicController extends Controller
             ->get(['title', 'slug', 'description', 'file', 'icon_path']);
 
         return response()->json($downloads)
+            ->header('Cache-Control', 'no-cache, no-store, must-revalidate')
+            ->header('Pragma', 'no-cache')
+            ->header('Expires', '0');
+    }
+
+    public function getOrders()
+    {
+        $orders = Order::where('status', 'published')
+            ->orderByDesc('published_at')
+            ->get(['id', 'order_number', 'category', 'description', 'slug', 'file', 'published_at']);
+
+        return response()->json($orders)
             ->header('Cache-Control', 'no-cache, no-store, must-revalidate')
             ->header('Pragma', 'no-cache')
             ->header('Expires', '0');
@@ -321,6 +346,60 @@ class PublicController extends Controller
             'downloads' => $downloads,
             'metaTitle' => 'Downloadable Forms',
             'metaDescription' => 'List of downloadable forms and documents for public use.',
+        ]);
+    }
+
+    public function showOrder (Order $order)
+    {
+        if ($order->status !== 'published') {
+            abort(404);
+        }
+
+        $storageUrl = Storage::url('');
+
+        return Inertia::render('Public/OrderShow', [
+            'order' => $order,
+            'storageUrl' => $storageUrl,
+            'metaTitle' => $order->title,
+            'metaDescription' => $order->excerpt ?? str()->limit(strip_tags($order->description), 150),
+        ]);
+    }
+
+    public function listOrders (Request $request)
+    {
+        $categoryFilter = $request->input('category', 'administrative');
+
+        $latestYear = Order::where('status', 'published')
+            ->max(DB::raw('YEAR(published_at)'));
+        $defaultYear = $latestYear ?? Carbon::now()->year;
+        $yearFilter = $request->input('year', $defaultYear);
+
+        $ordersQuery = Order::where('status', 'published')
+            ->orderByDesc('published_at');
+
+        if (in_array($categoryFilter, ['administrative', 'executive'])) {
+            $ordersQuery->where('category', $categoryFilter);
+        }
+
+        if ($yearFilter && is_numeric($yearFilter)) {
+            $ordersQuery->whereYear('published_at', $yearFilter);
+        }
+
+        $orders = $ordersQuery->paginate(20)->withQueryString();
+
+        $publishedYears = Order::selectRaw('YEAR(published_at) as year')
+            ->where('status', 'published')
+            ->distinct()
+            ->orderBy('year', 'desc')
+            ->pluck('year')
+            ->toArray();
+
+        return Inertia::render('Public/OrdersIndex', [
+            'orders' => $orders,
+            'publishedYears' => $publishedYears,
+            'activeYear' => $yearFilter,
+            'metaTitle' => 'Administrative and Executive Orders',
+            'metaDescription' => 'List of administrative and executive orders from the government',
         ]);
     }
 }

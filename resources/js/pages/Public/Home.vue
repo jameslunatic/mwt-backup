@@ -12,13 +12,14 @@ const page = usePage();
 const events = page.props.events;
 const news = page.props.news;
 const downloads = page.props.downloads;
+const orders = page.props.orders;
 </script>
 
 <template>
     <TopBar />
     <MastHead />
     <Banner />
-    <ContentArea :events="events" :news="news" :downloads="downloads" />
+    <ContentArea :events="events" :news="news" :downloads="downloads" :orders="orders" />
     <AgencyFooter />
     <StandardFooter />
     <BackToTop />

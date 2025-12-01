@@ -5,7 +5,6 @@ import NavUser from '@/components/NavUser.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
 import {
     BookOpen,
     Briefcase,
@@ -13,8 +12,8 @@ import {
     Calendar,
     Camera,
     Download,
+    FileArchive,
     FileText,
-    Folder,
     Image,
     LayoutGrid,
     Settings,
@@ -23,6 +22,7 @@ import {
     User,
     Users,
 } from 'lucide-vue-next';
+import { computed } from 'vue';
 import AppLogo from './AppLogo.vue';
 
 const page = usePage();
@@ -74,6 +74,11 @@ const adminNavItems: NavItem[] = [
         title: 'Transparency Docs',
         href: '/admin/transparencydocs',
         icon: Shield,
+    },
+    {
+        title: 'AO & EO',
+        href: '/admin/orders',
+        icon: FileArchive,
     },
     {
         title: 'Downloads',
@@ -150,6 +155,11 @@ const editorNavItems: NavItem[] = [
         icon: Shield,
     },
     {
+        title: 'AO & EO',
+        href: '/admin/orders',
+        icon: FileArchive,
+    },
+    {
         title: 'Downloads',
         href: '/admin/downloads',
         icon: Download,
@@ -174,19 +184,18 @@ const editorNavItems: NavItem[] = [
 // Get navigation items based on user role
 const mainNavItems = computed(() => {
     if (!user.value) return [];
-    
+
     if (user.value.role === 'admin') {
         return adminNavItems;
     } else if (user.value.role === 'editor') {
         return editorNavItems;
     }
-    
+
     // Default return empty array for other roles
     return [];
 });
 
-const footerNavItems: NavItem[] = [
-];
+const footerNavItems: NavItem[] = [];
 </script>
 
 <template>
