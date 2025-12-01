@@ -351,7 +351,7 @@ class PublicController extends Controller
 
     public function showOrder (Order $order)
     {
-        if ($download->status !== 'published') {
+        if ($order->status !== 'published') {
             abort(404);
         }
 
@@ -360,19 +360,44 @@ class PublicController extends Controller
         return Inertia::render('Public/OrderShow', [
             'order' => $order,
             'storageUrl' => $storageUrl,
-            'metaTitle' => $download->title,
-            'metaDescription' => $download->excerpt ?? str()->limit(strip_tags($download->description), 150),
+            'metaTitle' => $order->title,
+            'metaDescription' => $order->excerpt ?? str()->limit(strip_tags($order->description), 150),
         ]);
     }
 
     public function listOrders (Request $request)
     {
-        $orders = Order::where('status', 'published')
-            ->orderByDesc('published_at')
-            ->paginate(20)->withQueryString();
+        $categoryFilter = $request->input('category', 'administrative');
+
+        $latestYear = Order::where('status', 'published')
+            ->max(DB::raw('YEAR(published_at)'));
+        $defaultYear = $latestYear ?? Carbon::now()->year;
+        $yearFilter = $request->input('year', $defaultYear);
+
+        $ordersQuery = Order::where('status', 'published')
+            ->orderByDesc('published_at');
+
+        if (in_array($categoryFilter, ['administrative', 'executive'])) {
+            $ordersQuery->where('category', $categoryFilter);
+        }
+
+        if ($yearFilter && is_numeric($yearFilter)) {
+            $ordersQuery->whereYear('published_at', $yearFilter);
+        }
+
+        $orders = $ordersQuery->paginate(20)->withQueryString();
+
+        $publishedYears = Order::selectRaw('YEAR(published_at) as year')
+            ->where('status', 'published')
+            ->distinct()
+            ->orderBy('year', 'desc')
+            ->pluck('year')
+            ->toArray();
 
         return Inertia::render('Public/OrdersIndex', [
             'orders' => $orders,
+            'publishedYears' => $publishedYears,
+            'activeYear' => $yearFilter,
             'metaTitle' => 'Administrative and Executive Orders',
             'metaDescription' => 'List of administrative and executive orders from the government',
         ]);

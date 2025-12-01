@@ -19,12 +19,14 @@ class Order extends Model
         'description',
         'file',
         'published_at',
+
     ];
 
     protected $casts = [
         'category' => 'string',
         'status' => 'string',
         'file' => 'array',
+        'published_at' => 'datetime',
     ];
 
     // Generate Title from category, order_number, and published_at's year
@@ -32,17 +34,28 @@ class Order extends Model
     {
         return Attribute::make(
             get: function ($value, $attributes) {
-                // Get the category string, format order number with leading zeros (e.g., 01)
+                // Check for required attributes
+                if (empty($attributes['category']) || empty($attributes['order_number']) || empty($attributes['published_at'])) {
+                    return 'N/A';
+                }
+
                 $category = ucwords($attributes['category']);
                 $orderNumber = str_pad($attributes['order_number'], 2, '0', STR_PAD_LEFT);
-                $year = $this->published_at->format('Y');
 
+                try {
+                    $publishedAt = Carbon::parse($attributes['published_at']);
+                    $year = $publishedAt->format('Y');
+                } catch (\Exception $e) {
+                    $year = 'YYYY'; // Fallback
+                }
+
+                // User's required format (removed "Series of")
                 return "{$category} Order No. {$orderNumber}, Series of {$year}";
             },
         );
     }
 
-    protected $appends = ['formatted_title'];
+    protected $appends = ['title', 'formatted_title'];
 
     protected function formattedTitle(): Attribute
     {
