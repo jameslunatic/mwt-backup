@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { computed } from 'vue';
-
-// --- Icon Imports from Lucide ---
 import { ExternalLink, File as FileIcon } from 'lucide-vue-next';
+import { computed } from 'vue';
 
 import AgencyFooter from './sections/AgencyFooter.vue';
 import BackToTop from './sections/BackToTop.vue';

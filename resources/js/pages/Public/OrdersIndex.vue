@@ -163,7 +163,7 @@ const ordersByYear = computed(() => {
                 <div v-if="props.orders.data.length" class="space-y-6">
                     <div v-for="{ year, orders: ordersInYear } in ordersByYear" :key="year" class="mb-8">
                         <h2 class="sticky top-0 z-10 mb-4 border-b-2 border-gray-200 bg-white pb-2 text-2xl font-extrabold text-gray-800">
-                            {{ year }}
+                            Series of {{ year }}
                         </h2>
 
                         <ul class="divide-y divide-gray-200">
@@ -195,7 +195,7 @@ const ordersByYear = computed(() => {
                     <div v-if="props.orders.links.length > 3" class="mt-8"></div>
                 </div>
                 <div v-else class="py-12 text-center text-gray-500 italic">
-                    <p class="text-lg">No published Orders found for this category.</p>
+                    <p class="text-lg">No published orders found for this category and year.</p>
                 </div>
             </section>
         </div>
