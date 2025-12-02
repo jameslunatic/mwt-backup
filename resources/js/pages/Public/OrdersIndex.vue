@@ -28,16 +28,14 @@ interface Props {
     orders: PaginationData<OrderItem>;
     publishedYears: number[];
     activeYear: number;
+    activeCategoryFilter: 'administrative' | 'executive';
 }
 
 const props = defineProps<Props>();
 const page = usePage();
 
 const activeCategory = computed(() => {
-    const categoryParam = page.props.ziggy.query?.category;
-
-    if (categoryParam === 'administrative') return 'administrative';
-    if (categoryParam === 'executive') return 'executive';
+    return props.activeCategoryFilter;
 });
 
 const yearFilter = computed({
@@ -59,6 +57,18 @@ const yearFilter = computed({
     },
 });
 
+// Function to handle changing the filter/category via Inertia visit
+const changeCategory = (category: 'administrative' | 'executive') => {
+    router.get(
+        route('public.orders.index'),
+        { category: category, year: yearFilter.value },
+        {
+            preserveScroll: true,
+            preserveState: true,
+        },
+    );
+};
+
 // Utility to format the date
 const formatDate = (dateString: string) => {
     if (!dateString) return 'N/A';
@@ -71,18 +81,6 @@ const formatDate = (dateString: string) => {
     } catch (e) {
         return 'Invalid Date';
     }
-};
-
-// Function to handle changing the filter/category via Inertia visit
-const changeCategory = (category: 'administrative' | 'executive') => {
-    router.get(
-        route('public.orders.index'),
-        { category: category, year: yearFilter.value },
-        {
-            preserveScroll: true,
-            preserveState: true,
-        },
-    );
 };
 
 const showAll = () => {
@@ -130,7 +128,7 @@ const ordersByYear = computed(() => {
                     href="#"
                     class="px-6 py-2 text-sm font-semibold transition-colors duration-300 md:px-10 md:text-base lg:px-16"
                     :class="{
-                        'bg-gray-700 text-white': activeCategory === 'administrative',
+                        'bg-gray-600 text-white': activeCategory === 'administrative',
                         'bg-gray-800 text-white hover:bg-gray-700': activeCategory !== 'administrative',
                     }"
                 >
@@ -141,7 +139,7 @@ const ordersByYear = computed(() => {
                     href="#"
                     class="px-6 py-2 text-sm font-semibold transition-colors duration-300 md:px-10 md:text-base lg:px-16"
                     :class="{
-                        'bg-gray-700 text-white': activeCategory === 'executive',
+                        'bg-gray-600 text-white': activeCategory === 'executive',
                         'bg-gray-800 text-white hover:bg-gray-700': activeCategory !== 'executive',
                     }"
                 >
