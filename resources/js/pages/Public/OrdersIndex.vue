@@ -126,7 +126,7 @@ const ordersByYear = computed(() => {
                 <a
                     @click.prevent="changeCategory('administrative')"
                     href="#"
-                    class="px-6 py-2 text-sm font-semibold transition-colors duration-300 md:px-10 md:text-base lg:px-16"
+                    class="mx-3 rounded-lg px-6 py-2 text-sm font-semibold transition-colors duration-300 md:px-10 md:text-base lg:px-16"
                     :class="{
                         'bg-gray-600 text-white': activeCategory === 'administrative',
                         'bg-gray-800 text-white hover:bg-gray-700': activeCategory !== 'administrative',
@@ -137,7 +137,7 @@ const ordersByYear = computed(() => {
                 <a
                     @click.prevent="changeCategory('executive')"
                     href="#"
-                    class="px-6 py-2 text-sm font-semibold transition-colors duration-300 md:px-10 md:text-base lg:px-16"
+                    class="mx-3 rounded-lg px-6 py-2 text-sm font-semibold transition-colors duration-300 md:px-10 md:text-base lg:px-16"
                     :class="{
                         'bg-gray-600 text-white': activeCategory === 'executive',
                         'bg-gray-800 text-white hover:bg-gray-700': activeCategory !== 'executive',
