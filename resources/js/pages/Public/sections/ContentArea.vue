@@ -496,21 +496,21 @@ onUnmounted(() => {
                                                 :key="item.slug"
                                                 class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md"
                                                 :class="[
-                                                    'transform ease-out',
+                                                    'transition-all duration-800 ease-out',
+                                                    `delay-[${(index * 200) + 400}ms]`,
                                                     newsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
                                                 ]"
-                                                :style="{ 'transition-delay': newsVisible ? `${200 + index * 100}ms` : '0ms' }"
                                             >
-                                                <div class="flex">
+                                                <div class="h-40 flex">
                                                     <div class="w-1/3">
                                                         <img
                                                             :src="(item.image || '/images/logo.png') + '?t=' + Date.now()"
                                                             :alt="item.title"
-                                                            class="h-32 w-full object-cover"
+                                                            class="h-full w-full object-cover block align-top"
                                                             @error="$event.target.src = '/images/logo.png'"
                                                         />
                                                     </div>
-                                                    <div class="w-2/3 p-4">
+                                                    <div class="w-2/3 p-4 flex flex-col justify-between">
                                                         <div class="mb-2 flex items-center">
                                                             <span class="mr-2 inline-block h-2 w-2 rounded-full bg-blue-500"></span>
                                                             <h4 class="font-semibold text-gray-900">{{ item.title }}</h4>
@@ -518,7 +518,7 @@ onUnmounted(() => {
                                                         <p class="mb-3 text-sm leading-relaxed text-gray-600">
                                                             {{ item.excerpt }}
                                                         </p>
-                                                        <div class="flex items-center justify-between">
+                                                        <div class="flex items-center justify-between mt-auto">
                                                             <span class="text-xs text-gray-500">Posted: {{ formatDate(item.published_at) }}</span>
                                                             <a
                                                                 :href="`/news/${item.slug}`"
@@ -796,7 +796,7 @@ onUnmounted(() => {
                                         <h3
                                             class="mb-6 flex items-center text-2xl font-bold text-gray-900"
                                             :class="[
-                                                'transform transition-all delay-200 duration-800',
+                                                'transform transition-all delay-100 duration-800',
                                                 formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
                                             ]"
                                         >
@@ -805,7 +805,7 @@ onUnmounted(() => {
                                         <p
                                             class="mb-8 text-gray-600"
                                             :class="[
-                                                'transform transition-all delay-400 duration-800',
+                                                'transform transition-all delay-100 duration-800',
                                                 formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
                                             ]"
                                         >
@@ -817,12 +817,13 @@ onUnmounted(() => {
                                             class="max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
                                         >
                                             <Link
-                                                v-for="download in props.downloads"
+                                                v-for="(download, index) in props.downloads"
                                                 :key="download.slug"
                                                 :href="route('public.downloadableforms.show', download.slug)"
                                                 class="group bg-white p-6 rounded-xl shadow-md hover:shadow-xl hover:bg-gray-50 transition-all duration-300 flex flex-col justify-between text-center"
                                                 :class="[
-                                                    'transform transition-all delay-300 duration-800',
+                                                    // Dynamic delay calculation: (index * 200) + 400
+                                                    `transform transition-all delay-${(index * 200) + 400} duration-800`,
                                                     formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
                                                 ]"
                                                 as="a"
@@ -871,7 +872,7 @@ onUnmounted(() => {
                                         <div
                                             class="mt-8 text-center"
                                             :class="[
-                                                'transform transition-all delay-1600 duration-800',
+                                                'transform transition-all delay-700 duration-800',
                                                 formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
                                             ]"
                                         >
@@ -1273,7 +1274,7 @@ onUnmounted(() => {
                                     <div
                                         class="mt-4 text-center"
                                         :class="[
-                                            'transform transition-all delay-1600 duration-800',
+                                            'transform transition-all delay-800 duration-800',
                                             calendarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
                                         ]"
                                     >
