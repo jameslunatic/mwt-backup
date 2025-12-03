@@ -86,7 +86,7 @@ onUnmounted(() => {
                     <img
                         src="/images/transparency-seal.png"
                         alt="Transparency Seal"
-                        class="w-full rounded-lg object-cover shadow-md"
+                        class="w-full object-cover drop-shadow-lg filter"
                         onerror="this.src='/images/placeholder-seal.jpg'"
                     /><!--w-68 h-68-->
                 </a>
@@ -99,7 +99,7 @@ onUnmounted(() => {
                     <img
                         src="/images/citizens-charter.png"
                         alt="Citizen's Charter"
-                        class="w-full rounded-lg object-cover shadow-md"
+                        class="w-full object-cover drop-shadow-lg filter"
                         onerror="this.src='/images/placeholder-charter.jpg'"
                     />
                 </a>
@@ -116,7 +116,7 @@ onUnmounted(() => {
                         <img
                             src="/images/certificate-registration.png"
                             alt="Certificate of Registration"
-                            class="h-60 rounded-lg object-cover shadow-md"
+                            class="h-60 object-cover drop-shadow-lg filter"
                             onerror="this.src='/images/placeholder-certificate.jpg'"
                         />
                     </a>
@@ -133,7 +133,7 @@ onUnmounted(() => {
                         <img
                             src="/images/Safety-seal.png"
                             alt="Safety Seal"
-                            class="h-60 w-full rounded-lg object-cover shadow-md"
+                            class="h-60 w-full object-cover drop-shadow-lg filter"
                             onerror="this.src='/images/placeholder-safety.jpg'"
                         />
                     </a>
