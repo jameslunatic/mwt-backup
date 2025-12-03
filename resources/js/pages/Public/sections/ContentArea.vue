@@ -515,7 +515,7 @@ onUnmounted(() => {
                                                             <span class="mr-2 inline-block h-2 w-2 rounded-full bg-blue-500"></span>
                                                             <h4 class="font-semibold text-gray-900">{{ item.title }}</h4>
                                                         </div>
-                                                        <p class="mb-3 text-sm leading-relaxed text-gray-600">
+                                                        <p class="mb-3 text-sm leading-relaxed text-gray-600 line-clamp-2">
                                                             {{ item.excerpt }}
                                                         </p>
                                                         <div class="flex items-center justify-between mt-auto">
