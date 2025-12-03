@@ -1198,7 +1198,13 @@ onUnmounted(() => {
                                     </div>
 
                                     <!-- Upcoming Events -->
-                                    <div class="space-y-3">
+                                    <div
+                                        class="space-y-3"
+                                        :class="[
+                                            'transform transition-all delay-600 duration-800',
+                                            calendarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
+                                        ]"
+                                    >
                                         <template v-if="eventsInCurrentMonth.length > 0">
                                             <div
                                                 v-for="(event, index) in eventsInCurrentMonth"

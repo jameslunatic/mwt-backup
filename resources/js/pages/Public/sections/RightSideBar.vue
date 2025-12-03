@@ -70,7 +70,7 @@ onUnmounted(() => {
     <!-- Right Sidebar -->
     <div
         class="w-full space-y-6"
-        :class="['transform transition-all delay-1000 duration-800', transparencyVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0']"
+        :class="['transform transition-all duration-800', transparencyVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0']"
     >
         <!-- Four Content Boxes Section -->
         <div class="space-y-4">
@@ -91,44 +91,9 @@ onUnmounted(() => {
                     /><!--w-68 h-68-->
                 </a>
             </div>
-
-            <div
-                class="registration-section animate-section"
-                :class="[
-                    'transform transition-all delay-400 duration-800',
-                    registrationVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
-                ]"
-            >
-                <a href="/CertificateOfRegistration" class="block w-full">
-                    <img
-                        src="/images/certificate-registration.png"
-                        alt="Certificate of Registration"
-                        class="w-full rounded-lg object-cover shadow-md"
-                        onerror="this.src='/images/placeholder-certificate.jpg'"
-                    />
-                </a>
-            </div>
-
-            <div
-                class="safetyseal-section animate-section"
-                :class="[
-                    'transform transition-all delay-600 duration-800',
-                    safetysealVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
-                ]"
-            >
-                <a href="/SafetySeal" class="block w-full">
-                    <img
-                        src="/images/Safety-seal.png"
-                        alt="Safety Seal"
-                        class="w-full rounded-lg object-cover shadow-md"
-                        onerror="this.src='/images/placeholder-safety.jpg'"
-                    />
-                </a>
-            </div>
-
             <div
                 class="citizen-section animate-section"
-                :class="['transform transition-all delay-800 duration-800', citizenVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0']"
+                :class="['transform transition-all delay-400 duration-800', citizenVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0']"
             >
                 <a href="/CitizensCharter" class="block w-full">
                     <img
@@ -139,12 +104,47 @@ onUnmounted(() => {
                     />
                 </a>
             </div>
+            <div class="grid lg:grid-cols-2">
+                <div
+                    class="registration-section animate-section pl-5"
+                    :class="[
+                        'transform transition-all delay-600 duration-800',
+                        registrationVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
+                    ]"
+                >
+                    <a href="/CertificateOfRegistration" class="block w-full">
+                        <img
+                            src="/images/certificate-registration.png"
+                            alt="Certificate of Registration"
+                            class="h-60 rounded-lg object-cover shadow-md"
+                            onerror="this.src='/images/placeholder-certificate.jpg'"
+                        />
+                    </a>
+                </div>
+
+                <div
+                    class="safetyseal-section animate-section"
+                    :class="[
+                        'transform transition-all delay-800 duration-800',
+                        safetysealVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
+                    ]"
+                >
+                    <a href="/SafetySeal" class="block w-full">
+                        <img
+                            src="/images/Safety-seal.png"
+                            alt="Safety Seal"
+                            class="h-60 w-full rounded-lg object-cover shadow-md"
+                            onerror="this.src='/images/placeholder-safety.jpg'"
+                        />
+                    </a>
+                </div>
+            </div>
 
             <!-- Archives Section -->
             <div
                 class="archives-section animate-section rounded-lg bg-gradient-to-br from-gray-50 to-gray-100 p-6 shadow-lg"
                 :class="[
-                    'transform transition-all delay-400 duration-800',
+                    'transform transition-all delay-1000 duration-800',
                     archivesVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
                 ]"
             >
