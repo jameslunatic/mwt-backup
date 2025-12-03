@@ -68,7 +68,7 @@ const selectCategory = (categoryId: string) => {
                     <div class="mb-8 rounded-lg bg-white p-8 shadow-lg">
                         <h2 class="mb-6 text-3xl font-bold text-gray-900">Certificate of Registration</h2>
                         <div class="mb-8 flex justify-center">
-                            <div class="relative h-80 w-80">
+                            <div class="relative h-80">
                                 <img
                                     src="/images/certificate-registration.png"
                                     alt="Certificate of Registration"

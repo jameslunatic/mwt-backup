@@ -78,7 +78,7 @@ onUnmounted(() => {
             <div
                 class="transparency-section animate-section"
                 :class="[
-                    'transform transition-all delay-200 duration-800',
+                    'transform transition-all delay-200 duration-800 hover:scale-105',
                     transparencyVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
                 ]"
             >
@@ -93,7 +93,10 @@ onUnmounted(() => {
             </div>
             <div
                 class="citizen-section animate-section"
-                :class="['transform transition-all delay-400 duration-800', citizenVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0']"
+                :class="[
+                    'transform transition-all delay-400 duration-800 hover:scale-105',
+                    citizenVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
+                ]"
             >
                 <a href="/CitizensCharter" class="block w-full">
                     <img
@@ -108,7 +111,7 @@ onUnmounted(() => {
                 <div
                     class="registration-section animate-section pl-5"
                     :class="[
-                        'transform transition-all delay-600 duration-800',
+                        'transform transition-all delay-600 duration-800 hover:scale-110',
                         registrationVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
                     ]"
                 >
@@ -125,7 +128,7 @@ onUnmounted(() => {
                 <div
                     class="safetyseal-section animate-section"
                     :class="[
-                        'transform transition-all delay-800 duration-800',
+                        'transform transition-all delay-800 duration-800 hover:scale-110',
                         safetysealVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
                     ]"
                 >
