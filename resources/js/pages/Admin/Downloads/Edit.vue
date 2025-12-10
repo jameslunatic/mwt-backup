@@ -66,7 +66,6 @@ const submitForm = () => {
     form.transform((data) => ({
         ...data,
         _method: 'patch',
-        //slug: data.slug || download.slug,
     })).post(`/admin/downloads/${download.id}`, {
         onError: (errors) => {
             console.error('Inertia Form Submission Errors:', errors);

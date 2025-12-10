@@ -141,12 +141,92 @@ class OrdersController extends Controller
 
     public function edit(Order $order)
     {
-        return Inertia::render('Admin/Orders/Edit');
+        return Inertia::render('Admin/Orders/Edit', [
+            'order' => $order->only([
+                'id',
+                'order_number',
+                'category',
+                'description',
+                'published_at',
+                'status',
+                'file',
+                'title',
+            ]),
+        ]);
     }
 
-    public function update()
+    public function update(Request $request, Order $order): RedirectResponse
     {
-        //
+        $validatedData = $request->validate([
+            'order_number' => ['required', 'integer', 'min:1'],
+            'category' => ['required', 'string', 'in:administrative,executive'],
+            'description' => ['nullable', 'string'],
+            'status' => ['required', 'string', 'in:draft,published,archived'],
+            'published_at' => ['required', 'date'],
+            'attached_file' => ['nullable', 'file', 'max:102400'],
+        ]);
+
+        $data = $validatedData;
+        $attachedFile = $request->file('attached_file');
+
+        // Unset the file input as it's handled separately
+        unset($data['attached_file']);
+
+        $newSlugSource = [
+            'category' => $data['category'],
+            'order_number' => $data['order_number'],
+            'published_at' => $data['published_at'],
+        ];
+
+        // Check if any attribute that affects the shortSlug or slug has changed
+        $needsSlugUpdate =
+            $data['category'] !== $order->category ||
+            $data['order_number'] !== $order->order_number ||
+            (new \DateTime($data['published_at']))->format('Y') !== (new \DateTime($order->published_at))->format('Y');
+
+        if ($needsSlugUpdate) {
+            $newShortSlug = (new Order($newSlugSource))->shortSlug;
+            $data['slug'] = $newShortSlug;
+        } else {
+            unset($data['slug']);
+        }
+
+        // File Handling
+        if ($attachedFile) {
+            try {
+                // Delete old file if it exists
+                if ($order->file && isset($order->file['path'])) {
+                    Storage::disk('public')->delete($order->file['path']);
+                    Log::info("Order file deleted: {$order->file['path']}");
+                }
+
+                // Store new file
+                $filename = time() . '_' . uniqid() . '_' . $attachedFile->getClientOriginalName();
+                $path = $attachedFile->storeAs('orders', $filename, 'public'); // Store in 'orders' folder
+
+                if ($path) {
+                    $fileMetadata = [
+                        'original_name' => $attachedFile->getClientOriginalName(),
+                        'filename' => $filename,
+                        'path' => $path,
+                        'size' => $attachedFile->getSize(),
+                        'mime_type' => $attachedFile->getMimeType(),
+                        'uploaded_at' => now()->toISOString(),
+                    ];
+                    $data['file'] = $fileMetadata;
+                } else {
+                    return redirect()->back()->withErrors(['attached_file' => 'Failed to store the uploaded file.']);
+                }
+            } catch (\Exception $e) {
+                Log::error('Order file update error: ' . $e->getMessage());
+                return redirect()->back()->withErrors(['attached_file' => 'An error occurred during file upload.']);
+            }
+        }
+
+        // Update the Model
+        $order->update($data);
+
+        return redirect()->route('admin.orders.index')->with('success', 'Order updated successfully.');
     }
 
     public function destroy(Order $order): RedirectResponse
