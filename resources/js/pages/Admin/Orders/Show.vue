@@ -1,0 +1,270 @@
+<script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import { ExternalLink, Eye, File as FileIcon, FileText, Undo2, X } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
+
+// Define the file structure based on the 'file' array cast in Order.php
+interface OrderFile {
+    name: string; // The original file name
+    path: string; // The path on the public disk
+    mime_type: string;
+    size: number;
+    // other metadata like uploaded_at may exist but are not required for display
+}
+
+// Define the Order model structure
+interface OrderEntry {
+    id: number;
+    title: string; // Computed attribute from Order.php
+    formatted_title: string; // Computed attribute from Order.php
+    order_number: number;
+    category: 'administrative' | 'executive';
+    slug: string; // Persisted slug column (optional display)
+    description: string;
+    file: OrderFile | null;
+    published_at: string | null; // Cast to datetime in Order.php
+    status: 'draft' | 'published' | 'archived';
+    created_at: string;
+    updated_at: string;
+}
+
+interface FileDisplayItem {
+    id?: number;
+    fileName: string;
+    mimeType: string;
+    size: number;
+    url: string;
+    isNew: boolean;
+}
+
+// Get the Order data passed from the controller
+const order = usePage().props.order as OrderEntry;
+const showFilePreviewModal = ref(false);
+const fileToPreview = ref<FileDisplayItem | null>(null);
+
+const allDisplayFiles = computed<FileDisplayItem[]>(() => {
+    // 1. Check if the order has an attached file
+    if (order.file) {
+        // 2. Construct the public URL using the 'path' stored in the file array
+        const publicUrl = `/storage/${order.file.path}`;
+
+        return [
+            {
+                id: order.id,
+                fileName: order.file.name, // Use 'name' property from the file array
+                mimeType: order.file.mime_type,
+                size: order.file.size,
+                url: publicUrl,
+                isNew: false,
+            },
+        ];
+    }
+    return [];
+});
+
+const formatFileSize = (bytes: number): string => {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+};
+
+function getFilePreviewUrl(file: FileDisplayItem): string | null {
+    return file.url;
+}
+
+function openFilePreview(file: FileDisplayItem) {
+    fileToPreview.value = file;
+    showFilePreviewModal.value = true;
+}
+
+function closeFilePreview() {
+    showFilePreviewModal.value = false;
+    fileToPreview.value = null;
+}
+</script>
+
+<template>
+    <AppLayout
+        :breadcrumbs="[
+            { title: 'Dashboard', href: '/admin' },
+            { title: 'Orders', href: '/admin/orders' },
+            { title: order.title, href: `/admin/orders/${order.id}` },
+        ]"
+    >
+        <PageHeader :title="order.title" :subtitle="`Details for Order No.: ${order.order_number}`">
+            <template #actions>
+                <Link
+                    :href="`/admin/orders/${order.id}/edit`"
+                    class="inline-flex items-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none"
+                >
+                    Edit Order
+                </Link>
+                <Link
+                    href="/admin/orders"
+                    class="ml-3 inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
+                >
+                    <Undo2 class="mr-2 -ml-1 h-4 w-4" />
+                    Back to Orders
+                </Link>
+            </template>
+        </PageHeader>
+
+        <div class="py-12">
+            <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
+                <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg dark:bg-gray-800">
+                    <div class="p-6 text-gray-900 dark:text-gray-200">
+                        <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+                            <div class="space-y-4">
+                                <h2 class="mb-4 border-b pb-2 text-2xl font-bold text-gray-700 dark:text-white">Core Details</h2>
+                                <div class="text-sm">
+                                    <p class="font-medium text-gray-500 dark:text-gray-400">Order Title</p>
+                                    <p class="text-lg">{{ order.title }}</p>
+                                </div>
+                                <div class="text-sm">
+                                    <p class="font-medium text-gray-500 dark:text-gray-400">Formal ID</p>
+                                    <p class="text-lg">{{ order.formatted_title }}</p>
+                                </div>
+                                <div class="text-sm">
+                                    <p class="font-medium text-gray-500 dark:text-gray-400">Order Number</p>
+                                    <p class="text-lg">{{ order.order_number }}</p>
+                                </div>
+                                <div class="text-sm">
+                                    <p class="font-medium text-gray-500 dark:text-gray-400">Category</p>
+                                    <p class="text-lg capitalize">{{ order.category }}</p>
+                                </div>
+                                <div class="text-sm">
+                                    <p class="font-medium text-gray-500 dark:text-gray-400">Published At</p>
+                                    <p class="text-lg">
+                                        {{ order.published_at ? new Date(order.published_at).toLocaleString() : 'Not scheduled' }}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="space-y-4 md:col-span-2">
+                                <h2 class="mb-4 border-b pb-2 text-2xl font-bold text-gray-700 dark:text-white">Status & Description</h2>
+                                <div class="text-sm">
+                                    <p class="font-medium text-gray-500 dark:text-gray-400">Status</p>
+                                    <span
+                                        :class="{
+                                            'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300': order.status === 'published',
+                                            'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300': order.status === 'draft',
+                                            'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300': order.status === 'archived',
+                                        }"
+                                        class="inline-flex items-center rounded-full px-3 py-0.5 text-sm font-medium capitalize"
+                                    >
+                                        {{ order.status }}
+                                    </span>
+                                </div>
+                                <div class="mt-8 border-t border-gray-200 pt-4 dark:border-gray-700">
+                                    <h2 class="mb-4 text-2xl font-bold text-gray-700 dark:text-white">Description</h2>
+                                    <p class="text-base whitespace-pre-wrap text-gray-700 dark:text-gray-300">
+                                        <p class="text-lg">{{ order.description || 'No description provided.' }}</p>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-8 border-t border-gray-200 pt-4 dark:border-gray-700">
+                            <h2 class="mb-3 border-b pb-1 text-2xl font-bold text-gray-700 dark:text-white">Attached File</h2>
+
+                            <div>
+                                <div v-if="allDisplayFiles.length" class="flex flex-wrap gap-2 pt-1">
+                                    <div
+                                        v-for="(file, index) in allDisplayFiles"
+                                        :key="file.id ?? file.fileName + index"
+                                        class="flex items-center gap-1 rounded-md border border-gray-300 bg-gray-50 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700"
+                                    >
+                                        <div class="flex items-center truncate">
+                                            <FileText class="mr-2 h-4 w-4 text-blue-500" />
+                                            <span class="truncate font-medium text-gray-700 dark:text-gray-200" :title="file.fileName">{{
+                                                file.fileName
+                                            }}</span>
+                                            <span class="ml-2 text-xs text-gray-500 dark:text-gray-400">({{ formatFileSize(file.size) }})</span>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            @click="openFilePreview(file)"
+                                            class="ml-4 flex-shrink-0 text-indigo-600 transition-colors hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300"
+                                        >
+                                            <span class="sr-only">View file: {{ file.fileName }}</span>
+                                            <Eye class="h-4 w-4" />
+                                        </button>
+                                        <a
+                                            :href="getFilePreviewUrl(file) ?? '#'"
+                                            target="_blank"
+                                            title="Download File"
+                                            class="ml-1 flex-shrink-0 text-green-600 transition-colors hover:text-green-800 dark:text-green-400 dark:hover:text-green-300"
+                                        >
+                                            <span class="sr-only">Download file: {{ file.fileName }}</span>
+                                            <ExternalLink class="h-4 w-4" />
+                                        </a>
+                                    </div>
+                                </div>
+                                <p v-else class="pt-2 text-sm text-gray-500 dark:text-gray-400">No file attached.</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-8 border-t border-gray-200 pt-4 text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">
+                            <p>Created: {{ new Date(order.created_at).toLocaleString() }}</p>
+                            <p>Last Updated: {{ new Date(order.updated_at).toLocaleString() }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </AppLayout>
+
+    <div v-if="showFilePreviewModal" class="fixed inset-0 z-[100] overflow-y-auto">
+        <div class="fixed inset-0 bg-black/30 backdrop-blur-sm transition-opacity" @click="closeFilePreview"></div>
+
+        <div class="relative mx-auto flex min-h-full items-center justify-center p-4">
+            <div
+                class="relative w-full max-w-4xl transform overflow-hidden rounded-lg bg-white shadow-xl transition-all dark:bg-gray-800"
+                :class="{ 'h-[90vh]': showFilePreviewModal }"
+            >
+                <div class="flex items-center justify-between border-b bg-gray-100 p-4 dark:border-gray-700 dark:bg-gray-700">
+                    <div>
+                        <h3 class="truncate text-lg font-semibold text-gray-900 dark:text-white">Preview: {{ fileToPreview?.fileName || 'File' }}</h3>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                            {{ fileToPreview ? formatFileSize(fileToPreview.size) : '' }}
+                        </p>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-500 dark:text-gray-500 dark:hover:bg-gray-600"
+                        @click="closeFilePreview"
+                    >
+                        <X class="h-6 w-6" />
+                    </button>
+                </div>
+
+                <div class="h-[calc(90vh-65px)] bg-white p-0 dark:bg-gray-800">
+                    <div v-if="fileToPreview" class="h-full w-full">
+                        <template v-if="fileToPreview.mimeType && fileToPreview.mimeType.startsWith('image/')">
+                            <img :src="getFilePreviewUrl(fileToPreview) ?? ''" :alt="fileToPreview.fileName" class="h-full w-full object-contain" />
+                        </template>
+                        <template v-else-if="fileToPreview.mimeType && fileToPreview.mimeType.startsWith('application/pdf')">
+                            <iframe :src="getFilePreviewUrl(fileToPreview) ?? ''" class="h-full w-full" frameborder="0" />
+                        </template>
+                        <div v-else class="flex h-full flex-col items-center justify-center p-6 text-center">
+                            <FileIcon class="h-12 w-12 text-gray-400" />
+                            <p class="mt-4 text-lg font-medium text-gray-900 dark:text-white">File type not supported for inline preview.</p>
+                            <a
+                                :href="getFilePreviewUrl(fileToPreview) ?? ''"
+                                target="_blank"
+                                class="mt-2 inline-flex items-center gap-2 text-sm text-blue-600 hover:text-blue-800"
+                            >
+                                Open in new tab <ExternalLink class="h-4 w-4" />
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>

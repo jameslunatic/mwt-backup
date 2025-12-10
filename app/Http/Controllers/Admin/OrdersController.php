@@ -136,7 +136,24 @@ class OrdersController extends Controller
 
     public function show(Order $order)
     {
-        return Inertia::render('Admin/Orders/Show');
+        return Inertia::render('Admin/Orders/Show', [
+            'order' => $order->only([
+                'id',
+                'order_number',
+                'category',
+                'description',
+                'file',
+                'published_at',
+                'status',
+                'created_at',
+                'updated_at',
+
+                // Crucial computed attributes needed by Show.vue
+                'title',            // The attribute causing the error
+                'formatted_title',  // Also used in the Show.vue template
+                'slug',             // Also used in the Show.vue template
+            ]),
+        ]);
     }
 
     public function edit(Order $order)
