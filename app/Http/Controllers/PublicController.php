@@ -398,6 +398,7 @@ class PublicController extends Controller
             'orders' => $orders,
             'publishedYears' => $publishedYears,
             'activeYear' => $yearFilter,
+            'activeCategoryFilter' => $categoryFilter,
             'metaTitle' => 'Administrative and Executive Orders',
             'metaDescription' => 'List of administrative and executive orders from the government',
         ]);

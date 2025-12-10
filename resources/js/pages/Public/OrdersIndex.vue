@@ -28,16 +28,14 @@ interface Props {
     orders: PaginationData<OrderItem>;
     publishedYears: number[];
     activeYear: number;
+    activeCategoryFilter: 'administrative' | 'executive';
 }
 
 const props = defineProps<Props>();
 const page = usePage();
 
 const activeCategory = computed(() => {
-    const categoryParam = page.props.ziggy.query?.category;
-
-    if (categoryParam === 'administrative') return 'administrative';
-    if (categoryParam === 'executive') return 'executive';
+    return props.activeCategoryFilter;
 });
 
 const yearFilter = computed({
@@ -59,6 +57,18 @@ const yearFilter = computed({
     },
 });
 
+// Function to handle changing the filter/category via Inertia visit
+const changeCategory = (category: 'administrative' | 'executive') => {
+    router.get(
+        route('public.orders.index'),
+        { category: category, year: yearFilter.value },
+        {
+            preserveScroll: true,
+            preserveState: true,
+        },
+    );
+};
+
 // Utility to format the date
 const formatDate = (dateString: string) => {
     if (!dateString) return 'N/A';
@@ -71,18 +81,6 @@ const formatDate = (dateString: string) => {
     } catch (e) {
         return 'Invalid Date';
     }
-};
-
-// Function to handle changing the filter/category via Inertia visit
-const changeCategory = (category: 'administrative' | 'executive') => {
-    router.get(
-        route('public.orders.index'),
-        { category: category, year: yearFilter.value },
-        {
-            preserveScroll: true,
-            preserveState: true,
-        },
-    );
 };
 
 const showAll = () => {
@@ -128,9 +126,9 @@ const ordersByYear = computed(() => {
                 <a
                     @click.prevent="changeCategory('administrative')"
                     href="#"
-                    class="px-6 py-2 text-sm font-semibold transition-colors duration-300 md:px-10 md:text-base lg:px-16"
+                    class="mx-3 rounded-lg px-6 py-2 text-sm font-semibold transition-colors duration-300 md:px-10 md:text-base lg:px-16"
                     :class="{
-                        'bg-gray-700 text-white': activeCategory === 'administrative',
+                        'bg-gray-600 text-white': activeCategory === 'administrative',
                         'bg-gray-800 text-white hover:bg-gray-700': activeCategory !== 'administrative',
                     }"
                 >
@@ -139,9 +137,9 @@ const ordersByYear = computed(() => {
                 <a
                     @click.prevent="changeCategory('executive')"
                     href="#"
-                    class="px-6 py-2 text-sm font-semibold transition-colors duration-300 md:px-10 md:text-base lg:px-16"
+                    class="mx-3 rounded-lg px-6 py-2 text-sm font-semibold transition-colors duration-300 md:px-10 md:text-base lg:px-16"
                     :class="{
-                        'bg-gray-700 text-white': activeCategory === 'executive',
+                        'bg-gray-600 text-white': activeCategory === 'executive',
                         'bg-gray-800 text-white hover:bg-gray-700': activeCategory !== 'executive',
                     }"
                 >
@@ -165,7 +163,7 @@ const ordersByYear = computed(() => {
                 <div v-if="props.orders.data.length" class="space-y-6">
                     <div v-for="{ year, orders: ordersInYear } in ordersByYear" :key="year" class="mb-8">
                         <h2 class="sticky top-0 z-10 mb-4 border-b-2 border-gray-200 bg-white pb-2 text-2xl font-extrabold text-gray-800">
-                            {{ year }}
+                            Series of {{ year }}
                         </h2>
 
                         <ul class="divide-y divide-gray-200">
@@ -197,7 +195,7 @@ const ordersByYear = computed(() => {
                     <div v-if="props.orders.links.length > 3" class="mt-8"></div>
                 </div>
                 <div v-else class="py-12 text-center text-gray-500 italic">
-                    <p class="text-lg">No published Orders found for this category.</p>
+                    <p class="text-lg">No published orders found for this category and year.</p>
                 </div>
             </section>
         </div>

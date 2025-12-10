@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import { onMounted, ref } from 'vue';
 import AgencyFooter from './sections/AgencyFooter.vue';
 import BackToTop from './sections/BackToTop.vue';
 import MastHead from './sections/MastHead.vue';
@@ -28,6 +29,15 @@ const props = defineProps<{
 const getIconUrl = (path: string | null) => {
     return path || '/icons/default-download.png';
 };
+
+const mainContentVisible = ref(false); // For the main section
+const gridVisible = ref(false); // For the grid of links
+
+onMounted(() => {
+    // Stagger the animation: Main content first, then the grid
+    setTimeout(() => (mainContentVisible.value = true), 0);
+    setTimeout(() => (gridVisible.value = true), 100);
+});
 </script>
 
 <template>
@@ -37,12 +47,24 @@ const getIconUrl = (path: string | null) => {
     <div class="bg-gray-50 py-16">
         <div class="container mx-auto px-4">
             <div class="grid gap-8 lg:grid-cols-4">
-                <div class="lg:col-span-3">
+                <div
+                    :class="[
+                        'transform transition-all duration-800 lg:col-span-3', // Apply animation classes here
+                        mainContentVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
+                    ]"
+                >
                     <!-- Navigation Bar for Downloadable Forms -->
                     <section class="bg-white py-12 shadow-inner">
                         <h1 class="mb-10 text-center text-4xl font-extrabold text-gray-800">Select a Form to Download</h1>
 
-                        <div class="mx-auto grid max-w-4xl grid-cols-1 gap-6 px-6 sm:grid-cols-2 lg:grid-cols-3">
+                        <div
+                            v-if="props.downloads"
+                            :class="[
+                                'mx-auto grid max-w-4xl grid-cols-1 gap-6 px-6 sm:grid-cols-2 lg:grid-cols-3', // Keep existing grid classes
+                                'transform transition-all delay-100 duration-800', // Delay for stagger effect
+                                gridVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
+                            ]"
+                        >
                             <Link
                                 v-for="download in props.downloads.data"
                                 :key="download.slug"
@@ -59,6 +81,10 @@ const getIconUrl = (path: string | null) => {
 
                                 <p v-if="download.excerpt" class="text-sm text-gray-600">{{ download.excerpt }}</p>
                             </Link>
+                        </div>
+                        <div v-else class="mx-auto max-w-4xl px-6 py-12 text-center text-gray-500">
+                            <p class="text-xl font-medium">No forms are currently listed or available for viewing.</p>
+                            <p class="text-sm">Please check back later or contact the administrator if you believe this is an error.</p>
                         </div>
 
                         <div class="mx-auto mt-10 max-w-4xl px-6">
