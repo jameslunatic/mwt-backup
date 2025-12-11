@@ -118,7 +118,7 @@ function closeFilePreview() {
                 <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg dark:bg-gray-800">
                     <div class="p-6 text-gray-900 dark:text-gray-200">
                         <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
-                            <div class="space-y-4">
+                            <div class="space-y-4 pt-4">
                                 <h2 class="mb-4 border-b pb-2 text-2xl font-bold text-gray-700 dark:text-white">Core Details</h2>
                                 <div class="text-sm">
                                     <p class="font-medium text-gray-500 dark:text-gray-400">Order Title</p>
@@ -129,8 +129,17 @@ function closeFilePreview() {
                                     <p class="text-lg">{{ order.formatted_title }}</p>
                                 </div>
                                 <div class="text-sm">
-                                    <p class="font-medium text-gray-500 dark:text-gray-400">Order Number</p>
-                                    <p class="text-lg">{{ order.order_number }}</p>
+                                    <p class="font-medium text-gray-500 dark:text-gray-400">Status</p>
+                                    <span
+                                        :class="{
+                                            'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300': order.status === 'published',
+                                            'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300': order.status === 'draft',
+                                            'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300': order.status === 'archived',
+                                        }"
+                                        class="mt-1 inline-flex items-center rounded-full px-3 py-0.5 text-sm font-medium capitalize"
+                                    >
+                                        {{ order.status }}
+                                    </span>
                                 </div>
                                 <div class="text-sm">
                                     <p class="font-medium text-gray-500 dark:text-gray-400">Category</p>
@@ -145,69 +154,54 @@ function closeFilePreview() {
                             </div>
 
                             <div class="space-y-4 md:col-span-2">
-                                <h2 class="mb-4 border-b pb-2 text-2xl font-bold text-gray-700 dark:text-white">Status & Description</h2>
-                                <div class="text-sm">
-                                    <p class="font-medium text-gray-500 dark:text-gray-400">Status</p>
-                                    <span
-                                        :class="{
-                                            'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300': order.status === 'published',
-                                            'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300': order.status === 'draft',
-                                            'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300': order.status === 'archived',
-                                        }"
-                                        class="inline-flex items-center rounded-full px-3 py-0.5 text-sm font-medium capitalize"
-                                    >
-                                        {{ order.status }}
-                                    </span>
-                                </div>
-                                <div class="mt-8 border-t border-gray-200 pt-4 dark:border-gray-700">
-                                    <h2 class="mb-4 text-2xl font-bold text-gray-700 dark:text-white">Description</h2>
-                                    <p class="text-base whitespace-pre-wrap text-gray-700 dark:text-gray-300">
-                                        <p class="text-lg">{{ order.description || 'No description provided.' }}</p>
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="mt-8 border-t border-gray-200 pt-4 dark:border-gray-700">
-                            <h2 class="mb-3 border-b pb-1 text-2xl font-bold text-gray-700 dark:text-white">Attached File</h2>
-
-                            <div>
-                                <div v-if="allDisplayFiles.length" class="flex flex-wrap gap-2 pt-1">
-                                    <div
-                                        v-for="(file, index) in allDisplayFiles"
-                                        :key="file.id ?? file.fileName + index"
-                                        class="flex items-center gap-1 rounded-md border border-gray-300 bg-gray-50 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700"
-                                    >
-                                        <div class="flex items-center truncate">
-                                            <FileText class="mr-2 h-4 w-4 text-blue-500" />
-                                            <span class="truncate font-medium text-gray-700 dark:text-gray-200" :title="file.fileName">{{
-                                                file.fileName
-                                            }}</span>
-                                            <span class="ml-2 text-xs text-gray-500 dark:text-gray-400">({{ formatFileSize(file.size) }})</span>
+                                <div class="border-b border-gray-200 pt-4 pb-8 dark:border-gray-700">
+                                    <h2 class="mb-3 border-b pb-1 text-2xl font-bold text-gray-700 dark:text-white">Attached File</h2>
+                                    <div>
+                                        <div v-if="allDisplayFiles.length" class="flex flex-wrap gap-2 pt-1">
+                                            <div
+                                                v-for="(file, index) in allDisplayFiles"
+                                                :key="file.id ?? file.fileName + index"
+                                                class="flex items-center gap-1 rounded-md border border-gray-300 bg-gray-50 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700"
+                                            >
+                                                <div class="flex items-center truncate">
+                                                    <FileText class="mr-2 h-4 w-4 text-blue-500" />
+                                                    <span class="truncate font-medium text-gray-700 dark:text-gray-200" :title="file.fileName">{{
+                                                        file.fileName
+                                                    }}</span>
+                                                    <span class="ml-2 text-xs text-gray-500 dark:text-gray-400"
+                                                        >({{ formatFileSize(file.size) }})</span
+                                                    >
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    @click="openFilePreview(file)"
+                                                    class="ml-4 flex-shrink-0 text-indigo-600 transition-colors hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300"
+                                                >
+                                                    <span class="sr-only">View file: {{ file.fileName }}</span>
+                                                    <Eye class="h-4 w-4" />
+                                                </button>
+                                                <a
+                                                    :href="getFilePreviewUrl(file) ?? '#'"
+                                                    target="_blank"
+                                                    title="Download File"
+                                                    class="ml-1 flex-shrink-0 text-green-600 transition-colors hover:text-green-800 dark:text-green-400 dark:hover:text-green-300"
+                                                >
+                                                    <span class="sr-only">Download file: {{ file.fileName }}</span>
+                                                    <ExternalLink class="h-4 w-4" />
+                                                </a>
+                                            </div>
                                         </div>
-                                        <button
-                                            type="button"
-                                            @click="openFilePreview(file)"
-                                            class="ml-4 flex-shrink-0 text-indigo-600 transition-colors hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300"
-                                        >
-                                            <span class="sr-only">View file: {{ file.fileName }}</span>
-                                            <Eye class="h-4 w-4" />
-                                        </button>
-                                        <a
-                                            :href="getFilePreviewUrl(file) ?? '#'"
-                                            target="_blank"
-                                            title="Download File"
-                                            class="ml-1 flex-shrink-0 text-green-600 transition-colors hover:text-green-800 dark:text-green-400 dark:hover:text-green-300"
-                                        >
-                                            <span class="sr-only">Download file: {{ file.fileName }}</span>
-                                            <ExternalLink class="h-4 w-4" />
-                                        </a>
+                                        <p v-else class="pt-2 text-sm text-gray-500 dark:text-gray-400">No file attached.</p>
                                     </div>
                                 </div>
-                                <p v-else class="pt-2 text-sm text-gray-500 dark:text-gray-400">No file attached.</p>
+                                <div class="dark:border-gray-700">
+                                    <h2 class="mb-4 text-2xl font-bold text-gray-700 dark:text-white">Description</h2>
+                                    <div class="text-base whitespace-pre-wrap text-gray-700 dark:text-gray-300">
+                                        <p class="text-lg">{{ order.description || 'No description provided.' }}</p>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-
                         <div class="mt-8 border-t border-gray-200 pt-4 text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">
                             <p>Created: {{ new Date(order.created_at).toLocaleString() }}</p>
                             <p>Last Updated: {{ new Date(order.updated_at).toLocaleString() }}</p>
