@@ -19,11 +19,13 @@ class DatabaseSeeder extends Seeder
 
         User::factory()->create([
             'name' => 'Test User',
+            'username' => 'testuser',
             'email' => 'test@example.com',
         ]);
 
         User::factory()->create([
             'name' => 'System Admin',
+            'username' => 'admin',
             'email' => 'system@municipality.local',
             'password' => bcrypt('AdminPassword123!'), // Change this after first login
             'role' => 'admin',
@@ -31,6 +33,7 @@ class DatabaseSeeder extends Seeder
 
         User::create([
             'name' => 'User 1',
+            'username' => 'user1',
             'email' => 'test1@example.com',
             'password' => bcrypt('password'),
             'role' => 'editor',
@@ -38,6 +41,7 @@ class DatabaseSeeder extends Seeder
 
         User::create([
             'name' => 'User 2',
+            'username' => 'user2',
             'email' => 'test2@example.com',
             'password' => bcrypt('password'),
             'role' => 'editor',
