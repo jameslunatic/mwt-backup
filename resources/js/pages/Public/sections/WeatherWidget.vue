@@ -1,5 +1,9 @@
 <template>
     <div class="rounded-lg bg-white p-6 text-gray-800 shadow-lg">
+        <div class="mb-1 flex items-center justify-between">
+            <h3 class="text-xl font-bold">Weather</h3>
+            <div class="text-sm text-gray-500">{{ currentDate }}</div>
+        </div>
         <div
             id="ww_d89be18a36ad0"
             v="1.3"
@@ -11,10 +15,27 @@
     </div>
 </template>
 
-<script setup>
-import { onMounted } from 'vue';
+<script setup lang="ts">
+import { onMounted, ref } from 'vue';
+
+const currentDate = ref('');
+
+const updateDate = () => {
+    const now = new Date();
+
+    // Format date to match the image format (e.g., "WEDNESDAY, JULY 30, 2025")
+    const options: Intl.DateTimeFormatOptions = {
+        weekday: 'short',
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+    };
+    currentDate.value = now.toLocaleDateString('en-US', options).toUpperCase();
+};
 
 onMounted(() => {
+    updateDate();
+
     // Load the weather widget script dynamically to avoid CORS issues
     const script = document.createElement('script');
     script.src = 'https://app3.weatherwidget.org/js/?id=ww_d89be18a36ad0';
