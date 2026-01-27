@@ -176,6 +176,10 @@ Route::get('/HistoryMunicipality', function () {
     return Inertia::render('Public/HistoryMunicipality');
 })->name('HistoryMunicipality');
 
+Route::get('dashboard', function () {
+    return Inertia::render('Dashboard');
+})->middleware(['auth', 'verified'])->name('dashboard');
+
 // --- Admin CMS Routes ---
 Route::middleware(['auth'])
     ->prefix('admin')
