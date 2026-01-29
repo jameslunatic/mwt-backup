@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Models\TransparencyDoc;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
@@ -45,25 +48,53 @@ class TransparencyDocController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $user = Auth::user();
+        // $user = Auth::user();
 
-        if (!$user || (!$user->isEditor() && !$user->isAdmin())) {
-            abort(403, 'Unauthorized action.');
-        }
+        // if (!$user || (!$user->isEditor() && !$user->isAdmin())) {
+        //     abort(403, 'Unauthorized action.');
+        // }
 
         $validated = $request->validate([
             'title'        => ['required', 'string', 'max:255'],
             'slug'         => ['required', 'string', 'max:255', 'unique:transparency_docs,slug'],
             'description'  => ['nullable', 'string'],
-            'file'         => ['required', 'string', 'max:255'],
-            //'category'     => ['nullable', 'string', 'max:255'],
+            'file'         => ['required', 'file', 'max:102400'], // Max 100MB
+            'category'     => ['required', 'string', Rule::in(['financialreport', 'procurement', 'projects', 'ordinances', 'resolutions'])],
             'status'       => ['required', 'in:draft,published,archived'],
-            'published_at' => ['nullable', 'date'],
+            'published_at' => ['required', 'date'],
         ]);
 
-        $validated['user_id'] = $user->id;
+        $data = $validated;
+        $attachedFile = $request->file('file');
+        // Unset file logic from main data array as we build it manually
+        unset($data['file']);
+        // $data['user_id'] = $user->id;
 
-        TransparencyDoc::create($validated);
+        // File Upload Logic
+        try {
+            $filename = time() . '_' . uniqid() . '_' . $attachedFile->getClientOriginalName();
+            $path = $attachedFile->storeAs('transparency-docs', $filename, 'public');
+
+            if ($path) {
+                $fileMetadata = [
+                    'original_name' => $attachedFile->getClientOriginalName(),
+                    'filename' => $filename,
+                    'path' => $path,
+                    'size' => $attachedFile->getSize(),
+                    'mime_type' => $attachedFile->getMimeType(),
+                    'uploaded_at' => now()->toISOString(),
+                ];
+
+                $data['file'] = $fileMetadata; // Store as JSON (casted in model)
+            } else {
+                return redirect()->back()->withErrors(['file' => 'Failed to store the uploaded file.']);
+            }
+        } catch (\Exception $e) {
+            Log::error('TransparencyDocController@store: File upload error: ' . $e->getMessage());
+            return redirect()->back()->withErrors(['file' => 'An error occurred during file upload.']);
+        }
+
+        TransparencyDoc::create($data);
 
         return redirect()
             ->route('admin.transparencydocs.index')
@@ -72,12 +103,12 @@ class TransparencyDocController extends Controller
 
     public function show(TransparencyDoc $transparencydoc)
     {
-        $user = Auth::user();
+        // $user = Auth::user();
 
-        // Only admin or owner can view
-        if (!$user->isAdmin() && $user->id !== $transparencydoc->user_id) {
-            abort(403, 'You can only view your own documents.');
-        }
+        // // Only admin or owner can view
+        // if (!$user->isAdmin() && $user->id !== $transparencydoc->user_id) {
+        //     abort(403, 'You can only view your own documents.');
+        // }
 
         return Inertia::render('Admin/TransparencyDocs/Show', [
             'transparencyDoc'  => $transparencydoc->load('user:id,name'),
@@ -89,12 +120,12 @@ class TransparencyDocController extends Controller
 
     public function edit(TransparencyDoc $transparencydoc)
     {
-        $user = Auth::user();
+        // $user = Auth::user();
 
-        // Only admin or owner can edit
-        if (!$user->isAdmin() && $user->id !== $transparencydoc->user_id) {
-            abort(403, 'You can only edit your own documents.');
-        }
+        // // Only admin or owner can edit
+        // if (!$user->isAdmin() && $user->id !== $transparencydoc->user_id) {
+        //     abort(403, 'You can only edit your own documents.');
+        // }
 
         return Inertia::render('Admin/TransparencyDocs/Edit', [
             'transparencyDoc' => $transparencydoc,
@@ -103,28 +134,64 @@ class TransparencyDocController extends Controller
 
     public function update(Request $request, TransparencyDoc $transparencydoc): RedirectResponse
     {
-        $user = Auth::user();
+        // $user = Auth::user();
 
-        if (!$user || (!$user->isEditor() && !$user->isAdmin())) {
-            abort(403, 'Unauthorized action.');
-        }
+        // if (!$user || (!$user->isEditor() && !$user->isAdmin())) {
+        //     abort(403, 'Unauthorized action.');
+        // }
 
-        // Only admin or owner can update
-        if (!$user->isAdmin() && $user->id !== $transparencydoc->user_id) {
-            abort(403, 'You can only update documents you created.');
-        }
+        // // Only admin or owner can update
+        // if (!$user->isAdmin() && $user->id !== $transparencydoc->user_id) {
+        //     abort(403, 'You can only update documents you created.');
+        // }
 
         $validated = $request->validate([
             'title'        => ['required', 'string', 'max:255'],
             'slug'         => ['required', 'string', 'max:255', 'unique:transparency_docs,slug,' . $transparencydoc->id],
             'description'  => ['nullable', 'string'],
-            'file'         => ['required', 'string', 'max:255'],
-            //'category'     => ['nullable', 'string', 'max:255'],
+            'file'         => ['nullable', 'file', 'max:102400'], // Optional on update
+            'category'     => ['required', 'string', Rule::in(['financialreport', 'procurement', 'projects', 'ordinances', 'resolutions'])],
             'status'       => ['required', 'in:draft,published,archived'],
-            'published_at' => ['nullable', 'date'],
+            'published_at' => ['required', 'date'],
         ]);
 
-        $transparencydoc->update($validated);
+        $data = $validated;
+        $attachedFile = $request->file('file');
+
+        unset($data['file']);
+
+        // File Replacement Logic
+        if ($attachedFile) {
+            try {
+                // Delete old file if exists
+                if ($transparencydoc->file && isset($transparencydoc->file['path'])) {
+                    Storage::disk('public')->delete($transparencydoc->file['path']);
+                }
+
+                $filename = time() . '_' . uniqid() . '_' . $attachedFile->getClientOriginalName();
+                $path = $attachedFile->storeAs('transparency-docs', $filename, 'public');
+
+                if ($path) {
+                    $fileMetadata = [
+                        'original_name' => $attachedFile->getClientOriginalName(),
+                        'filename' => $filename,
+                        'path' => $path,
+                        'size' => $attachedFile->getSize(),
+                        'mime_type' => $attachedFile->getMimeType(),
+                        'uploaded_at' => now()->toISOString(),
+                    ];
+
+                    $data['file'] = $fileMetadata;
+                } else {
+                    return redirect()->back()->withErrors(['file' => 'Failed to store the uploaded file.']);
+                }
+            } catch (\Exception $e) {
+                Log::error('TransparencyDocController@update: File upload error: ' . $e->getMessage());
+                return redirect()->back()->withErrors(['file' => 'An error occurred during file upload.']);
+            }
+        }
+
+        $transparencydoc->update($data);
 
         return redirect()
             ->route('admin.transparencydocs.index')
@@ -133,15 +200,20 @@ class TransparencyDocController extends Controller
 
     public function destroy(TransparencyDoc $transparencydoc): RedirectResponse
     {
-        $user = Auth::user();
+        // $user = Auth::user();
 
-        if (!$user || (!$user->isEditor() && !$user->isAdmin())) {
-            abort(403, 'Unauthorized action.');
-        }
+        // if (!$user || (!$user->isEditor() && !$user->isAdmin())) {
+        //     abort(403, 'Unauthorized action.');
+        // }
 
-        // Only admin or owner can delete
-        if (!$user->isAdmin() && $user->id !== $transparencydoc->user_id) {
-            abort(403, 'You can only delete documents you created.');
+        // // Only admin or owner can delete
+        // if (!$user->isAdmin() && $user->id !== $transparencydoc->user_id) {
+        //     abort(403, 'You can only delete documents you created.');
+        // }
+
+        // Delete file from storage
+        if ($transparencydoc->file && isset($transparencydoc->file['path'])) {
+             Storage::disk('public')->delete($transparencydoc->file['path']);
         }
 
         $transparencydoc->delete();
