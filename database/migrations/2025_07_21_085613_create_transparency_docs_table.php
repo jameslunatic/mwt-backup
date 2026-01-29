@@ -14,7 +14,13 @@ return new class extends Migration
             $table->string('slug')->unique();
             $table->text('description')->nullable();
             $table->json('file')->nullable();
-            $table->enum('category', ['financialreport', 'procurement', 'projects', 'ordinances', 'resolutions']);
+            $table->enum('category', ['transparency', 'citizencharter', 'safety', 'registration']);
+            $table->enum('subcategory', [
+                'financialreport', 'procurement', 'projects', 'ordinances', 'resolutions',
+                'servicestandards', 'stepbystep', 'forms', 'policies',
+                'businessregistration', 'requirements', 'feestaxes', 'procedures', 'renewal',
+                'safetyprotocols', 'certification', 'inspection', 'training', 'compliance'
+            ]);
             $table->enum('status', ['draft', 'published', 'archived'])->default('draft');
             $table->timestamp('published_at');
             $table->timestamps();

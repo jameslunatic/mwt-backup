@@ -18,6 +18,7 @@ class TransparencyDoc extends Model
         'description',
         'file',
         'category',
+        'subcategory',
         'status',
         'published_at',
     ];
@@ -25,6 +26,7 @@ class TransparencyDoc extends Model
     protected $casts = [
         'published_at' => 'datetime',
         'category' => 'string',
+        'subcategory' => 'string',
         'status' => 'string',
         'file' => 'array',
     ];

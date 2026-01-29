@@ -9,8 +9,18 @@ class TransparencyDocFactory extends Factory
 {
     public function definition(): array
     {
+        $categories = [
+            'transparency' => ['financialreport', 'procurement', 'projects', 'ordinances', 'resolutions'],
+            'citizencharter' => ['servicestandards', 'stepbystep', 'forms', 'policies'],
+            'registration' => ['businessregistration', 'requirements', 'feestaxes', 'procedures', 'renewal'],
+            'safety' => ['safetyprotocols', 'certification', 'inspection', 'training', 'compliance'],
+        ];
+
+        $category = fake()->randomElement(array_keys($categories));
+        $subcategory = fake()->randomElement($categories[$category]);
+
         $title = fake()->sentence(4);
-        $category_string = fake()->randomElement(['financialreport', 'procurement', 'projects', 'ordinances', 'resolutions']);
+
         $fileMetadata = [
             'original_name' => fake()->slug() . '.pdf',
             'filename' => fake()->uuid() . '_' . fake()->slug() . '.pdf',
@@ -27,7 +37,8 @@ class TransparencyDocFactory extends Factory
             'file' => $fileMetadata,
             'published_at' => fake()->dateTimeBetween('-1 year', 'now'),
             'status' => fake()->randomElement(['draft', 'published', 'archived']),
-            'category' => $category_string,
+            'category' => $category,
+            'subcategory' => $subcategory,
         ];
     }
 }
