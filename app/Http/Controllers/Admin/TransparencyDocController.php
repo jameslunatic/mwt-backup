@@ -17,27 +17,48 @@ class TransparencyDocController extends Controller
 {
     use AuthorizesRequests;
 
-    public function index()
+    public function index(Request $request)
     {
-        $user = Auth::user();
+        $filters = $request->only(['search', 'status', 'category', 'year']);
 
-        $query = TransparencyDoc::query();
+        $query = TransparencyDoc::query()
+            ->when($filters['search'] ?? null, function ($query, $search) {
+                $query->where(function ($query) use ($search) {
+                    $query->where('title', 'like', "%{$search}%")
+                        ->orWhere('description', 'like', "%{$search}%");
+                });
+            })
+            ->when($filters['status'] ?? null, function ($query, $status) {
+                if ($status !== 'all') {
+                    $query->where('status', $status);
+                }
+            })
+            ->when($filters['category'] ?? null, function ($query, $category) {
+                if ($category !== 'all') {
+                    $query->where('category', $category);
+                }
+            })
+            ->when($filters['year'] ?? null, function ($query, $year) {
+                if ($year !== 'all') {
+                    $query->whereYear('published_at', $year);
+                }
+            })
+            ->orderByDesc('published_at');
 
-        // Non-admins only see their own docs
-        if (!$user->isAdmin()) {
-            $query->where('user_id', $user->id);
-        }
+        $transparencyDocs = $query->paginate(20)->withQueryString();
 
-        $transparencyDocs = $query
-            ->with('user:id,name') // eager load owner
-            ->orderByDesc('published_at')
-            ->paginate(20);
+        $publishedYears = TransparencyDoc::selectRaw('YEAR(published_at) as year')
+            ->whereNotNull('published_at')
+            ->distinct()
+            ->pluck('year')
+            ->sortDesc()
+            ->values()
+            ->toArray();
 
         return Inertia::render('Admin/TransparencyDocs/Index', [
             'transparencyDocs' => $transparencyDocs,
-            'can' => [
-                'viewAll' => $user->isAdmin(),
-            ],
+            'publishedYears' => $publishedYears,
+            'filters' => $filters,
         ]);
     }
 
