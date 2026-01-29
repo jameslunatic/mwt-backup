@@ -1,23 +1,23 @@
 <script setup lang="ts">
 import Pagination from '@/components/ui/pagination/Pagination.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { Link, router, usePage } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
 import debounce from 'lodash/debounce';
 import { AlertCircle, Download, Eye, File as FileIcon, Plus, Search, SquarePen, Trash2, X } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
-const props = usePage().props as any;
-
-const docs = props.transparencyDocs;
-const publishedYears = props.publishedYears;
-const currentFilters = props.filters;
+const props = defineProps<{
+    transparencyDocs: any;
+    publishedYears: number[];
+    filters: any;
+}>();
 
 // Initial values for filters
-const search = ref(currentFilters.search || '');
-const statusFilter = ref(currentFilters.status || 'all');
-const categoryFilter = ref(currentFilters.category || 'all');
-const subcategoryFilter = ref(currentFilters.subcategory || 'all');
-const yearFilter = ref(currentFilters.year || 'all');
+const search = ref(props.filters.search || '');
+const statusFilter = ref(props.filters.status || 'all');
+const categoryFilter = ref(props.filters.category || 'all');
+const subcategoryFilter = ref(props.filters.subcategory || 'all');
+const yearFilter = ref(props.filters.year || 'all');
 
 const showDeleteModal = ref(false);
 const docToDelete = ref<any>(null);
@@ -280,12 +280,12 @@ const getCategoryLabel = (cat: string) => {
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800">
-                                    <tr v-if="docs.data.length === 0">
+                                    <tr v-if="props.transparencyDocs.data.length === 0">
                                         <td colspan="6" class="p-12 text-center text-gray-500 dark:text-gray-400">
                                             No documents found matching your criteria.
                                         </td>
                                     </tr>
-                                    <tr v-for="doc in docs.data" :key="doc.id">
+                                    <tr v-for="doc in props.transparencyDocs.data" :key="doc.id">
                                         <td class="toggle py-4 pr-3 pl-4 text-sm font-medium whitespace-nowrap text-gray-900 sm:pl-6 dark:text-white">
                                             <div class="text-sm font-medium text-gray-900 dark:text-white">{{ doc.title }}</div>
                                         </td>
@@ -358,8 +358,8 @@ const getCategoryLabel = (cat: string) => {
                             </table>
                         </div>
 
-                        <div class="mt-4" v-if="docs.links">
-                            <Pagination :links="docs" />
+                        <div class="mt-4" v-if="props.transparencyDocs.links">
+                            <Pagination :links="props.transparencyDocs" />
                         </div>
                     </div>
                 </div>

@@ -1,23 +1,22 @@
 <script setup lang="ts">
 import Pagination from '@/components/ui/pagination/Pagination.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { Link, router, usePage } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
 import debounce from 'lodash/debounce';
 import { AlertCircle, Download, Eye, File as FileIcon, Plus, Search, SquarePen, Trash2, X } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
 
-// Type inference from usePage().props
-const props = usePage().props as any;
-
-const orders = props.orders;
-const publishedYears = props.publishedYears; // Array of unique years
-const currentFilters = props.filters; // Current filters applied
+const props = defineProps<{
+    orders: any;
+    publishedYears: number[];
+    filters: any;
+}>();
 
 // Local state for search and filters
-const search = ref(currentFilters.search || '');
-const statusFilter = ref(currentFilters.status || 'all');
-const categoryFilter = ref(currentFilters.category || 'all');
-const yearFilter = ref(currentFilters.year || 'all');
+const search = ref(props.filters.search || '');
+const statusFilter = ref(props.filters.status || 'all');
+const categoryFilter = ref(props.filters.category || 'all');
+const yearFilter = ref(props.filters.year || 'all');
 
 // Delete Modal State
 const showDeleteModal = ref(false);
@@ -196,12 +195,12 @@ const getFileSize = (bytes: number | null): string => {
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800">
-                                    <tr v-if="orders.data.length === 0">
+                                    <tr v-if="props.orders.data.length === 0">
                                         <td colspan="6" class="p-12 text-center text-gray-500 dark:text-gray-400">
                                             No orders found matching your criteria.
                                         </td>
                                     </tr>
-                                    <tr v-for="order in orders.data" :key="order.id">
+                                    <tr v-for="order in props.orders.data" :key="order.id">
                                         <td class="py-4 pr-3 pl-4 text-sm font-medium whitespace-nowrap text-gray-900 sm:pl-6 dark:text-white">
                                             <!-- Display the short, formatted title (e.g., AO No. 2025-001) -->
                                             <div class="text-sm font-medium text-gray-900 dark:text-white">{{ order.formatted_title }}</div>
@@ -282,8 +281,8 @@ const getFileSize = (bytes: number | null): string => {
 
                         <!-- Pagination -->
                         <!-- <Pagination :links="orders.links" :total="orders.total" class="mt-4" /> -->
-                        <div class="mt-4" v-if="orders.links">
-                            <Pagination :links="orders" />
+                        <div class="mt-4" v-if="props.orders.links">
+                            <Pagination :links="props.orders" />
                         </div>
                     </div>
                 </div>
