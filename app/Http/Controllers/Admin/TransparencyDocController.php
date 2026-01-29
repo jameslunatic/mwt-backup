@@ -19,7 +19,7 @@ class TransparencyDocController extends Controller
 
     public function index(Request $request)
     {
-        $filters = $request->only(['search', 'status', 'category', 'year']);
+        $filters = $request->only(['search', 'status', 'category', 'subcategory', 'year']);
 
         $query = TransparencyDoc::query()
             ->when($filters['search'] ?? null, function ($query, $search) {
@@ -36,6 +36,11 @@ class TransparencyDocController extends Controller
             ->when($filters['category'] ?? null, function ($query, $category) {
                 if ($category !== 'all') {
                     $query->where('category', $category);
+                }
+            })
+            ->when($filters['subcategory'] ?? null, function ($query, $subcategory) {
+                if ($subcategory !== 'all') {
+                    $query->where('subcategory', $subcategory);
                 }
             })
             ->when($filters['year'] ?? null, function ($query, $year) {
@@ -80,7 +85,8 @@ class TransparencyDocController extends Controller
             'slug'         => ['required', 'string', 'max:255', 'unique:transparency_docs,slug'],
             'description'  => ['nullable', 'string'],
             'file'         => ['required', 'file', 'max:102400'], // Max 100MB
-            'category'     => ['required', 'string', Rule::in(['financialreport', 'procurement', 'projects', 'ordinances', 'resolutions'])],
+            'category'     => ['required', 'string', Rule::in(['transparency', 'citizencharter', 'safety', 'registration'])],
+            'subcategory'  => ['required', 'string'],
             'status'       => ['required', 'in:draft,published,archived'],
             'published_at' => ['required', 'date'],
         ]);
@@ -171,7 +177,8 @@ class TransparencyDocController extends Controller
             'slug'         => ['required', 'string', 'max:255', 'unique:transparency_docs,slug,' . $transparencydoc->id],
             'description'  => ['nullable', 'string'],
             'file'         => ['nullable', 'file', 'max:102400'], // Optional on update
-            'category'     => ['required', 'string', Rule::in(['financialreport', 'procurement', 'projects', 'ordinances', 'resolutions'])],
+            'category'     => ['required', 'string', Rule::in(['transparency', 'citizencharter', 'safety', 'registration'])],
+            'subcategory'  => ['required', 'string'],
             'status'       => ['required', 'in:draft,published,archived'],
             'published_at' => ['required', 'date'],
         ]);

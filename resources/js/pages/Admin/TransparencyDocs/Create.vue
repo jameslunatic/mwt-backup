@@ -3,52 +3,91 @@ import PageHeader from '@/components/PageHeader.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import { Undo2 } from 'lucide-vue-next';
-import { ref, watch } from 'vue';
+import { computed, watch } from 'vue';
 
 const form = useForm({
     title: '',
     slug: '',
-    category: 'financialreport',
+    category: '',
+    subcategory: '',
     description: '',
     file: null as File | null,
     published_at: '',
     status: 'draft',
 });
 
-const isSlugManuallyEdited = ref(false);
+// Category to Subcategory Mapping
+const categoryOptions = [
+    { label: 'Transparency Seal', value: 'transparency' },
+    { label: "Citizen's Charter", value: 'citizencharter' },
+    { label: 'Certificate of Registration', value: 'registration' },
+    { label: 'Safety Seal', value: 'safety' },
+];
+
+const subcategoryMap: Record<string, { label: string; value: string }[]> = {
+    transparency: [
+        { label: 'Financial Report', value: 'financialreport' },
+        { label: 'Procurement', value: 'procurement' },
+        { label: 'Projects', value: 'projects' },
+        { label: 'Ordinances', value: 'ordinances' },
+        { label: 'Resolutions', value: 'resolutions' },
+    ],
+    citizencharter: [
+        { label: 'Service Standards', value: 'servicestandards' },
+        { label: 'Step-by-Step Guide', value: 'stepbystep' },
+        { label: 'Forms', value: 'forms' },
+        { label: 'Policies', value: 'policies' },
+    ],
+    registration: [
+        { label: 'Business Registration', value: 'businessregistration' },
+        { label: 'Requirements', value: 'requirements' },
+        { label: 'Fees & Taxes', value: 'feestaxes' },
+        { label: 'Procedures', value: 'procedures' },
+        { label: 'Renewal', value: 'renewal' },
+    ],
+    safety: [
+        { label: 'Safety Protocols', value: 'safetyprotocols' },
+        { label: 'Certification', value: 'certification' },
+        { label: 'Inspection', value: 'inspection' },
+        { label: 'Training', value: 'training' },
+        { label: 'Compliance', value: 'compliance' },
+    ],
+};
+
+const availableSubcategories = computed(() => {
+    return subcategoryMap[form.category] || [];
+});
+
+// Reset subcategory when category changes
+watch(
+    () => form.category,
+    () => {
+        form.subcategory = '';
+    },
+);
 
 const slugify = (text: string) => {
     return text
         .toString()
         .toLowerCase()
-        .trim()
         .replace(/\s+/g, '-') // Replace spaces with -
         .replace(/[^\w\-]+/g, '') // Remove all non-word chars
-        .replace(/\-\-+/g, '-'); // Replace multiple - with single -
+        .replace(/\-\-+/g, '-') // Replace multiple - with single -
+        .replace(/^-+/, '') // Trim - from start of text
+        .replace(/-+$/, ''); // Trim - from end of text
 };
 
+// Auto-generate slug from title
 watch(
     () => form.title,
-    (newVal) => {
-        if (!isSlugManuallyEdited.value) {
-            form.slug = slugify(newVal);
-        }
+    (newTitle) => {
+        form.slug = slugify(newTitle);
     },
 );
 
-const onSlugInput = () => {
-    isSlugManuallyEdited.value = true;
-};
-
-const submitForm = () => {
+const submit = () => {
     form.post('/admin/transparencydocs', {
         forceFormData: true,
-        onError: (errors) => {
-            console.error('Inertia Form Errors:', errors);
-        },
-        onSuccess: () => {
-            console.log('Form submission successful!');
-        },
     });
 };
 </script>
@@ -58,7 +97,7 @@ const submitForm = () => {
         :breadcrumbs="[
             { title: 'Dashboard', href: '/admin' },
             { title: 'Transparency Docs', href: '/admin/transparencydocs' },
-            { title: 'Add Document', href: '/admin/transparencydocs/create' },
+            { title: 'Create Document', href: '/admin/transparencydocs/create' },
         ]"
     >
         <PageHeader title="Add New Transparency Document" subtitle="Upload and manage transparency documents">
@@ -77,124 +116,120 @@ const submitForm = () => {
             <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
                 <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg dark:bg-gray-800">
                     <div class="p-6 text-gray-900">
-                        <form @submit.prevent="submitForm">
+                        <form @submit.prevent="submit">
                             <h1 class="pb-6 text-3xl font-bold text-gray-700 dark:text-white">Document Details</h1>
 
                             <div class="rounded-lg border border-gray-300 p-5 dark:border-gray-700">
                                 <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                                     <div class="col-span-full">
-                                        <label for="title" class="block text-sm font-medium text-gray-700 dark:text-white">Title</label>
+                                        <label class="mb-1 block font-semibold text-gray-700 dark:text-gray-300">Title</label>
                                         <input
                                             v-model="form.title"
                                             type="text"
-                                            id="title"
-                                            class="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+                                            class="w-full rounded border px-3 py-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                                             required
                                         />
-                                        <div v-if="form.errors.title" class="mt-1 text-sm text-red-600">{{ form.errors.title }}</div>
+                                        <div v-if="form.errors.title" class="text-sm text-red-600">{{ form.errors.title }}</div>
                                     </div>
 
                                     <div class="col-span-full">
-                                        <label for="slug" class="block text-sm font-medium text-gray-700 dark:text-white">Slug</label>
+                                        <label class="mb-1 block font-semibold text-gray-700 dark:text-gray-300">Slug</label>
                                         <input
                                             v-model="form.slug"
-                                            @input="onSlugInput"
                                             type="text"
-                                            id="slug"
-                                            class="mt-2 w-full rounded-lg border border-gray-300 bg-gray-100 px-3 py-2 text-sm text-gray-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-600 dark:text-gray-300"
+                                            class="w-full rounded border bg-gray-100 px-3 py-2 text-gray-500 dark:border-gray-600 dark:bg-gray-600 dark:text-gray-300"
                                             required
                                         />
-                                        <div v-if="form.errors.slug" class="mt-1 text-sm text-red-600">{{ form.errors.slug }}</div>
+                                        <div v-if="form.errors.slug" class="text-sm text-red-600">{{ form.errors.slug }}</div>
                                     </div>
 
                                     <div>
-                                        <label for="category" class="block text-sm font-medium text-gray-700 dark:text-white">Category</label>
+                                        <label class="mb-1 block font-semibold text-gray-700 dark:text-gray-300">Category</label>
                                         <select
                                             v-model="form.category"
-                                            id="category"
-                                            class="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+                                            class="w-full rounded border px-3 py-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                                             required
                                         >
-                                            <option value="financialreport">Financial Report</option>
-                                            <option value="procurement">Procurement</option>
-                                            <option value="projects">Projects</option>
-                                            <option value="ordinances">Ordinances</option>
-                                            <option value="resolutions">Resolutions</option>
+                                            <option value="" disabled>Select a category</option>
+                                            <option v-for="option in categoryOptions" :key="option.value" :value="option.value">
+                                                {{ option.label }}
+                                            </option>
                                         </select>
-                                        <div v-if="form.errors.category" class="mt-1 text-sm text-red-600">{{ form.errors.category }}</div>
+                                        <div v-if="form.errors.category" class="text-sm text-red-600">{{ form.errors.category }}</div>
                                     </div>
 
                                     <div>
-                                        <label for="published_at" class="block text-sm font-medium text-gray-700 dark:text-white"
-                                            >Published Date</label
+                                        <label class="mb-1 block font-semibold text-gray-700 dark:text-gray-300">Subcategory</label>
+                                        <select
+                                            v-model="form.subcategory"
+                                            class="w-full rounded border px-3 py-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                            :disabled="!form.category"
+                                            required
                                         >
+                                            <option value="" disabled>Select a subcategory</option>
+                                            <option v-for="option in availableSubcategories" :key="option.value" :value="option.value">
+                                                {{ option.label }}
+                                            </option>
+                                        </select>
+                                        <div v-if="form.errors.subcategory" class="text-sm text-red-600">{{ form.errors.subcategory }}</div>
+                                    </div>
+
+                                    <div class="col-span-full">
+                                        <label class="mb-1 block font-semibold text-gray-700 dark:text-gray-300">Description</label>
+                                        <textarea
+                                            v-model="form.description"
+                                            class="w-full rounded border px-3 py-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                            rows="3"
+                                        ></textarea>
+                                        <div v-if="form.errors.description" class="text-sm text-red-600">{{ form.errors.description }}</div>
+                                    </div>
+
+                                    <div>
+                                        <label class="mb-1 block font-semibold text-gray-700 dark:text-gray-300">File</label>
+                                        <input
+                                            @change="form.file = ($event.target as HTMLInputElement).files?.[0] || null"
+                                            type="file"
+                                            class="w-full rounded border px-3 py-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                            required
+                                        />
+                                        <div v-if="form.errors.file" class="text-sm text-red-600">{{ form.errors.file }}</div>
+                                    </div>
+
+                                    <div>
+                                        <label class="mb-1 block font-semibold text-gray-700 dark:text-gray-300">Published At</label>
                                         <input
                                             v-model="form.published_at"
                                             type="datetime-local"
-                                            id="published_at"
-                                            class="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+                                            class="w-full rounded border px-3 py-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                                             required
                                         />
-                                        <div v-if="form.errors.published_at" class="mt-1 text-sm text-red-600">{{ form.errors.published_at }}</div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="mt-6 px-5 pb-5">
-                                <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
-                                    <div class="lg:col-span-2">
-                                        <label for="description" class="block text-sm font-medium text-gray-700 dark:text-white">Description</label>
-                                        <textarea
-                                            v-model="form.description"
-                                            id="description"
-                                            placeholder="Enter a brief description of the document..."
-                                            class="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
-                                            rows="5"
-                                        ></textarea>
-                                        <div v-if="form.errors.description" class="mt-1 text-sm text-red-600">{{ form.errors.description }}</div>
+                                        <div v-if="form.errors.published_at" class="text-sm text-red-600">{{ form.errors.published_at }}</div>
                                     </div>
 
                                     <div>
-                                        <div class="col-span-full mb-4">
-                                            <label for="file" class="block text-sm font-medium text-gray-700 dark:text-white">Document File</label>
-                                            <input
-                                                @input="form.file = ($event.target as HTMLInputElement).files?.[0] || null"
-                                                type="file"
-                                                id="file"
-                                                class="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm file:pr-5 focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
-                                                :required="!form.file"
-                                            />
-                                            <div v-if="form.errors.file" class="mt-1 text-sm text-red-600">{{ form.errors.file }}</div>
-                                        </div>
-
-                                        <div>
-                                            <label for="status" class="block text-sm font-medium text-gray-700 dark:text-white">Status</label>
-                                            <select
-                                                v-model="form.status"
-                                                id="status"
-                                                class="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
-                                            >
-                                                <option value="draft">Draft</option>
-                                                <option value="published">Published</option>
-                                                <option value="archived">Archived</option>
-                                            </select>
-                                            <div v-if="form.errors.status" class="mt-1 text-sm text-red-600">{{ form.errors.status }}</div>
-                                        </div>
+                                        <label class="mb-1 block font-semibold text-gray-700 dark:text-gray-300">Status</label>
+                                        <select
+                                            v-model="form.status"
+                                            class="w-full rounded border px-3 py-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                            required
+                                        >
+                                            <option value="draft">Draft</option>
+                                            <option value="published">Published</option>
+                                            <option value="archived">Archived</option>
+                                        </select>
+                                        <div v-if="form.errors.status" class="text-sm text-red-600">{{ form.errors.status }}</div>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="mt-6 flex items-center justify-end space-x-3">
-                                <Link
-                                    href="/admin/transparencydocs"
-                                    class="inline-flex items-center rounded-md border border-transparent bg-gray-300 px-4 py-2 text-xs font-semibold tracking-widest text-gray-700 uppercase transition duration-150 ease-in-out hover:bg-gray-400 focus:bg-gray-400 focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 focus:outline-none active:bg-gray-500"
-                                >
+                            <div class="mt-6 flex justify-end space-x-3 text-center">
+                                <Link href="/admin/transparencydocs" class="rounded bg-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-400">
                                     Cancel
                                 </Link>
                                 <button
                                     type="submit"
                                     :disabled="form.processing"
-                                    class="inline-flex items-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-xs font-semibold tracking-widest text-white uppercase transition duration-150 ease-in-out hover:bg-blue-700 focus:bg-blue-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none active:bg-blue-900"
+                                    class="rounded bg-blue-600 px-6 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
                                 >
                                     Create Document
                                 </button>

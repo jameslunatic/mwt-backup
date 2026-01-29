@@ -3,6 +3,7 @@ import PageHeader from '@/components/PageHeader.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import { FileText, Undo2 } from 'lucide-vue-next';
+import { computed, watch } from 'vue';
 
 interface TransparencyDoc {
     id: number;
@@ -18,6 +19,7 @@ interface TransparencyDoc {
         uploaded_at: string;
     } | null;
     category: string;
+    subcategory: string;
     published_at: string;
     status: string;
 }
@@ -30,13 +32,74 @@ const form = useForm({
     title: props.transparencyDoc.title,
     slug: props.transparencyDoc.slug,
     category: props.transparencyDoc.category,
+    subcategory: props.transparencyDoc.subcategory,
     description: props.transparencyDoc.description,
     file: null as File | null,
-    // Format published_at for datetime-local (YYYY-MM-DDTHH:MM)
     published_at: props.transparencyDoc.published_at ? props.transparencyDoc.published_at.slice(0, 16) : '',
     status: props.transparencyDoc.status,
     _should_replace_file: false,
 });
+
+// Category options and subcategory mapping
+const categoryOptions = [
+    { label: 'Transparency Seal', value: 'transparency' },
+    { label: "Citizen's Charter", value: 'citizencharter' },
+    { label: 'Certificate of Registration', value: 'registration' },
+    { label: 'Safety Seal', value: 'safety' },
+];
+
+const subcategoryMap: Record<string, { label: string; value: string }[]> = {
+    transparency: [
+        { label: 'Financial Report', value: 'financialreport' },
+        { label: 'Procurement', value: 'procurement' },
+        { label: 'Projects', value: 'projects' },
+        { label: 'Ordinances', value: 'ordinances' },
+        { label: 'Resolutions', value: 'resolutions' },
+    ],
+    citizencharter: [
+        { label: 'Service Standards', value: 'servicestandards' },
+        { label: 'Step-by-Step Guide', value: 'stepbystep' },
+        { label: 'Forms', value: 'forms' },
+        { label: 'Policies', value: 'policies' },
+    ],
+    registration: [
+        { label: 'Business Registration', value: 'businessregistration' },
+        { label: 'Requirements', value: 'requirements' },
+        { label: 'Fees & Taxes', value: 'feestaxes' },
+        { label: 'Procedures', value: 'procedures' },
+        { label: 'Renewal', value: 'renewal' },
+    ],
+    safety: [
+        { label: 'Safety Protocols', value: 'safetyprotocols' },
+        { label: 'Certification', value: 'certification' },
+        { label: 'Inspection', value: 'inspection' },
+        { label: 'Training', value: 'training' },
+        { label: 'Compliance', value: 'compliance' },
+    ],
+};
+
+const availableSubcategories = computed(() => {
+    return subcategoryMap[form.category] || [];
+});
+
+watch(
+    () => form.category,
+    (newVal, oldVal) => {
+        // Only reset subcategory if category changes and it's not the initial load matching current doc
+        // Actually for edit, if user changes category manually, we must reset subcategory.
+        // We can simply check if the new category is different from the prop's category, or just always reset if it changes from what's in the form.
+        // A simple way is: if newVal !== oldVal (which it is), reset subcategory.
+        // BUT we need to avoid resetting it on initial mount if we were just setting it up.
+        // Since we initialize form with prop values, this watch will only trigger on user interaction thereafter.
+        if (newVal !== props.transparencyDoc.category) {
+            form.subcategory = '';
+        } else {
+            // If they switched back to original category, we could restore original subcategory?
+            // Or just let them pick. Let's just restore if matches prop, otherwise empty.
+            form.subcategory = props.transparencyDoc.subcategory;
+        }
+    },
+);
 
 const submitForm = () => {
     form.transform((data) => ({
@@ -127,13 +190,28 @@ const cancelReplaceFile = () => {
                                             class="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
                                             required
                                         >
-                                            <option value="financialreport">Financial Report</option>
-                                            <option value="procurement">Procurement</option>
-                                            <option value="projects">Projects</option>
-                                            <option value="ordinances">Ordinances</option>
-                                            <option value="resolutions">Resolutions</option>
+                                            <option v-for="option in categoryOptions" :key="option.value" :value="option.value">
+                                                {{ option.label }}
+                                            </option>
                                         </select>
                                         <div v-if="form.errors.category" class="mt-1 text-sm text-red-600">{{ form.errors.category }}</div>
+                                    </div>
+
+                                    <div>
+                                        <label for="subcategory" class="block text-sm font-medium text-gray-700 dark:text-white">Subcategory</label>
+                                        <select
+                                            v-model="form.subcategory"
+                                            id="subcategory"
+                                            class="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+                                            :disabled="!form.category"
+                                            required
+                                        >
+                                            <option value="" disabled>Select a subcategory</option>
+                                            <option v-for="option in availableSubcategories" :key="option.value" :value="option.value">
+                                                {{ option.label }}
+                                            </option>
+                                        </select>
+                                        <div v-if="form.errors.subcategory" class="mt-1 text-sm text-red-600">{{ form.errors.subcategory }}</div>
                                     </div>
 
                                     <div>

@@ -4,7 +4,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import debounce from 'lodash/debounce';
 import { AlertCircle, Download, Eye, File as FileIcon, Plus, Search, SquarePen, Trash2, X } from 'lucide-vue-next';
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 const props = usePage().props as any;
 
@@ -12,13 +12,81 @@ const docs = props.transparencyDocs;
 const publishedYears = props.publishedYears;
 const currentFilters = props.filters;
 
+// Initial values for filters
 const search = ref(currentFilters.search || '');
 const statusFilter = ref(currentFilters.status || 'all');
 const categoryFilter = ref(currentFilters.category || 'all');
+const subcategoryFilter = ref(currentFilters.subcategory || 'all');
 const yearFilter = ref(currentFilters.year || 'all');
 
 const showDeleteModal = ref(false);
 const docToDelete = ref<any>(null);
+
+// Category Options for Filter
+const categoryOptions = [
+    { label: 'Category: All', value: 'all' },
+    { label: 'Transparency Seal', value: 'transparency' },
+    { label: "Citizen's Charter", value: 'citizencharter' },
+    { label: 'Certificate of Registration', value: 'registration' },
+    { label: 'Safety Seal', value: 'safety' },
+];
+
+// Subcategory Map for Filter (Reactive Options)
+const subcategoryMap: Record<string, { label: string; value: string }[]> = {
+    transparency: [
+        { label: 'Financial Report', value: 'financialreport' },
+        { label: 'Procurement', value: 'procurement' },
+        { label: 'Projects', value: 'projects' },
+        { label: 'Ordinances', value: 'ordinances' },
+        { label: 'Resolutions', value: 'resolutions' },
+    ],
+    citizencharter: [
+        { label: 'Service Standards', value: 'servicestandards' },
+        { label: 'Step-by-Step Guide', value: 'stepbystep' },
+        { label: 'Forms', value: 'forms' },
+        { label: 'Policies', value: 'policies' },
+    ],
+    registration: [
+        { label: 'Business Registration', value: 'businessregistration' },
+        { label: 'Requirements', value: 'requirements' },
+        { label: 'Fees & Taxes', value: 'feestaxes' },
+        { label: 'Procedures', value: 'procedures' },
+        { label: 'Renewal', value: 'renewal' },
+    ],
+    safety: [
+        { label: 'Safety Protocols', value: 'safetyprotocols' },
+        { label: 'Certification', value: 'certification' },
+        { label: 'Inspection', value: 'inspection' },
+        { label: 'Training', value: 'training' },
+        { label: 'Compliance', value: 'compliance' },
+    ],
+};
+
+// Computed property for available subcategories in filter
+const availableSubcategoriesForFilter = computed(() => {
+    // If no specific category is selected (or 'all' is selected), we could show all subcategories
+    // OR disable the subcategory filter.
+    // Let's allow specific subcategory filtering only when a category is selected for better UX,
+    // or flatten all of them into one list if 'all' is selected.
+    // For simplicity and clarity, let's only populate when a category is selected.
+    if (categoryFilter.value && categoryFilter.value !== 'all') {
+        return subcategoryMap[categoryFilter.value] || [];
+    }
+    return [];
+});
+
+// Watch category filter to reset subcategory filter
+watch(categoryFilter, (newVal) => {
+    if (newVal === 'all') {
+        subcategoryFilter.value = 'all';
+    } else {
+        // If the current subcategory doesn't belong to the new category, reset it.
+        const relevantSubcats = subcategoryMap[newVal]?.map((s) => s.value) || [];
+        if (!relevantSubcats.includes(subcategoryFilter.value) && subcategoryFilter.value !== 'all') {
+            subcategoryFilter.value = 'all';
+        }
+    }
+});
 
 const statusColors: Record<string, string> = {
     published: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300',
@@ -54,13 +122,14 @@ const applyFilters = debounce(() => {
             search: search.value || undefined,
             status: statusFilter.value !== 'all' ? statusFilter.value : undefined,
             category: categoryFilter.value !== 'all' ? categoryFilter.value : undefined,
+            subcategory: subcategoryFilter.value !== 'all' ? subcategoryFilter.value : undefined,
             year: yearFilter.value !== 'all' ? yearFilter.value : undefined,
         },
         { preserveState: true, replace: true },
     );
 }, 300);
 
-watch([search, statusFilter, categoryFilter, yearFilter], applyFilters);
+watch([search, statusFilter, categoryFilter, subcategoryFilter, yearFilter], applyFilters);
 
 const confirmDelete = (doc: any) => {
     docToDelete.value = doc;
@@ -84,6 +153,26 @@ const handleDelete = () => {
             },
         });
     }
+};
+
+// Helper to get readable label for subcategory
+const getSubcategoryLabel = (cat: string, sub: string) => {
+    if (!cat || !sub) return sub || '-';
+    // If we have a map for this category
+    const map = subcategoryMap[cat];
+    if (map) {
+        const found = map.find((item) => item.value === sub);
+        if (found) return found.label;
+    }
+    // Fallback: try search in all maps if cat is unknown or not match (unlikely in index loop)
+    // Actually, in the table loop, we know the doc's category.
+    return sub;
+};
+
+// Helper for category label
+const getCategoryLabel = (cat: string) => {
+    const found = categoryOptions.find((c) => c.value === cat);
+    return found ? found.label.replace('Category: ', '') : cat;
 };
 </script>
 
@@ -124,16 +213,27 @@ const handleDelete = () => {
                                     class="block w-full rounded-md border border-gray-300 bg-white py-2 pr-3 pl-11 leading-5 text-gray-900 placeholder-gray-500 focus:border-indigo-500 focus:placeholder-gray-400 focus:ring-1 focus:ring-indigo-500 focus:outline-none sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
                                 />
                             </div>
+
+                            <!-- Category Filter -->
                             <select
                                 v-model="categoryFilter"
                                 class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                             >
-                                <option value="all">Category: All</option>
-                                <option value="financialreport">Financial Report</option>
-                                <option value="procurement">Procurement</option>
-                                <option value="projects">Projects</option>
-                                <option value="ordinances">Ordinances</option>
-                                <option value="resolutions">Resolutions</option>
+                                <option v-for="option in categoryOptions" :key="option.value" :value="option.value">
+                                    {{ option.label }}
+                                </option>
+                            </select>
+
+                            <!-- Subcategory Filter (Dependent) -->
+                            <select
+                                v-model="subcategoryFilter"
+                                :disabled="categoryFilter === 'all'"
+                                class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none disabled:bg-gray-100 disabled:text-gray-400 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                            >
+                                <option value="all">Subcategory: All</option>
+                                <option v-for="option in availableSubcategoriesForFilter" :key="option.value" :value="option.value">
+                                    {{ option.label }}
+                                </option>
                             </select>
 
                             <select
@@ -166,7 +266,7 @@ const handleDelete = () => {
                                             File Attached
                                         </th>
                                         <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-200">
-                                            Category
+                                            Category & Subcategory
                                         </th>
                                         <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-200">
                                             Status
@@ -209,8 +309,11 @@ const handleDelete = () => {
                                             </div>
                                             <span v-else class="text-red-500">No File</span>
                                         </td>
-                                        <td class="px-3 py-4 text-sm whitespace-nowrap text-gray-500 capitalize dark:text-gray-400">
-                                            {{ doc.category }}
+                                        <td class="px-3 py-4 text-sm whitespace-nowrap text-gray-500 dark:text-gray-400">
+                                            <div class="flex flex-col">
+                                                <span class="font-medium text-gray-900 dark:text-white">{{ getCategoryLabel(doc.category) }}</span>
+                                                <span class="text-xs text-gray-500">{{ getSubcategoryLabel(doc.category, doc.subcategory) }}</span>
+                                            </div>
                                         </td>
                                         <td class="px-3 py-4 text-sm whitespace-nowrap">
                                             <span
