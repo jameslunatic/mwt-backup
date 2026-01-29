@@ -10,14 +10,13 @@ return new class extends Migration
     {
         Schema::create('transparency_docs', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained('users');
             $table->string('title');
             $table->string('slug')->unique();
             $table->text('description')->nullable();
-            $table->string('file');
-            //$table->string('category')->nullable();
+            $table->json('file')->nullable();
+            $table->enum('category', ['financialreport', 'procurement', 'projects', 'ordinances', 'resolutions']);
             $table->enum('status', ['draft', 'published', 'archived'])->default('draft');
-            $table->timestamp('published_at')->nullable();
+            $table->timestamp('published_at');
             $table->timestamps();
         });
     }

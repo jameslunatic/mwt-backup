@@ -17,13 +17,16 @@ class TransparencyDoc extends Model
         'slug',
         'description',
         'file',
-        //'category',
+        'category',
         'status',
         'published_at',
     ];
 
     protected $casts = [
         'published_at' => 'datetime',
+        'category' => 'string',
+        'status' => 'string',
+        'file' => 'array',
     ];
 
     public function user(): BelongsTo
