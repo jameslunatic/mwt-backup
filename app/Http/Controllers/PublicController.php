@@ -10,10 +10,12 @@ use App\Models\Models\News;
 use App\Models\Models\Event;
 use App\Models\Models\Barangay;
 use App\Models\Models\Download;
+use App\Models\Models\TransparencyDoc;
 use App\Helpers\SiteSettingsHelper;
 use Illuminate\Support\Facades\DB;
 //use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Carbon\Carbon;
 
 
 class PublicController extends Controller
@@ -155,6 +157,20 @@ class PublicController extends Controller
             ->header('Pragma', 'no-cache')
             ->header('Expires', '0');
     }
+
+    public function getTransparencyDocs()
+    {
+        $docs = TransparencyDoc::where('status', 'published')
+            ->orderByDesc('published_at')
+            ->get(['id', 'title', 'slug', 'description', 'file', 'category', 'subcategory', 'published_at']);
+
+        return response()->json($docs)
+            ->header('Cache-Control', 'no-cache, no-store, must-revalidate')
+            ->header('Pragma', 'no-cache')
+            ->header('Expires', '0');
+    }
+
+
 
     public function showNews(News $news)
     {
@@ -401,6 +417,71 @@ class PublicController extends Controller
             'activeCategoryFilter' => $categoryFilter,
             'metaTitle' => 'Administrative and Executive Orders',
             'metaDescription' => 'List of administrative and executive orders from the government',
+        ]);
+    }
+
+    public function showTransparencyDoc(TransparencyDoc $transparencydoc)
+    {
+        if ($transparencydoc->status !== 'published') {
+            abort(404);
+        }
+
+        $storageUrl = Storage::url('');
+
+        return Inertia::render('Public/TransparencyDocShow', [
+            'transparencydoc' => $transparencydoc,
+            'storageUrl' => $storageUrl,
+            'metaTitle' => $transparencydoc->title,
+            'metaDescription' => $transparencydoc->excerpt ?? str()->limit(strip_tags($transparencydoc->description), 150),
+        ]);
+    }
+
+    public function listTransparencyDocs(Request $request)
+    {
+        $categoryFilter = $request->input('category');
+        $subcategoryFilter = $request->input('subcategory');
+        $yearFilter = $request->input('year');
+
+        $query = TransparencyDoc::where('status', 'published')
+            ->orderByDesc('published_at');
+
+        if ($categoryFilter) {
+            $query->where('category', $categoryFilter);
+        }
+
+        if ($subcategoryFilter) {
+            $query->where('subcategory', $subcategoryFilter);
+        }
+
+        if ($yearFilter && is_numeric($yearFilter)) {
+            $query->whereYear('published_at', $yearFilter);
+        }
+
+        $docs = $query->paginate(20)->withQueryString();
+
+        $publishedYears = TransparencyDoc::selectRaw('YEAR(published_at) as year')
+            ->where('status', 'published')
+            ->distinct()
+            ->orderBy('year', 'desc')
+            ->pluck('year')
+            ->toArray();
+
+        $categoryOptions = [
+            ['label' => 'Transparency Seal', 'value' => 'transparency'],
+            ["label" => "Citizen's Charter", 'value' => 'citizencharter'],
+            ['label' => 'Certificate of Registration', 'value' => 'registration'],
+            ['label' => 'Safety Seal', 'value' => 'safety'],
+        ];
+
+        return Inertia::render('Public/TransparencySeal', [
+            'transparencydocs' => $docs,
+            'publishedYears' => $publishedYears,
+            'activeCategoryFilter' => $categoryFilter,
+            'activeSubcategoryFilter' => $subcategoryFilter,
+            'activeYear' => $yearFilter,
+            'categoryOptions' => $categoryOptions,
+            'metaTitle' => 'Transparency Documents',
+            'metaDescription' => 'Browse published transparency documents by category, subcategory, and year.',
         ]);
     }
 }

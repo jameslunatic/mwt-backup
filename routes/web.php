@@ -80,9 +80,8 @@ Route::get('/NGA-DTINegosyoCenter', function () {
     return Inertia::render('Public/NGA-DTINegosyoCenter');
 })->name('NGA-DTINegosyoCenter');
 
-Route::get('/TransparencySeal', function () {
-    return Inertia::render('Public/TransparencySeal');
-})->name('TransparencySeal');
+Route::get('/TransparencySeal', [App\Http\Controllers\PublicController::class, 'listTransparencyDocs'])
+    ->name('TransparencySeal');
 
 Route::get('/CertificateOfRegistration', function () {
     return Inertia::render('Public/CertificateOfRegistration');
@@ -237,6 +236,7 @@ Route::get('/api/news', [App\Http\Controllers\PublicController::class, 'getNews'
 Route::get('/api/events', [App\Http\Controllers\PublicController::class, 'getEvents'])->name('api.events');
 Route::get('/api/downloads', [App\Http\Controllers\PublicController::class, 'getDownloads'])->name('api.downloads');
 Route::get('/api/orders', [App\Http\Controllers\PublicController::class, 'getOrders'])->name('api.orders');
+Route::get('/api/transparencydocs', [App\Http\Controllers\PublicController::class, 'getTransparencyDocs'])->name('api.transparencydocs');
 
 // Public content routes
 Route::get('/news', [App\Http\Controllers\PublicController::class, 'listNews'])->name('public.news.index');
@@ -255,6 +255,10 @@ Route::get('/downloadableforms/{download:slug}', [App\Http\Controllers\PublicCon
 // --- Public Orders Routes ---
 Route::get('/orders', [App\Http\Controllers\PublicController::class, 'listOrders'])->name('public.orders.index');
 Route::get('/orders/{order:slug}', [App\Http\Controllers\PublicController::class, 'showOrder'])->name('public.orders.show');
+
+// --- Public Transparency Docs Routes ---
+//Route::get('/transparencydocs', [App\Http\Controllers\PublicController::class, 'listTransparencyDocs'])->name('public.transparencydocs.index');
+Route::get('/transparencydocs/{transparencydoc:slug}', [App\Http\Controllers\PublicController::class, 'showTransparencyDoc'])->name('public.transparencydocs.show');
 
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';
