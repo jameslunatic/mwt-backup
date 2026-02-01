@@ -127,6 +127,24 @@ const cancelReplaceFile = () => {
     const fileInput = document.getElementById('file') as HTMLInputElement;
     if (fileInput) fileInput.value = '';
 };
+
+const MAX_BASE_LENGTH = 40;
+
+const fileBase = computed(() => {
+    const file = props.transparencyDoc.file;
+    if (!file || !file.original_name) return 'Attached File';
+    const name = file.original_name;
+    const dot = name.lastIndexOf('.');
+    const base = dot !== -1 ? name.slice(0, dot) : name;
+    return base.length > MAX_BASE_LENGTH ? base.slice(0, MAX_BASE_LENGTH - 1) + '…' : base;
+});
+
+const fileExt = computed(() => {
+    const file = props.transparencyDoc.file;
+    if (!file || !file.original_name) return '';
+    const dot = file.original_name.lastIndexOf('.');
+    return dot !== -1 ? file.original_name.slice(dot) : '';
+});
 </script>
 
 <template>
@@ -230,7 +248,7 @@ const cancelReplaceFile = () => {
                                 </div>
                             </div>
 
-                            <div class="mt-6 px-5 pb-5">
+                            <div class="mt-6 pb-5">
                                 <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
                                     <div class="lg:col-span-2">
                                         <label for="description" class="block text-sm font-medium text-gray-700 dark:text-white">Description</label>
@@ -239,23 +257,24 @@ const cancelReplaceFile = () => {
                                             id="description"
                                             placeholder="Enter a brief description of the document..."
                                             class="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
-                                            rows="5"
+                                            rows="6"
                                         ></textarea>
                                         <div v-if="form.errors.description" class="mt-1 text-sm text-red-600">{{ form.errors.description }}</div>
                                     </div>
 
                                     <div>
-                                        <div v-if="props.transparencyDoc.file && !form._should_replace_file" class="col-span-full mb-4">
+                                        <div v-if="props.transparencyDoc.file && !form._should_replace_file" class="col-span-full mb-1">
                                             <label class="block text-sm font-medium text-gray-700 dark:text-white">Current Attached File</label>
                                             <div
-                                                class="mt-2 flex items-center justify-between rounded-lg border border-gray-300 bg-gray-50 p-3 text-sm dark:border-gray-600 dark:bg-gray-700"
+                                                class="mt-2 flex w-full items-center overflow-hidden rounded-lg border border-gray-300 bg-gray-50 p-3 text-sm dark:border-gray-600 dark:bg-gray-700"
                                             >
-                                                <div class="flex items-center space-x-2">
+                                                <div class="flex min-w-0 items-center space-x-2">
                                                     <FileText class="h-4 w-4 text-blue-500" />
-                                                    <span class="truncate dark:text-white">{{
-                                                        props.transparencyDoc.file.original_name || 'Attached File'
-                                                    }}</span>
+                                                    <span class="truncate dark:text-white">{{ fileBase }}</span>
+                                                    <span v-if="fileExt" class="ml-1 text-xs text-gray-500 dark:text-gray-300">{{ fileExt }}</span>
                                                 </div>
+                                            </div>
+                                            <div class="mt-2 mr-2 text-right">
                                                 <button
                                                     type="button"
                                                     @click="replaceFile"
@@ -280,7 +299,7 @@ const cancelReplaceFile = () => {
                                                 <button
                                                     type="button"
                                                     @click="cancelReplaceFile"
-                                                    class="text-xs text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
+                                                    class="mr-2 text-xs text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
                                                 >
                                                     Cancel File Replacement
                                                 </button>
