@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import AgencyFooter from './sections/AgencyFooter.vue';
 import BackToTop from './sections/BackToTop.vue';
 import MastHead from './sections/MastHead.vue';
@@ -7,49 +7,61 @@ import RightSideBar from './sections/RightSideBar.vue';
 import StandardFooter from './sections/StandardFooter.vue';
 import TopBar from './sections/TopBar.vue';
 
-// Reactive data for registration documents
-const selectedCategory = ref('all');
-const registrationData = ref({
-    'business-registration': [
-        { title: 'Business Registration Form', date: 'Updated 2024', type: 'PDF', size: '0.5 MB' },
-        { title: 'Certificate of Registration Template', date: 'Updated 2024', type: 'PDF', size: '0.8 MB' },
-        { title: 'Business Permit Application Guide', date: 'Updated 2024', type: 'PDF', size: '1.2 MB' },
-        { title: 'Registration Requirements Checklist', date: 'Updated 2024', type: 'PDF', size: '0.3 MB' },
-    ],
-    requirements: [
-        { title: 'Barangay Clearance Application', date: 'Updated 2024', type: 'PDF', size: '0.4 MB' },
-        { title: 'Community Tax Certificate (CEDULA)', date: 'Updated 2024', type: 'PDF', size: '0.6 MB' },
-        { title: 'Fire Safety Inspection Certificate', date: 'Updated 2024', type: 'PDF', size: '0.7 MB' },
-        { title: 'Sanitary Permit Application', date: 'Updated 2024', type: 'PDF', size: '0.5 MB' },
-    ],
-    fees: [
-        { title: 'Business Registration Fee Schedule', date: 'Updated 2024', type: 'PDF', size: '0.8 MB' },
-        { title: 'Municipal Tax Rates and Fees', date: 'Updated 2024', type: 'PDF', size: '1.1 MB' },
-        { title: 'Payment Procedures and Methods', date: 'Updated 2024', type: 'PDF', size: '0.9 MB' },
-        { title: 'Fee Exemptions and Discounts', date: 'Updated 2024', type: 'PDF', size: '0.6 MB' },
-    ],
-    procedures: [
-        { title: 'Step-by-Step Registration Process', date: 'Updated 2024', type: 'PDF', size: '1.5 MB' },
-        { title: 'Online Registration Guide', date: 'Updated 2024', type: 'PDF', size: '2.1 MB' },
-        { title: 'Document Processing Timeline', date: 'Updated 2024', type: 'PDF', size: '0.8 MB' },
-        { title: 'Appeal and Grievance Procedures', date: 'Updated 2024', type: 'PDF', size: '1.0 MB' },
-    ],
-    renewal: [
-        { title: 'Business Permit Renewal Form', date: 'Updated 2024', type: 'PDF', size: '0.7 MB' },
-        { title: 'Annual Renewal Requirements', date: 'Updated 2024', type: 'PDF', size: '0.9 MB' },
-        { title: 'Late Renewal Penalties', date: 'Updated 2024', type: 'PDF', size: '0.5 MB' },
-        { title: 'Renewal Processing Guidelines', date: 'Updated 2024', type: 'PDF', size: '0.8 MB' },
-    ],
+const props = defineProps({
+    transparencydocs: Object,
+    publishedYears: Array,
+    activeCategoryFilter: [String, null],
+    activeSubcategoryFilter: [String, null],
+    activeYear: [String, Number, null],
+    categoryOptions: Array,
+    subcategoryOptions: Array,
+    metaTitle: String,
+    metaDescription: String,
+    storageUrl: String,
 });
 
-const categories = [
-    { id: 'all', name: 'All Documents', icon: '📋' },
-    { id: 'business-registration', name: 'Business Registration', icon: '🏢' },
-    { id: 'requirements', name: 'Requirements', icon: '📋' },
-    { id: 'fees', name: 'Fees & Taxes', icon: '💰' },
-    { id: 'procedures', name: 'Procedures', icon: '⚙️' },
-    { id: 'renewal', name: 'Renewal', icon: '🔄' },
-];
+const selectedCategory = ref(props.activeSubcategoryFilter || 'all');
+
+const prettify = (val: string | null) => (val ? val.replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : '');
+
+const categories = computed(() => {
+    const base = [{ id: 'all', name: 'All Documents', icon: '📋' }];
+    if (props.subcategoryOptions && props.subcategoryOptions.length) {
+        return base.concat((props.subcategoryOptions as any).map((s: any) => ({ id: s.value, name: s.label, icon: '' })));
+    }
+    const existing: string[] = [];
+    (props.transparencydocs?.data || []).forEach((d: any) => {
+        if (d.subcategory && !existing.includes(d.subcategory)) existing.push(d.subcategory);
+    });
+    return base.concat(existing.map((s) => ({ id: s, name: prettify(s), icon: '' })));
+});
+
+const filteredDocs = computed(() => {
+    const list = props.transparencydocs?.data || [];
+    if (selectedCategory.value === 'all') return list;
+    return list.filter((d: any) => d.subcategory === selectedCategory.value);
+});
+
+const formatDate = (dateString: string | null) => {
+    if (!dateString) return 'N/A';
+    try {
+        return new Date(dateString).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+        });
+    } catch (e) {
+        return 'Invalid Date';
+    }
+};
+
+const getFileSize = (bytes: number | null) => {
+    if (!bytes) return '';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+};
 
 const selectCategory = (categoryId: string) => {
     selectedCategory.value = categoryId;
@@ -207,30 +219,28 @@ const selectCategory = (categoryId: string) => {
 
                         <!-- Documents Grid -->
                         <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                            <div
-                                v-for="(documents, categoryId) in registrationData"
-                                :key="categoryId"
-                                v-show="selectedCategory === 'all' || selectedCategory === categoryId"
-                            >
-                                <div
-                                    v-for="(document, index) in documents"
-                                    :key="index"
-                                    class="cursor-pointer rounded-lg bg-gray-50 p-4 transition-shadow hover:shadow-md"
-                                >
-                                    <div class="mb-3 flex items-start justify-between">
-                                        <div class="flex-1">
-                                            <h4 class="mb-1 text-sm font-semibold text-gray-900">{{ document.title }}</h4>
-                                            <p class="text-xs text-gray-500">{{ document.date }}</p>
-                                        </div>
-                                        <div class="flex items-center space-x-2">
-                                            <span class="rounded bg-blue-100 px-2 py-1 text-xs text-blue-800">{{ document.type }}</span>
-                                            <span class="text-xs text-gray-500">{{ document.size }}</span>
-                                        </div>
+                            <div v-for="doc in filteredDocs" :key="doc.id">
+                                <div class="cursor-pointer rounded-lg bg-gray-50 p-4 transition-shadow hover:shadow-md">
+                                    <div class="mb-3">
+                                        <h4 class="mb-1 text-sm font-semibold text-gray-900">{{ doc.title }}</h4>
+                                        <p class="text-xs text-gray-500">
+                                            {{ doc.subcategory ? prettify(doc.subcategory) : '' }}{{ doc.subcategory ? ' • ' : ''
+                                            }}{{ formatDate(doc.published_at || doc.date) }}
+                                        </p>
                                     </div>
-                                    <div class="flex items-center justify-between">
-                                        <button class="text-xs font-medium text-blue-600 hover:text-blue-800">View Document</button>
-                                        <button class="text-xs font-medium text-green-600 hover:text-green-800">Download</button>
+                                    <div class="mb-3">
+                                        <div v-if="doc.file && doc.file.path">
+                                            <a
+                                                :href="`${props.storageUrl}${doc.file.path}`"
+                                                target="_blank"
+                                                class="text-sm text-blue-600 hover:underline"
+                                                >{{ doc.file.original_name || 'Download' }}</a
+                                            >
+                                            <span class="ml-2 text-xs text-gray-500">{{ getFileSize(doc.file.size) }}</span>
+                                        </div>
+                                        <div v-else class="text-sm text-gray-500">No file attached</div>
                                     </div>
+                                    <p class="mt-2 text-sm text-gray-700">{{ doc.description }}</p>
                                 </div>
                             </div>
                         </div>

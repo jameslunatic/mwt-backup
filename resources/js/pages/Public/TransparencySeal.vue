@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import AgencyFooter from './sections/AgencyFooter.vue';
 import BackToTop from './sections/BackToTop.vue';
 import MastHead from './sections/MastHead.vue';
@@ -7,49 +7,63 @@ import RightSideBar from './sections/RightSideBar.vue';
 import StandardFooter from './sections/StandardFooter.vue';
 import TopBar from './sections/TopBar.vue';
 
-// Reactive data for transparency documents
-const selectedCategory = ref('all');
-const transparencyData = ref({
-    'financial-reports': [
-        { title: 'Annual Financial Report 2024', date: 'December 2024', type: 'PDF', size: '2.5 MB' },
-        { title: 'Quarterly Financial Report Q4 2024', date: 'October 2024', type: 'PDF', size: '1.8 MB' },
-        { title: 'Budget Execution Report 2024', date: 'September 2024', type: 'PDF', size: '3.2 MB' },
-        { title: 'Statement of Receipts and Expenditures', date: 'August 2024', type: 'PDF', size: '2.1 MB' },
-    ],
-    procurement: [
-        { title: 'Annual Procurement Plan 2024', date: 'January 2024', type: 'PDF', size: '1.5 MB' },
-        { title: 'Bid Documents - Municipal Hall Renovation', date: 'March 2024', type: 'PDF', size: '4.2 MB' },
-        { title: 'Contract Awards Report Q3 2024', date: 'September 2024', type: 'PDF', size: '2.8 MB' },
-        { title: 'Supplies and Materials Procurement', date: 'November 2024', type: 'PDF', size: '1.9 MB' },
-    ],
-    projects: [
-        { title: 'Infrastructure Projects Status Report', date: 'December 2024', type: 'PDF', size: '3.5 MB' },
-        { title: 'Road Construction Projects 2024', date: 'October 2024', type: 'PDF', size: '2.7 MB' },
-        { title: 'Water System Improvement Project', date: 'August 2024', type: 'PDF', size: '4.1 MB' },
-        { title: 'Public Market Rehabilitation Project', date: 'June 2024', type: 'PDF', size: '3.8 MB' },
-    ],
-    ordinances: [
-        { title: 'Municipal Ordinance No. 2024-001', date: 'January 2024', type: 'PDF', size: '1.2 MB' },
-        { title: 'Municipal Ordinance No. 2024-002', date: 'March 2024', type: 'PDF', size: '1.4 MB' },
-        { title: 'Municipal Ordinance No. 2024-003', date: 'May 2024', type: 'PDF', size: '1.6 MB' },
-        { title: 'Municipal Ordinance No. 2024-004', date: 'July 2024', type: 'PDF', size: '1.3 MB' },
-    ],
-    resolutions: [
-        { title: 'Municipal Resolution No. 2024-001', date: 'February 2024', type: 'PDF', size: '0.8 MB' },
-        { title: 'Municipal Resolution No. 2024-002', date: 'April 2024', type: 'PDF', size: '0.9 MB' },
-        { title: 'Municipal Resolution No. 2024-003', date: 'June 2024', type: 'PDF', size: '1.1 MB' },
-        { title: 'Municipal Resolution No. 2024-004', date: 'August 2024', type: 'PDF', size: '1.0 MB' },
-    ],
+// Dynamic props passed from Inertia
+const props = defineProps({
+    transparencydocs: Object,
+    publishedYears: Array,
+    activeCategoryFilter: [String, null],
+    activeSubcategoryFilter: [String, null],
+    activeYear: [String, Number, null],
+    categoryOptions: Array,
+    subcategoryOptions: Array,
+    metaTitle: String,
+    metaDescription: String,
+    storageUrl: String,
 });
 
-const categories = [
-    { id: 'all', name: 'All Documents', icon: '📋' },
-    { id: 'financial-reports', name: 'Financial Reports', icon: '💰' },
-    { id: 'procurement', name: 'Procurement', icon: '🏗️' },
-    { id: 'projects', name: 'Projects', icon: '🏢' },
-    { id: 'ordinances', name: 'Ordinances', icon: '⚖️' },
-    { id: 'resolutions', name: 'Resolutions', icon: '📜' },
-];
+const selectedCategory = ref(props.activeSubcategoryFilter || 'all');
+
+const prettify = (val: string | null) => (val ? val.replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : '');
+
+const categories = computed(() => {
+    const base = [{ id: 'all', name: 'All Documents', icon: '📋' }];
+    if (props.subcategoryOptions && props.subcategoryOptions.length) {
+        return base.concat((props.subcategoryOptions as any).map((s: any) => ({ id: s.value, name: s.label, icon: '' })));
+    }
+    // Derive from docs if no explicit options
+    const existing: string[] = [];
+    (props.transparencydocs?.data || []).forEach((d: any) => {
+        if (d.subcategory && !existing.includes(d.subcategory)) existing.push(d.subcategory);
+    });
+    return base.concat(existing.map((s) => ({ id: s, name: prettify(s), icon: '' })));
+});
+
+const filteredDocs = computed(() => {
+    const list = props.transparencydocs?.data || [];
+    if (selectedCategory.value === 'all') return list;
+    return list.filter((d: any) => d.subcategory === selectedCategory.value);
+});
+
+const formatDate = (dateString: string | null) => {
+    if (!dateString) return 'N/A';
+    try {
+        return new Date(dateString).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+        });
+    } catch (e) {
+        return 'Invalid Date';
+    }
+};
+
+const getFileSize = (bytes: number | null) => {
+    if (!bytes) return '';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+};
 
 const selectCategory = (categoryId: string) => {
     selectedCategory.value = categoryId;
@@ -134,30 +148,30 @@ const selectCategory = (categoryId: string) => {
 
                         <!-- Documents Grid -->
                         <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                            <div
-                                v-for="(documents, categoryId) in transparencyData"
-                                :key="categoryId"
-                                v-show="selectedCategory === 'all' || selectedCategory === categoryId"
-                            >
-                                <div
-                                    v-for="(document, index) in documents"
-                                    :key="index"
-                                    class="cursor-pointer rounded-lg bg-gray-50 p-4 transition-shadow hover:shadow-md"
-                                >
-                                    <div class="mb-3 flex items-start justify-between">
-                                        <div class="flex-1">
-                                            <h4 class="mb-1 text-sm font-semibold text-gray-900">{{ document.title }}</h4>
-                                            <p class="text-xs text-gray-500">{{ document.date }}</p>
-                                        </div>
-                                        <div class="flex items-center space-x-2">
-                                            <span class="rounded bg-blue-100 px-2 py-1 text-xs text-blue-800">{{ document.type }}</span>
-                                            <span class="text-xs text-gray-500">{{ document.size }}</span>
-                                        </div>
+                            <div v-for="doc in filteredDocs" :key="doc.id">
+                                <div class="cursor-pointer rounded-lg bg-gray-50 p-4 transition-shadow hover:shadow-md">
+                                    <div class="mb-3">
+                                        <h4 class="mb-1 text-sm font-semibold text-gray-900">{{ doc.title }}</h4>
+                                        <p class="text-xs text-gray-500">
+                                            {{ doc.subcategory ? prettify(doc.subcategory) : '' }}{{ doc.subcategory ? ' • ' : ''
+                                            }}{{ formatDate(doc.published_at || doc.date) }}
+                                        </p>
                                     </div>
-                                    <div class="flex items-center justify-between">
-                                        <button class="text-xs font-medium text-blue-600 hover:text-blue-800">View Document</button>
-                                        <button class="text-xs font-medium text-green-600 hover:text-green-800">Download</button>
+
+                                    <div class="mb-3">
+                                        <div v-if="doc.file && doc.file.path">
+                                            <a
+                                                :href="`${props.storageUrl}${doc.file.path}`"
+                                                target="_blank"
+                                                class="text-sm text-blue-600 hover:underline"
+                                                >{{ doc.file.original_name || 'Download' }}</a
+                                            >
+                                            <span class="ml-2 text-xs text-gray-500">{{ getFileSize(doc.file.size) }}</span>
+                                        </div>
+                                        <div v-else class="text-sm text-gray-500">No file attached</div>
                                     </div>
+
+                                    <p class="mt-2 text-sm text-gray-700">{{ doc.description }}</p>
                                 </div>
                             </div>
                         </div>

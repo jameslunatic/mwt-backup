@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import AgencyFooter from './sections/AgencyFooter.vue';
 import MastHead from './sections/MastHead.vue';
 import RightSideBar from './sections/RightSideBar.vue';
@@ -30,49 +30,62 @@ onMounted(() => {
     };
 });
 
-// Reactive data for safety seal documents
-const selectedCategory = ref('all');
-const safetySealData = ref({
-    'safety-protocols': [
-        { title: 'COVID-19 Safety Protocols Guide', date: 'Updated 2024', type: 'PDF', size: '1.2 MB' },
-        { title: 'Health and Safety Standards Manual', date: 'Updated 2024', type: 'PDF', size: '2.1 MB' },
-        { title: 'Sanitation and Disinfection Guidelines', date: 'Updated 2024', type: 'PDF', size: '0.8 MB' },
-        { title: 'Social Distancing Implementation Guide', date: 'Updated 2024', type: 'PDF', size: '0.9 MB' },
-    ],
-    certification: [
-        { title: 'Safety Seal Application Form', date: 'Updated 2024', type: 'PDF', size: '0.5 MB' },
-        { title: 'Safety Seal Certification Checklist', date: 'Updated 2024', type: 'PDF', size: '0.7 MB' },
-        { title: 'Safety Seal Renewal Process', date: 'Updated 2024', type: 'PDF', size: '0.6 MB' },
-        { title: 'Safety Seal Display Guidelines', date: 'Updated 2024', type: 'PDF', size: '0.4 MB' },
-    ],
-    inspection: [
-        { title: 'Safety Inspection Checklist', date: 'Updated 2024', type: 'PDF', size: '1.0 MB' },
-        { title: 'Health Inspection Requirements', date: 'Updated 2024', type: 'PDF', size: '0.8 MB' },
-        { title: 'Facility Safety Assessment Form', date: 'Updated 2024', type: 'PDF', size: '0.9 MB' },
-        { title: 'Compliance Monitoring Report', date: 'Updated 2024', type: 'PDF', size: '0.7 MB' },
-    ],
-    training: [
-        { title: 'Staff Safety Training Manual', date: 'Updated 2024', type: 'PDF', size: '2.5 MB' },
-        { title: 'COVID-19 Awareness Training', date: 'Updated 2024', type: 'PDF', size: '1.8 MB' },
-        { title: 'Emergency Response Procedures', date: 'Updated 2024', type: 'PDF', size: '1.3 MB' },
-        { title: 'Health Protocol Training Guide', date: 'Updated 2024', type: 'PDF', size: '1.6 MB' },
-    ],
-    compliance: [
-        { title: 'Safety Seal Compliance Report', date: 'Updated 2024', type: 'PDF', size: '0.8 MB' },
-        { title: 'Health Standards Compliance Checklist', date: 'Updated 2024', type: 'PDF', size: '0.6 MB' },
-        { title: 'Safety Violation Report Form', date: 'Updated 2024', type: 'PDF', size: '0.5 MB' },
-        { title: 'Compliance Monitoring Guidelines', date: 'Updated 2024', type: 'PDF', size: '0.9 MB' },
-    ],
+// Dynamic props
+const props = defineProps({
+    transparencydocs: Object,
+    publishedYears: Array,
+    activeCategoryFilter: [String, null],
+    activeSubcategoryFilter: [String, null],
+    activeYear: [String, Number, null],
+    categoryOptions: Array,
+    subcategoryOptions: Array,
+    metaTitle: String,
+    metaDescription: String,
+    storageUrl: String,
 });
 
-const categories = [
-    { id: 'all', name: 'All Documents', icon: '📋' },
-    { id: 'safety-protocols', name: 'Safety Protocols', icon: '🛡️' },
-    { id: 'certification', name: 'Certification', icon: '🏆' },
-    { id: 'inspection', name: 'Inspection', icon: '🔍' },
-    { id: 'training', name: 'Training', icon: '📚' },
-    { id: 'compliance', name: 'Compliance', icon: '✅' },
-];
+const selectedCategory = ref(props.activeSubcategoryFilter || 'all');
+
+const prettify = (val: string | null) => (val ? val.replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : '');
+
+const categories = computed(() => {
+    const base = [{ id: 'all', name: 'All Documents', icon: '📋' }];
+    if (props.subcategoryOptions && props.subcategoryOptions.length) {
+        return base.concat((props.subcategoryOptions as any).map((s: any) => ({ id: s.value, name: s.label, icon: '' })));
+    }
+    const existing: string[] = [];
+    (props.transparencydocs?.data || []).forEach((d: any) => {
+        if (d.subcategory && !existing.includes(d.subcategory)) existing.push(d.subcategory);
+    });
+    return base.concat(existing.map((s) => ({ id: s, name: prettify(s), icon: '' })));
+});
+
+const filteredDocs = computed(() => {
+    const list = props.transparencydocs?.data || [];
+    if (selectedCategory.value === 'all') return list;
+    return list.filter((d: any) => d.subcategory === selectedCategory.value);
+});
+
+const formatDate = (dateString: string | null) => {
+    if (!dateString) return 'N/A';
+    try {
+        return new Date(dateString).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+        });
+    } catch (e) {
+        return 'Invalid Date';
+    }
+};
+
+const getFileSize = (bytes: number | null) => {
+    if (!bytes) return '';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+};
 
 const selectCategory = (categoryId: string) => {
     selectedCategory.value = categoryId;
@@ -233,30 +246,28 @@ onUnmounted(() => {
 
                         <!-- Documents Grid -->
                         <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                            <div
-                                v-for="(documents, categoryId) in safetySealData"
-                                :key="categoryId"
-                                v-show="selectedCategory === 'all' || selectedCategory === categoryId"
-                            >
-                                <div
-                                    v-for="(document, index) in documents"
-                                    :key="index"
-                                    class="cursor-pointer rounded-lg bg-gray-50 p-4 transition-shadow hover:shadow-md"
-                                >
-                                    <div class="mb-3 flex items-start justify-between">
-                                        <div class="flex-1">
-                                            <h4 class="mb-1 text-sm font-semibold text-gray-900">{{ document.title }}</h4>
-                                            <p class="text-xs text-gray-500">{{ document.date }}</p>
-                                        </div>
-                                        <div class="flex items-center space-x-2">
-                                            <span class="rounded bg-green-100 px-2 py-1 text-xs text-green-800">{{ document.type }}</span>
-                                            <span class="text-xs text-gray-500">{{ document.size }}</span>
-                                        </div>
+                            <div v-for="doc in filteredDocs" :key="doc.id">
+                                <div class="cursor-pointer rounded-lg bg-gray-50 p-4 transition-shadow hover:shadow-md">
+                                    <div class="mb-3">
+                                        <h4 class="mb-1 text-sm font-semibold text-gray-900">{{ doc.title }}</h4>
+                                        <p class="text-xs text-gray-500">
+                                            {{ doc.subcategory ? prettify(doc.subcategory) : '' }}{{ doc.subcategory ? ' • ' : ''
+                                            }}{{ formatDate(doc.published_at || doc.date) }}
+                                        </p>
                                     </div>
-                                    <div class="flex items-center justify-between">
-                                        <button class="text-xs font-medium text-blue-600 hover:text-blue-800">View Document</button>
-                                        <button class="text-xs font-medium text-green-600 hover:text-green-800">Download</button>
+                                    <div class="mb-3">
+                                        <div v-if="doc.file && doc.file.path">
+                                            <a
+                                                :href="`${props.storageUrl}${doc.file.path}`"
+                                                target="_blank"
+                                                class="text-sm text-blue-600 hover:underline"
+                                                >{{ doc.file.original_name || 'Download' }}</a
+                                            >
+                                            <span class="ml-2 text-xs text-gray-500">{{ getFileSize(doc.file.size) }}</span>
+                                        </div>
+                                        <div v-else class="text-sm text-gray-500">No file attached</div>
                                     </div>
+                                    <p class="mt-2 text-sm text-gray-700">{{ doc.description }}</p>
                                 </div>
                             </div>
                         </div>

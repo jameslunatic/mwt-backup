@@ -80,19 +80,25 @@ Route::get('/NGA-DTINegosyoCenter', function () {
     return Inertia::render('Public/NGA-DTINegosyoCenter');
 })->name('NGA-DTINegosyoCenter');
 
-Route::get('/TransparencySeal', [App\Http\Controllers\PublicController::class, 'listTransparencyDocs'])
-    ->name('TransparencySeal');
+Route::get('/TransparencySeal', function (\Illuminate\Http\Request $request) {
+    // Default to the transparency category
+    $request->merge(['category' => 'transparency']);
+    return app(\App\Http\Controllers\PublicController::class)->listTransparencyDocs($request);
+})->name('TransparencySeal');
 
-Route::get('/CertificateOfRegistration', function () {
-    return Inertia::render('Public/CertificateOfRegistration');
+Route::get('/CertificateOfRegistration', function (\Illuminate\Http\Request $request) {
+    $request->merge(['category' => 'registration']);
+    return app(\App\Http\Controllers\PublicController::class)->listTransparencyDocs($request);
 })->name('CertificateOfRegistration');
 
-Route::get('/SafetySeal', function () {
-    return Inertia::render('Public/SafetySeal');
+Route::get('/SafetySeal', function (\Illuminate\Http\Request $request) {
+    $request->merge(['category' => 'safety']);
+    return app(\App\Http\Controllers\PublicController::class)->listTransparencyDocs($request);
 })->name('SafetySeal');
 
-Route::get('/CitizensCharter', function () {
-    return Inertia::render('Public/CitizensCharter');
+Route::get('/CitizensCharter', function (\Illuminate\Http\Request $request) {
+    $request->merge(['category' => 'citizencharter']);
+    return app(\App\Http\Controllers\PublicController::class)->listTransparencyDocs($request);
 })->name('CitizensCharter');
 
 Route::get('/Archives', function () {

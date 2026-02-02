@@ -473,15 +473,59 @@ class PublicController extends Controller
             ['label' => 'Safety Seal', 'value' => 'safety'],
         ];
 
-        return Inertia::render('Public/TransparencySeal', [
+        // Determine a category-specific label and meta title when a category is active
+        $categoryLabel = null;
+        foreach ($categoryOptions as $opt) {
+            if (isset($categoryFilter) && $opt['value'] === $categoryFilter) {
+                $categoryLabel = $opt['label'];
+                break;
+            }
+        }
+
+        $metaTitle = $categoryLabel ? ($categoryLabel . ' Documents') : 'Transparency Documents';
+        $metaDescription = $categoryLabel
+            ? "Browse published {$categoryLabel} documents by category, subcategory, and year."
+            : 'Browse published transparency documents by category, subcategory, and year.';
+
+        // Subcategory options (label/value) for the currently selected category, if any
+        $subcategoryOptions = [];
+        if ($categoryFilter) {
+            $subcats = TransparencyDoc::where('status', 'published')
+                ->where('category', $categoryFilter)
+                ->pluck('subcategory')
+                ->unique()
+                ->filter()
+                ->toArray();
+
+            foreach ($subcats as $s) {
+                $subcategoryOptions[] = [
+                    'label' => ucwords(str_replace(['-', '_'], ' ', $s)),
+                    'value' => $s,
+                ];
+            }
+        }
+
+        // Choose the page to render based on category
+        $pageMap = [
+            'transparency' => 'Public/TransparencySeal',
+            'registration' => 'Public/CertificateOfRegistration',
+            'safety' => 'Public/SafetySeal',
+            'citizencharter' => 'Public/CitizensCharter',
+        ];
+
+        $pageToRender = $pageMap[$categoryFilter] ?? 'Public/TransparencySeal';
+
+        return Inertia::render($pageToRender, [
             'transparencydocs' => $docs,
             'publishedYears' => $publishedYears,
             'activeCategoryFilter' => $categoryFilter,
             'activeSubcategoryFilter' => $subcategoryFilter,
             'activeYear' => $yearFilter,
             'categoryOptions' => $categoryOptions,
-            'metaTitle' => 'Transparency Documents',
-            'metaDescription' => 'Browse published transparency documents by category, subcategory, and year.',
+            'subcategoryOptions' => $subcategoryOptions,
+            'storageUrl' => Storage::url(''),
+            'metaTitle' => $metaTitle,
+            'metaDescription' => $metaDescription,
         ]);
     }
 }
