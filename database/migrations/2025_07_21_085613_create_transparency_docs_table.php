@@ -16,10 +16,10 @@ return new class extends Migration
             $table->json('file')->nullable();
             $table->enum('category', ['transparency', 'citizencharter', 'safety', 'registration']);
             $table->enum('subcategory', [
-                'financialreport', 'procurement', 'projects', 'ordinances', 'resolutions',
-                'servicestandards', 'stepbystep', 'forms', 'policies',
-                'businessregistration', 'requirements', 'feestaxes', 'procedures', 'renewal',
-                'safetyprotocols', 'certification', 'inspection', 'training', 'compliance'
+                'financial_report', 'procurement', 'projects', 'ordinances', 'resolutions',
+                'service_standards', 'step-by-step_guide', 'forms', 'policies',
+                'business_registration', 'requirements', 'fees_taxes', 'procedures', 'renewal',
+                'safety_protocols', 'certification', 'inspection', 'training', 'compliance'
             ]);
             $table->enum('status', ['draft', 'published', 'archived'])->default('draft');
             $table->timestamp('published_at');

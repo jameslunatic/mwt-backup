@@ -10,10 +10,10 @@ class TransparencyDocFactory extends Factory
     public function definition(): array
     {
         $categories = [
-            'transparency' => ['financialreport', 'procurement', 'projects', 'ordinances', 'resolutions'],
-            'citizencharter' => ['servicestandards', 'stepbystep', 'forms', 'policies'],
-            'registration' => ['businessregistration', 'requirements', 'feestaxes', 'procedures', 'renewal'],
-            'safety' => ['safetyprotocols', 'certification', 'inspection', 'training', 'compliance'],
+            'transparency' => ['financial_report', 'procurement', 'projects', 'ordinances', 'resolutions'],
+            'citizencharter' => ['service_standards', 'step-by-step_guide', 'forms', 'policies'],
+            'registration' => ['business_registration', 'requirements', 'fees_taxes', 'procedures', 'renewal'],
+            'safety' => ['safety_protocols', 'certification', 'inspection', 'training', 'compliance'],
         ];
 
         $category = fake()->randomElement(array_keys($categories));
