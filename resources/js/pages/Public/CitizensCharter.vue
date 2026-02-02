@@ -41,26 +41,65 @@ const props = defineProps({
     storageUrl: String,
 });
 
-const selectedCategory = ref(props.activeSubcategoryFilter || 'all');
+const slugify = (val: string | null | undefined) =>
+    val
+        ? String(val)
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, '-')
+              .replace(/(^-|-$)/g, '')
+        : '';
+const normalizeKey = (val: string | null | undefined) =>
+    val
+        ? String(val)
+              .toLowerCase()
+              .replace(/[^a-z0-9]/g, '')
+              .replace(/s$/, '')
+        : '';
+
+const selectedCategory = ref(slugify(props.activeSubcategoryFilter) || 'all');
 
 const prettify = (val: string | null) => (val ? val.replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : '');
 
+import { subcategoryMap } from '@/helpers/transparencySubcategories';
+
+const defaultCategories = [
+    { id: 'service_standards', name: 'Service Standards', icon: '⭐' },
+    { id: 'step-by-step_guide', name: 'Step-by-Step Guide', icon: '📝' },
+    { id: 'forms', name: 'Forms', icon: '📄' },
+    { id: 'policies', name: 'Policies', icon: '⚖️' },
+];
+
 const categories = computed(() => {
-    const base = [{ id: 'all', name: 'All Documents', icon: '📋' }];
-    if (props.subcategoryOptions && props.subcategoryOptions.length) {
-        return base.concat((props.subcategoryOptions as any).map((s: any) => ({ id: s.value, name: s.label, icon: '' })));
-    }
-    const existing: string[] = [];
-    (props.transparencydocs?.data || []).forEach((d: any) => {
-        if (d.subcategory && !existing.includes(d.subcategory)) existing.push(d.subcategory);
+    const map = new Map<string, { id: string; name: string; icon: string }>();
+    map.set('all', { id: 'all', name: 'All Documents', icon: '📋' });
+
+    const defaultsMap = new Map(defaultCategories.map((c) => [normalizeKey(c.id), c]));
+
+    const canonical = subcategoryMap['citizencharter'] || [];
+    canonical.forEach((s) => {
+        const key = normalizeKey(s.value);
+        const def = defaultsMap.get(key);
+        map.set(key, { id: slugify(s.value), name: s.label, icon: def?.icon || '' });
     });
-    return base.concat(existing.map((s) => ({ id: s, name: prettify(s), icon: '' })));
+
+    if (props.subcategoryOptions && props.subcategoryOptions.length) {
+        (props.subcategoryOptions as any).forEach((s: any) => {
+            const key = normalizeKey(s.value || s.label);
+            if (!map.has(key)) {
+                const def = defaultsMap.get(key);
+                map.set(key, { id: slugify(s.value), name: s.label, icon: def?.icon || '' });
+            }
+        });
+    }
+
+    return Array.from(map.values());
 });
 
 const filteredDocs = computed(() => {
     const list = props.transparencydocs?.data || [];
     if (selectedCategory.value === 'all') return list;
-    return list.filter((d: any) => d.subcategory === selectedCategory.value);
+    const selectedKey = normalizeKey(selectedCategory.value);
+    return list.filter((d: any) => normalizeKey(d.subcategory) === selectedKey);
 });
 
 const formatDate = (dateString: string | null) => {
@@ -85,7 +124,7 @@ const getFileSize = (bytes: number | null) => {
 };
 
 const selectCategory = (categoryId: string) => {
-    selectedCategory.value = categoryId;
+    selectedCategory.value = slugify(categoryId);
 };
 
 onUnmounted(() => {
@@ -245,7 +284,12 @@ onUnmounted(() => {
                             </button>
                         </div>
                         <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                            <div v-for="doc in filteredDocs" :key="doc.id">
+                            <div v-if="(filteredDocs || []).length === 0" class="col-span-full p-8 text-center text-gray-600 dark:text-gray-400">
+                                <p class="text-lg font-medium">No available documents</p>
+                                <p class="mt-2 text-sm">There are currently no documents for this category. Please check back later.</p>
+                            </div>
+
+                            <div v-else v-for="doc in filteredDocs" :key="doc.id">
                                 <div class="cursor-pointer rounded-lg bg-gray-50 p-4 transition-shadow hover:shadow-md">
                                     <div class="mb-3 flex items-start justify-between">
                                         <div class="flex-1">

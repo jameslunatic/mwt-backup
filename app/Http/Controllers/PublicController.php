@@ -499,7 +499,7 @@ class PublicController extends Controller
 
             foreach ($subcats as $s) {
                 $subcategoryOptions[] = [
-                    'label' => ucwords(str_replace(['-', '_'], ' ', $s)),
+                    'label' => ucwords(str_replace(['_'], ' ', $s)),
                     'value' => $s,
                 ];
             }
