@@ -420,17 +420,28 @@ class PublicController extends Controller
         ]);
     }
 
-    public function showTransparencyDoc(TransparencyDoc $transparencydoc)
+    public function showTransparencyDoc(Request $request, TransparencyDoc $transparencydoc)
     {
         if ($transparencydoc->status !== 'published') {
             abort(404);
         }
+
+        $from = $request->input('from');
+        $pageMap = [
+            'transparency' => route('TransparencySeal'),
+            'registration' => route('CertificateOfRegistration'),
+            'safety' => route('SafetySeal'),
+            'citizencharter' => route('CitizensCharter'),
+        ];
+        $backUrl = $pageMap[$from] ?? route('TransparencyLanding');
 
         $storageUrl = Storage::url('');
 
         return Inertia::render('Public/TransparencyDocShow', [
             'transparencydoc' => $transparencydoc,
             'storageUrl' => $storageUrl,
+            'from' => $from,
+            'backUrl' => $backUrl,
             'metaTitle' => $transparencydoc->title,
             'metaDescription' => $transparencydoc->excerpt ?? str()->limit(strip_tags($transparencydoc->description), 150),
         ]);
