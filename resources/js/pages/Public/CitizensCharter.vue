@@ -123,6 +123,13 @@ const getFileSize = (bytes: number | null) => {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
 };
 
+const formatMimeType = (mime: string | null) => {
+    if (!mime) return 'FILE';
+    // Extracts the part after the slash and capitalizes it
+    const type = mime.split('/').pop() || 'FILE';
+    return type.toUpperCase();
+};
+
 const selectCategory = (categoryId: string) => {
     selectedCategory.value = slugify(categoryId);
 };
@@ -291,20 +298,24 @@ onUnmounted(() => {
 
                             <div v-else v-for="doc in filteredDocs" :key="doc.id">
                                 <div class="cursor-pointer rounded-lg bg-gray-50 p-4 transition-shadow hover:shadow-md">
-                                    <div class="mb-3 flex items-start justify-between">
-                                        <div class="flex-1">
-                                            <h4 class="mb-1 text-sm font-semibold text-gray-900">{{ doc.title }}</h4>
-                                            <p class="text-xs text-gray-500">
-                                                {{ doc.subcategory ? prettify(doc.subcategory) : '' }}{{ doc.subcategory ? ' • ' : ''
-                                                }}{{ formatDate(doc.published_at || doc.date) }}
-                                            </p>
+                                    <div>
+                                        <div class="flex items-start justify-between gap-4">
+                                            <div class="min-w-0 flex-1">
+                                                <h4 class="mb-1 text-sm leading-tight font-semibold break-words text-gray-900">{{ doc.title }}</h4>
+                                            </div>
+                                            <div class="flex flex-shrink-0 flex-col items-end space-y-1">
+                                                <p class="rounded bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-800">
+                                                    {{ formatMimeType(doc.file?.mime_type) }}
+                                                </p>
+                                                <p class="text-[10px] whitespace-nowrap text-gray-500">
+                                                    {{ getFileSize(doc.file?.size || null) }}
+                                                </p>
+                                            </div>
                                         </div>
-                                        <div class="flex items-center space-x-2">
-                                            <span class="rounded bg-blue-100 px-2 py-1 text-xs text-blue-800">{{
-                                                doc.file?.mime_type || 'PDF'
-                                            }}</span>
-                                            <span class="text-xs text-gray-500">{{ getFileSize(doc.file?.size || null) }}</span>
-                                        </div>
+                                        <p class="mt-1 text-xs text-gray-500">
+                                            {{ doc.subcategory ? prettify(doc.subcategory) : '' }}{{ doc.subcategory ? ' • ' : ''
+                                            }}{{ formatDate(doc.published_at || doc.date) }}
+                                        </p>
                                     </div>
 
                                     <div class="mt-3 flex items-center justify-between">
