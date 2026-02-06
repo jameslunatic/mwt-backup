@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
+import { Download, File as FileIcon } from 'lucide-vue-next';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import MunicipalityMap from './MunicipalityMap.vue';
 import RightSideBar from './RightSideBar.vue';
 import WeatherWidget from './WeatherWidget.vue';
-import { Download, File as FileIcon, ArrowRight } from 'lucide-vue-next';
 
 interface Props {
     events?: any[];
@@ -17,7 +17,7 @@ const props = withDefaults(defineProps<Props>(), {
     events: () => [],
     news: () => [],
     downloads: () => [],
-    orders: () => ({administrative: [], executive: []}),
+    orders: () => ({ administrative: [], executive: [] }),
 });
 
 const page = usePage();
@@ -260,8 +260,10 @@ const executiveOrdersVisible = ref(false);
 const onlineServicesVisible = ref(false);
 const archiveVisible = ref(false);
 const formsVisible = ref(false);
+const mapVisible = ref(false);
 const hoursVisible = ref(false);
 const calendarVisible = ref(false);
+const weatherVisible = ref(false);
 const showBackToTop = ref(false);
 
 const handleScroll = () => {
@@ -299,8 +301,10 @@ onMounted(() => {
                 if (target.classList.contains('onlineServices-section')) onlineServicesVisible.value = true;
                 if (target.classList.contains('archive-section')) archiveVisible.value = true;
                 if (target.classList.contains('forms-section')) formsVisible.value = true;
+                if (target.classList.contains('map-section')) mapVisible.value = true;
                 if (target.classList.contains('hours-section')) hoursVisible.value = true;
                 if (target.classList.contains('calendar-section')) calendarVisible.value = true;
+                if (target.classList.contains('weather-section')) weatherVisible.value = true;
 
                 observer.unobserve(target);
             }
@@ -498,28 +502,28 @@ onUnmounted(() => {
                                                 class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md"
                                                 :class="[
                                                     'transition-all duration-800 ease-out',
-                                                    `delay-[${(index * 200) + 400}ms]`,
+                                                    `delay-[${index * 200 + 400}ms]`,
                                                     newsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
                                                 ]"
                                             >
-                                                <div class="h-40 flex">
+                                                <div class="flex h-40">
                                                     <div class="w-1/3">
                                                         <img
                                                             :src="(item.image || '/images/logo.png') + '?t=' + Date.now()"
                                                             :alt="item.title"
-                                                            class="h-full w-full object-cover block align-top"
+                                                            class="block h-full w-full object-cover align-top"
                                                             @error="$event.target.src = '/images/logo.png'"
                                                         />
                                                     </div>
-                                                    <div class="w-2/3 p-4 flex flex-col justify-between">
+                                                    <div class="flex w-2/3 flex-col justify-between p-4">
                                                         <div class="mb-2 flex items-center">
                                                             <span class="mr-2 inline-block h-2 w-2 rounded-full bg-blue-500"></span>
                                                             <h4 class="font-semibold text-gray-900">{{ item.title }}</h4>
                                                         </div>
-                                                        <p class="mb-3 text-sm leading-relaxed text-gray-600 line-clamp-2">
+                                                        <p class="mb-3 line-clamp-2 text-sm leading-relaxed text-gray-600">
                                                             {{ item.excerpt }}
                                                         </p>
-                                                        <div class="flex items-center justify-between mt-auto">
+                                                        <div class="mt-auto flex items-center justify-between">
                                                             <span class="text-xs text-gray-500">Posted: {{ formatDate(item.published_at) }}</span>
                                                             <a
                                                                 :href="`/news/${item.slug}`"
@@ -571,7 +575,13 @@ onUnmounted(() => {
                                         </div>
                                         <div class="grid gap-6 md:grid-cols-2">
                                             <!-- Administrative Orders -->
-                                            <div class="rounded-lg border border-blue-200 bg-gradient-to-br from-blue-50 to-blue-100 p-6">
+                                            <div
+                                                class="rounded-lg border border-blue-200 bg-gradient-to-br from-blue-50 to-blue-100 p-6"
+                                                :class="[
+                                                    'transform transition-all delay-0 duration-800',
+                                                    administrativeOrdersVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
+                                                ]"
+                                            >
                                                 <div class="mb-4 flex items-center">
                                                     <h4
                                                         class="administrativeOrders-section animate-section text-lg font-bold text-blue-900"
@@ -591,7 +601,7 @@ onUnmounted(() => {
                                                             class="rounded-lg bg-white p-4 shadow-sm"
                                                             :class="[
                                                                 // Dynamic delay calculation: (index * 200) + 400
-                                                                `transform transition-all delay-${(index * 200) + 400} duration-800`,
+                                                                `transform transition-all delay-${index * 200 + 400} duration-800`,
                                                                 administrativeOrdersVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
                                                             ]"
                                                         >
@@ -602,12 +612,15 @@ onUnmounted(() => {
                                                             <p class="mb-2 text-xs text-gray-600">
                                                                 {{ order.description }}
                                                             </p>
-                                                            <a :href="`/orders/${order.slug}`" class="text-xs font-medium text-blue-600 hover:text-blue-800">
+                                                            <a
+                                                                :href="`/orders/${order.slug}`"
+                                                                class="text-xs font-medium text-blue-600 hover:text-blue-800"
+                                                            >
                                                                 View Document →
                                                             </a>
                                                         </div>
                                                     </template>
-                                                    <div v-else class="rounded-lg bg-white p-4 shadow-sm text-sm text-gray-500 italic">
+                                                    <div v-else class="rounded-lg bg-white p-4 text-sm text-gray-500 italic shadow-sm">
                                                         No published Administrative Orders available.
                                                     </div>
                                                 </div>
@@ -616,6 +629,10 @@ onUnmounted(() => {
                                             <!-- Executive Orders -->
                                             <div
                                                 class="executiveOrders-section animate-section rounded-lg border border-green-200 bg-gradient-to-br from-green-50 to-green-100 p-6"
+                                                :class="[
+                                                    'transform transition-all delay-0 duration-800',
+                                                    administrativeOrdersVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
+                                                ]"
                                             >
                                                 <div class="mb-4 flex items-center">
                                                     <h4
@@ -636,7 +653,7 @@ onUnmounted(() => {
                                                             class="rounded-lg bg-white p-4 shadow-sm"
                                                             :class="[
                                                                 // Dynamic delay calculation: (index * 200) + 400
-                                                                `transform transition-all delay-${(index * 200) + 400} duration-800`,
+                                                                `transform transition-all delay-${index * 200 + 400} duration-800`,
                                                                 executiveOrdersVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
                                                             ]"
                                                         >
@@ -647,12 +664,15 @@ onUnmounted(() => {
                                                             <p class="mb-2 text-xs text-gray-600">
                                                                 {{ order.description }}
                                                             </p>
-                                                            <a :href="`/orders/${order.slug}`" class="text-xs font-medium text-green-600 hover:text-green-800">
+                                                            <a
+                                                                :href="`/orders/${order.slug}`"
+                                                                class="text-xs font-medium text-green-600 hover:text-green-800"
+                                                            >
                                                                 View Document →
                                                             </a>
                                                         </div>
                                                     </template>
-                                                    <div v-else class="rounded-lg bg-white p-4 shadow-sm text-sm text-gray-500 italic">
+                                                    <div v-else class="rounded-lg bg-white p-4 text-sm text-gray-500 italic shadow-sm">
                                                         No published Executive Orders available.
                                                     </div>
                                                 </div>
@@ -815,33 +835,33 @@ onUnmounted(() => {
 
                                         <div
                                             v-if="props.downloads && props.downloads.length > 0"
-                                            class="max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+                                            class="mx-auto grid max-w-4xl grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
                                         >
                                             <Link
                                                 v-for="(download, index) in props.downloads"
                                                 :key="download.slug"
                                                 :href="route('public.downloadableforms.show', download.slug)"
-                                                class="group bg-white p-6 rounded-xl shadow-md hover:shadow-xl hover:bg-gray-50 transition-all duration-300 flex flex-col justify-between text-center"
+                                                class="group flex flex-col justify-between rounded-xl bg-white p-6 text-center shadow-md transition-all duration-300 hover:bg-gray-50 hover:shadow-xl"
                                                 :class="[
                                                     // Dynamic delay calculation: (index * 200) + 400
-                                                    `transform transition-all delay-${(index * 200) + 400} duration-800`,
+                                                    `transform transition-all delay-${index * 200 + 400} duration-800`,
                                                     formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
                                                 ]"
                                                 as="a"
                                             >
                                                 <div>
-                                                    <div class="flex items-center space-x-4 mb-3">
+                                                    <div class="mb-3 flex items-center space-x-4">
                                                         <img
                                                             :src="download.icon_path || '/icons/briefcase.png'"
                                                             :alt="download.title + ' Icon'"
-                                                            class="w-10 h-10 flex-shrink-0 group-hover:scale-110 transition"
+                                                            class="h-10 w-10 flex-shrink-0 transition group-hover:scale-110"
                                                         />
-                                                        <h3 class="text-left text-lg font-semibold text-gray-800 line-clamp-2">
+                                                        <h3 class="line-clamp-2 text-left text-lg font-semibold text-gray-800">
                                                             {{ download.title }}
                                                         </h3>
                                                     </div>
 
-                                                    <p v-if="download.excerpt" class="text-left text-sm text-gray-500 line-clamp-3 mb-4">
+                                                    <p v-if="download.excerpt" class="mb-4 line-clamp-3 text-left text-sm text-gray-500">
                                                         {{ download.excerpt }}
                                                     </p>
                                                 </div>
@@ -850,7 +870,7 @@ onUnmounted(() => {
                                                     :href="getPublicFileUrl(download)"
                                                     target="_blank"
                                                     download
-                                                    class="inline-flex w-full items-center justify-center rounded-lg bg-purple-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-purple-700 mt-auto"
+                                                    class="mt-auto inline-flex w-full items-center justify-center rounded-lg bg-purple-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-purple-700"
                                                 >
                                                     <Download class="mr-1 h-4 w-4" />
                                                     {{ getFileTypeAndSize(download) }}
@@ -859,15 +879,17 @@ onUnmounted(() => {
                                         </div>
                                         <div
                                             v-else
-                                            class="max-w-4xl mx-auto p-12 bg-gray-200/50 rounded-xl border-2 border-dashed border-gray-300 text-center"
+                                            class="mx-auto max-w-4xl rounded-xl border-2 border-dashed border-gray-300 bg-gray-200/50 p-12 text-center"
                                             :class="[
                                                 'transform transition-all delay-300 duration-800',
                                                 formsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
                                             ]"
                                         >
-                                            <FileIcon class="w-12 h-12 text-gray-500 mx-auto mb-4" />
-                                            <p class="text-xl font-semibold text-gray-700 mb-2">No Downloadable Forms Available</p>
-                                            <p class="text-gray-600">Please check back later, or contact the administrator if you believe this is an error.</p>
+                                            <FileIcon class="mx-auto mb-4 h-12 w-12 text-gray-500" />
+                                            <p class="mb-2 text-xl font-semibold text-gray-700">No Downloadable Forms Available</p>
+                                            <p class="text-gray-600">
+                                                Please check back later, or contact the administrator if you believe this is an error.
+                                            </p>
                                         </div>
 
                                         <div
@@ -886,7 +908,15 @@ onUnmounted(() => {
                                             </a>
                                         </div>
                                     </div>
-                                    <MunicipalityMap />
+                                    <div
+                                        class="map-section animate-section"
+                                        :class="[
+                                            'transform transition-all delay-500 duration-1000',
+                                            mapVisible ? 'translate-y-0 opacity-100' : 'translate-y-12 opacity-0',
+                                        ]"
+                                    >
+                                        <MunicipalityMap />
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -897,13 +927,21 @@ onUnmounted(() => {
                                 <RightSideBar />
 
                                 <!-- Google Weather Style Widget (Light Mode) -->
-                                <WeatherWidget />
+                                <div
+                                    class="weather-section animate-section"
+                                    :class="[
+                                        'transform transition-all delay-200 duration-800',
+                                        weatherVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
+                                    ]"
+                                >
+                                    <WeatherWidget />
+                                </div>
 
                                 <!-- Office Hours -->
                                 <div
                                     class="hours-section animate-section rounded-lg bg-white p-6 shadow-lg"
                                     :class="[
-                                        'transform transition-all delay-200 duration-800',
+                                        'transform transition-all delay-600 duration-800',
                                         hoursVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
                                     ]"
                                 >
@@ -925,7 +963,13 @@ onUnmounted(() => {
                                 </div>
 
                                 <!-- Municipal Calendar -->
-                                <div class="calendar-section animate-section rounded-lg bg-gradient-to-br from-purple-50 to-purple-100 p-6 shadow-lg">
+                                <div
+                                    class="calendar-section animate-section rounded-lg bg-gradient-to-br from-purple-50 to-purple-100 p-6 shadow-lg"
+                                    :class="[
+                                        'transform transition-all delay-400 duration-800',
+                                        calendarVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
+                                    ]"
+                                >
                                     <div class="mb-4 flex items-center justify-between">
                                         <h3
                                             class="text-lg font-bold text-purple-900"
@@ -1094,15 +1138,19 @@ onUnmounted(() => {
                                                             })
                                                         }}
                                                         <span v-if="event.end_date && event.end_date !== event.start_date">
-                                                            to {{ new Date(event.end_date).toLocaleDateString('en-US', {
-                                                                year: 'numeric',
-                                                                month: 'short',
-                                                                day: 'numeric',
-                                                            }) }}
+                                                            to
+                                                            {{
+                                                                new Date(event.end_date).toLocaleDateString('en-US', {
+                                                                    year: 'numeric',
+                                                                    month: 'short',
+                                                                    day: 'numeric',
+                                                                })
+                                                            }}
                                                         </span>
-                                                        <p v-if="event.location">
-                                                            <span class="font-medium text-gray-700">Location:</span> {{ event.location }}
-                                                        </p>
+                                                    </p>
+
+                                                    <p v-if="event.location">
+                                                        <span class="font-medium text-gray-700">Location:</span> {{ event.location }}
                                                     </p>
 
                                                     <p class="mt-1 line-clamp-2 text-sm text-gray-600">
@@ -1112,7 +1160,7 @@ onUnmounted(() => {
                                             </div>
                                         </template>
 
-                                        <div v-else class="shadow-sm rounded-lg bg-white px-4 py-6 text-center text-gray-500 hover:shadow-md">
+                                        <div v-else class="rounded-lg bg-white px-4 py-6 text-center text-gray-500 shadow-sm hover:shadow-md">
                                             No events scheduled for {{ calendarHeader }}.
                                         </div>
                                     </div>

@@ -1,6 +1,6 @@
 <template>
     <!-- Embedded Map: Municipality Location -->
-    <div class="mt-12">
+    <div class="mt-1">
         <h3 class="mb-6 flex items-center text-2xl font-bold text-gray-900">Municipality Location</h3>
         <div class="h-96 w-full overflow-hidden rounded-lg shadow-lg">
             <div v-if="responsiveMapEmbed" class="h-full w-full">
