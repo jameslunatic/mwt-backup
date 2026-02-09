@@ -61,7 +61,7 @@
                             </div>
                         </div>
 
-                        <div class="group relative">
+                        <!-- <div class="group relative">
                             <button class="rounded px-3 py-1 text-xs transition-colors hover:text-blue-400">National Government Agencies</button>
                             <div
                                 class="invisible absolute top-full left-0 z-50 min-w-[200px] rounded bg-gray-800 text-xs text-white opacity-0 shadow-lg transition-all duration-200 group-hover:visible group-hover:opacity-100"
@@ -73,7 +73,7 @@
                                 <a href="/NGA-DILG" class="block px-4 py-2 hover:bg-gray-700">DILG Municipal Operations Office</a>
                                 <a href="/NGA-DTINegosyoCenter" class="block px-4 py-2 hover:bg-gray-700">DTI Negosyo Center</a>
                             </div>
-                        </div>
+                        </div> -->
 
                         <div class="group relative">
                             <a href="/TransparencyLanding" class="rounded px-3 py-1 text-xs transition-colors hover:text-blue-400"
@@ -107,7 +107,7 @@
 
                     <!-- Search & Auth Links -->
                     <div class="flex items-center space-x-4">
-                        <div class="relative">
+                        <!-- <div class="relative">
                             <input
                                 type="text"
                                 placeholder="Search..."
@@ -123,7 +123,7 @@
                                     ></path>
                                 </svg>
                             </button>
-                        </div>
+                        </div> -->
                         <Link href="/contact" class="text-xs hover:text-blue-400">Contact Us</Link>
                         <Link v-if="$page.props.auth.user" :href="route('dashboard')" class="text-xs hover:text-blue-400">Dashboard</Link>
                         <template v-else>
@@ -148,6 +148,14 @@
             <Link href="/NGA" class="block px-3 py-2 text-xs hover:text-blue-400">National Goverment Agencies</Link>
             <Link href="/TransparencyLanding" class="block px-3 py-2 text-xs hover:text-blue-400">Transparency Landing</Link>
             <Link href="/Products&Services" class="block px-3 py-2 text-xs hover:text-blue-400">Product and Services</Link>
+            <div class="my-2 border-t border-gray-700 pt-2">
+                <Link href="/contact" class="block px-3 py-2 text-xs hover:text-blue-400">Contact Us</Link>
+                <Link v-if="$page.props.auth.user" :href="route('dashboard')" class="block px-3 py-2 text-xs hover:text-blue-400">Dashboard</Link>
+                <template v-else>
+                    <Link :href="route('login')" class="block px-3 py-2 text-xs hover:text-blue-400">Login</Link>
+                    <Link :href="route('register')" class="block px-3 py-2 text-xs hover:text-blue-400">Register</Link>
+                </template>
+            </div>
         </div>
     </div>
 </template>
