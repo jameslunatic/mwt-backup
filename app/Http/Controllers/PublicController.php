@@ -115,7 +115,7 @@ class PublicController extends Controller
             ->orderByDesc('published_at')
             ->get(['id', 'title', 'slug', 'description', 'file', 'category', 'subcategory', 'published_at']);
 
-        return [
+        return Inertia::render('Public/Archives', [
             'events' => $eventsArchives,
             'news' => $newsArchives,
             'downloads' => $downloadsArchives,
@@ -124,8 +124,7 @@ class PublicController extends Controller
                 'executive' => $execOrders->toArray(),
             ],
             'transparencydocs' => $transparencydocArchives,
-        ];
-
+        ]);
     }
 
     public function show(Request $request, $any = null)

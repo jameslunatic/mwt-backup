@@ -102,7 +102,8 @@ Route::get('/CitizensCharter', function (\Illuminate\Http\Request $request) {
 })->name('CitizensCharter');
 
 Route::get('/Archives', function () {
-    return Inertia::render('Public/Archives');
+    //return Inertia::render('Public/Archives');
+    return app(\App\Http\Controllers\PublicController::class)->getArchives();
 })->name('Archives');
 
 Route::get('/BusinessPermit', function () {
