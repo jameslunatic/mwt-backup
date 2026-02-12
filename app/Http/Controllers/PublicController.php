@@ -40,7 +40,7 @@ class PublicController extends Controller
             ->orderBy('published_at', 'desc')
             ->limit(4);
 
-        // User Filter commented out, for potential use
+        // User Filter, commented out for potential use
         // if ($user && !$user->isAdmin()) {
         //     $newsQuery->where('user_id', $user->id);
         // }
@@ -82,6 +82,50 @@ class PublicController extends Controller
             'metaTitle' => $siteSettings['site_title'] ?? 'Municipality Website',
             'metaDescription' => $siteSettings['site_description'] ?? 'Official website of the Municipality.',
         ];
+    }
+
+    public function getArchives() {
+        // -------------------------- Events Archives ------------------//
+        $eventsArchives = Event::where('status', 'archived')
+            ->orderByDesc('start_date')
+            ->get(['id', 'title', 'slug', 'description', 'excerpt', 'image', 'start_date', 'end_date', 'location']);
+
+        //------------------------- News Archives ------------------//
+        $newsArchives = News::where('status', 'archived')
+            ->orderByDesc('published_at')
+            ->get(['title', 'excerpt', 'image', 'published_at', 'slug']);
+
+        //------------------------- Downloads Archives ------------------//
+        $downloadsArchives = Download::where('status', 'archived')
+            ->orderBy('title')
+            ->get(['title', 'slug', 'excerpt', 'file', 'icon_path']);
+
+        //------------------------- Orders Archives ------------------//
+        $orders = Order::query()
+            ->where('status', 'archived')
+            ->orderByDesc('published_at')
+            ->get(['id', 'order_number', 'category', 'description', 'slug', 'file', 'published_at']);
+
+        $ordersByCategory = $orders->groupBy('category')->all();
+        $adminOrders = $ordersByCategory['administrative'] ?? collect([]);
+        $execOrders = $ordersByCategory['executive'] ?? collect([]);
+
+        //------------------------- Transparency Docs Archives ------------------//
+        $transparencydocArchives = TransparencyDoc::where('status', 'archived')
+            ->orderByDesc('published_at')
+            ->get(['id', 'title', 'slug', 'description', 'file', 'category', 'subcategory', 'published_at']);
+
+        return [
+            'events' => $eventsArchives,
+            'news' => $newsArchives,
+            'downloads' => $downloadsArchives,
+            'orders' => [
+                'administrative' => $adminOrders->toArray(),
+                'executive' => $execOrders->toArray(),
+            ],
+            'transparencydocs' => $transparencydocArchives,
+        ];
+
     }
 
     public function show(Request $request, $any = null)
