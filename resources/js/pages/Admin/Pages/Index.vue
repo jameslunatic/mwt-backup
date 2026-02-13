@@ -23,8 +23,8 @@ const deletePage = (id: number) => {
         <!-- Header card -->
         <div class="mt-5 mb-5 flex items-center justify-between rounded-lg bg-gradient-to-r from-sky-600 to-sky-200 px-6 py-10 shadow-lg">
             <div class="flex flex-col">
-                <h1 class="text-xl font-bold text-white">Pages</h1>
-                <p class="text-white">Manage all pages and details</p>
+                <h1 class="text-xl font-bold text-white">National Government Agency Pages</h1>
+                <p class="text-white">Manage all NGA pages and details</p>
             </div>
             <Link
                 href="/admin/pages/create"

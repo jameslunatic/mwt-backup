@@ -10,7 +10,17 @@ class Page extends Model
     use HasFactory;
 
     protected $fillable = [
-        'title', 'slug', 'body', 'published_at', 'status'
+        'logo',
+        'title',
+        'slug',
+        'tagline',
+        'description',
+        'mission',
+        'vision',
+        'services_offered',
+        'organization',
+        'published_at',
+        'status'
     ];
 
     protected $casts = [

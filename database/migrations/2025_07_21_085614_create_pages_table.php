@@ -10,10 +10,16 @@ return new class extends Migration
     {
         Schema::create('pages', function (Blueprint $table) {
             $table->id();
+            $table->string('logo');
             $table->string('title');
             $table->string('slug')->unique();
-            $table->longText('body');
-            $table->foreignId('author_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->string('tagline');
+            $table->longText('description');
+            $table->string('mission');
+            $table->string('vision');
+            $table->string('services_offered')->nullable(); //icon, service name, description
+            $table->string('organization')->nullable(); //name, position
+            //$table->foreignId('author_id')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('published_at')->nullable();
             $table->enum('status', ['draft', 'published', 'archived'])->default('draft');
             $table->timestamps();

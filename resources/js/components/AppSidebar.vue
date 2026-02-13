@@ -5,7 +5,21 @@ import NavUser from '@/components/NavUser.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
-import { Briefcase, Building, Calendar, Download, FileArchive, FileText, LayoutGrid, Settings, Shield, Trophy, User, Users } from 'lucide-vue-next';
+import {
+    BookOpen,
+    Briefcase,
+    Building,
+    Calendar,
+    Download,
+    FileArchive,
+    FileText,
+    LayoutGrid,
+    Settings,
+    Shield,
+    Trophy,
+    User,
+    Users,
+} from 'lucide-vue-next';
 import { computed } from 'vue';
 import AppLogo from './AppLogo.vue';
 
@@ -70,6 +84,17 @@ const adminNavItems: NavItem[] = [
         icon: Download,
     },
     {
+        title: 'Barangays',
+        href: '/admin/barangays',
+        icon: Building,
+    },
+
+    {
+        title: 'NGA Pages',
+        href: '/admin/pages',
+        icon: BookOpen,
+    },
+    {
         title: 'Site Settings',
         href: '/admin/sitesettings',
         icon: Settings,
@@ -79,16 +104,6 @@ const adminNavItems: NavItem[] = [
         href: '/admin/users',
         icon: User,
     },
-    {
-        title: 'Barangays',
-        href: '/admin/barangays',
-        icon: Building,
-    },
-    // {
-    //     title: 'Pages',
-    //     href: '/admin/pages',
-    //     icon: BookOpen,
-    // },
     // {
     //     title: 'Media Manager',
     //     href: '/admin/media',
@@ -153,11 +168,11 @@ const editorNavItems: NavItem[] = [
         href: '/admin/barangays',
         icon: Building,
     },
-    // {
-    //     title: 'Pages',
-    //     href: '/admin/pages',
-    //     icon: BookOpen,
-    // },
+    {
+        title: 'Pages',
+        href: '/admin/pages',
+        icon: BookOpen,
+    },
     // {
     //     title: 'Media Manager',
     //     href: '/admin/media',

@@ -61,7 +61,7 @@
                             </div>
                         </div>
 
-                        <!-- <div class="group relative">
+                        <div class="group relative">
                             <button class="rounded px-3 py-1 text-xs transition-colors hover:text-blue-400">National Government Agencies</button>
                             <div
                                 class="invisible absolute top-full left-0 z-50 min-w-[200px] rounded bg-gray-800 text-xs text-white opacity-0 shadow-lg transition-all duration-200 group-hover:visible group-hover:opacity-100"
@@ -73,7 +73,7 @@
                                 <a href="/NGA-DILG" class="block px-4 py-2 hover:bg-gray-700">DILG Municipal Operations Office</a>
                                 <a href="/NGA-DTINegosyoCenter" class="block px-4 py-2 hover:bg-gray-700">DTI Negosyo Center</a>
                             </div>
-                        </div> -->
+                        </div>
 
                         <div class="group relative">
                             <a href="/TransparencyLanding" class="rounded px-3 py-1 text-xs transition-colors hover:text-blue-400"
