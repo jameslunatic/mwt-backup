@@ -4,37 +4,21 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Models\Barangay;
-use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
-use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 
 class BarangayController extends Controller
 {
-    use AuthorizesRequests;
-
     //Display a listing of the resource
     public function index()
     {
-        $user = \Auth::user();
-
-        $query = Barangay::query();
-
-        if (!$user->isAdmin()) {
-            $query->where('user_id', $user->id);
-        }
-
-        $barangays = $query->orderBy('name')->paginate(20);
+        $barangays = Barangay::query()->orderBy('name')->paginate(20);
 
         return Inertia::render('Admin/Barangays/Index', [
             'barangays' => $barangays,
-            'can' => [
-                'viewAll' => $user->isAdmin(),
-            ],
         ]);
     }
 
@@ -144,7 +128,6 @@ class BarangayController extends Controller
 
         unset($data['main_image'], $data['brgy_captain_file'], $data['sk_chairman_file']);
 
-        $data['user_id'] = \Auth::id();
         Barangay::create($data);
 
         return redirect()->route('admin.barangays.index')
@@ -153,11 +136,6 @@ class BarangayController extends Controller
 
     public function show(Barangay $barangay)
     {
-        $user = \Auth::user();
-        if ($user->id !== $barangay->user_id && !$user->isAdmin()) {
-            abort(403, 'You can only view your own barangays.');
-        }
-
         // Pass the Barangay object to the new Inertia component
         return Inertia::render('Admin/Barangays/Show', [
             'barangay' => $barangay,
@@ -168,11 +146,6 @@ class BarangayController extends Controller
 
     public function edit(Barangay $barangay)
     {
-        $user = \Auth::user();
-        if ($user->id !== $barangay->user_id && !$user->isAdmin()) {
-            abort(403, 'You can only edit your own barangays.');
-        }
-
         return Inertia::render('Admin/Barangays/Edit', [
             'barangay' => $barangay,
             'storageUrl' => url('storage') . '/',
@@ -181,11 +154,6 @@ class BarangayController extends Controller
 
     public function update(Request $request, Barangay $barangay)
     {
-        $user = \Auth::user();
-        if ($user->id !== $barangay->user_id && !$user->isAdmin()) {
-            abort(403, 'You can only update your own barangays.');
-        }
-
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
@@ -308,10 +276,6 @@ class BarangayController extends Controller
 
     public function destroy(Barangay $barangay)
     {
-        $user = \Auth::user();
-        if ($user->id !== $barangay->user_id && !$user->isAdmin()) {
-            abort(403, 'You can only delete your own barangays.');
-        }
         $barangay->delete();
 
         return redirect()->route('admin.barangays.index')
