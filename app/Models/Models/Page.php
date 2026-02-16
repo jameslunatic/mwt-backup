@@ -17,13 +17,15 @@ class Page extends Model
         'description',
         'mission',
         'vision',
-        'services_offered',
-        'organization',
+        'services_offered', //icon, service name, description
+        'organization', //name, position
         'published_at',
         'status'
     ];
 
     protected $casts = [
+        'services_offered' => 'json',
+        'organization' => 'json',
         'published_at' => 'datetime',
         'status' => 'string',
     ];

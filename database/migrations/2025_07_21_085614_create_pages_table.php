@@ -19,7 +19,6 @@ return new class extends Migration
             $table->string('vision');
             $table->string('services_offered')->nullable(); //icon, service name, description
             $table->string('organization')->nullable(); //name, position
-            //$table->foreignId('author_id')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('published_at')->nullable();
             $table->enum('status', ['draft', 'published', 'archived'])->default('draft');
             $table->timestamps();

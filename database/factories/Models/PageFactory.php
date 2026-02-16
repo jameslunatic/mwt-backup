@@ -13,14 +13,14 @@ class PageFactory extends Factory
         return [
             'logo' => 'placeholder_logo.png',
             'title' => $title,
-            'slug' => Str::slug($title) . '-' . fake()->unique()->numberBetween(1, 10000),
+            'slug' => 'NGA-' . Str::slug($title),
             'tagline' => 'Placeholder tagline',
             'description' => 'Placeholder description',
             'mission' => 'Placeholder mission statement',
             'vision' => 'Placeholder vision statement',
             'services_offered' => null,
             'organization' => null,
-            'published_at' => fake()->dateTimeBetween('-1 year', 'now'),
+            'published_at' => fake()->dateTimeBetween('-2 year', 'now'),
             'status' => fake()->randomElement(['draft', 'published', 'archived']),
         ];
     }
