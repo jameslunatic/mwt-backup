@@ -51,7 +51,7 @@
                             </div>
                         </div>
 
-                        <div class="group relative">
+                        <!-- <div class="group relative">
                             <button class="rounded px-3 py-1 text-xs transition-colors hover:text-blue-400">Offices</button>
                             <div
                                 class="invisible absolute top-full left-0 z-50 min-w-[150px] rounded bg-gray-800 text-xs text-white opacity-0 shadow-lg transition-all duration-200 group-hover:visible group-hover:opacity-100"
@@ -59,7 +59,7 @@
                                 <a href="/Office-Executive" class="block px-4 py-2 hover:bg-gray-700">Executive</a>
                                 <a href="/Office-Legislative" class="block px-4 py-2 hover:bg-gray-700">Legislative</a>
                             </div>
-                        </div>
+                        </div> -->
 
                         <div class="group relative">
                             <button class="rounded px-3 py-1 text-xs transition-colors hover:text-blue-400">National Government Agencies</button>

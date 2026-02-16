@@ -24,8 +24,8 @@ class Page extends Model
     ];
 
     protected $casts = [
-        'services_offered' => 'json',
-        'organization' => 'json',
+        'services_offered' => 'array',
+        'organization' => 'array',
         'published_at' => 'datetime',
         'status' => 'string',
     ];

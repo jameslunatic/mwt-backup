@@ -15,10 +15,10 @@ return new class extends Migration
             $table->string('slug')->unique();
             $table->string('tagline');
             $table->longText('description');
-            $table->string('mission');
-            $table->string('vision');
-            $table->string('services_offered')->nullable(); //icon, service name, description
-            $table->string('organization')->nullable(); //name, position
+            $table->text('mission');
+            $table->text('vision');
+            $table->json('services_offered')->nullable(); //icon, service name, description
+            $table->json('organization')->nullable(); //name, position
             $table->timestamp('published_at')->nullable();
             $table->enum('status', ['draft', 'published', 'archived'])->default('draft');
             $table->timestamps();
