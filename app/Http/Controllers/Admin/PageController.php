@@ -63,6 +63,8 @@ class PageController extends Controller
     {
         $validatedData = $request->validate([
             'title' => 'required|string|max:255',
+            'display_title' => 'nullable|string|max:100',
+            'slug' => 'required|string|max:255|unique:pages,slug',
             'tagline' => 'nullable|string|max:255',
             'description' => 'nullable|string',
             'mission' => 'nullable|string',
@@ -89,19 +91,6 @@ class PageController extends Controller
             $path = $file->storeAs('NGA-Logo', $filename, 'public');
             $data['logo'] = $path;
         }
-
-        // Generate slug as "nga-{title}"
-        $data['slug'] = 'nga-' . Str::slug($data['title']);
-
-        // Handle slug uniqueness
-        $originalSlug = $data['slug'];
-        $count = 1;
-        while (Page::where('slug', $data['slug'])->exists()) {
-            $data['slug'] = $originalSlug . '-' . $count++;
-        }
-
-        // Assign author
-        //$data['author_id'] = Auth::id();
 
         // Handle services_offered as JSON
         if (!empty($data['services_offered'])) {
@@ -136,6 +125,8 @@ class PageController extends Controller
     {
         $validatedData = $request->validate([
             'title' => 'required|string|max:255',
+            'display_title' => 'nullable|string|max:100',
+            'slug' => 'required|string|max:255|unique:pages,slug,' . $page->id,
             'tagline' => 'nullable|string|max:255',
             'description' => 'nullable|string',
             'mission' => 'nullable|string',
@@ -169,20 +160,6 @@ class PageController extends Controller
         } else {
             // Keep existing logo if no new file provided
             unset($data['logo']);
-        }
-
-        // Handle slug - only regenerate if title changed
-        if ($data['title'] !== $page->title) {
-            $slug = 'nga-' . Str::slug($data['title']);
-            $originalSlug = $slug;
-            $count = 1;
-            while (Page::where('slug', $slug)->where('id', '!=', $page->id)->exists()) {
-                $slug = $originalSlug . '-' . $count++;
-            }
-            $data['slug'] = $slug;
-        } else {
-            // Keep existing slug if title didn't change
-            unset($data['slug']);
         }
 
         // Handle services_offered as JSON

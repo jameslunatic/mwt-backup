@@ -139,7 +139,7 @@ const handleDelete = () => {
                                 <thead class="bg-gray-50 dark:bg-gray-700">
                                     <tr>
                                         <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-200">
-                                            Title and Slug
+                                            Display Title and Slug
                                         </th>
                                         <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-200">
                                             Status
@@ -171,9 +171,9 @@ const handleDelete = () => {
                                                     </div>
                                                 </div>
 
-                                                <!-- Title and Slug -->
+                                                <!-- Display Title and Slug -->
                                                 <div class="flex flex-col">
-                                                    <span class="text-sm font-medium text-gray-900 dark:text-white">{{ page.title }}</span>
+                                                    <span class="text-sm font-medium text-gray-900 dark:text-white">{{ page.display_title }}</span>
                                                     <span class="text-xs text-gray-500 dark:text-gray-400">{{ page.slug }}</span>
                                                 </div>
                                             </div>

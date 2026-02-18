@@ -3,13 +3,15 @@ import PageHeader from '@/components/PageHeader.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { ImageIcon, Plus, Search, Trash2, Undo2, XCircle } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 const page = usePage();
 const availableIcons = (page.props.availableIcons || []) as string[];
 
 const form = useForm({
     title: '',
+    display_title: '',
+    slug: '',
     tagline: '',
     description: '',
     mission: '',
@@ -20,6 +22,24 @@ const form = useForm({
     services_offered: [] as Array<{ icon: string; service_name: string; description: string }>,
     organization: [] as Array<{ name: string; position: string }>,
 });
+
+// Track if slug has been manually edited
+const slugManuallyEdited = ref(false);
+
+// Watch title and auto-generate slug if not manually edited
+watch(
+    () => form.title,
+    (newTitle) => {
+        if (!slugManuallyEdited.value && newTitle) {
+            form.slug =
+                'nga-' +
+                newTitle
+                    .toLowerCase()
+                    .replace(/\s+/g, '-')
+                    .replace(/[^\w-]/g, '');
+        }
+    },
+);
 
 // Icon Modal State
 const showIconModal = ref(false);
@@ -75,6 +95,10 @@ const handleLogoUpload = (event: Event) => {
     }
 };
 
+const handleSlugChange = () => {
+    slugManuallyEdited.value = true;
+};
+
 const submitForm = () => {
     form.post('/admin/pages', {
         onError: (errors) => {
@@ -114,36 +138,41 @@ const submitForm = () => {
                                 <div>
                                     <!-- Title -->
                                     <div>
-                                        <label class="block text-sm font-medium text-gray-700 dark:text-white">Title *</label>
+                                        <label class="block text-sm font-medium text-gray-700 dark:text-white">Title</label>
                                         <input
                                             v-model="form.title"
                                             type="text"
                                             required
                                             class="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                            placeholder="Displayed on page"
                                         />
                                         <div v-if="form.errors.title" class="mt-1 text-sm text-red-600">{{ form.errors.title }}</div>
                                     </div>
 
-                                    <!-- Tagline -->
+                                    <!-- Display Title -->
                                     <div class="pt-4">
-                                        <label class="block text-sm font-medium text-gray-700 dark:text-white">Tagline</label>
+                                        <label class="block text-sm font-medium text-gray-700 dark:text-white">Display Title</label>
                                         <input
-                                            v-model="form.tagline"
+                                            v-model="form.display_title"
                                             type="text"
                                             class="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                            placeholder="Displays as button name in TopBar"
                                         />
-                                        <div v-if="form.errors.tagline" class="mt-1 text-sm text-red-600">{{ form.errors.tagline }}</div>
+                                        <div v-if="form.errors.display_title" class="mt-1 text-sm text-red-600">{{ form.errors.display_title }}</div>
                                     </div>
 
-                                    <!-- Description -->
-                                    <div class="pt-4 md:col-span-2">
-                                        <label class="block text-sm font-medium text-gray-700 dark:text-white">Description</label>
-                                        <textarea
-                                            v-model="form.description"
-                                            rows="4"
+                                    <!-- Slug -->
+                                    <div class="pt-4">
+                                        <label class="block text-sm font-medium text-gray-700 dark:text-white">Slug</label>
+                                        <input
+                                            v-model="form.slug"
+                                            type="text"
+                                            @input="handleSlugChange"
                                             class="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                        ></textarea>
-                                        <div v-if="form.errors.description" class="mt-1 text-sm text-red-600">{{ form.errors.description }}</div>
+                                            placeholder="auto-generated from title"
+                                        />
+                                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Auto-generated from title. Edit to customize.</p>
+                                        <div v-if="form.errors.slug" class="mt-1 text-sm text-red-600">{{ form.errors.slug }}</div>
                                     </div>
                                 </div>
 
@@ -179,6 +208,27 @@ const submitForm = () => {
                                     </div>
                                     <div v-if="form.errors.logo" class="mt-1 text-sm text-red-600">{{ form.errors.logo }}</div>
                                 </div>
+                            </div>
+                            <!-- Tagline -->
+                            <div class="pt-4">
+                                <label class="block text-sm font-medium text-gray-700 dark:text-white">Tagline</label>
+                                <input
+                                    v-model="form.tagline"
+                                    type="text"
+                                    class="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                />
+                                <div v-if="form.errors.tagline" class="mt-1 text-sm text-red-600">{{ form.errors.tagline }}</div>
+                            </div>
+
+                            <!-- Description -->
+                            <div class="pt-4 md:col-span-2">
+                                <label class="block text-sm font-medium text-gray-700 dark:text-white">Description</label>
+                                <textarea
+                                    v-model="form.description"
+                                    rows="4"
+                                    class="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                ></textarea>
+                                <div v-if="form.errors.description" class="mt-1 text-sm text-red-600">{{ form.errors.description }}</div>
                             </div>
 
                             <!-- Mission & Vision Section -->
@@ -247,9 +297,9 @@ const submitForm = () => {
                                             </button>
                                         </div>
 
-                                        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+                                        <div class="grid grid-cols-1 gap-4 md:grid-cols-5">
                                             <!-- Icon Selector -->
-                                            <div>
+                                            <div class="md:col-span-1">
                                                 <label class="block text-sm font-medium text-gray-700 dark:text-white">Icon</label>
                                                 <div class="mt-1 flex items-center gap-2">
                                                     <button
@@ -275,7 +325,7 @@ const submitForm = () => {
                                             </div>
 
                                             <!-- Service Name -->
-                                            <div>
+                                            <div class="md:col-span-2">
                                                 <label class="block text-sm font-medium text-gray-700 dark:text-white">Service Name</label>
                                                 <input
                                                     v-model="service.service_name"
@@ -288,7 +338,7 @@ const submitForm = () => {
                                             </div>
 
                                             <!-- Description -->
-                                            <div>
+                                            <div class="md:col-span-2">
                                                 <label class="block text-sm font-medium text-gray-700 dark:text-white">Description</label>
                                                 <input
                                                     v-model="service.description"
@@ -342,9 +392,9 @@ const submitForm = () => {
                                             </button>
                                         </div>
 
-                                        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                                        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
                                             <!-- Name -->
-                                            <div>
+                                            <div class="md:col-span-1">
                                                 <label class="block text-sm font-medium text-gray-700 dark:text-white">Name</label>
                                                 <input
                                                     v-model="org.name"
@@ -357,7 +407,7 @@ const submitForm = () => {
                                             </div>
 
                                             <!-- Position -->
-                                            <div>
+                                            <div class="md:col-span-2">
                                                 <label class="block text-sm font-medium text-gray-700 dark:text-white">Position</label>
                                                 <input
                                                     v-model="org.position"
