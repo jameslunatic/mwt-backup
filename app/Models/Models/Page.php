@@ -12,6 +12,7 @@ class Page extends Model
     protected $fillable = [
         'logo',
         'title',
+        'display_title',
         'slug',
         'tagline',
         'description',

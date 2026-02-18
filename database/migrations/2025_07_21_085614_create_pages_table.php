@@ -12,6 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('logo');
             $table->string('title');
+            $table->string('display_title'); //shows up in TopBar
             $table->string('slug')->unique();
             $table->string('tagline');
             $table->longText('description');

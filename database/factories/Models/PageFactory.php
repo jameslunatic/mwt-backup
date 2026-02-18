@@ -13,6 +13,7 @@ class PageFactory extends Factory
         return [
             'logo' => 'placeholder_logo.png',
             'title' => $title,
+            'display_title' => Str::limit($title, 20),
             'slug' => 'NGA-' . Str::slug($title),
             'tagline' => 'Placeholder tagline',
             'description' => 'Placeholder description',
