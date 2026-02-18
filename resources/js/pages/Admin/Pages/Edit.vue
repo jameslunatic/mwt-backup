@@ -290,39 +290,41 @@ const submitForm = () => {
                                     <div
                                         v-for="(service, index) in form.services_offered"
                                         :key="`service-${index}`"
-                                        class="rounded-lg border border-gray-300 bg-gray-50 p-6 dark:border-gray-600 dark:bg-gray-700"
+                                        class="rounded-lg border border-gray-300 bg-gray-50 p-3 dark:border-gray-600 dark:bg-gray-700"
                                     >
-                                        <div class="mb-4 flex items-center justify-between">
-                                            <h3 class="text-sm font-semibold text-gray-700 dark:text-white">Service #{{ index + 1 }}</h3>
+                                        <div class="mb-2 flex items-center justify-between">
+                                            <h3 class="text-xs font-semibold text-gray-700 dark:text-white">Service #{{ index + 1 }}</h3>
                                             <button
                                                 type="button"
                                                 @click="removeService(index)"
                                                 class="text-red-600 hover:text-red-700 dark:text-red-400"
                                             >
-                                                <Trash2 class="h-5 w-5" />
+                                                <Trash2 class="h-4 w-4" />
                                             </button>
                                         </div>
 
                                         <div class="grid grid-cols-1 gap-4 md:grid-cols-5">
                                             <!-- Icon Selector -->
-                                            <div>
-                                                <label class="block text-sm font-medium text-gray-700 dark:text-white">Icon</label>
-                                                <div class="mt-1 flex items-center gap-2">
+                                            <div class="col-span-1">
+                                                <label class="block text-xs font-medium text-gray-700 dark:text-white">Icon</label>
+                                                <div class="mt-0.5 flex items-center gap-1">
                                                     <button
                                                         type="button"
                                                         @click="openIconModal(index)"
-                                                        class="flex-1 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700"
+                                                        class="flex-1 rounded-md border border-gray-300 bg-white px-2 py-1 text-xs text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700"
                                                     >
-                                                        <span v-if="service.icon" class="text-xs">{{ service.icon.split('/').pop() }}</span>
+                                                        <span v-if="service.icon" class="line-clamp-1 truncate text-xs">{{
+                                                            service.icon.split('/').pop()
+                                                        }}</span>
                                                         <span v-else>Select Icon</span>
                                                     </button>
                                                     <button
                                                         v-if="service.icon"
                                                         type="button"
                                                         @click="clearIcon(index)"
-                                                        class="rounded-md bg-red-100 px-3 py-2 text-red-700 hover:bg-red-200 dark:bg-red-900 dark:text-red-300"
+                                                        class="rounded-md bg-red-100 px-2 py-1 text-red-700 hover:bg-red-200 dark:bg-red-900 dark:text-red-300"
                                                     >
-                                                        <XCircle class="h-5 w-5" />
+                                                        <XCircle class="h-4 w-4" />
                                                     </button>
                                                 </div>
                                                 <div v-if="form.errors[`services_offered.${index}.icon`]" class="mt-1 text-sm text-red-600">
@@ -332,11 +334,11 @@ const submitForm = () => {
 
                                             <!-- Service Name -->
                                             <div class="md:col-span-2">
-                                                <label class="block text-sm font-medium text-gray-700 dark:text-white">Service Name</label>
+                                                <label class="block text-xs font-medium text-gray-700 dark:text-white">Service Name</label>
                                                 <input
                                                     v-model="service.service_name"
                                                     type="text"
-                                                    class="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none sm:text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                                                    class="mt-0.5 block w-full rounded-md border border-gray-300 bg-white px-2 py-1 text-xs text-gray-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-white"
                                                 />
                                                 <div v-if="form.errors[`services_offered.${index}.service_name`]" class="mt-1 text-sm text-red-600">
                                                     {{ form.errors[`services_offered.${index}.service_name`] }}
@@ -345,11 +347,11 @@ const submitForm = () => {
 
                                             <!-- Description -->
                                             <div class="md:col-span-2">
-                                                <label class="block text-sm font-medium text-gray-700 dark:text-white">Description</label>
+                                                <label class="block text-xs font-medium text-gray-700 dark:text-white">Description</label>
                                                 <input
                                                     v-model="service.description"
                                                     type="text"
-                                                    class="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none sm:text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                                                    class="mt-0.5 block w-full rounded-md border border-gray-300 bg-white px-2 py-1 text-xs text-gray-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-white"
                                                 />
                                                 <div v-if="form.errors[`services_offered.${index}.description`]" class="mt-1 text-sm text-red-600">
                                                     {{ form.errors[`services_offered.${index}.description`] }}
@@ -385,27 +387,27 @@ const submitForm = () => {
                                     <div
                                         v-for="(org, index) in form.organization"
                                         :key="`org-${index}`"
-                                        class="rounded-lg border border-gray-300 bg-gray-50 p-6 dark:border-gray-600 dark:bg-gray-700"
+                                        class="rounded-lg border border-gray-300 bg-gray-50 p-3 dark:border-gray-600 dark:bg-gray-700"
                                     >
-                                        <div class="mb-4 flex items-center justify-between">
-                                            <h3 class="text-sm font-semibold text-gray-700 dark:text-white">Personnel #{{ index + 1 }}</h3>
+                                        <div class="mb-2 flex items-center justify-between">
+                                            <h3 class="text-xs font-semibold text-gray-700 dark:text-white">Personnel #{{ index + 1 }}</h3>
                                             <button
                                                 type="button"
                                                 @click="removeOrganization(index)"
                                                 class="text-red-600 hover:text-red-700 dark:text-red-400"
                                             >
-                                                <Trash2 class="h-5 w-5" />
+                                                <Trash2 class="h-4 w-4" />
                                             </button>
                                         </div>
 
                                         <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
                                             <!-- Name -->
-                                            <div class="md:col-span-1">
-                                                <label class="block text-sm font-medium text-gray-700 dark:text-white">Name</label>
+                                            <div>
+                                                <label class="block text-xs font-medium text-gray-700 dark:text-white">Name</label>
                                                 <input
                                                     v-model="org.name"
                                                     type="text"
-                                                    class="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none sm:text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                                                    class="mt-0.5 block w-full rounded-md border border-gray-300 bg-white px-2 py-1 text-xs text-gray-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-white"
                                                 />
                                                 <div v-if="form.errors[`organization.${index}.name`]" class="mt-1 text-sm text-red-600">
                                                     {{ form.errors[`organization.${index}.name`] }}
@@ -414,11 +416,11 @@ const submitForm = () => {
 
                                             <!-- Position -->
                                             <div class="md:col-span-2">
-                                                <label class="block text-sm font-medium text-gray-700 dark:text-white">Position</label>
+                                                <label class="block text-xs font-medium text-gray-700 dark:text-white">Position</label>
                                                 <input
                                                     v-model="org.position"
                                                     type="text"
-                                                    class="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none sm:text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                                                    class="mt-0.5 block w-full rounded-md border border-gray-300 bg-white px-2 py-1 text-xs text-gray-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-white"
                                                 />
                                                 <div v-if="form.errors[`organization.${index}.position`]" class="mt-1 text-sm text-red-600">
                                                     {{ form.errors[`organization.${index}.position`] }}

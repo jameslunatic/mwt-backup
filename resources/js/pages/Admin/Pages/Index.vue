@@ -13,7 +13,9 @@ const props = defineProps<{
 
 // Local state for search and filters
 const search = ref(props.filters.search || '');
-const statusFilter = ref(props.filters.status || 'all');
+const statusFilter = ref(
+    props.filters.status === null || props.filters.status === undefined || props.filters.status === '' ? 'all' : props.filters.status,
+);
 
 // Delete Modal State
 const showDeleteModal = ref(false);
