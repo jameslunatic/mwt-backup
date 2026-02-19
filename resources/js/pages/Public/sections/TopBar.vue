@@ -62,16 +62,21 @@
                         </div> -->
 
                         <div class="group relative">
-                            <a href="/NGA" class="rounded px-3 py-1 text-xs transition-colors hover:text-blue-400">National Government Agencies</a>
+                            <Link href="/NGA" class="rounded px-3 py-1 text-xs transition-colors hover:text-blue-400"
+                                >National Government Agencies</Link
+                            >
                             <div
                                 class="invisible absolute top-full left-0 z-50 min-w-[200px] rounded bg-gray-800 text-xs text-white opacity-0 shadow-lg transition-all duration-200 group-hover:visible group-hover:opacity-100"
                             >
-                                <a href="/NGA-FireStation" class="block px-4 py-2 hover:bg-gray-700">Municipal Fire Station</a>
-                                <a href="/NGA-PoliceStation" class="block px-4 py-2 hover:bg-gray-700">Police Station</a>
-                                <a href="/NGA-Comelec" class="block px-4 py-2 hover:bg-gray-700">COMELEC</a>
-                                <a href="/NGA-DepEd" class="block px-4 py-2 hover:bg-gray-700">Department of Education</a>
-                                <a href="/NGA-DILG" class="block px-4 py-2 hover:bg-gray-700">DILG Municipal Operations Office</a>
-                                <a href="/NGA-DTINegosyoCenter" class="block px-4 py-2 hover:bg-gray-700">DTI Negosyo Center</a>
+                                <Link
+                                    v-for="page in ngaPages"
+                                    :key="page.slug"
+                                    :href="route('public.page.show', { page: page.slug })"
+                                    class="block px-4 py-2 hover:bg-gray-700"
+                                >
+                                    {{ page.display_title || page.title }}
+                                </Link>
+                                <div v-if="!ngaPages.length" class="block px-4 py-2 text-gray-400 italic">No Agencies Available</div>
                             </div>
                         </div>
 
@@ -180,4 +185,5 @@ const toggleMobileMenu = () => {
     mobileMenuOpen.value = !mobileMenuOpen.value;
 };
 const barangays = computed(() => page.props.barangays || []);
+const ngaPages = computed(() => page.props.ngaPages || []);
 </script>

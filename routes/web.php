@@ -4,7 +4,6 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\PublicController;
-use App\Http\Controllers\Public\BarangayPublicController;
 use App\Http\Controllers\Admin\NewsController;
 use App\Http\Controllers\Admin\EventController;
 use App\Http\Controllers\Admin\GalleryController;
@@ -154,9 +153,7 @@ Route::get('/AboutUs', function () {
     return Inertia::render('Public/AboutUs');
 })->name('AboutUs');
 
-Route::get('/NGA', function (\Illuminate\Http\Request $request) {
-    return app(\App\Http\Controllers\PublicController::class)->listPage($request);
-})->name('NGA');
+
 
 Route::get('/TransparencyLanding', function () {
     return Inertia::render('Public/TransparencyLanding');
@@ -225,7 +222,7 @@ Route::middleware(['auth'])
         'barangays' => BarangayController::class,
         'awards' => AwardsController::class,
         'orders' => OrdersController::class,
-        // 'settings' => SettingController::class,
+        // 'settings' => SettingController::class,-
     ]);
 
 
@@ -266,6 +263,10 @@ Route::get('/orders/{order:slug}', [App\Http\Controllers\PublicController::class
 // --- Public Transparency Docs Routes ---
 //Route::get('/transparencydocs', [App\Http\Controllers\PublicController::class, 'listTransparencyDocs'])->name('public.transparencydocs.index');
 Route::get('/transparencydocs/{transparencydoc:slug}', [App\Http\Controllers\PublicController::class, 'showTransparencyDoc'])->name('public.transparencydocs.show');
+
+// --- Public NGA Pages Routes ---
+Route::get('/NGA', [App\Http\Controllers\PublicController::class, 'listPage'])->name('public.page.index');
+Route::get('/NGA/{page:slug}', [App\Http\Controllers\PublicController::class, 'showPage'])->name('public.page.show');
 
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';

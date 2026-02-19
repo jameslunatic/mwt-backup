@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
 use App\Models\Models\Barangay;
+use App\Models\Models\Page;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
 
@@ -31,6 +32,13 @@ class AppServiceProvider extends ServiceProvider
                 return Barangay::where('is_active', true)
                     ->orderBy('name')
                     ->select('name', 'slug')
+                    ->get();
+            },
+            'ngaPages' => function () {
+                // Fetch only published NGA pages with minimal data needed for navigation
+                return Page::where('status', 'published')
+                    ->orderBy('display_title')
+                    ->select('id', 'slug', 'display_title', 'title', 'logo')
                     ->get();
             },
         ]);

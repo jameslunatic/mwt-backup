@@ -584,15 +584,16 @@ class PublicController extends Controller
         ]);
     }
 
-    public function showPage (Page $page)
+    public function showPage (string $page) //reference showBarangay
     {
-        if ($page->status !== 'published') {
-            abort(404);
-        }
+        // Find NGA page by slug, fails if not published
+        $page = Page::where('slug', $page)
+            ->where('status', 'published')
+            ->firstOrFail();
 
         $storageUrl = Storage::url('');
 
-        return Inertia::render('Public/PageShow', [
+        return Inertia::render('Public/NGA-Show', [
             'page' => $page,
             'storageUrl' => $storageUrl,
             'metaTitle' => $page->title,
@@ -606,8 +607,11 @@ class PublicController extends Controller
             ->orderByDesc('published_at')
             ->paginate(20)->withQueryString();
 
+        $storageUrl = Storage::url('');
+
         return Inertia::render('Public/NGA-Index', [
             'pages' => $pages,
+            'storageUrl' => $storageUrl,
             'metaTitle' => 'Pages',
             'metaDescription' => 'List of informational pages about the municipality.',
         ]);
