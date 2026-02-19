@@ -92,16 +92,6 @@ class PageController extends Controller
             $data['logo'] = $path;
         }
 
-        // Handle services_offered as JSON
-        if (!empty($data['services_offered'])) {
-            $data['services_offered'] = json_encode($data['services_offered']);
-        }
-
-        // Handle organization as JSON
-        if (!empty($data['organization'])) {
-            $data['organization'] = json_encode($data['organization']);
-        }
-
         Page::create($data);
         return redirect()->route('admin.pages.index')->with('success', 'Page created successfully.');
     }
@@ -160,16 +150,6 @@ class PageController extends Controller
         } else {
             // Keep existing logo if no new file provided
             unset($data['logo']);
-        }
-
-        // Handle services_offered as JSON
-        if (!empty($data['services_offered'])) {
-            $data['services_offered'] = json_encode($data['services_offered']);
-        }
-
-        // Handle organization as JSON
-        if (!empty($data['organization'])) {
-            $data['organization'] = json_encode($data['organization']);
         }
 
         $page->update($data);
