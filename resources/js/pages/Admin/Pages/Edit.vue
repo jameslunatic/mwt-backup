@@ -30,17 +30,29 @@ const form = useForm({
 // Track if slug has been manually edited
 const slugManuallyEdited = ref(false);
 
+// Helper function to ensure slug starts with 'NGA-' prefix and contains no spaces
+const ensurePrefix = (slug: string): string => {
+    // Remove any existing 'NGA-' prefix first
+    let cleanSlug = slug.replace(/^NGA-/i, '');
+    // Replace spaces with hyphens and remove invalid characters
+    cleanSlug = cleanSlug
+        .toLowerCase()
+        .replace(/\s+/g, '-')
+        .replace(/[^\w-]/g, '');
+    // Return with 'NGA-' prefix
+    return 'NGA-' + cleanSlug;
+};
+
 // Watch title and auto-generate slug if not manually edited
 watch(
-    () => form.title,
+    () => form.display_title,
     (newTitle) => {
         if (!slugManuallyEdited.value && newTitle) {
-            form.slug =
-                'nga-' +
-                newTitle
-                    .toLowerCase()
-                    .replace(/\s+/g, '-')
-                    .replace(/[^\w-]/g, '');
+            const generatedSlug = newTitle
+                .toLowerCase()
+                .replace(/\s+/g, '-')
+                .replace(/[^\w-]/g, '');
+            form.slug = ensurePrefix(generatedSlug);
         }
     },
 );
@@ -107,9 +119,21 @@ const handleLogoUpload = (event: Event) => {
 
 const handleSlugChange = () => {
     slugManuallyEdited.value = true;
+    // Ensure the slug always maintains 'NGA-' prefix
+    form.slug = ensurePrefix(form.slug);
 };
 
 const submitForm = () => {
+    // If slug is empty or only contains the prefix, regenerate from display_title
+    if (!form.slug || form.slug.toLowerCase() === 'nga-' || form.slug.toLowerCase() === 'NGA-') {
+        if (form.display_title) {
+            const generatedSlug = form.display_title
+                .toLowerCase()
+                .replace(/\s+/g, '-')
+                .replace(/[^\w-]/g, '');
+            form.slug = ensurePrefix(generatedSlug);
+        }
+    }
     form.patch(`/admin/pages/${pageData.id}`, {
         onError: (errors) => {
             console.error('Form Errors:', errors);
