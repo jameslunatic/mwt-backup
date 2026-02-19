@@ -154,8 +154,8 @@ Route::get('/AboutUs', function () {
     return Inertia::render('Public/AboutUs');
 })->name('AboutUs');
 
-Route::get('/NGA', function () {
-    return Inertia::render('Public/NGA');
+Route::get('/NGA', function (\Illuminate\Http\Request $request) {
+    return app(\App\Http\Controllers\PublicController::class)->listPage($request);
 })->name('NGA');
 
 Route::get('/TransparencyLanding', function () {

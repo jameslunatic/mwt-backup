@@ -10,6 +10,7 @@ use App\Models\Models\News;
 use App\Models\Models\Event;
 use App\Models\Models\Barangay;
 use App\Models\Models\Download;
+use App\Models\Models\Page;
 use App\Models\Models\TransparencyDoc;
 use App\Helpers\SiteSettingsHelper;
 use Illuminate\Support\Facades\DB;
@@ -405,6 +406,19 @@ class PublicController extends Controller
             'downloads' => $downloads,
             'metaTitle' => 'Downloadable Forms',
             'metaDescription' => 'List of downloadable forms and documents for public use.',
+        ]);
+    }
+
+    public function listPage (Request $request)
+    {
+        $pages = Page::where('status', 'published')
+            ->orderByDesc('published_at')
+            ->paginate(20)->withQueryString();
+
+        return Inertia::render('Public/NGA-Index', [
+            'pages' => $pages,
+            'metaTitle' => 'Pages',
+            'metaDescription' => 'List of informational pages about the municipality.',
         ]);
     }
 
