@@ -53,6 +53,9 @@ watch(
     },
 );
 
+// Track if form submission was attempted
+const submissionAttempted = ref(false);
+
 // Icon Modal State
 const showIconModal = ref(false);
 const iconSearch = ref('');
@@ -114,6 +117,15 @@ const handleSlugChange = () => {
 };
 
 const submitForm = () => {
+    submissionAttempted.value = true;
+
+    // Validate logo since the file input is hidden and won't show browser validation
+    if (!form.logo) {
+        // Mark the logo field as having an error by preventing submission
+        // Show a visual error message below
+        return;
+    }
+
     // If slug is empty or only contains the prefix, regenerate from display_title
     if (!form.slug || form.slug.toLowerCase() === 'nga-' || form.slug.toLowerCase() === 'NGA-') {
         if (form.display_title) {
@@ -162,7 +174,7 @@ const submitForm = () => {
                                 <div>
                                     <!-- Title -->
                                     <div>
-                                        <label class="block text-sm font-medium text-gray-700 dark:text-white">Title</label>
+                                        <label class="block text-sm font-medium text-gray-700 dark:text-white">Title *</label>
                                         <input
                                             v-model="form.title"
                                             type="text"
@@ -175,10 +187,11 @@ const submitForm = () => {
 
                                     <!-- Display Title -->
                                     <div class="pt-4">
-                                        <label class="block text-sm font-medium text-gray-700 dark:text-white">Display Title</label>
+                                        <label class="block text-sm font-medium text-gray-700 dark:text-white">Display Title *</label>
                                         <input
                                             v-model="form.display_title"
                                             type="text"
+                                            required
                                             class="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                                             placeholder="Displays as button name in TopBar"
                                         />
@@ -187,7 +200,7 @@ const submitForm = () => {
 
                                     <!-- Slug -->
                                     <div class="pt-4">
-                                        <label class="block text-sm font-medium text-gray-700 dark:text-white">Slug</label>
+                                        <label class="block text-sm font-medium text-gray-700 dark:text-white">Slug *</label>
                                         <input
                                             v-model="form.slug"
                                             type="text"
@@ -204,7 +217,12 @@ const submitForm = () => {
                                 <div class="md:col-span-1">
                                     <label class="block text-sm font-medium text-gray-700 dark:text-white">Logo *</label>
                                     <div
-                                        class="mt-1 flex items-center justify-center rounded-lg border-2 border-dashed border-gray-300 px-6 py-10 dark:border-gray-600"
+                                        :class="[
+                                            'mt-1 flex items-center justify-center rounded-lg border-2 border-dashed px-6 py-10 dark:border-gray-600',
+                                            submissionAttempted && !form.logo && !form.errors.logo
+                                                ? 'border-red-300 bg-red-50 dark:border-red-600 dark:bg-red-900/20'
+                                                : 'border-gray-300 dark:border-gray-600',
+                                        ]"
                                     >
                                         <div class="text-center">
                                             <ImageIcon class="mx-auto h-12 w-12 text-gray-400" />
@@ -215,14 +233,7 @@ const submitForm = () => {
                                                 >
                                                     Upload Logo
                                                 </label>
-                                                <input
-                                                    id="logo-upload"
-                                                    type="file"
-                                                    accept="image/*"
-                                                    class="hidden"
-                                                    @change="handleLogoUpload"
-                                                    required
-                                                />
+                                                <input id="logo-upload" type="file" accept="image/*" class="hidden" @change="handleLogoUpload" />
                                             </div>
                                             <p v-if="form.logo" class="mt-2 text-sm text-gray-600 dark:text-gray-400">
                                                 Selected: {{ form.logo.name }}
@@ -230,7 +241,15 @@ const submitForm = () => {
                                             <p v-else class="mt-2 text-xs text-gray-500 dark:text-gray-400">PNG, JPG, GIF up to 2MB</p>
                                         </div>
                                     </div>
-                                    <div v-if="form.errors.logo" class="mt-1 text-sm text-red-600">{{ form.errors.logo }}</div>
+                                    <div
+                                        v-if="submissionAttempted && !form.logo && !form.errors.logo"
+                                        class="mt-2 rounded-md bg-red-50 p-3 dark:bg-red-900/20"
+                                    >
+                                        <p class="text-sm text-red-600 dark:text-red-400">Logo is required</p>
+                                    </div>
+                                    <div v-if="form.errors.logo" class="mt-2 rounded-md bg-red-50 p-3 dark:bg-red-900/20">
+                                        <p class="text-sm text-red-600 dark:text-red-400">{{ form.errors.logo }}</p>
+                                    </div>
                                 </div>
                             </div>
                             <!-- Tagline -->

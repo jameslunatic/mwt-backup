@@ -124,8 +124,8 @@ const handleSlugChange = () => {
 };
 
 const submitForm = () => {
-    // If slug is empty or only contains the prefix, regenerate from display_title
-    if (!form.slug || form.slug.toLowerCase() === 'nga-' || form.slug.toLowerCase() === 'NGA-') {
+    // 1. Handle slug regeneration logic if empty
+    if (!form.slug || form.slug.toLowerCase() === 'nga-') {
         if (form.display_title) {
             const generatedSlug = form.display_title
                 .toLowerCase()
@@ -134,9 +134,21 @@ const submitForm = () => {
             form.slug = ensurePrefix(generatedSlug);
         }
     }
-    form.patch(`/admin/pages/${pageData.id}`, {
+
+    // 2. Perform Method Spoofing
+    // We use .post() because PHP cannot read files via .patch()
+    form.transform((data) => ({
+        ...data,
+        _method: 'patch', // Tells Laravel to treat this as a PATCH request
+    })).post(`/admin/pages/${pageData.id}`, {
+        // forceFormData is automatically true when files are present,
+        // but explicitly setting it ensures consistency.
+        forceFormData: true,
         onError: (errors) => {
             console.error('Form Errors:', errors);
+        },
+        onSuccess: () => {
+            console.log('Page updated successfully');
         },
     });
 };
@@ -172,7 +184,7 @@ const submitForm = () => {
                                 <div>
                                     <!-- Title -->
                                     <div>
-                                        <label class="block text-sm font-medium text-gray-700 dark:text-white">Title</label>
+                                        <label class="block text-sm font-medium text-gray-700 dark:text-white">Title *</label>
                                         <input
                                             v-model="form.title"
                                             type="text"
@@ -185,10 +197,11 @@ const submitForm = () => {
 
                                     <!-- Display Title -->
                                     <div class="pt-4">
-                                        <label class="block text-sm font-medium text-gray-700 dark:text-white">Display Title</label>
+                                        <label class="block text-sm font-medium text-gray-700 dark:text-white">Display Title *</label>
                                         <input
                                             v-model="form.display_title"
                                             type="text"
+                                            required
                                             class="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                                             placeholder="Displays as button name in TopBar"
                                         />
@@ -197,7 +210,7 @@ const submitForm = () => {
 
                                     <!-- Slug -->
                                     <div class="pt-4">
-                                        <label class="block text-sm font-medium text-gray-700 dark:text-white">Slug</label>
+                                        <label class="block text-sm font-medium text-gray-700 dark:text-white">Slug *</label>
                                         <input
                                             v-model="form.slug"
                                             type="text"
