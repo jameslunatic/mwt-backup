@@ -58,6 +58,10 @@ class DatabaseSeeder extends Seeder
             BidSeeder::class,
             TransparencyDocSeeder::class,
             PageSeeder::class,
+            // About pages seeders
+            AboutMunicipalitySeeder::class,
+            AboutOriginSeeder::class,
+            AboutHistorySeeder::class,
             SiteSettingSeeder::class,
             MediaSeeder::class,
             OrderSeeder::class,
