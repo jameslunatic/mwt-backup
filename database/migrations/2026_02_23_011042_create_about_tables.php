@@ -16,8 +16,8 @@ return new class extends Migration
             $table->longText('description');
             $table->string('image')->nullable();
             $table->string('motto');
-            $table->text('mission');
-            $table->text('vision');
+            // $table->text('mission');
+            // $table->text('vision'); ---> got from SiteSettings
             $table->json('municipality_gallery')->nullable(); //name, excerpt, category, image
             // $table->enum('status', ['draft', 'published', 'archived'])->default('draft');
             $table->timestamps();

@@ -15,8 +15,8 @@ class AboutMunicipality extends Model
         'description',
         'image',
         'motto',
-        'mission',
-        'vision',
+        // 'mission',
+        // 'vision',
         'municipality_gallery',
     ];
 
