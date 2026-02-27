@@ -106,16 +106,14 @@ const handleSubmit = () => {
 </script>
 
 <template>
-    <AppLayout>
-        <PageHeader
-            :breadcrumbs="[
-                { label: 'Dashboard', href: '/admin' },
-                { label: 'Site Settings', href: '/admin/sitesettings' },
-                { label: 'Edit Site Settings' },
-            ]"
-            title="Edit Site Settings"
-            subtitle="Update your website configuration and branding"
-        >
+    <AppLayout
+        :breadcrumbs="[
+            { title: 'Dashboard', href: route('admin.dashboard') },
+            { title: 'Site Settings', href: route('admin.sitesettings.index') },
+            { title: `Edit Site Settings`, href: route('admin.sitesettings.edit') },
+        ]"
+    >
+        <PageHeader :title="`Edit Site Settings`" subtitle="Update your website configuration and branding">
             <template #actions>
                 <Link
                     href="/admin/sitesettings"

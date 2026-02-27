@@ -18,6 +18,9 @@ use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\BarangayController;
 use App\Http\Controllers\Admin\AwardsController;
 use App\Http\Controllers\Admin\OrdersController;
+use App\Http\Controllers\Admin\AboutMunicipalityController;
+use App\Http\Controllers\Admin\AboutOriginController;
+use App\Http\Controllers\Admin\AboutHistoryController;
 
 
 Route::get('/', function () {
@@ -199,6 +202,21 @@ Route::middleware(['auth'])
         Route::patch('sitesettings', [App\Http\Controllers\Admin\SiteSettingController::class, 'update'])->name('sitesettings.update');
         Route::get('sitesettings/{siteSetting}', [App\Http\Controllers\Admin\SiteSettingController::class, 'show'])->name('sitesettings.show');
         Route::delete('sitesettings/{siteSetting}', [App\Http\Controllers\Admin\SiteSettingController::class, 'destroy'])->name('sitesettings.destroy');
+
+        // About Routes
+        Route::prefix('about')->name('about.')->group(function () {
+            Route::get('municipality', [App\Http\Controllers\Admin\AboutMunicipalityController::class, 'index'])->name('municipality.index');
+            Route::get('municipality/edit', [App\Http\Controllers\Admin\AboutMunicipalityController::class, 'edit'])->name('municipality.edit');
+            Route::patch('municipality', [App\Http\Controllers\Admin\AboutMunicipalityController::class, 'update'])->name('municipality.update');
+
+            Route::get('origin', [App\Http\Controllers\Admin\AboutOriginController::class, 'index'])->name('origin.index');
+            Route::get('origin/edit', [App\Http\Controllers\Admin\AboutOriginController::class, 'edit'])->name('origin.edit');
+            Route::patch('origin', [App\Http\Controllers\Admin\AboutOriginController::class, 'update'])->name('origin.update');
+
+            Route::get('history', [App\Http\Controllers\Admin\AboutHistoryController::class, 'index'])->name('history.index');
+            Route::get('history/edit', [App\Http\Controllers\Admin\AboutHistoryController::class, 'edit'])->name('history.edit');
+            Route::patch('history', [App\Http\Controllers\Admin\AboutHistoryController::class, 'update'])->name('history.update');
+        });
 
         // Photo Upload Route
         Route::post('media/upload', [App\Http\Controllers\Admin\MediaController::class, 'uploadPhoto'])->name('media.upload');
