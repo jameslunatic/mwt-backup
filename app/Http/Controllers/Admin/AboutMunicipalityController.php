@@ -8,17 +8,18 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
+use Illuminate\Support\Str;
 
 class AboutMunicipalityController extends Controller
 {
-    public function index()
-    {
-        $municipality = AboutMunicipality::first();
+    // public function index()
+    // {
+    //     $municipality = AboutMunicipality::first();
 
-        return Inertia::render('Admin/About/Municipality/Index', [
-            'municipality' => $municipality,
-        ]);
-    }
+    //     return Inertia::render('Admin/About/Municipality/Index', [
+    //         'municipality' => $municipality,
+    //     ]);
+    // }
 
     public function edit()
     {
@@ -35,7 +36,7 @@ class AboutMunicipalityController extends Controller
 
         $validated = $request->validate([
             'description' => 'required|string',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'image' => 'nullable|file|mimes:jpeg,png,jpg,gif,webp|max:2048',
             'motto' => 'required|string',
             'municipality_gallery' => 'nullable|array',
             'municipality_gallery.*.name' => 'required|string|max:255',
@@ -44,19 +45,31 @@ class AboutMunicipalityController extends Controller
             'municipality_gallery.*.image' => 'nullable|string',
         ]);
 
+        $data = $validated;
+
         // Handle image upload
         if ($request->hasFile('image')) {
-            if ($municipality->image) {
-                Storage::disk('public')->delete($municipality->image);
-            }
+            try {
+                $imageFile = $request->file('image');
+                $filename = time() . '_' . uniqid() . '_' . $imageFile->getClientOriginalName();
+                $path = $imageFile->storeAs('about-municipality', $filename, 'public');
 
-            $path = $request->file('image')->store('about-municipality', 'public');
-            $validated['image'] = Storage::url($path);
+                if ($path) {
+                    // Delete old image if exists
+                    if ($municipality->image && Storage::disk('public')->exists(str_replace('/storage/', '', $municipality->image))) {
+                        Storage::disk('public')->delete(str_replace('/storage/', '', $municipality->image));
+                    }
+
+                    $data['image'] = '/storage/' . $path;
+                }
+            } catch (\Exception $e) {
+                return redirect()->back()->withErrors(['image' => 'Failed to upload image.']);
+            }
         }
 
-        $municipality->update($validated);
+        $municipality->update($data);
 
-        return redirect()->route('admin.about.municipality.index')
+        return redirect()->route('admin.sitesettings.index')
                         ->with('success', 'Municipality information updated successfully.');
     }
 }

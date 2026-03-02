@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import PageHeader from '@/components/PageHeader.vue';
-import PhotoInput from '@/components/PhotoInput.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
-import { ArrowLeft, Save } from 'lucide-vue-next';
+import { ArrowLeft, Save, Trash2 } from 'lucide-vue-next';
 
 const municipality = usePage().props.municipality as any;
 
 const form = useForm({
     description: municipality?.description || '',
-    image: municipality?.image || '',
+    image: null as File | null,
+    image_preview: municipality?.image || '',
     motto: municipality?.motto || '',
     municipality_gallery: municipality?.municipality_gallery || [
         { name: '', excerpt: '', category: '', image: '' },
@@ -19,11 +19,32 @@ const form = useForm({
     ],
 });
 
-const handleSubmit = () => {
-    form.patch(`/admin/about/municipality`, {
-        preserveScroll: true,
-        onSuccess: () => console.log('Updated successfully'),
-        onError: (errors) => console.error(errors),
+const handleImageChange = (event: Event) => {
+    const target = event.target as HTMLInputElement;
+    const files = target.files;
+    if (files && files[0]) {
+        form.image = files[0];
+        form.image_preview = URL.createObjectURL(files[0]);
+    }
+};
+
+const clearImage = () => {
+    form.image = null;
+    form.image_preview = municipality?.image || '';
+};
+
+const submitForm = () => {
+    form.transform((data) => ({
+        ...data,
+        _method: 'patch',
+    })).post(`/admin/about/municipality`, {
+        forceFormData: true,
+        onError: (errors) => {
+            console.error('Form Errors:', errors);
+        },
+        onSuccess: () => {
+            console.log('Municipality updated successfully');
+        },
     });
 };
 </script>
@@ -36,7 +57,7 @@ const handleSubmit = () => {
             { title: 'Edit Municipality Information', href: route('admin.about.municipality.edit') },
         ]"
     >
-        <PageHeader title="Edit Municipality Information" subtitle="Update municipality details and gallery images">
+        <PageHeader title="Edit 'The Municipality (About Us)' Page" subtitle="Update municipality details and gallery images">
             <template #actions>
                 <Link
                     href="/admin/sitesettings"
@@ -48,137 +69,149 @@ const handleSubmit = () => {
             </template>
         </PageHeader>
 
-        <form @submit.prevent="handleSubmit" class="mx-auto max-w-4xl space-y-6">
-            <!-- Description Section -->
-            <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Description</h2>
-                <div>
-                    <label for="description" class="block text-sm font-medium text-gray-700 dark:text-gray-300"> Municipality Description </label>
-                    <textarea
-                        id="description"
-                        v-model="form.description"
-                        rows="6"
-                        class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-blue-400"
-                    />
-                    <span v-if="form.errors.description" class="mt-1 text-sm text-red-600">
-                        {{ form.errors.description }}
-                    </span>
-                </div>
-            </div>
-
-            <!-- Motto Section -->
-            <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Motto</h2>
-                <div>
-                    <label for="motto" class="block text-sm font-medium text-gray-700 dark:text-gray-300"> Municipality Motto </label>
-                    <textarea
-                        id="motto"
-                        v-model="form.motto"
-                        rows="4"
-                        class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-blue-400"
-                    />
-                    <span v-if="form.errors.motto" class="mt-1 text-sm text-red-600">
-                        {{ form.errors.motto }}
-                    </span>
-                </div>
-            </div>
-
-            <!-- Primary Image Section -->
-            <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Primary Image</h2>
-                <div>
-                    <PhotoInput v-model="form.image" label="Municipality Image" accept="image/*" />
-                    <span v-if="form.errors.image" class="mt-1 text-sm text-red-600">
-                        {{ form.errors.image }}
-                    </span>
-                </div>
-            </div>
-
-            <!-- Gallery Section (4 items max) -->
-            <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Municipality Gallery (4 items)</h2>
-                <div class="space-y-4">
-                    <div
-                        v-for="(item, index) in form.municipality_gallery"
-                        :key="index"
-                        class="rounded-lg border border-gray-200 p-4 dark:border-gray-700"
-                    >
-                        <div class="mb-3 text-sm font-medium text-gray-600 dark:text-gray-400">Item {{ index + 1 }}</div>
-
-                        <div class="grid grid-cols-2 gap-4">
-                            <div class="col-span-2">
-                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300"> Name </label>
-                                <input
-                                    v-model="form.municipality_gallery[index].name"
-                                    type="text"
-                                    placeholder="e.g., Municipal Hall"
-                                    class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                />
-                                <span v-if="form.errors[`municipality_gallery.${index}.name`]" class="mt-1 text-sm text-red-600">
-                                    {{ form.errors[`municipality_gallery.${index}.name`] }}
-                                </span>
-                            </div>
-
-                            <div class="col-span-2">
-                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300"> Excerpt </label>
+        <div class="py-12">
+            <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+                <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg dark:bg-gray-800">
+                    <div class="p-6 text-gray-900 dark:text-gray-100">
+                        <form @submit.prevent="submitForm" class="space-y-6">
+                            <!-- Description Section -->
+                            <div>
+                                <label for="description" class="block text-sm font-semibold text-gray-900 dark:text-white"> Description </label>
                                 <textarea
-                                    v-model="form.municipality_gallery[index].excerpt"
-                                    rows="3"
-                                    placeholder="Brief description..."
-                                    class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                    id="description"
+                                    v-model="form.description"
+                                    rows="6"
+                                    class="mt-2 block w-full rounded-lg border border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-blue-400"
                                 />
-                                <span v-if="form.errors[`municipality_gallery.${index}.excerpt`]" class="mt-1 text-sm text-red-600">
-                                    {{ form.errors[`municipality_gallery.${index}.excerpt`] }}
-                                </span>
+                                <p v-if="form.errors.description" class="mt-1 text-sm text-red-600">
+                                    {{ form.errors.description }}
+                                </p>
                             </div>
 
+                            <!-- Motto Section -->
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300"> Category </label>
-                                <input
-                                    v-model="form.municipality_gallery[index].category"
-                                    type="text"
-                                    placeholder="e.g., Government"
-                                    class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                <label for="motto" class="block text-sm font-semibold text-gray-900 dark:text-white"> Motto </label>
+                                <textarea
+                                    id="motto"
+                                    v-model="form.motto"
+                                    rows="4"
+                                    class="mt-2 block w-full rounded-lg border border-gray-300 px-4 py-2 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-blue-400"
                                 />
-                                <span v-if="form.errors[`municipality_gallery.${index}.category`]" class="mt-1 text-sm text-red-600">
-                                    {{ form.errors[`municipality_gallery.${index}.category`] }}
-                                </span>
+                                <p v-if="form.errors.motto" class="mt-1 text-sm text-red-600">
+                                    {{ form.errors.motto }}
+                                </p>
                             </div>
 
+                            <!-- Primary Image Section -->
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300"> Image URL </label>
-                                <input
-                                    v-model="form.municipality_gallery[index].image"
-                                    type="text"
-                                    placeholder="/images/..."
-                                    class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                />
-                                <span v-if="form.errors[`municipality_gallery.${index}.image`]" class="mt-1 text-sm text-red-600">
-                                    {{ form.errors[`municipality_gallery.${index}.image`] }}
-                                </span>
+                                <label class="block text-sm font-semibold text-gray-900 dark:text-white"> Primary Image </label>
+                                <div class="mt-2 space-y-4">
+                                    <!-- Image Preview -->
+                                    <div v-if="form.image_preview" class="relative">
+                                        <img :src="form.image_preview" alt="Preview" class="h-48 w-full rounded-lg object-cover" />
+                                        <button
+                                            v-if="form.image"
+                                            type="button"
+                                            @click="clearImage"
+                                            class="absolute top-2 right-2 rounded-lg bg-red-600 p-2 text-white hover:bg-red-700"
+                                        >
+                                            <Trash2 class="h-4 w-4" />
+                                        </button>
+                                    </div>
+
+                                    <!-- File Input -->
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        @change="handleImageChange"
+                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                    />
+                                    <p class="text-xs text-gray-500 dark:text-gray-400">Supported formats: JPEG, PNG, GIF, WebP (Max 2MB)</p>
+                                    <p v-if="form.errors.image" class="text-sm text-red-600">
+                                        {{ form.errors.image }}
+                                    </p>
+                                </div>
                             </div>
-                        </div>
+
+                            <!-- Gallery Section (4 items max) -->
+                            <div class="border-t border-gray-200 pt-6 dark:border-gray-700">
+                                <h3 class="block text-sm font-semibold text-gray-900 dark:text-white">Municipality Gallery (4 items)</h3>
+                                <div class="mt-4 space-y-4">
+                                    <div
+                                        v-for="(item, index) in form.municipality_gallery"
+                                        :key="index"
+                                        class="rounded-lg border border-gray-300 p-4 dark:border-gray-600"
+                                    >
+                                        <div class="mb-4 flex items-center justify-between">
+                                            <span class="text-sm font-medium text-gray-600 dark:text-gray-400"> Item {{ index + 1 }} </span>
+                                        </div>
+
+                                        <div class="space-y-4">
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300"> Name </label>
+                                                <input
+                                                    v-model="form.municipality_gallery[index].name"
+                                                    type="text"
+                                                    placeholder="e.g., Municipal Hall"
+                                                    class="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                                />
+                                            </div>
+
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300"> Excerpt </label>
+                                                <textarea
+                                                    v-model="form.municipality_gallery[index].excerpt"
+                                                    rows="2"
+                                                    placeholder="Brief description..."
+                                                    class="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                                />
+                                            </div>
+
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300"> Category </label>
+                                                <input
+                                                    v-model="form.municipality_gallery[index].category"
+                                                    type="text"
+                                                    placeholder="e.g., Government"
+                                                    class="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                                />
+                                            </div>
+
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300"> Image URL </label>
+                                                <input
+                                                    v-model="form.municipality_gallery[index].image"
+                                                    type="text"
+                                                    placeholder="/images/..."
+                                                    class="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Submit Buttons -->
+                            <div class="flex justify-end gap-3 border-t border-gray-200 pt-6 dark:border-gray-700">
+                                <Link
+                                    href="/admin/sitesettings"
+                                    class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
+                                >
+                                    Cancel
+                                </Link>
+                                <button
+                                    type="submit"
+                                    :disabled="form.processing"
+                                    class="inline-flex items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-600"
+                                >
+                                    <Save class="mr-2 h-4 w-4" />
+                                    {{ form.processing ? 'Saving...' : 'Save Changes' }}
+                                </button>
+                            </div>
+                        </form>
                     </div>
                 </div>
             </div>
-
-            <!-- Submit Button -->
-            <div class="flex justify-end gap-2 rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                <Link
-                    href="/admin/sitesettings"
-                    class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-                >
-                    Cancel
-                </Link>
-                <button
-                    type="submit"
-                    :disabled="form.processing"
-                    class="inline-flex items-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-600"
-                >
-                    <Save class="mr-2 h-4 w-4" />
-                    {{ form.processing ? 'Saving...' : 'Save Changes' }}
-                </button>
-            </div>
-        </form>
+        </div>
     </AppLayout>
 </template>

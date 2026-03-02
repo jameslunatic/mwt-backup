@@ -205,15 +205,15 @@ Route::middleware(['auth'])
 
         // About Routes
         Route::prefix('about')->name('about.')->group(function () {
-            Route::get('municipality', [App\Http\Controllers\Admin\AboutMunicipalityController::class, 'index'])->name('municipality.index');
+            // Route::get('municipality', [App\Http\Controllers\Admin\AboutMunicipalityController::class, 'index'])->name('sitesettings.index');
             Route::get('municipality/edit', [App\Http\Controllers\Admin\AboutMunicipalityController::class, 'edit'])->name('municipality.edit');
             Route::patch('municipality', [App\Http\Controllers\Admin\AboutMunicipalityController::class, 'update'])->name('municipality.update');
 
-            Route::get('origin', [App\Http\Controllers\Admin\AboutOriginController::class, 'index'])->name('origin.index');
+            // Route::get('origin', [App\Http\Controllers\Admin\AboutOriginController::class, 'index'])->name('sitesettings.index');
             Route::get('origin/edit', [App\Http\Controllers\Admin\AboutOriginController::class, 'edit'])->name('origin.edit');
             Route::patch('origin', [App\Http\Controllers\Admin\AboutOriginController::class, 'update'])->name('origin.update');
 
-            Route::get('history', [App\Http\Controllers\Admin\AboutHistoryController::class, 'index'])->name('history.index');
+            // Route::get('history', [App\Http\Controllers\Admin\AboutHistoryController::class, 'index'])->name('sitesettings.index');
             Route::get('history/edit', [App\Http\Controllers\Admin\AboutHistoryController::class, 'edit'])->name('history.edit');
             Route::patch('history', [App\Http\Controllers\Admin\AboutHistoryController::class, 'update'])->name('history.update');
         });

@@ -48,11 +48,11 @@ const settings = usePage().props.settings as any;
 
             <!-- About Modules Section -->
             <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                <h2 class="mb-6 text-lg font-semibold text-gray-900 dark:text-white">About Modules</h2>
+                <h2 class="mb-6 text-lg font-semibold text-gray-900 dark:text-white">About Pages</h2>
                 <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
                     <!-- Municipality Card -->
                     <div class="rounded-lg border border-gray-300 p-4 dark:border-gray-600">
-                        <h3 class="mb-2 font-medium text-gray-900 dark:text-white">Municipality Information</h3>
+                        <h3 class="mb-2 font-medium text-gray-900 dark:text-white">The Municipality (About Us)</h3>
                         <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">Manage municipality description, motto, image, and gallery</p>
                         <Link
                             href="/admin/about/municipality/edit"
@@ -65,7 +65,7 @@ const settings = usePage().props.settings as any;
 
                     <!-- Origin & Fiesta Card -->
                     <div class="rounded-lg border border-gray-300 p-4 dark:border-gray-600">
-                        <h3 class="mb-2 font-medium text-gray-900 dark:text-white">Origin & Fiesta</h3>
+                        <h3 class="mb-2 font-medium text-gray-900 dark:text-white">The Origin of Fiesta</h3>
                         <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">Update fiesta origins, patron saint, traditions, and gallery</p>
                         <Link
                             href="/admin/about/origin/edit"
@@ -78,7 +78,7 @@ const settings = usePage().props.settings as any;
 
                     <!-- History Card -->
                     <div class="rounded-lg border border-gray-300 p-4 dark:border-gray-600">
-                        <h3 class="mb-2 font-medium text-gray-900 dark:text-white">History</h3>
+                        <h3 class="mb-2 font-medium text-gray-900 dark:text-white">History of the Municipality</h3>
                         <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">Manage historical periods, milestones, and heritage traditions</p>
                         <Link
                             href="/admin/about/history/edit"
