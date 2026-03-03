@@ -16,21 +16,17 @@ class AboutOriginSeeder extends Seeder
                 'image' => '/images/Cultural-image1.webp',
             ],
             'origins' => [
-                [
-                    'time_period_name' => 'Spanish Colonial Origins',
-                    'year_span' => '1600s - 1800s',
-                    'image' => '/images/Cultural-image1.webp',
-                    'image_excerpt' => 'Excerpt placeholder',
-                    'description' => 'Our fiesta tradition traces its roots back to the Spanish colonial period when Catholic missionaries introduced the concept of patron saint celebrations to our indigenous community. The Spanish colonizers brought with them the tradition of honoring patron saints through elaborate festivities that combined religious devotion with community celebration.
+                'time_period_name' => 'Spanish Colonial Origins',
+                'year_span' => '1600s - 1800s',
+                'image' => '/images/History-Image3.jpg',
+                'image_excerpt' => 'Excerpt placeholder',
+                'description' => 'Our fiesta tradition traces its roots back to the Spanish colonial period when Catholic missionaries introduced the concept of patron saint celebrations to our indigenous community. The Spanish colonizers brought with them the tradition of honoring patron saints through elaborate festivities that combined religious devotion with community celebration.
 
-                                        The first recorded fiesta in our municipality took place in 1672, when Spanish missionaries established our patron saint and organized the inaugural celebration. This marked the beginning of a tradition that would evolve and flourish for over three centuries, becoming the cornerstone of our community\'s cultural identity.',
-                ],
+                                    The first recorded fiesta in our municipality took place in 1672, when Spanish missionaries established our patron saint and organized the inaugural celebration. This marked the beginning of a tradition that would evolve and flourish for over three centuries, becoming the cornerstone of our community\'s cultural identity.',
             ],
             'historical_foundation' => [
-                [
-                    'year' => '1672',
-                    'description' => 'The first official fiesta celebration was held in honor of our patron saint, establishing a tradition that would unite our community for generations to come.',
-                ],
+                'year' => '1672',
+                'description' => 'The first official fiesta celebration was held in honor of our patron saint, establishing a tradition that would unite our community for generations to come.',
             ],
             'patron_saint' => [
                 'description' => 'At the heart of our fiesta celebration is the veneration of our patron saint, whose intercession and protection have been sought by our community for centuries. The choice of our patron saint was not arbitrary but deeply meaningful, reflecting the spiritual needs and aspirations of our early settlers and indigenous population.

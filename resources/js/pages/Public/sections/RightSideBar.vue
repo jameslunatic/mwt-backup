@@ -87,7 +87,6 @@ onUnmounted(() => {
                         src="/images/transparency-seal.png"
                         alt="Transparency Seal"
                         class="w-full object-cover drop-shadow-lg filter"
-                        onerror="this.src='/images/placeholder-seal.jpg'"
                     /><!--w-68 h-68-->
                 </a>
             </div>

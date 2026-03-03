@@ -14,6 +14,18 @@ const form = useForm({
         image: null as File | null,
         image_preview: origin?.primary_image?.image || '',
     },
+    origins: {
+        time_period_name: origin?.origins?.time_period_name || '',
+        year_span: origin?.origins?.year_span || '',
+        image: null as File | null,
+        image_preview: origin?.origins?.image || '',
+        image_excerpt: origin?.origins?.image_excerpt || '',
+        description: origin?.origins?.description || '',
+    },
+    historical_foundation: {
+        year: origin?.historical_foundation?.year || '',
+        description: origin?.historical_foundation?.description || '',
+    },
     patron_saint: {
         description: origin?.patron_saint?.description || '',
         image: null as File | null,
@@ -30,7 +42,10 @@ const form = useForm({
         religious_observances: [],
         spiritual_significance: '',
     },
-    modern_celebrations: origin?.modern_celebrations || { description: '', community_involvement: '' },
+    modern_celebrations: {
+        description: origin?.modern_celebrations?.description || '',
+        community_involvement: origin?.modern_celebrations?.community_involvement || '',
+    },
     fiesta_gallery: (origin?.fiesta_gallery || []).map((item: any) => ({
         ...item,
         image_file: null as File | null,
@@ -38,7 +53,13 @@ const form = useForm({
     })),
 });
 
-const imageFieldNames = ref<string[]>(['primary_image.image', 'patron_saint.image', 'traditions_customs.image', 'fiesta_gallery.*.image']);
+const imageFieldNames = ref<string[]>([
+    'primary_image.image',
+    'origins.image',
+    'patron_saint.image',
+    'traditions_customs.image',
+    'fiesta_gallery.*.image',
+]);
 
 const handleImageChange = (event: Event, path: string) => {
     const target = event.target as HTMLInputElement;
@@ -89,6 +110,14 @@ const submitForm = () => {
     formData.append('primary_image[excerpt]', form.primary_image.excerpt);
     if (form.primary_image.image) {
         formData.append('primary_image[image]', form.primary_image.image);
+    }
+
+    formData.append('origins[time_period_name]', form.origins.time_period_name);
+    formData.append('origins[year_span]', form.origins.year_span);
+    formData.append('origins[image_excerpt]', form.origins.image_excerpt);
+    formData.append('origins[description]', form.origins.description);
+    if (form.origins.image) {
+        formData.append('origins[image]', form.origins.image);
     }
 
     formData.append('patron_saint[description]', form.patron_saint.description);
@@ -153,7 +182,7 @@ const submitForm = () => {
         </PageHeader>
 
         <div class="py-12">
-            <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg dark:bg-gray-800">
                     <div class="p-6 text-gray-900 dark:text-gray-100">
                         <form @submit.prevent="submitForm" class="space-y-6">
@@ -187,10 +216,58 @@ const submitForm = () => {
                                     <input
                                         type="file"
                                         accept="image/*"
-                                        @change="handleImageChange($event, 'primary_image')"
+                                        @change="handleImageChange($event, 'primary_image.image')"
                                         class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                                     />
                                     <p class="text-xs text-gray-500 dark:text-gray-400">Supported formats: JPEG, PNG, GIF, WebP (Max 2MB)</p>
+                                </div>
+                            </div>
+
+                            <!-- Origin Section -->
+                            <div class="border-t border-gray-200 pt-6 dark:border-gray-700">
+                                <label class="block text-sm font-semibold text-gray-900 dark:text-white">Origins</label>
+                                <div class="mt-4 space-y-4">
+                                    <input
+                                        v-model="form.origins.time_period_name"
+                                        type="text"
+                                        placeholder="Time Period Name"
+                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                    />
+                                    <input
+                                        v-model="form.origins.year_span"
+                                        type="text"
+                                        placeholder="Year Span (e.g., 1600s-1800s)"
+                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                    />
+                                    <div v-if="form.origins.image_preview" class="relative">
+                                        <img :src="form.origins.image_preview" alt="Preview" class="h-48 w-full rounded-lg object-cover" />
+                                        <button
+                                            v-if="form.origins.image"
+                                            type="button"
+                                            @click="clearImage('origins.image')"
+                                            class="absolute top-2 right-2 rounded-lg bg-red-600 p-2 text-white hover:bg-red-700"
+                                        >
+                                            <Trash2 class="h-4 w-4" />
+                                        </button>
+                                    </div>
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        @change="handleImageChange($event, 'origins.image')"
+                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                    />
+                                    <input
+                                        v-model="form.origins.image_excerpt"
+                                        type="text"
+                                        placeholder="Image Excerpt"
+                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                    />
+                                    <textarea
+                                        v-model="form.origins.description"
+                                        rows="4"
+                                        placeholder="Description"
+                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                    />
                                 </div>
                             </div>
 
@@ -215,7 +292,7 @@ const submitForm = () => {
                                         <button
                                             v-if="form.patron_saint.image"
                                             type="button"
-                                            @click="clearImage('patron_saint')"
+                                            @click="clearImage('patron_saint.image')"
                                             class="absolute top-2 right-2 rounded-lg bg-red-600 p-2 text-white hover:bg-red-700"
                                         >
                                             <Trash2 class="h-4 w-4" />
@@ -224,7 +301,7 @@ const submitForm = () => {
                                     <input
                                         type="file"
                                         accept="image/*"
-                                        @change="handleImageChange($event, 'patron_saint')"
+                                        @change="handleImageChange($event, 'patron_saint.image')"
                                         class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                                     />
                                 </div>
@@ -301,7 +378,7 @@ const submitForm = () => {
                                         <button
                                             v-if="form.traditions_customs.image"
                                             type="button"
-                                            @click="clearImage('traditions_customs')"
+                                            @click="clearImage('traditions_customs.image')"
                                             class="absolute top-2 right-2 rounded-lg bg-red-600 p-2 text-white hover:bg-red-700"
                                         >
                                             <Trash2 class="h-4 w-4" />
@@ -310,7 +387,7 @@ const submitForm = () => {
                                     <input
                                         type="file"
                                         accept="image/*"
-                                        @change="handleImageChange($event, 'traditions_customs')"
+                                        @change="handleImageChange($event, 'traditions_customs.image')"
                                         class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                                     />
                                 </div>

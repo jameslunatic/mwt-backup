@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { usePage } from '@inertiajs/vue3';
+import { computed, onMounted, ref } from 'vue';
 import AgencyFooter from './sections/AgencyFooter.vue';
 import BackToTop from './sections/BackToTop.vue';
 import MastHead from './sections/MastHead.vue';
@@ -7,6 +8,9 @@ import RightSideBar from './sections/RightSideBar.vue';
 import StandardFooter from './sections/StandardFooter.vue';
 import TheMunicipalityNavBar from './sections/TheMunicipalityNavBar.vue';
 import TopBar from './sections/TopBar.vue';
+
+const page = usePage();
+const about = computed(() => page.props.about || {});
 
 // Animation state management
 const isVisible = ref(false);
@@ -50,33 +54,18 @@ onMounted(() => {
     }, 100);
 });
 
-// Fiesta gallery items
-const fiestaGallery = [
-    {
-        src: '/images/Cultural-image1.webp',
-        title: 'Traditional Dance Performance',
-        description: 'Colorful traditional dances performed during the annual fiesta celebration',
-        category: 'Cultural',
-    },
-    {
-        src: '/images/Cultural-image2.jpg',
-        title: 'Religious Procession',
-        description: 'Solemn procession honoring our patron saint through the streets',
-        category: 'Religious',
-    },
-    {
-        src: '/images/Cultural-image3.jpg',
-        title: 'Community Feast',
-        description: 'Traditional community feast bringing families and neighbors together',
-        category: 'Community',
-    },
-    {
-        src: '/images/plaza.webp',
-        title: 'Plaza Celebration',
-        description: 'Grand celebration at the town plaza with music and festivities',
-        category: 'Celebration',
-    },
-];
+// Fiesta gallery items - mapped from database
+const fiestaGallery = computed(() => {
+    if (!about.value || !about.value.fiesta_gallery) {
+        return [];
+    }
+    return about.value.fiesta_gallery.map((item: any) => ({
+        src: item.image,
+        title: item.title,
+        description: item.description,
+        category: item.category,
+    }));
+});
 </script>
 
 <template>
@@ -132,10 +121,14 @@ const fiestaGallery = [
                                     originsVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
                                 ]"
                             >
-                                <img src="/images/Cultural-image1.webp" alt="Traditional fiesta celebration" class="h-96 w-full object-cover" />
+                                <img
+                                    :src="about.primary_image.image || '/images/Cultural-image1.webp'"
+                                    alt="Traditional fiesta celebration"
+                                    class="h-96 w-full object-cover"
+                                />
                                 <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
                                 <div class="absolute bottom-6 left-6 text-white">
-                                    <h3 class="mb-2 text-2xl font-bold">A Celebration of Faith and Community</h3>
+                                    <h3 class="mb-2 text-2xl font-bold">{{ about.primary_image.title }}</h3>
                                     <p
                                         class="text-lg opacity-90"
                                         :class="[
@@ -143,7 +136,7 @@ const fiestaGallery = [
                                             originsVisible ? 'translate-y-0 opacity-100' : 'translate-y-12 opacity-0',
                                         ]"
                                     >
-                                        Centuries of tradition brought to life
+                                        {{ about.primary_image.excerpt }}
                                     </p>
                                 </div>
                             </div>
@@ -158,7 +151,10 @@ const fiestaGallery = [
                                 ]"
                             >
                                 <span class="mr-4 inline-block h-8 w-1 bg-orange-600"></span>
-                                Spanish Colonial Origins (1600s - 1800s)
+                                {{ about.origins.time_period_name
+                                }}<span v-if="about.origins.year_span" class="ml-2 text-lg font-normal text-gray-600"
+                                    >({{ about.origins.year_span }})</span
+                                >
                             </h2>
 
                             <div
@@ -169,23 +165,15 @@ const fiestaGallery = [
                             >
                                 <div>
                                     <img
-                                        src="/images/History-Image3.jpg"
-                                        alt="Spanish colonial church"
+                                        :src="about.origins.image || '/images/History-Image3.jpg'"
+                                        :alt="about.origins.time_period_name"
                                         class="mb-4 h-64 w-full rounded-lg object-cover shadow-md"
                                     />
-                                    <p class="text-center text-sm text-gray-500 italic">The historic church where our fiesta traditions began</p>
+                                    <p class="text-center text-sm text-gray-500 italic">{{ about.origins.image_excerpt }}</p>
                                 </div>
                                 <div class="flex flex-col justify-center">
                                     <p class="mb-6 leading-relaxed text-gray-700">
-                                        Our fiesta tradition traces its roots back to the Spanish colonial period when Catholic missionaries
-                                        introduced the concept of patron saint celebrations to our indigenous community. The Spanish colonizers
-                                        brought with them the tradition of honoring patron saints through elaborate festivities that combined
-                                        religious devotion with community celebration.
-                                    </p>
-                                    <p class="leading-relaxed text-gray-700">
-                                        The first recorded fiesta in our municipality took place in 1672, when Spanish missionaries established our
-                                        patron saint and organized the inaugural celebration. This marked the beginning of a tradition that would
-                                        evolve and flourish for over three centuries, becoming the cornerstone of our community's cultural identity.
+                                        {{ about.origins.description }}
                                     </p>
                                 </div>
                             </div>
@@ -198,8 +186,7 @@ const fiestaGallery = [
                             >
                                 <h4 class="mb-3 text-lg font-semibold text-orange-900">Historical Foundation</h4>
                                 <p class="text-orange-800">
-                                    <strong>1672:</strong> The first official fiesta celebration was held in honor of our patron saint, establishing a
-                                    tradition that would unite our community for generations to come.
+                                    <strong>{{ about.historical_foundation.year }}:</strong> {{ about.historical_foundation.description }}
                                 </p>
                             </div>
                         </div>
@@ -223,30 +210,17 @@ const fiestaGallery = [
                                 ]"
                             >
                                 <div class="md:col-span-2">
-                                    <p class="mb-6 leading-relaxed text-gray-700">
-                                        At the heart of our fiesta celebration is the veneration of our patron saint, whose intercession and
-                                        protection have been sought by our community for centuries. The choice of our patron saint was not arbitrary
-                                        but deeply meaningful, reflecting the spiritual needs and aspirations of our early settlers and indigenous
-                                        population.
-                                    </p>
-                                    <p class="mb-6 leading-relaxed text-gray-700">
-                                        The annual fiesta serves as both a religious observance and a cultural celebration, honoring our patron saint
-                                        through novenas, processions, and special masses. These religious activities form the spiritual foundation of
-                                        our celebration, reminding us of our faith and the divine protection that watches over our community.
-                                    </p>
                                     <p class="leading-relaxed text-gray-700">
-                                        Over the centuries, countless miracles and answered prayers have been attributed to our patron saint's
-                                        intercession, strengthening the faith of our people and reinforcing the significance of our annual
-                                        celebration.
+                                        {{ about.patron_saint.description }}
                                     </p>
                                 </div>
                                 <div>
                                     <img
-                                        src="/images/Cultural-image2.jpg"
-                                        alt="Religious procession"
+                                        :src="about.patron_saint.image || '/images/Cultural-image2.jpg'"
+                                        :alt="about.patron_saint.image_excerpt || 'Religious procession'"
                                         class="mb-4 h-80 w-full rounded-lg object-cover shadow-md"
                                     />
-                                    <p class="text-center text-sm text-gray-500 italic">Annual procession honoring our patron saint</p>
+                                    <p class="text-center text-sm text-gray-500 italic">{{ about.patron_saint.image_excerpt }}</p>
                                 </div>
                             </div>
 
@@ -259,30 +233,20 @@ const fiestaGallery = [
                                 <div class="rounded-lg bg-blue-50 p-6">
                                     <h4 class="mb-3 text-lg font-semibold text-blue-900">Religious Observances</h4>
                                     <ul class="space-y-2 text-blue-800">
-                                        <li class="flex items-start">
+                                        <li
+                                            v-for="(obs, idx) in about.religious_info.religious_observances || []"
+                                            :key="idx"
+                                            class="flex items-start"
+                                        >
                                             <span class="mt-2 mr-3 inline-block h-2 w-2 rounded-full bg-blue-600"></span>
-                                            Nine-day novena leading to the feast day
-                                        </li>
-                                        <li class="flex items-start">
-                                            <span class="mt-2 mr-3 inline-block h-2 w-2 rounded-full bg-blue-600"></span>
-                                            Solemn high mass on the feast day
-                                        </li>
-                                        <li class="flex items-start">
-                                            <span class="mt-2 mr-3 inline-block h-2 w-2 rounded-full bg-blue-600"></span>
-                                            Grand procession through the town
-                                        </li>
-                                        <li class="flex items-start">
-                                            <span class="mt-2 mr-3 inline-block h-2 w-2 rounded-full bg-blue-600"></span>
-                                            Special prayers and thanksgiving ceremonies
+                                            {{ obs }}
                                         </li>
                                     </ul>
                                 </div>
                                 <div class="rounded-lg bg-gray-50 p-6">
                                     <h4 class="mb-3 text-lg font-semibold text-gray-900">Spiritual Significance</h4>
                                     <p class="text-sm leading-relaxed text-gray-700">
-                                        Our fiesta represents more than just a celebration—it is a profound expression of our community's faith,
-                                        unity, and gratitude. Through this annual observance, we renew our spiritual bonds and strengthen the ties
-                                        that bind our community together.
+                                        {{ about.religious_info.spiritual_significance }}
                                     </p>
                                 </div>
                             </div>
@@ -308,23 +272,16 @@ const fiestaGallery = [
                             >
                                 <div class="flex flex-col justify-center">
                                     <p class="mb-6 leading-relaxed text-gray-700">
-                                        Our fiesta celebration is a beautiful tapestry woven from indigenous customs, Spanish colonial influences, and
-                                        modern Filipino traditions. This unique blend creates a celebration that is distinctly ours, reflecting the
-                                        multicultural heritage that defines our community's identity.
-                                    </p>
-                                    <p class="mb-6 leading-relaxed text-gray-700">
-                                        Traditional dances, music, and performances play a central role in our fiesta, with each element carrying deep
-                                        cultural significance. These artistic expressions serve as living repositories of our history, passing down
-                                        stories, values, and traditions from one generation to the next.
+                                        {{ about.traditions_customs.description }}
                                     </p>
                                 </div>
                                 <div>
                                     <img
-                                        src="/images/Cultural-image3.jpg"
-                                        alt="Traditional fiesta preparations"
+                                        :src="about.traditions_customs.image || '/images/Cultural-image3.jpg'"
+                                        :alt="about.traditions_customs.image_excerpt || 'Traditional fiesta preparations'"
                                         class="mb-4 h-64 w-full rounded-lg object-cover shadow-md"
                                     />
-                                    <p class="text-center text-sm text-gray-500 italic">Community preparing traditional fiesta delicacies</p>
+                                    <p class="text-center text-sm text-gray-500 italic">{{ about.traditions_customs.image_excerpt }}</p>
                                 </div>
                             </div>
 
@@ -398,9 +355,7 @@ const fiestaGallery = [
                                     modernVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
                                 ]"
                             >
-                                While preserving our ancient traditions, our fiesta has evolved to embrace modern elements that enhance the
-                                celebration while maintaining its spiritual and cultural essence. Today's fiesta combines time-honored customs with
-                                contemporary activities that appeal to all generations.
+                                {{ about.modern_celebrations.description }}
                             </p>
 
                             <!-- <div :class="[
@@ -473,9 +428,8 @@ const fiestaGallery = [
                                             :src="item.src"
                                             :alt="item.title"
                                             class="h-72 w-full object-cover transition-transform duration-700 group-hover:scale-110"
-                                            onerror="this.src='/images/placeholder-seal.jpg'"
                                         />
-
+                                        <!-- onerror="this.src='/images/placeholder-seal.jpg'" -->
                                         <!-- Gradient Overlay -->
                                         <div
                                             class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-60 transition-opacity duration-300 group-hover:opacity-80"
