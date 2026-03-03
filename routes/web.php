@@ -34,9 +34,14 @@ Route::get('/contact', function () {
     return Inertia::render('Public/Contact');
 })->name('contact');
 
-Route::get('/TheMunicipality', function () {
-    return Inertia::render('Public/TheMunicipality');
-})->name('TheMunicipality');
+Route::get('/TheMunicipality', [PublicController::class, 'showTheMunicipality'])
+    ->name('TheMunicipality');
+
+Route::get('/OriginFiesta', [PublicController::class, 'showOriginFiesta'])
+    ->name('OriginFiesta');
+
+Route::get('/HistoryMunicipality', [PublicController::class, 'showHistoryMunicipality'])
+    ->name('HistoryMunicipality');
 
 // Remove indiv brgy routes soon (Cadlan as old format)
 Route::get('/BarangayCadlan', function () {
@@ -169,18 +174,6 @@ Route::get('/Products&Services', function () {
 Route::get('/Offices', function () {
     return Inertia::render('Public/Offices');
 })->name('Offices');
-
-Route::get('/OriginFiesta', function () {
-    return Inertia::render('Public/OriginFiesta');
-})->name('OriginFiesta');
-
-Route::get('/OriginFiesta', function () {
-    return Inertia::render('Public/OriginFiesta');
-})->name('OriginFiesta');
-
-Route::get('/HistoryMunicipality', function () {
-    return Inertia::render('Public/HistoryMunicipality');
-})->name('HistoryMunicipality');
 
 Route::get('dashboard', function () {
     return Inertia::render('Dashboard');

@@ -12,6 +12,9 @@ use App\Models\Models\Barangay;
 use App\Models\Models\Download;
 use App\Models\Models\Page;
 use App\Models\Models\TransparencyDoc;
+use App\Models\Models\AboutMunicipality;
+use App\Models\Models\AboutOrigin;
+use App\Models\Models\AboutHistory;
 use App\Helpers\SiteSettingsHelper;
 use Illuminate\Support\Facades\DB;
 //use Illuminate\Support\Facades\Auth;
@@ -615,5 +618,47 @@ class PublicController extends Controller
             'metaTitle' => 'Pages',
             'metaDescription' => 'List of informational pages about the municipality.',
         ]);
+    }
+
+    public function showTheMunicipality()
+    {
+        $municipalityData = AboutMunicipality::first();
+        
+        $data = [
+            'municipality' => $municipalityData,
+            'siteSettings' => SiteSettingsHelper::getAll(),
+            'metaTitle' => 'About Our Municipality',
+            'metaDescription' => 'Learn about our municipality, its culture, and community.',
+        ];
+
+        return Inertia::render('Public/TheMunicipality', $data);
+    }
+
+    public function showOriginFiesta()
+    {
+        $originData = AboutOrigin::first();
+        
+        $data = [
+            'about' => $originData,
+            'siteSettings' => SiteSettingsHelper::getAll(),
+            'metaTitle' => 'The Sacred Origins of Our Annual Fiesta',
+            'metaDescription' => 'Discover the rich history and traditions of our annual fiesta celebration.',
+        ];
+
+        return Inertia::render('Public/OriginFiesta', $data);
+    }
+
+    public function showHistoryMunicipality()
+    {
+        $historyData = AboutHistory::first();
+        
+        $data = [
+            'history' => $historyData,
+            'siteSettings' => SiteSettingsHelper::getAll(),
+            'metaTitle' => 'History of Our Municipality',
+            'metaDescription' => 'Explore the rich and fascinating history of our municipality from its origins to modern times.',
+        ];
+
+        return Inertia::render('Public/HistoryMunicipality', $data);
     }
 }
