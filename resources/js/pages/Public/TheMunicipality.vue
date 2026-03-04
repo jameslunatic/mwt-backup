@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
-import { onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import AgencyFooter from './sections/AgencyFooter.vue';
 import MastHead from './sections/MastHead.vue';
 import RightSideBar from './sections/RightSideBar.vue';
@@ -15,6 +15,8 @@ const siteSettings: SiteSettings = (page.props.settings as SiteSettings) || {
     mission: '',
     vision: '',
 };
+
+const municipality = computed(() => page.props.municipality || {});
 
 interface SiteSettings {
     site_title: string;
@@ -76,33 +78,18 @@ onUnmounted(() => {
     window.removeEventListener('scroll', handleScroll);
 });
 
-// Gallery items data
-const galleryItems = [
-    {
-        src: '/images/Munispyo2.jpg',
-        title: 'Municipal Hall',
-        description: 'The heart of our local government operations',
-        category: 'Government',
-    },
-    {
-        src: '/images/MultiPurposeHall.webp',
-        title: 'Community Center',
-        description: 'Where our community gathers for events and celebrations',
-        category: 'Community',
-    },
-    {
-        src: '/images/publicMarket.jpg',
-        title: 'Public Market',
-        description: 'The bustling center of commerce and trade',
-        category: 'Commerce',
-    },
-    {
-        src: '/images/plaza.webp',
-        title: 'Town Plaza',
-        description: 'A peaceful place for recreation and community events',
-        category: 'Recreation',
-    },
-];
+// Gallery items data - mapped from database
+const galleryItems = computed(() => {
+    if (!municipality.value || !municipality.value.municipality_gallery) {
+        return [];
+    }
+    return municipality.value.municipality_gallery.map((item: any) => ({
+        src: item.image,
+        title: item.name,
+        description: item.excerpt,
+        category: item.category,
+    }));
+});
 </script>
 
 <template>
@@ -152,11 +139,12 @@ const galleryItems = [
                                         >
                                             <div>
                                                 <p class="mb-6 text-lg leading-relaxed text-gray-700">
-                                                    The Municipality of Camarines Sur is a vibrant and progressive local government unit located in
-                                                    the heart of the Bicol Region. Our municipality is blessed with rich natural resources, a diverse
-                                                    cultural heritage, and a warm, hospitable community.
+                                                    {{
+                                                        municipality.description ||
+                                                        'The Municipality of Camarines Sur is a vibrant and progressive local government unit located in the heart of the Bicol Region. Our municipality is blessed with rich natural resources, a diverse cultural heritage, and a warm, hospitable community.'
+                                                    }}
                                                 </p>
-                                                <p class="text-lg leading-relaxed text-gray-700">
+                                                <p class="text-lg leading-relaxed text-gray-700" v-if="!municipality.description">
                                                     We are committed to fostering sustainable development while preserving our unique traditions and
                                                     cultural identity. Our local government works tirelessly to provide efficient public services,
                                                     promote economic growth, and ensure the well-being of all our constituents.
@@ -171,10 +159,11 @@ const galleryItems = [
                                                     ]"
                                                 >
                                                     <img
-                                                        src="/images/Munispyo2.jpg"
+                                                        :src="municipality.image || '/images/Munispyo2.jpg'"
                                                         alt="Municipality Overview"
                                                         class="h-full w-full transform object-cover transition-transform duration-700 hover:scale-110"
                                                     />
+                                                    <!-- onerror="this.src='/images/placeholder-seal.jpg'" -->
                                                 </div>
                                             </div>
                                         </div>
@@ -187,8 +176,10 @@ const galleryItems = [
                                             ]"
                                         >
                                             <p class="text-center text-lg leading-relaxed text-gray-700 italic">
-                                                "Through collaborative governance and community participation, we strive to create a municipality that
-                                                serves as a model of excellence in local governance and sustainable development."
+                                                "{{
+                                                    municipality.motto ||
+                                                    'Through collaborative governance and community participation, we strive to create a municipality that serves as a model of excellence in local governance and sustainable development.'
+                                                }}"
                                             </p>
                                         </div>
                                     </div>
@@ -328,8 +319,8 @@ const galleryItems = [
                                                 :src="item.src"
                                                 :alt="item.title"
                                                 class="h-72 w-full object-cover transition-transform duration-700 group-hover:scale-110"
-                                                onerror="this.src='/images/placeholder-seal.jpg'"
                                             />
+                                            <!-- onerror="this.src='/images/placeholder-seal.jpg'" -->
 
                                             <!-- Gradient Overlay -->
                                             <div

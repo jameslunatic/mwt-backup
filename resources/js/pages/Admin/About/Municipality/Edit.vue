@@ -11,12 +11,14 @@ const form = useForm({
     image: null as File | null,
     image_preview: municipality?.image || '',
     motto: municipality?.motto || '',
-    municipality_gallery: municipality?.municipality_gallery || [
-        { name: '', excerpt: '', category: '', image: '' },
-        { name: '', excerpt: '', category: '', image: '' },
-        { name: '', excerpt: '', category: '', image: '' },
-        { name: '', excerpt: '', category: '', image: '' },
-    ],
+    municipality_gallery: (municipality?.municipality_gallery || [{}, {}, {}, {}]).map((item: any) => ({
+        name: item.name || '',
+        excerpt: item.excerpt || '',
+        category: item.category || '',
+        image_file: null as File | null,
+        image_preview: item.image || '',
+        image: item.image || '',
+    })),
 });
 
 const handleImageChange = (event: Event) => {
@@ -33,18 +35,50 @@ const clearImage = () => {
     form.image_preview = municipality?.image || '';
 };
 
+const handleGalleryImageChange = (event: Event, index: number) => {
+    const target = event.target as HTMLInputElement;
+    const files = target.files;
+    if (files && files[0]) {
+        form.municipality_gallery[index].image_file = files[0];
+        form.municipality_gallery[index].image_preview = URL.createObjectURL(files[0]);
+    }
+};
+
+const clearGalleryImage = (index: number) => {
+    form.municipality_gallery[index].image_file = null;
+    form.municipality_gallery[index].image_preview = '';
+    form.municipality_gallery[index].image = '';
+};
+
 const submitForm = () => {
-    form.transform((data) => ({
-        ...data,
-        _method: 'patch',
-    })).post(`/admin/about/municipality`, {
+    const formData = new FormData();
+
+    formData.append('description', form.description);
+    formData.append('motto', form.motto);
+    formData.append('_method', 'patch');
+
+    if (form.image) {
+        formData.append('image', form.image);
+    }
+
+    form.municipality_gallery.forEach((item: any, i: number) => {
+        formData.append(`municipality_gallery[${i}][name]`, item.name);
+        formData.append(`municipality_gallery[${i}][excerpt]`, item.excerpt);
+        formData.append(`municipality_gallery[${i}][category]`, item.category);
+
+        // Check if a new file is uploaded
+        if (item.image_file) {
+            // New file upload
+            formData.append(`municipality_gallery[${i}][image]`, item.image_file);
+        } else if (item.image) {
+            // Append the existing image path string
+            formData.append(`municipality_gallery[${i}][image]`, item.image);
+        }
+    });
+
+    form.transform(() => formData).post(`/admin/about/municipality`, {
         forceFormData: true,
-        onError: (errors) => {
-            console.error('Form Errors:', errors);
-        },
-        onSuccess: () => {
-            console.log('Municipality updated successfully');
-        },
+        onSuccess: () => console.log('Municipality updated successfully'),
     });
 };
 </script>
@@ -142,50 +176,45 @@ const submitForm = () => {
                                         :key="index"
                                         class="rounded-lg border border-gray-300 p-4 dark:border-gray-600"
                                     >
-                                        <div class="mb-4 flex items-center justify-between">
-                                            <span class="text-sm font-medium text-gray-600 dark:text-gray-400"> Item {{ index + 1 }} </span>
-                                        </div>
+                                        <span class="text-sm font-medium text-gray-600 dark:text-gray-400"> Item {{ index + 1 }} </span>
 
-                                        <div class="space-y-4">
-                                            <div>
-                                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300"> Name </label>
-                                                <input
-                                                    v-model="form.municipality_gallery[index].name"
-                                                    type="text"
-                                                    placeholder="e.g., Municipal Hall"
-                                                    class="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                                />
+                                        <div class="mt-3 space-y-4">
+                                            <input
+                                                v-model="item.name"
+                                                type="text"
+                                                placeholder="Name"
+                                                class="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                            />
+                                            <textarea
+                                                v-model="item.excerpt"
+                                                rows="2"
+                                                placeholder="Excerpt"
+                                                class="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                            />
+                                            <input
+                                                v-model="item.category"
+                                                type="text"
+                                                placeholder="Category"
+                                                class="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                            />
+
+                                            <div v-if="item.image_preview" class="relative">
+                                                <img :src="item.image_preview" alt="Preview" class="h-32 w-full rounded-lg object-cover" />
+                                                <button
+                                                    type="button"
+                                                    @click="clearGalleryImage(index)"
+                                                    class="absolute top-2 right-2 rounded-lg bg-red-600 p-1 text-white hover:bg-red-700"
+                                                >
+                                                    <Trash2 class="h-4 w-4" />
+                                                </button>
                                             </div>
 
-                                            <div>
-                                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300"> Excerpt </label>
-                                                <textarea
-                                                    v-model="form.municipality_gallery[index].excerpt"
-                                                    rows="2"
-                                                    placeholder="Brief description..."
-                                                    class="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                                />
-                                            </div>
-
-                                            <div>
-                                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300"> Category </label>
-                                                <input
-                                                    v-model="form.municipality_gallery[index].category"
-                                                    type="text"
-                                                    placeholder="e.g., Government"
-                                                    class="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                                />
-                                            </div>
-
-                                            <div>
-                                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300"> Image URL </label>
-                                                <input
-                                                    v-model="form.municipality_gallery[index].image"
-                                                    type="text"
-                                                    placeholder="/images/..."
-                                                    class="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                                />
-                                            </div>
+                                            <input
+                                                type="file"
+                                                accept="image/*"
+                                                @change="handleGalleryImageChange($event, index)"
+                                                class="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                            />
                                         </div>
                                     </div>
                                 </div>

@@ -36,16 +36,18 @@ class AboutMunicipalityController extends Controller
 
         $validated = $request->validate([
             'description' => 'required|string',
-            'image' => 'nullable|file|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
             'motto' => 'required|string',
             'municipality_gallery' => 'nullable|array',
             'municipality_gallery.*.name' => 'required|string|max:255',
             'municipality_gallery.*.excerpt' => 'required|string',
             'municipality_gallery.*.category' => 'required|string|max:100',
-            'municipality_gallery.*.image' => 'nullable|string',
+            // AboutMunicipalityController.php - updated validation rule
+            'municipality_gallery.*.image' => 'nullable',
         ]);
 
         $data = $validated;
+        $existing = $municipality->toArray();
 
         // Handle image upload
         if ($request->hasFile('image')) {
@@ -64,6 +66,26 @@ class AboutMunicipalityController extends Controller
                 }
             } catch (\Exception $e) {
                 return redirect()->back()->withErrors(['image' => 'Failed to upload image.']);
+            }
+        }
+
+        // Handle Municipality Gallery Array
+        if (!empty($data['municipality_gallery'])) {
+            foreach ($data['municipality_gallery'] as $idx => &$item) {
+                // If a new file is uploaded for this specific index
+                if ($request->hasFile("municipality_gallery.$idx.image")) {
+                    $file = $request->file("municipality_gallery.$idx.image");
+                    $filename = time() . '_' . uniqid() . '_' . $file->getClientOriginalName();
+                    $path = $file->storeAs('about-municipality/gallery', $filename, 'public');
+                    if ($path) {
+                        $item['image'] = '/storage/' . $path;
+                    }
+                }
+                // If no new file, but we have an existing image path in the database, preserve it
+                // This relies on $item['image'] matching the existing path, which is fixed in the Vue change
+                elseif (empty($item['image']) && isset($existing['municipality_gallery'][$idx]['image'])) {
+                    $item['image'] = $existing['municipality_gallery'][$idx]['image'];
+                }
             }
         }
 
