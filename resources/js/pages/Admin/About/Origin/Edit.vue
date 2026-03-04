@@ -415,7 +415,7 @@ const submitForm = () => {
                             <!-- Fiesta Gallery Section (4 items) -->
                             <div class="border-t border-gray-200 pt-6 dark:border-gray-700">
                                 <label class="block text-sm font-semibold text-gray-900 dark:text-white">Fiesta Gallery (4 items)</label>
-                                <div class="mt-4 space-y-4">
+                                <div class="mt-4 grid gap-2 space-y-4 sm:grid-cols-4">
                                     <div
                                         v-for="(item, index) in form.fiesta_gallery"
                                         :key="index"

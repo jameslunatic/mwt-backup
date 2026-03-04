@@ -53,29 +53,35 @@ class AboutHistoryController extends Controller
             'primary_image' => 'nullable|array',
             'primary_image.title' => 'nullable|string|max:255',
             'primary_image.excerpt' => 'nullable|string',
-            'primary_image.image' => 'nullable|file|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'primary_image.image' => 'nullable',
+
             'early_beginnings' => 'nullable|array',
             'early_beginnings.*.time_period' => 'nullable|string|max:100',
             'early_beginnings.*.description' => 'nullable|string',
-            'early_beginnings.*.image' => 'nullable|string',
+            'early_beginnings.*.image' => 'nullable',
             'early_beginnings.*.image_excerpt' => 'nullable|string',
+
             'historical_milestone' => 'nullable|array',
             'historical_milestone.*.year' => 'nullable|string|max:50',
             'historical_milestone.*.description' => 'nullable|string',
+
             'spanish_period' => 'nullable|array',
             'spanish_period.time_period' => 'nullable|string|max:100',
             'spanish_period.description' => 'nullable|string',
-            'spanish_period.image' => 'nullable|file|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'spanish_period.image' => 'nullable',
             'spanish_period.image_excerpt' => 'nullable|string',
+
             'spanish_period.key_developments' => 'nullable|array',
             'spanish_period.key_developments.*.year' => 'nullable|string|max:50',
             'spanish_period.key_developments.*.description' => 'nullable|string',
             'spanish_period.cultural_impact' => 'nullable|string',
+
             'american_period' => 'nullable|array',
             'american_period.time_period' => 'nullable|string|max:100',
             'american_period.description' => 'nullable|string',
-            'american_period.image' => 'nullable|file|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'american_period.image' => 'nullable',
             'american_period.image_excerpt' => 'nullable|string',
+
             'post_independence' => 'nullable|array',
             'post_independence.time_period' => 'nullable|string|max:100',
             'post_independence.description' => 'nullable|string',
@@ -83,14 +89,17 @@ class AboutHistoryController extends Controller
             'post_independence.highlights.*.year' => 'nullable|string|max:50',
             'post_independence.highlights.*.feat' => 'nullable|string|max:255',
             'post_independence.highlights.*.excerpt' => 'nullable|string',
+
             'modern_developments' => 'nullable|array',
             'modern_developments.time_period' => 'nullable|string|max:100',
             'modern_developments.description' => 'nullable|string',
-            'modern_developments.image' => 'nullable|file|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'modern_developments.image' => 'nullable',
             'modern_developments.image_excerpt' => 'nullable|string',
+
             'modern_developments.highlights' => 'nullable|array',
             'modern_developments.highlights.*.year' => 'nullable|string|max:50',
             'modern_developments.highlights.*.feat' => 'nullable|string|max:255',
+
             'heritage_traditions' => 'nullable|array',
             'heritage_traditions.highlights' => 'nullable|array',
             'heritage_traditions.highlights.*.image' => 'nullable|file|mimes:jpeg,png,jpg,gif,webp|max:2048',
@@ -102,49 +111,57 @@ class AboutHistoryController extends Controller
 
         $data = $validated;
 
-        // Handle primary_image.image file upload
-        if ($request->hasFile('primary_image.image')) {
-            $storedPath = $this->storeImage($request->file('primary_image.image'));
-            if ($storedPath) {
-                $data['primary_image']['image'] = $storedPath;
-            }
-        }
+        // Process uploaded files (supports nested arrays like early_beginnings.0.image and heritage_traditions.highlights.0.image)
+        $files = $request->allFiles();
 
-        // Handle spanish_period.image file upload
-        if ($request->hasFile('spanish_period.image')) {
-            $storedPath = $this->storeImage($request->file('spanish_period.image'));
-            if ($storedPath) {
-                $data['spanish_period']['image'] = $storedPath;
-            }
-        }
+        $processFiles = function ($files, $prefix = '') use (&$processFiles, &$data) {
+            foreach ($files as $key => $file) {
+                $fullKey = $prefix === '' ? $key : $prefix . '.' . $key;
 
-        // Handle american_period.image file upload
-        if ($request->hasFile('american_period.image')) {
-            $storedPath = $this->storeImage($request->file('american_period.image'));
-            if ($storedPath) {
-                $data['american_period']['image'] = $storedPath;
-            }
-        }
+                if (is_array($file)) {
+                    $processFiles($file, $fullKey);
+                    continue;
+                }
 
-        // Handle modern_developments.image file upload
-        if ($request->hasFile('modern_developments.image')) {
-            $storedPath = $this->storeImage($request->file('modern_developments.image'));
-            if ($storedPath) {
-                $data['modern_developments']['image'] = $storedPath;
-            }
-        }
+                $parts = explode('.', $fullKey);
+                $last = end($parts);
 
-        // Handle heritage_traditions highlights images
-        if ($request->hasFile('heritage_traditions.highlights')) {
-            foreach ($request->file('heritage_traditions.highlights', []) as $index => $highlightItem) {
-                if (isset($highlightItem['image']) && $highlightItem['image']) {
-                    $storedPath = $this->storeImage($highlightItem['image']);
-                    if ($storedPath && isset($data['heritage_traditions']['highlights'][$index])) {
-                        $data['heritage_traditions']['highlights'][$index]['image'] = $storedPath;
+                // primary_image.image, spanish_period.image, american_period.image, modern_developments.image
+                if (count($parts) === 2 && $last === 'image') {
+                    $section = $parts[0];
+                    $storedPath = $this->storeImage($file);
+                    if ($storedPath) {
+                        $data[$section]['image'] = $storedPath;
                     }
+                    continue;
+                }
+
+                // early_beginnings.<index>.image
+                if ($parts[0] === 'early_beginnings' && isset($parts[1]) && is_numeric($parts[1]) && $last === 'image') {
+                    $idx = (int) $parts[1];
+                    $storedPath = $this->storeImage($file);
+                    if ($storedPath && isset($data['early_beginnings'][$idx])) {
+                        $data['early_beginnings'][$idx]['image'] = $storedPath;
+                    }
+                    continue;
+                }
+
+                // heritage_traditions.highlights.<index>.image
+                if ($parts[0] === 'heritage_traditions' && isset($parts[1]) && $parts[1] === 'highlights' && isset($parts[2]) && is_numeric($parts[2]) && $last === 'image') {
+                    $idx = (int) $parts[2];
+                    $storedPath = $this->storeImage($file);
+                    if ($storedPath && isset($data['heritage_traditions']['highlights'][$idx])) {
+                        $data['heritage_traditions']['highlights'][$idx]['image'] = $storedPath;
+                    }
+                    continue;
                 }
             }
-        }
+        };
+
+        $processFiles($files);
+
+        // log data for debugging
+        //Log::info('AboutHistory update data', $data);
 
         $history->update($data);
 

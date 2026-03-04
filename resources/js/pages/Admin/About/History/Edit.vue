@@ -22,6 +22,9 @@ const form = useForm({
         key_developments: [],
         cultural_impact: '',
     },
+    early_beginnings: history?.early_beginnings || [
+        { time_period: '', description: '', image: null as File | null, image_preview: '', image_excerpt: '' },
+    ],
     american_period: history?.american_period || {
         time_period: '',
         description: '',
@@ -59,7 +62,10 @@ const form = useForm({
         ],
         heritage_description: '',
     },
-    historical_timeline: history?.historical_timeline || [],
+    historical_timeline:
+        history?.historical_timeline && history.historical_timeline.length && Array.isArray(history.historical_timeline[0])
+            ? history.historical_timeline[0]
+            : history?.historical_timeline || [],
 });
 
 const handleImageChange = (event: Event, path: string) => {
@@ -69,36 +75,53 @@ const handleImageChange = (event: Event, path: string) => {
 
     const pathParts = path.split('.');
     const file = files[0];
+    const formData = form as any;
 
     if (pathParts.length === 1) {
         // Top-level field like 'primary_image'
-        form[pathParts[0]].image = file;
-        form[pathParts[0]].image_preview = URL.createObjectURL(file);
+        formData[pathParts[0]].image = file;
+        formData[pathParts[0]].image_preview = URL.createObjectURL(file);
     } else if (pathParts.length === 2) {
-        // Nested field like 'spanish_period.image'
-        form[pathParts[0]][pathParts[1]].image = file;
-        form[pathParts[0]][pathParts[1]].image_preview = URL.createObjectURL(file);
+        // Could be numeric index like 'early_beginnings.0' or nested key like 'section.key'
+        const second = pathParts[1];
+        if (!isNaN(Number(second))) {
+            const index = parseInt(second);
+            formData[pathParts[0]][index].image = file;
+            formData[pathParts[0]][index].image_preview = URL.createObjectURL(file);
+        } else {
+            // fallback: set nested property and preview
+            formData[pathParts[0]][second] = file;
+            formData[pathParts[0]][second + '_preview'] = URL.createObjectURL(file);
+        }
     } else if (pathParts[1] === 'highlights') {
-        // Array access like 'heritage_traditions.highlights.0.image'
+        // Array access like 'heritage_traditions.highlights.0'
         const index = parseInt(pathParts[2]);
-        form[pathParts[0]][pathParts[1]][index].image = file;
-        form[pathParts[0]][pathParts[1]][index].image_preview = URL.createObjectURL(file);
+        formData[pathParts[0]][pathParts[1]][index].image = file;
+        formData[pathParts[0]][pathParts[1]][index].image_preview = URL.createObjectURL(file);
     }
 };
 
 const clearImage = (path: string) => {
     const pathParts = path.split('.');
+    const formData = form as any;
 
     if (pathParts.length === 1) {
-        form[pathParts[0]].image = null;
-        form[pathParts[0]].image_preview = '';
+        formData[pathParts[0]].image = null;
+        formData[pathParts[0]].image_preview = '';
     } else if (pathParts.length === 2) {
-        form[pathParts[0]][pathParts[1]].image = null;
-        form[pathParts[0]][pathParts[1]].image_preview = '';
+        const second = pathParts[1];
+        if (!isNaN(Number(second))) {
+            const index = parseInt(second);
+            formData[pathParts[0]][index].image = null;
+            formData[pathParts[0]][index].image_preview = '';
+        } else {
+            formData[pathParts[0]][second] = null;
+            formData[pathParts[0]][second + '_preview'] = '';
+        }
     } else if (pathParts[1] === 'highlights') {
         const index = parseInt(pathParts[2]);
-        form[pathParts[0]][pathParts[1]][index].image = null;
-        form[pathParts[0]][pathParts[1]][index].image_preview = '';
+        formData[pathParts[0]][pathParts[1]][index].image = null;
+        formData[pathParts[0]][pathParts[1]][index].image_preview = '';
     }
 };
 
@@ -125,64 +148,74 @@ const submitForm = () => {
         const formData = new FormData();
 
         // Add all text fields and nested structures
-        formData.append('primary_image.title', data.primary_image.title);
-        formData.append('primary_image.excerpt', data.primary_image.excerpt);
-        if (data.primary_image.image) {
-            formData.append('primary_image.image', data.primary_image.image);
+        formData.append('primary_image[title]', data.primary_image.title);
+        formData.append('primary_image[excerpt]', data.primary_image.excerpt);
+        if (data.primary_image.image && data.primary_image.image instanceof File) {
+            formData.append('primary_image[image]', data.primary_image.image);
         }
 
-        formData.append('spanish_period.time_period', data.spanish_period.time_period);
-        formData.append('spanish_period.description', data.spanish_period.description);
-        formData.append('spanish_period.image_excerpt', data.spanish_period.image_excerpt);
-        formData.append('spanish_period.cultural_impact', data.spanish_period.cultural_impact);
-        if (data.spanish_period.image) {
-            formData.append('spanish_period.image', data.spanish_period.image);
+        // Early Beginnings (array)
+        data.early_beginnings.forEach((item: any, index: number) => {
+            formData.append(`early_beginnings[${index}][time_period]`, item.time_period);
+            formData.append(`early_beginnings[${index}][description]`, item.description);
+            formData.append(`early_beginnings[${index}][image_excerpt]`, item.image_excerpt);
+            if (item.image && item.image instanceof File) {
+                formData.append(`early_beginnings[${index}][image]`, item.image);
+            }
+        });
+
+        formData.append('spanish_period[time_period]', data.spanish_period.time_period);
+        formData.append('spanish_period[description]', data.spanish_period.description);
+        formData.append('spanish_period[image_excerpt]', data.spanish_period.image_excerpt);
+        formData.append('spanish_period[cultural_impact]', data.spanish_period.cultural_impact);
+        if (data.spanish_period.image && data.spanish_period.image instanceof File) {
+            formData.append('spanish_period[image]', data.spanish_period.image);
         }
 
         data.spanish_period.key_developments.forEach((dev: any, index: number) => {
-            formData.append(`spanish_period.key_developments.${index}.year`, dev.year);
-            formData.append(`spanish_period.key_developments.${index}.description`, dev.description);
+            formData.append(`spanish_period[key_developments][${index}][year]`, dev.year);
+            formData.append(`spanish_period[key_developments][${index}][description]`, dev.description);
         });
 
-        formData.append('american_period.time_period', data.american_period.time_period);
-        formData.append('american_period.description', data.american_period.description);
-        formData.append('american_period.image_excerpt', data.american_period.image_excerpt);
-        if (data.american_period.image) {
-            formData.append('american_period.image', data.american_period.image);
+        formData.append('american_period[time_period]', data.american_period.time_period);
+        formData.append('american_period[description]', data.american_period.description);
+        formData.append('american_period[image_excerpt]', data.american_period.image_excerpt);
+        if (data.american_period.image && data.american_period.image instanceof File) {
+            formData.append('american_period[image]', data.american_period.image);
         }
 
-        formData.append('post_independence.time_period', data.post_independence.time_period);
-        formData.append('post_independence.description', data.post_independence.description);
+        formData.append('post_independence[time_period]', data.post_independence.time_period);
+        formData.append('post_independence[description]', data.post_independence.description);
         data.post_independence.highlights.forEach((highlight: any, index: number) => {
-            formData.append(`post_independence.highlights.${index}.year`, highlight.year);
-            formData.append(`post_independence.highlights.${index}.feat`, highlight.feat);
-            formData.append(`post_independence.highlights.${index}.excerpt`, highlight.excerpt);
+            formData.append(`post_independence[highlights][${index}][year]`, highlight.year);
+            formData.append(`post_independence[highlights][${index}][feat]`, highlight.feat);
+            formData.append(`post_independence[highlights][${index}][excerpt]`, highlight.excerpt);
         });
 
-        formData.append('modern_developments.time_period', data.modern_developments.time_period);
-        formData.append('modern_developments.description', data.modern_developments.description);
-        formData.append('modern_developments.image_excerpt', data.modern_developments.image_excerpt);
-        if (data.modern_developments.image) {
-            formData.append('modern_developments.image', data.modern_developments.image);
+        formData.append('modern_developments[time_period]', data.modern_developments.time_period);
+        formData.append('modern_developments[description]', data.modern_developments.description);
+        formData.append('modern_developments[image_excerpt]', data.modern_developments.image_excerpt);
+        if (data.modern_developments.image && data.modern_developments.image instanceof File) {
+            formData.append('modern_developments[image]', data.modern_developments.image);
         }
 
         data.modern_developments.highlights.forEach((highlight: any, index: number) => {
-            formData.append(`modern_developments.highlights.${index}.year`, highlight.year);
-            formData.append(`modern_developments.highlights.${index}.feat`, highlight.feat);
+            formData.append(`modern_developments[highlights][${index}][year]`, highlight.year);
+            formData.append(`modern_developments[highlights][${index}][feat]`, highlight.feat);
         });
 
-        formData.append('heritage_traditions.heritage_description', data.heritage_traditions.heritage_description);
+        formData.append('heritage_traditions[heritage_description]', data.heritage_traditions.heritage_description);
         data.heritage_traditions.highlights.forEach((highlight: any, index: number) => {
-            formData.append(`heritage_traditions.highlights.${index}.title`, highlight.title);
-            formData.append(`heritage_traditions.highlights.${index}.description`, highlight.description);
-            if (highlight.image) {
-                formData.append(`heritage_traditions.highlights.${index}.image`, highlight.image);
+            formData.append(`heritage_traditions[highlights][${index}][title]`, highlight.title);
+            formData.append(`heritage_traditions[highlights][${index}][description]`, highlight.description);
+            if (highlight.image && highlight.image instanceof File) {
+                formData.append(`heritage_traditions[highlights][${index}][image]`, highlight.image);
             }
         });
 
         data.historical_timeline.forEach((event: any, index: number) => {
-            formData.append(`historical_timeline.${index}.year`, event.year);
-            formData.append(`historical_timeline.${index}.event`, event.event);
+            formData.append(`historical_timeline[${index}][year]`, event.year);
+            formData.append(`historical_timeline[${index}][event]`, event.event);
         });
 
         formData.append('_method', 'patch');
@@ -250,6 +283,95 @@ const submitForm = () => {
                                         class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                                     />
                                     <p class="text-xs text-gray-500 dark:text-gray-400">Supported formats: JPEG, PNG, GIF, WebP (Max 2MB)</p>
+                                </div>
+                            </div>
+
+                            <!-- Early Beginnings Section -->
+                            <div class="border-t border-gray-200 pt-6 dark:border-gray-700">
+                                <label class="block text-sm font-semibold text-gray-900 dark:text-white">Early Beginnings</label>
+                                <div class="mt-4 space-y-4">
+                                    <div class="flex items-center justify-between">
+                                        <p class="text-sm text-gray-600 dark:text-gray-400">Add or edit early beginnings entries</p>
+                                        <button
+                                            type="button"
+                                            @click="
+                                                form.early_beginnings.push({
+                                                    time_period: '',
+                                                    description: '',
+                                                    image: null,
+                                                    image_preview: '',
+                                                    image_excerpt: '',
+                                                })
+                                            "
+                                            class="inline-flex items-center rounded-md bg-blue-600 px-2 py-1 text-xs font-medium text-white hover:bg-blue-700"
+                                        >
+                                            <Plus class="h-3 w-3" />
+                                            Add
+                                        </button>
+                                    </div>
+
+                                    <div class="space-y-3">
+                                        <div
+                                            v-for="(item, index) in form.early_beginnings"
+                                            :key="index"
+                                            class="rounded-lg border border-gray-300 p-3 dark:border-gray-600"
+                                        >
+                                            <div class="grid grid-cols-1 gap-2">
+                                                <input
+                                                    v-model="form.early_beginnings[index].time_period"
+                                                    type="text"
+                                                    placeholder="Time period (e.g., 1800s - 1900s)"
+                                                    class="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                                />
+                                                <textarea
+                                                    v-model="form.early_beginnings[index].description"
+                                                    rows="3"
+                                                    placeholder="Description"
+                                                    class="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                                />
+
+                                                <input
+                                                    v-model="form.early_beginnings[index].image_excerpt"
+                                                    type="text"
+                                                    placeholder="Image excerpt"
+                                                    class="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                                />
+
+                                                <div v-if="form.early_beginnings[index].image_preview" class="relative">
+                                                    <img
+                                                        :src="form.early_beginnings[index].image_preview"
+                                                        alt="Preview"
+                                                        class="h-40 w-full rounded-lg object-cover"
+                                                    />
+                                                    <button
+                                                        v-if="form.early_beginnings[index].image"
+                                                        type="button"
+                                                        @click="clearImage(`early_beginnings.${index}`)"
+                                                        class="absolute top-2 right-2 rounded-lg bg-red-600 p-2 text-white hover:bg-red-700"
+                                                    >
+                                                        <Trash2 class="h-4 w-4" />
+                                                    </button>
+                                                </div>
+
+                                                <input
+                                                    type="file"
+                                                    accept="image/*"
+                                                    @change="handleImageChange($event, `early_beginnings.${index}`)"
+                                                    class="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                                />
+
+                                                <div class="mt-2 flex justify-end">
+                                                    <button
+                                                        type="button"
+                                                        @click="form.early_beginnings.splice(index, 1)"
+                                                        class="inline-flex items-center rounded-lg bg-red-50 p-2 text-red-600 hover:bg-red-100 dark:bg-red-900/20 dark:text-red-400"
+                                                    >
+                                                        <Trash2 class="h-4 w-4" />
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
