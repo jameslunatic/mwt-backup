@@ -88,8 +88,8 @@ class AboutHistorySeeder extends Seeder
             'heritage_traditions' => [
                 'highlights' => [
                     ['image' => '/images/Cultural-image1.webp', 'title' => 'Annual Town Fiesta', 'description' => 'Celebrating our patron saint with colorful parades, traditional dances, and community festivities.'],
-                    ['image' => '/images/Cultural-image2.webp', 'title' => 'Traditional Crafts', 'description' => 'Preserving ancestral skills in weaving, pottery, and woodcarving passed down through generations.'],
-                    ['image' => '/images/Cultural-image3.webp', 'title' => 'Cultural Heritage', 'description' => 'Unique local dishes that reflect our multicultural history and abundant natural resources.'],
+                    ['image' => '/images/Cultural-image2.jpg', 'title' => 'Traditional Crafts', 'description' => 'Preserving ancestral skills in weaving, pottery, and woodcarving passed down through generations.'],
+                    ['image' => '/images/Cultural-image3.jpg', 'title' => 'Cultural Heritage', 'description' => 'Unique local dishes that reflect our multicultural history and abundant natural resources.'],
                 ],
                 'heritage_description' => 'Our municipality takes pride in preserving and promoting our cultural heritage. Through community programs, cultural education, and heritage conservation efforts, we ensure that future generations will continue to appreciate and celebrate our rich traditions and customs.',
             ],
