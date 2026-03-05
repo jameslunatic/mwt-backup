@@ -329,7 +329,7 @@ onUnmounted(() => {
         <!-- 4. Content Area - Two Column Layout -->
         <div class="bg-gray-50 py-7">
             <!-- Content Area  -->
-            <div class="bg-gray-50 py-16">
+            <div class="bg-gray-50 py-7">
                 <div class="container mx-auto px-4">
                     <div class="grid gap-8 lg:grid-cols-4">
                         <!-- Main Content Area -->
