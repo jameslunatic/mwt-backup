@@ -188,132 +188,167 @@ const submitForm = () => {
                         <form @submit.prevent="submitForm" class="space-y-6">
                             <!-- Primary Image Section -->
                             <div>
-                                <label class="block text-sm font-semibold text-gray-900 dark:text-white">Primary Image</label>
-                                <div class="mt-4 space-y-4">
-                                    <input
-                                        v-model="form.primary_image.title"
-                                        type="text"
-                                        placeholder="Title"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
-                                    <textarea
-                                        v-model="form.primary_image.excerpt"
-                                        rows="2"
-                                        placeholder="Excerpt"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
-                                    <div v-if="form.primary_image.image_preview" class="relative">
-                                        <img :src="form.primary_image.image_preview" alt="Preview" class="h-48 w-full rounded-lg object-cover" />
-                                        <button
-                                            v-if="form.primary_image.image"
-                                            type="button"
-                                            @click="clearImage('primary_image')"
-                                            class="absolute top-2 right-2 rounded-lg bg-red-600 p-2 text-white hover:bg-red-700"
-                                        >
-                                            <Trash2 class="h-4 w-4" />
-                                        </button>
+                                <label class="block text-lg font-semibold text-gray-900 dark:text-white">Primary Image Details</label>
+                                <div class="grid sm:grid-cols-2 gap-4 ">
+                                    <div class="mt-4 space-y-4">
+                                        <div>
+                                            <label class="block mb-2 text-sm font-semibold text-gray-900 dark:text-white">Displayed Image Title</label>
+                                            <input
+                                                v-model="form.primary_image.title"
+                                                type="text"
+                                                placeholder="Title"
+                                                class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label class="block mb-2 text-sm font-semibold text-gray-900 dark:text-white">Image Excerpt (appears below title)</label>
+                                            <textarea
+                                                v-model="form.primary_image.excerpt"
+                                                rows="1"
+                                                placeholder="Excerpt"
+                                                class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label class="block mb-2 text-sm font-semibold text-gray-900 dark:text-white">Image File</label>
+                                            <input
+                                                type="file"
+                                                accept="image/*"
+                                                @change="handleImageChange($event, 'primary_image.image')"
+                                                class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                            />
+                                            <p class="text-xs mt-1 text-gray-500 dark:text-gray-400">Supported formats: JPEG, PNG, GIF, WebP (Max 2MB)</p>
+                                        </div>
                                     </div>
-                                    <input
-                                        type="file"
-                                        accept="image/*"
-                                        @change="handleImageChange($event, 'primary_image.image')"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
-                                    <p class="text-xs text-gray-500 dark:text-gray-400">Supported formats: JPEG, PNG, GIF, WebP (Max 2MB)</p>
+                                    <div class="mt-4 space-y-4">
+                                        <div v-if="form.primary_image.image_preview" class="relative">
+                                            <label class="block mb-2 text-sm font-semibold text-gray-900 dark:text-white">Image Preview</label>
+                                            <img :src="form.primary_image.image_preview" alt="Preview" class="h-56 w-full rounded-lg object-cover" />
+                                            <!-- <button
+                                                v-if="form.primary_image.image"
+                                                type="button"
+                                                @click="clearImage('primary_image')"
+                                                class="absolute top-9 right-2 rounded-lg bg-red-600 p-2 text-white hover:bg-red-700"
+                                            >
+                                                <Trash2 class="h-4 w-4" />
+                                            </button> -->
+                                        </div>
+                                        
+                                    </div>
                                 </div>
                             </div>
 
                             <!-- Origin Section -->
                             <div class="border-t border-gray-200 pt-6 dark:border-gray-700">
-                                <label class="block text-sm font-semibold text-gray-900 dark:text-white">Origins</label>
-                                <div class="mt-4 space-y-4">
-                                    <input
-                                        v-model="form.origins.time_period_name"
-                                        type="text"
-                                        placeholder="Time Period Name"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
-                                    <input
-                                        v-model="form.origins.year_span"
-                                        type="text"
-                                        placeholder="Year Span (e.g., 1600s-1800s)"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
-                                    <div v-if="form.origins.image_preview" class="relative">
-                                        <img :src="form.origins.image_preview" alt="Preview" class="h-48 w-full rounded-lg object-cover" />
-                                        <button
-                                            v-if="form.origins.image"
-                                            type="button"
-                                            @click="clearImage('origins.image')"
-                                            class="absolute top-2 right-2 rounded-lg bg-red-600 p-2 text-white hover:bg-red-700"
-                                        >
-                                            <Trash2 class="h-4 w-4" />
-                                        </button>
+                                <label class="block text-lg font-semibold text-gray-900 dark:text-white">Origins</label>
+                                <div class="grid sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <div class="mt-4">
+                                            <label class="block mb-2 text-sm font-semibold text-gray-900 dark:text-white">Time Period Name</label>
+                                            <input
+                                                v-model="form.origins.time_period_name"
+                                                type="text"
+                                                placeholder="Time Period Name"
+                                                class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                            />
+                                            <label class="block mt-4 mb-2 text-sm font-semibold text-gray-900 dark:text-white">Time Period Year Span</label>
+                                            <input
+                                                v-model="form.origins.year_span"
+                                                type="text"
+                                                placeholder="Year Span (e.g., 1600s-1800s)"
+                                                class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                            />
+                                            
+                                            <label class="block mt-4 mb-2 text-sm font-semibold text-gray-900 dark:text-white">Image File</label>
+                                            <textarea
+                                                v-model="form.origins.description"
+                                                rows="8"
+                                                placeholder="Description"
+                                                class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                            />
+                                        </div>
                                     </div>
-                                    <input
-                                        type="file"
-                                        accept="image/*"
-                                        @change="handleImageChange($event, 'origins.image')"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
-                                    <input
-                                        v-model="form.origins.image_excerpt"
-                                        type="text"
-                                        placeholder="Image Excerpt"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
-                                    <textarea
-                                        v-model="form.origins.description"
-                                        rows="4"
-                                        placeholder="Description"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
-                                </div>
+                                    <div class="mt-4">
+                                        <label class="block mb-2 text-sm font-semibold text-gray-900 dark:text-white">Image File</label>
+                                        <div v-if="form.origins.image_preview" class="relative">
+                                            <img :src="form.origins.image_preview" alt="Preview" class="h-53 w-full rounded-lg object-cover" />
+                                            <!-- <button
+                                                v-if="form.origins.image"
+                                                type="button"
+                                                @click="clearImage('origins.image')"
+                                                class="absolute top-2 right-2 rounded-lg bg-red-600 p-2 text-white hover:bg-red-700"
+                                            >
+                                                <Trash2 class="h-4 w-4" />
+                                            </button> -->
+                                        </div>
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            @change="handleImageChange($event, 'origins.image')"
+                                            class="block w-full rounded-lg border border-gray-300 px-4 mt-2 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                        />
+                                        <label class="block mt-4 mb-2 text-sm font-semibold text-gray-900 dark:text-white">Image Description</label>
+                                            <input
+                                                v-model="form.origins.image_excerpt"
+                                                type="text"
+                                                placeholder="Image Excerpt"
+                                                class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                            />
+                                    </div>
+                                </div>     
                             </div>
 
                             <!-- Patron Saint Section -->
                             <div class="border-t border-gray-200 pt-6 dark:border-gray-700">
-                                <label class="block text-sm font-semibold text-gray-900 dark:text-white">Patron Saint</label>
-                                <div class="mt-4 space-y-4">
-                                    <textarea
-                                        v-model="form.patron_saint.description"
-                                        rows="4"
-                                        placeholder="Description"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
-                                    <input
-                                        v-model="form.patron_saint.image_excerpt"
-                                        type="text"
-                                        placeholder="Image Excerpt"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
-                                    <div v-if="form.patron_saint.image_preview" class="relative">
-                                        <img :src="form.patron_saint.image_preview" alt="Preview" class="h-48 w-full rounded-lg object-cover" />
-                                        <button
-                                            v-if="form.patron_saint.image"
-                                            type="button"
-                                            @click="clearImage('patron_saint.image')"
-                                            class="absolute top-2 right-2 rounded-lg bg-red-600 p-2 text-white hover:bg-red-700"
-                                        >
-                                            <Trash2 class="h-4 w-4" />
-                                        </button>
+                                <label class="block text-lg font-semibold text-gray-900 dark:text-white">Patron Saint</label>
+                                <div class="grid sm:grid-cols-2 gap-4">
+                                    <div class="mt-4">
+                                        <label class="block mb-2 text-sm font-semibold text-gray-900 dark:text-white">Section Description</label>
+                                        <textarea
+                                            v-model="form.patron_saint.description"
+                                            rows="15"
+                                            placeholder="Description"
+                                            class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                        />
+                                        
                                     </div>
-                                    <input
-                                        type="file"
-                                        accept="image/*"
-                                        @change="handleImageChange($event, 'patron_saint.image')"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
+                                    <div class="mt-4">
+                                        <div v-if="form.patron_saint.image_preview" class="relative">
+                                            <label class="block mb-2 text-sm font-semibold text-gray-900 dark:text-white">Image File</label>
+                                            <img :src="form.patron_saint.image_preview" alt="Preview" class="h-48 w-full rounded-lg object-cover" />
+                                            <button
+                                                v-if="form.patron_saint.image"
+                                                type="button"
+                                                @click="clearImage('patron_saint.image')"
+                                                class="absolute top-2 right-2 rounded-lg bg-red-600 p-2 text-white hover:bg-red-700"
+                                            >
+                                                <Trash2 class="h-4 w-4" />
+                                            </button>
+                                        </div>
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            @change="handleImageChange($event, 'patron_saint.image')"
+                                            class="block w-full mt-2 rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                        />
+                                        <label class="block mt-4 mb-2 text-sm font-semibold text-gray-900 dark:text-white">Image Excerpt</label>
+                                        <input
+                                            v-model="form.patron_saint.image_excerpt"
+                                            type="text"
+                                            placeholder="Image Excerpt"
+                                            class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                        />
+                                    </div>
                                 </div>
                             </div>
 
                             <!-- Religious Info Section -->
                             <div class="border-t border-gray-200 pt-6 dark:border-gray-700">
-                                <label class="block text-sm font-semibold text-gray-900 dark:text-white">Religious Information</label>
-                                <div class="mt-4 space-y-4">
+                                <label class="block text-lg font-semibold text-gray-900 dark:text-white">Religious Information</label>
+                                <div class="mt-4 space-y-4 grid sm:grid-cols-2 gap-6">
                                     <div>
                                         <div class="flex items-center justify-between">
-                                            <label class="text-sm font-medium text-gray-700 dark:text-gray-300"
+                                            <label class="block text-sm font-semibold text-gray-900 dark:text-white"
                                                 >Religious Observances (up to 6)</label
                                             >
                                             <button
@@ -348,73 +383,93 @@ const submitForm = () => {
                                             </div>
                                         </div>
                                     </div>
-                                    <textarea
-                                        v-model="form.religious_info.spiritual_significance"
-                                        rows="3"
-                                        placeholder="Spiritual Significance"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
+                                    <div>
+                                        <label class="block mb-2 text-sm font-semibold text-gray-900 dark:text-white">Image Excerpt</label>
+                                        <textarea
+                                            v-model="form.religious_info.spiritual_significance"
+                                            rows="8"
+                                            placeholder="Spiritual Significance"
+                                            class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                        />
+                                    </div>
+                                    
                                 </div>
                             </div>
 
                             <!-- Traditions & Customs Section -->
                             <div class="border-t border-gray-200 pt-6 dark:border-gray-700">
-                                <label class="block text-sm font-semibold text-gray-900 dark:text-white">Traditions & Customs</label>
-                                <div class="mt-4 space-y-4">
-                                    <textarea
-                                        v-model="form.traditions_customs.description"
-                                        rows="4"
-                                        placeholder="Description"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
-                                    <input
-                                        v-model="form.traditions_customs.image_excerpt"
-                                        type="text"
-                                        placeholder="Image Excerpt"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
-                                    <div v-if="form.traditions_customs.image_preview" class="relative">
-                                        <img :src="form.traditions_customs.image_preview" alt="Preview" class="h-48 w-full rounded-lg object-cover" />
-                                        <button
-                                            v-if="form.traditions_customs.image"
-                                            type="button"
-                                            @click="clearImage('traditions_customs.image')"
-                                            class="absolute top-2 right-2 rounded-lg bg-red-600 p-2 text-white hover:bg-red-700"
-                                        >
-                                            <Trash2 class="h-4 w-4" />
-                                        </button>
+                                <label class="block text-lg font-semibold text-gray-900 dark:text-white">Traditions & Customs</label>
+                                <div class="grid sm:grid-cols-2 gap-4">
+                                    <div class="mt-4">
+                                        <label class="block mb-2 text-sm font-semibold text-gray-900 dark:text-white">Section Description</label>
+                                        <textarea
+                                            v-model="form.traditions_customs.description"
+                                            rows="15"
+                                            placeholder="Description"
+                                            class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                        />
+                                        
                                     </div>
-                                    <input
-                                        type="file"
-                                        accept="image/*"
-                                        @change="handleImageChange($event, 'traditions_customs.image')"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
+                                    <div class="mt-4">
+                                        <div v-if="form.traditions_customs.image_preview" class="relative">
+                                            <label class="block mb-2 text-sm font-semibold text-gray-900 dark:text-white">Image File</label>
+                                            <img :src="form.traditions_customs.image_preview" alt="Preview" class="h-48 w-full rounded-lg object-cover" />
+                                            <button
+                                                v-if="form.traditions_customs.image"
+                                                type="button"
+                                                @click="clearImage('traditions_customs.image')"
+                                                class="absolute top-2 right-2 rounded-lg bg-red-600 p-2 text-white hover:bg-red-700"
+                                            >
+                                                <Trash2 class="h-4 w-4" />
+                                            </button>
+                                        </div>
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            @change="handleImageChange($event, 'traditions_customs.image')"
+                                            class="block w-full mt-2 rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                        />
+                                        <label class="block mt-4 mb-2 text-sm font-semibold text-gray-900 dark:text-white">Image Excerpt</label>
+                                        <input
+                                            v-model="form.traditions_customs.image_excerpt"
+                                            type="text"
+                                            placeholder="Image Excerpt"
+                                            class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                        />
+                                    </div>
                                 </div>
                             </div>
 
                             <!-- Modern Celebrations Section -->
                             <div class="border-t border-gray-200 pt-6 dark:border-gray-700">
-                                <label class="block text-sm font-semibold text-gray-900 dark:text-white">Modern Celebrations</label>
-                                <div class="mt-4 space-y-4">
-                                    <textarea
-                                        v-model="form.modern_celebrations.description"
-                                        rows="3"
-                                        placeholder="Description"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
-                                    <textarea
-                                        v-model="form.modern_celebrations.community_involvement"
-                                        rows="3"
-                                        placeholder="Community Involvement"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
+                                <label class="block text-lg font-semibold text-gray-900 dark:text-white">Modern Celebrations</label>
+                                <div class="mt-4 grid sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block mb-2 text-sm font-semibold text-gray-900 dark:text-white">Content Description</label>
+                                        <textarea
+                                            v-model="form.modern_celebrations.description"
+                                            rows="4"
+                                            placeholder="Description"
+                                            class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label class="block mb-2 text-sm font-semibold text-gray-900 dark:text-white">Community Involvement Description</label>
+                                        <textarea
+                                            v-model="form.modern_celebrations.community_involvement"
+                                            rows="4"
+                                            placeholder="Community Involvement"
+                                            class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                        />
+                                    </div>
+                                    
+                                    
                                 </div>
                             </div>
 
                             <!-- Fiesta Gallery Section (4 items) -->
                             <div class="border-t border-gray-200 pt-6 dark:border-gray-700">
-                                <label class="block text-sm font-semibold text-gray-900 dark:text-white">Fiesta Gallery (4 items)</label>
+                                <label class="block text-lg font-semibold text-gray-900 dark:text-white">Fiesta Gallery (4 items)</label>
                                 <div class="mt-4 grid gap-2 space-y-4 sm:grid-cols-4">
                                     <div
                                         v-for="(item, index) in form.fiesta_gallery"
