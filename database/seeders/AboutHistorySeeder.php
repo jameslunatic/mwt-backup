@@ -16,14 +16,12 @@ class AboutHistorySeeder extends Seeder
                 'image' => '/images/History-image1.webp',
             ],
             'early_beginnings' => [
-                [
-                    'time_period' => '1800s - 1900s',
-                    'description' => 'Our municipality traces its origins back to the early 1800s when Spanish colonizers first established settlements in this fertile region of Camarines Sur. The area was initially inhabited by indigenous communities who lived harmoniously with the land, practicing sustainable agriculture and fishing.
+                'time_period' => '1800s - 1900s',
+                'description' => 'Our municipality traces its origins back to the early 1800s when Spanish colonizers first established settlements in this fertile region of Camarines Sur. The area was initially inhabited by indigenous communities who lived harmoniously with the land, practicing sustainable agriculture and fishing.
 
-                                    The name of our municipality is derived from the local term meaning "place of abundance," reflecting the rich natural resources and fertile soil that attracted early settlers. Spanish missionaries arrived in the mid-1800s, establishing the first church and introducing Christianity to the local population.',
-                    'image' => '/images/History-image2.jpg',
-                    'image_excerpt' => 'Early settlement in the 1800s',
-                ],
+                                The name of our municipality is derived from the local term meaning "place of abundance," reflecting the rich natural resources and fertile soil that attracted early settlers. Spanish missionaries arrived in the mid-1800s, establishing the first church and introducing Christianity to the local population.',
+                'image' => '/images/History-image2.jpg',
+                'image_excerpt' => 'Early settlement in the 1800s',
             ],
             'historical_milestone' => [
                 [

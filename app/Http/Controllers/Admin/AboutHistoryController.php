@@ -56,10 +56,10 @@ class AboutHistoryController extends Controller
             'primary_image.image' => 'nullable',
 
             'early_beginnings' => 'nullable|array',
-            'early_beginnings.*.time_period' => 'nullable|string|max:100',
-            'early_beginnings.*.description' => 'nullable|string',
-            'early_beginnings.*.image' => 'nullable',
-            'early_beginnings.*.image_excerpt' => 'nullable|string',
+            'early_beginnings.time_period' => 'nullable|string|max:100',
+            'early_beginnings.description' => 'nullable|string',
+            'early_beginnings.image' => 'nullable',
+            'early_beginnings.image_excerpt' => 'nullable|string',
 
             'historical_milestone' => 'nullable|array',
             'historical_milestone.*.year' => 'nullable|string|max:50',
@@ -136,12 +136,14 @@ class AboutHistoryController extends Controller
                     continue;
                 }
 
-                // early_beginnings.<index>.image
-                if ($parts[0] === 'early_beginnings' && isset($parts[1]) && is_numeric($parts[1]) && $last === 'image') {
-                    $idx = (int) $parts[1];
-                    $storedPath = $this->storeImage($file);
-                    if ($storedPath && isset($data['early_beginnings'][$idx])) {
-                        $data['early_beginnings'][$idx]['image'] = $storedPath;
+                if (count($parts) === 2 && $last === 'image') {
+                    $section = $parts[0];
+                    // Add this check
+                    if (in_array($section, ['primary_image', 'early_beginnings', 'spanish_period', 'american_period', 'modern_developments'])) {
+                        $storedPath = $this->storeImage($file);
+                        if ($storedPath) {
+                            $data[$section]['image'] = $storedPath;
+                        }
                     }
                     continue;
                 }
