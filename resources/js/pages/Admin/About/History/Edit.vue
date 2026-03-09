@@ -22,15 +22,13 @@ const form = useForm({
         key_developments: history?.spanish_period?.key_developments || [],
         cultural_impact: history?.spanish_period?.cultural_impact || '',
     },
-    early_beginnings: history?.early_beginnings || [
-        {
-            time_period: '',
-            description: '',
-            image: null as File | null,
-            image_preview: '',
-            image_excerpt: '',
-        },
-    ],
+    early_beginnings: {
+        time_period: history?.early_beginnings?.time_period || '',
+        description: history?.early_beginnings?.description || '',
+        image: null as File | null,
+        image_preview: history?.early_beginnings?.image,
+        image_excerpt: history?.early_beginnings?.image_excerpt || '',
+    },
     american_period: {
         time_period: history?.american_period?.time_period || '',
         description: history?.american_period?.description || '',
@@ -88,14 +86,6 @@ const form = useForm({
             { image: null, image_preview: '', title: '', description: '' },
         ],
     },
-    // heritage_traditions: {
-    //     highlights: [
-    //         { image: null as File | null, image_preview: '', title: '', description: '' },
-    //         { image: null as File | null, image_preview: '', title: '', description: '' },
-    //         { image: null as File | null, image_preview: '', title: '', description: '' },
-    //     ],
-    //     heritage_description: '',
-    // },
     historical_timeline:
         history?.historical_timeline && history.historical_timeline.length && Array.isArray(history.historical_timeline[0])
             ? history.historical_timeline[0]
@@ -188,15 +178,12 @@ const submitForm = () => {
             formData.append('primary_image[image]', data.primary_image.image);
         }
 
-        // Early Beginnings (array)
-        data.early_beginnings.forEach((item: any, index: number) => {
-            formData.append(`early_beginnings[${index}][time_period]`, item.time_period);
-            formData.append(`early_beginnings[${index}][description]`, item.description);
-            formData.append(`early_beginnings[${index}][image_excerpt]`, item.image_excerpt);
-            if (item.image && item.image instanceof File) {
-                formData.append(`early_beginnings[${index}][image]`, item.image);
-            }
-        });
+        formData.append('early_beginnings[time_period]', data.early_beginnings.time_period);
+        formData.append('early_beginnings[description]', data.early_beginnings.description);
+        formData.append('early_beginnings[image_excerpt]', data.early_beginnings.image_excerpt);
+        if (data.early_beginnings.image instanceof File) {
+            formData.append('early_beginnings[image]', data.early_beginnings.image);
+        }
 
         formData.append('spanish_period[time_period]', data.spanish_period.time_period);
         formData.append('spanish_period[description]', data.spanish_period.description);
@@ -285,212 +272,192 @@ const submitForm = () => {
                         <form @submit.prevent="submitForm" class="space-y-6">
                             <!-- Primary Image Section -->
                             <div>
-                                <label class="block text-sm font-semibold text-gray-900 dark:text-white">Primary Image</label>
-                                <div class="mt-4 space-y-4">
-                                    <input
-                                        v-model="form.primary_image.title"
-                                        type="text"
-                                        placeholder="Title"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
-                                    <input
-                                        v-model="form.primary_image.excerpt"
-                                        type="text"
-                                        placeholder="Excerpt"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
-                                    <div v-if="form.primary_image.image_preview" class="relative">
-                                        <img :src="form.primary_image.image_preview" alt="Preview" class="h-48 w-full rounded-lg object-cover" />
-                                        <button
-                                            v-if="form.primary_image.image"
-                                            type="button"
-                                            @click="clearImage('primary_image')"
-                                            class="absolute top-2 right-2 rounded-lg bg-red-600 p-2 text-white hover:bg-red-700"
+                                <label class="block text-lg font-semibold text-gray-900 dark:text-white">Primary Image</label>
+                                <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                                    <div>
+                                        <label class="mb-2 block text-sm font-semibold text-gray-900 dark:text-white">Displayed Image Title</label>
+                                        <input
+                                            v-model="form.primary_image.title"
+                                            type="text"
+                                            placeholder="Title"
+                                            class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                        />
+                                        <label class="mt-4 mb-2 block text-sm font-semibold text-gray-900 dark:text-white"
+                                            >Image Excerpt (appears below title)</label
                                         >
-                                            <Trash2 class="h-4 w-4" />
-                                        </button>
+                                        <input
+                                            v-model="form.primary_image.excerpt"
+                                            type="text"
+                                            placeholder="Excerpt"
+                                            class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                        />
+                                        <label class="mt-4 mb-2 block text-sm font-semibold text-gray-900 dark:text-white">Image File</label>
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            @change="handleImageChange($event, 'primary_image')"
+                                            class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                        />
+                                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Supported formats: JPEG, PNG, GIF, WebP (Max 2MB)</p>
                                     </div>
-                                    <input
-                                        type="file"
-                                        accept="image/*"
-                                        @change="handleImageChange($event, 'primary_image')"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
-                                    <p class="text-xs text-gray-500 dark:text-gray-400">Supported formats: JPEG, PNG, GIF, WebP (Max 2MB)</p>
+                                    <div>
+                                        <label class="mb-2 block text-sm font-semibold text-gray-900 dark:text-white">Image Preview</label>
+                                        <div v-if="form.primary_image.image_preview" class="relative">
+                                            <img :src="form.primary_image.image_preview" alt="Preview" class="h-56 w-full rounded-lg object-cover" />
+                                            <button
+                                                v-if="form.primary_image.image"
+                                                type="button"
+                                                @click="clearImage('primary_image')"
+                                                class="absolute top-2 right-2 rounded-lg bg-red-600 p-2 text-white hover:bg-red-700"
+                                            >
+                                                <Trash2 class="h-4 w-4" />
+                                            </button>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
                             <!-- Early Beginnings Section -->
                             <div class="border-t border-gray-200 pt-6 dark:border-gray-700">
-                                <label class="block text-sm font-semibold text-gray-900 dark:text-white">Early Beginnings</label>
-                                <div class="mt-4 space-y-4">
-                                    <div class="flex items-center justify-between">
-                                        <p class="text-sm text-gray-600 dark:text-gray-400">Add or edit early beginnings entries</p>
-                                        <button
-                                            type="button"
-                                            @click="
-                                                form.early_beginnings.push({
-                                                    time_period: '',
-                                                    description: '',
-                                                    image: null,
-                                                    image_preview: '',
-                                                    image_excerpt: '',
-                                                })
-                                            "
-                                            class="inline-flex items-center rounded-md bg-blue-600 px-2 py-1 text-xs font-medium text-white hover:bg-blue-700"
-                                        >
-                                            <Plus class="h-3 w-3" />
-                                            Add
-                                        </button>
+                                <label class="block text-lg font-semibold text-gray-900 dark:text-white">Early Beginnings</label>
+                                <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                                    <div>
+                                        <label class="mb-2 block text-sm font-semibold text-gray-900 dark:text-white">Time Period (Years)</label>
+                                        <input
+                                            v-model="form.early_beginnings.time_period"
+                                            type="text"
+                                            placeholder="Time period"
+                                            class="block w-full rounded-lg border px-3 py-2 text-sm dark:bg-gray-700"
+                                        />
+                                        <label class="mt-4 mb-2 block text-sm font-semibold text-gray-900 dark:text-white">Section Description</label>
+                                        <textarea
+                                            v-model="form.early_beginnings.description"
+                                            rows="12"
+                                            placeholder="Description"
+                                            class="block w-full rounded-lg border px-3 py-2 text-sm dark:bg-gray-700"
+                                        />
                                     </div>
-
-                                    <div class="space-y-3">
-                                        <div
-                                            v-for="(item, index) in form.early_beginnings"
-                                            :key="index"
-                                            class="rounded-lg border border-gray-300 p-3 dark:border-gray-600"
-                                        >
-                                            <div class="grid grid-cols-1 gap-2">
-                                                <input
-                                                    v-model="form.early_beginnings[index].time_period"
-                                                    type="text"
-                                                    placeholder="Time period (e.g., 1800s - 1900s)"
-                                                    class="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                                />
-                                                <textarea
-                                                    v-model="form.early_beginnings[index].description"
-                                                    rows="3"
-                                                    placeholder="Description"
-                                                    class="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                                />
-
-                                                <input
-                                                    v-model="form.early_beginnings[index].image_excerpt"
-                                                    type="text"
-                                                    placeholder="Image excerpt"
-                                                    class="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                                />
-
-                                                <div v-if="form.early_beginnings[index].image_preview" class="relative">
-                                                    <img
-                                                        :src="form.early_beginnings[index].image_preview"
-                                                        alt="Preview"
-                                                        class="h-40 w-full rounded-lg object-cover"
-                                                    />
-                                                    <button
-                                                        v-if="form.early_beginnings[index].image"
-                                                        type="button"
-                                                        @click="clearImage(`early_beginnings.${index}`)"
-                                                        class="absolute top-2 right-2 rounded-lg bg-red-600 p-2 text-white hover:bg-red-700"
-                                                    >
-                                                        <Trash2 class="h-4 w-4" />
-                                                    </button>
-                                                </div>
-
-                                                <input
-                                                    type="file"
-                                                    accept="image/*"
-                                                    @change="handleImageChange($event, `early_beginnings.${index}`)"
-                                                    class="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                                />
-
-                                                <div class="mt-2 flex justify-end">
-                                                    <button
-                                                        type="button"
-                                                        @click="form.early_beginnings.splice(index, 1)"
-                                                        class="inline-flex items-center rounded-lg bg-red-50 p-2 text-red-600 hover:bg-red-100 dark:bg-red-900/20 dark:text-red-400"
-                                                    >
-                                                        <Trash2 class="h-4 w-4" />
-                                                    </button>
-                                                </div>
-                                            </div>
+                                    <div>
+                                        <label class="mb-2 block text-sm font-semibold text-gray-900 dark:text-white">Image Preview</label>
+                                        <div v-if="form.early_beginnings.image_preview" class="relative">
+                                            <img :src="form.early_beginnings.image_preview" class="h-53 w-full rounded-lg object-cover" />
+                                            <button
+                                                type="button"
+                                                @click="clearImage('early_beginnings')"
+                                                class="absolute top-2 right-2 rounded-lg bg-red-600 p-2 text-white"
+                                            >
+                                                <Trash2 class="h-4 w-4" />
+                                            </button>
                                         </div>
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            @change="handleImageChange($event, 'early_beginnings')"
+                                            class="mt-2 block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                        />
+                                        <label class="mt-4 mb-2 block text-sm font-semibold text-gray-900 dark:text-white">Image Excerpt</label>
+                                        <input
+                                            v-model="form.early_beginnings.image_excerpt"
+                                            type="text"
+                                            placeholder="Time period"
+                                            class="block w-full rounded-lg border px-3 py-2 text-sm dark:bg-gray-700"
+                                        />
                                     </div>
                                 </div>
                             </div>
 
                             <!-- Spanish Period Section -->
                             <div class="border-t border-gray-200 pt-6 dark:border-gray-700">
-                                <label class="block text-sm font-semibold text-gray-900 dark:text-white">Spanish Period</label>
-                                <div class="mt-4 space-y-4">
-                                    <input
-                                        v-model="form.spanish_period.time_period"
-                                        type="text"
-                                        placeholder="e.g., 1847 - 1898"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
-                                    <textarea
-                                        v-model="form.spanish_period.description"
-                                        rows="6"
-                                        placeholder="Description"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
-                                    <textarea
-                                        v-model="form.spanish_period.cultural_impact"
-                                        rows="3"
-                                        placeholder="Cultural Impact"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
-                                    <input
-                                        v-model="form.spanish_period.image_excerpt"
-                                        type="text"
-                                        placeholder="Image Excerpt"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
-                                    <div v-if="form.spanish_period.image_preview" class="relative">
-                                        <img :src="form.spanish_period.image_preview" alt="Preview" class="h-48 w-full rounded-lg object-cover" />
-                                        <button
-                                            v-if="form.spanish_period.image"
-                                            type="button"
-                                            @click="clearImage('spanish_period')"
-                                            class="absolute top-2 right-2 rounded-lg bg-red-600 p-2 text-white hover:bg-red-700"
-                                        >
-                                            <Trash2 class="h-4 w-4" />
-                                        </button>
-                                    </div>
-                                    <input
-                                        type="file"
-                                        accept="image/*"
-                                        @change="handleImageChange($event, 'spanish_period')"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
-
-                                    <!-- Key Developments -->
+                                <label class="block text-lg font-semibold text-gray-900 dark:text-white">Spanish Period</label>
+                                <div class="mt-4 grid gap-4 sm:grid-cols-2">
                                     <div>
-                                        <div class="flex items-center justify-between">
-                                            <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Key Developments (up to 6)</label>
+                                        <label class="mb-2 block text-sm font-semibold text-gray-900 dark:text-white">Time Period (Years)</label>
+                                        <input
+                                            v-model="form.spanish_period.time_period"
+                                            type="text"
+                                            placeholder="e.g., 1847 - 1898"
+                                            class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                        />
+                                        <label class="mt-4 mb-2 block text-sm font-semibold text-gray-900 dark:text-white">Section Description</label>
+                                        <textarea
+                                            v-model="form.spanish_period.description"
+                                            rows="8"
+                                            placeholder="Description"
+                                            class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                        />
+                                        <label class="mt-4 mb-2 block text-sm font-semibold text-gray-900 dark:text-white">Cultural Impact</label>
+                                        <textarea
+                                            v-model="form.spanish_period.cultural_impact"
+                                            rows="4"
+                                            placeholder="Cultural Impact"
+                                            class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label class="mb-2 block text-sm font-semibold text-gray-900 dark:text-white">Time Period (Years)</label>
+                                        <div v-if="form.spanish_period.image_preview" class="relative">
+                                            <img :src="form.spanish_period.image_preview" alt="Preview" class="h-69 w-full rounded-lg object-cover" />
                                             <button
-                                                v-if="form.spanish_period.key_developments.length < 6"
+                                                v-if="form.spanish_period.image"
                                                 type="button"
-                                                @click="addKeyDevelopment"
-                                                class="inline-flex items-center rounded-md bg-blue-600 px-2 py-1 text-xs font-medium text-white hover:bg-blue-700"
+                                                @click="clearImage('spanish_period')"
+                                                class="absolute top-2 right-2 rounded-lg bg-red-600 p-2 text-white hover:bg-red-700"
                                             >
-                                                <Plus class="h-3 w-3" />
-                                                Add
+                                                <Trash2 class="h-4 w-4" />
                                             </button>
                                         </div>
-                                        <div class="mt-2 space-y-2">
-                                            <div v-for="(dev, index) in form.spanish_period.key_developments" :key="index" class="flex gap-2">
-                                                <input
-                                                    v-model="form.spanish_period.key_developments[index].year"
-                                                    type="text"
-                                                    placeholder="Year"
-                                                    class="w-24 rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                                />
-                                                <input
-                                                    v-model="form.spanish_period.key_developments[index].description"
-                                                    type="text"
-                                                    placeholder="Description"
-                                                    class="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                                />
-                                                <button
-                                                    type="button"
-                                                    @click="removeKeyDevelopment(index)"
-                                                    class="inline-flex items-center rounded-lg bg-red-50 p-2 text-red-600 hover:bg-red-100 dark:bg-red-900/20 dark:text-red-400"
-                                                >
-                                                    <Trash2 class="h-4 w-4" />
-                                                </button>
-                                            </div>
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            @change="handleImageChange($event, 'spanish_period')"
+                                            class="mt-2 block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                        />
+                                        <label class="mt-4 mb-2 block text-sm font-semibold text-gray-900 dark:text-white">Image Excerpt </label>
+                                        <input
+                                            v-model="form.spanish_period.image_excerpt"
+                                            type="text"
+                                            placeholder="Image Excerpt"
+                                            class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                        />
+                                    </div>
+                                </div>
+
+                                <!-- Key Developments -->
+                                <div class="mt-6">
+                                    <div class="flex items-center justify-between">
+                                        <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Key Developments (up to 6)</label>
+                                        <button
+                                            v-if="form.spanish_period.key_developments.length < 6"
+                                            type="button"
+                                            @click="addKeyDevelopment"
+                                            class="inline-flex items-center rounded-md bg-blue-600 px-2 py-1 text-xs font-medium text-white hover:bg-blue-700"
+                                        >
+                                            <Plus class="h-3 w-3" />
+                                            Add
+                                        </button>
+                                    </div>
+                                    <label class="text-xs font-medium text-gray-700 dark:text-gray-300">Year & Feat Achieved</label>
+                                    <div class="mt-2 space-y-2">
+                                        <div v-for="(dev, index) in form.spanish_period.key_developments" :key="index" class="flex gap-2">
+                                            <input
+                                                v-model="form.spanish_period.key_developments[index].year"
+                                                type="text"
+                                                placeholder="Year"
+                                                class="w-24 rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                            />
+                                            <input
+                                                v-model="form.spanish_period.key_developments[index].description"
+                                                type="text"
+                                                placeholder="Description"
+                                                class="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                            />
+                                            <button
+                                                type="button"
+                                                @click="removeKeyDevelopment(index)"
+                                                class="inline-flex items-center rounded-lg bg-red-50 p-2 text-red-600 hover:bg-red-100 dark:bg-red-900/20 dark:text-red-400"
+                                            >
+                                                <Trash2 class="h-4 w-4" />
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
@@ -498,43 +465,55 @@ const submitForm = () => {
 
                             <!-- American Period Section -->
                             <div class="border-t border-gray-200 pt-6 dark:border-gray-700">
-                                <label class="block text-sm font-semibold text-gray-900 dark:text-white">American Period</label>
-                                <div class="mt-4 space-y-4">
-                                    <input
-                                        v-model="form.american_period.time_period"
-                                        type="text"
-                                        placeholder="e.g., 1898 - 1946"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
-                                    <textarea
-                                        v-model="form.american_period.description"
-                                        rows="6"
-                                        placeholder="Description"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
-                                    <input
-                                        v-model="form.american_period.image_excerpt"
-                                        type="text"
-                                        placeholder="Image Excerpt"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
-                                    <div v-if="form.american_period.image_preview" class="relative">
-                                        <img :src="form.american_period.image_preview" alt="Preview" class="h-48 w-full rounded-lg object-cover" />
-                                        <button
-                                            v-if="form.american_period.image"
-                                            type="button"
-                                            @click="clearImage('american_period')"
-                                            class="absolute top-2 right-2 rounded-lg bg-red-600 p-2 text-white hover:bg-red-700"
-                                        >
-                                            <Trash2 class="h-4 w-4" />
-                                        </button>
+                                <label class="block text-lg font-semibold text-gray-900 dark:text-white">American Period</label>
+                                <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                                    <div>
+                                        <label class="mb-2 block text-sm font-semibold text-gray-900 dark:text-white">Time Period (Years)</label>
+                                        <input
+                                            v-model="form.american_period.time_period"
+                                            type="text"
+                                            placeholder="e.g., 1898 - 1946"
+                                            class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                        />
+                                        <label class="mt-4 mb-2 block text-sm font-semibold text-gray-900 dark:text-white">Section Description</label>
+                                        <textarea
+                                            v-model="form.american_period.description"
+                                            rows="12"
+                                            placeholder="Description"
+                                            class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                        />
                                     </div>
-                                    <input
-                                        type="file"
-                                        accept="image/*"
-                                        @change="handleImageChange($event, 'american_period')"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
+                                    <div>
+                                        <label class="mb-2 block text-sm font-semibold text-gray-900 dark:text-white">Image Preview</label>
+                                        <div v-if="form.american_period.image_preview" class="relative">
+                                            <img
+                                                :src="form.american_period.image_preview"
+                                                alt="Preview"
+                                                class="h-53 w-full rounded-lg object-cover"
+                                            />
+                                            <button
+                                                v-if="form.american_period.image"
+                                                type="button"
+                                                @click="clearImage('american_period')"
+                                                class="absolute top-2 right-2 rounded-lg bg-red-600 p-2 text-white hover:bg-red-700"
+                                            >
+                                                <Trash2 class="h-4 w-4" />
+                                            </button>
+                                        </div>
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            @change="handleImageChange($event, 'american_period')"
+                                            class="mt-2 block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                        />
+                                        <label class="mt-4 mb-2 block text-sm font-semibold text-gray-900 dark:text-white">Image Excerpt</label>
+                                        <input
+                                            v-model="form.american_period.image_excerpt"
+                                            type="text"
+                                            placeholder="Image Excerpt"
+                                            class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                        />
+                                    </div>
                                 </div>
                             </div>
 
@@ -674,7 +653,7 @@ const submitForm = () => {
 
                                     <div>
                                         <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Highlights (3 items)</label>
-                                        <div class="mt-2 space-y-4">
+                                        <div class="mt-2 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                                             <div
                                                 v-for="(highlight, index) in form.heritage_traditions.highlights"
                                                 :key="index"
@@ -711,7 +690,7 @@ const submitForm = () => {
                                                     />
                                                     <textarea
                                                         v-model="form.heritage_traditions.highlights[index].description"
-                                                        rows="2"
+                                                        rows="3"
                                                         placeholder="Description"
                                                         class="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                                                     />

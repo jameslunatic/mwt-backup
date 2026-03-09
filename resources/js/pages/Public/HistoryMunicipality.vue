@@ -155,11 +155,6 @@ onUnmounted(() => {
                                 >
                                     <span class="mr-4 inline-block h-8 w-1 bg-blue-600"></span>
                                     Early Beginnings
-                                    {{
-                                        history.early_beginnings && history.early_beginnings.length
-                                            ? history.early_beginnings[0].time_period || ''
-                                            : 'Early Beginnings'
-                                    }}
                                 </h2>
 
                                 <div
@@ -170,27 +165,19 @@ onUnmounted(() => {
                                 >
                                     <div>
                                         <img
-                                            :src="
-                                                history.early_beginnings && history.early_beginnings.length && history.early_beginnings[0].image
-                                                    ? history.early_beginnings[0].image
-                                                    : '/images/History-image2.jpg'
-                                            "
+                                            :src="history.early_beginnings ? history.early_beginnings.image : '/images/History-image2.jpg'"
                                             alt="Early settlement"
                                             class="mb-4 h-64 w-full rounded-lg object-cover shadow-md"
                                         />
                                         <p class="text-center text-sm text-gray-500 italic">
-                                            {{
-                                                history.early_beginnings && history.early_beginnings.length
-                                                    ? history.early_beginnings[0].image_excerpt || ''
-                                                    : ''
-                                            }}
+                                            {{ history.early_beginnings ? history.early_beginnings.image_excerpt || '' : '' }}
                                         </p>
                                     </div>
                                     <div class="flex flex-col justify-center">
                                         <p class="mb-6 leading-relaxed text-gray-700">
                                             {{
-                                                history.early_beginnings && history.early_beginnings.length
-                                                    ? history.early_beginnings[0].description || ''
+                                                history.early_beginnings
+                                                    ? history.early_beginnings.description || ''
                                                     : 'Our municipality traces its origins back to the early 1800s.'
                                             }}
                                         </p>
@@ -230,7 +217,7 @@ onUnmounted(() => {
                                     ]"
                                 >
                                     <span class="mr-4 inline-block h-8 w-1 bg-amber-600"></span>
-                                    Spanish Colonial Period (1847 - 1898)
+                                    (Spanish Colonial Period {{ history.spanish_period.time_period }})
                                 </h2>
 
                                 <div
