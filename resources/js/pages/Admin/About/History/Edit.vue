@@ -7,61 +7,95 @@ import { ArrowLeft, Plus, Save, Trash2 } from 'lucide-vue-next';
 const history = usePage().props.history as any;
 
 const form = useForm({
-    primary_image: history?.primary_image || {
-        title: '',
-        excerpt: '',
+    primary_image: {
+        title: history?.primary_image?.title || '',
+        excerpt: history?.primary_image?.excerpt || '',
         image: null as File | null,
-        image_preview: '',
+        image_preview: history?.primary_image?.image,
     },
-    spanish_period: history?.spanish_period || {
-        time_period: '',
-        description: '',
+    spanish_period: {
+        time_period: history?.spanish_period?.time_period || '',
+        description: history?.spanish_period?.description || '',
         image: null as File | null,
-        image_preview: '',
-        image_excerpt: '',
-        key_developments: [],
-        cultural_impact: '',
+        image_preview: history?.spanish_period?.image,
+        image_excerpt: history?.spanish_period?.image_excerpt || '',
+        key_developments: history?.spanish_period?.key_developments || [],
+        cultural_impact: history?.spanish_period?.cultural_impact || '',
     },
     early_beginnings: history?.early_beginnings || [
-        { time_period: '', description: '', image: null as File | null, image_preview: '', image_excerpt: '' },
+        {
+            time_period: '',
+            description: '',
+            image: null as File | null,
+            image_preview: '',
+            image_excerpt: '',
+        },
     ],
-    american_period: history?.american_period || {
-        time_period: '',
-        description: '',
+    american_period: {
+        time_period: history?.american_period?.time_period || '',
+        description: history?.american_period?.description || '',
         image: null as File | null,
-        image_preview: '',
-        image_excerpt: '',
+        image_preview: history?.american_period?.image,
+        image_excerpt: history?.american_period?.image_excerpt || '',
     },
     post_independence: history?.post_independence || {
         time_period: '',
         description: '',
         highlights: [
-            { year: '', feat: '', excerpt: '' },
-            { year: '', feat: '', excerpt: '' },
-            { year: '', feat: '', excerpt: '' },
+            {
+                year: '',
+                feat: '',
+                excerpt: '',
+            },
+            {
+                year: '',
+                feat: '',
+                excerpt: '',
+            },
+            {
+                year: '',
+                feat: '',
+                excerpt: '',
+            },
         ],
     },
-    modern_developments: history?.modern_developments || {
-        time_period: '',
-        description: '',
+    modern_developments: {
+        time_period: history?.modern_developments?.time_period || '',
+        description: history?.modern_developments?.description || '',
         image: null as File | null,
-        image_preview: '',
-        image_excerpt: '',
-        highlights: [
+        image_preview: history?.modern_developments?.image,
+        image_excerpt: history?.modern_developments?.image_excerpt || '',
+        highlights: history?.modern_developments?.highlights.map((h: any) => ({
+            year: h.year || '',
+            feat: h.feat || '',
+        })) || [
             { year: '', feat: '' },
             { year: '', feat: '' },
             { year: '', feat: '' },
             { year: '', feat: '' },
         ],
     },
-    heritage_traditions: history?.heritage_traditions || {
-        highlights: [
-            { image: null as File | null, image_preview: '', title: '', description: '' },
-            { image: null as File | null, image_preview: '', title: '', description: '' },
-            { image: null as File | null, image_preview: '', title: '', description: '' },
+    heritage_traditions: {
+        heritage_description: history?.heritage_traditions?.heritage_description || '',
+        highlights: history?.heritage_traditions?.highlights.map((h: any) => ({
+            image: null as File | null,
+            image_preview: h.image || '',
+            title: h.title || '',
+            description: h.description || '',
+        })) || [
+            { image: null, image_preview: '', title: '', description: '' },
+            { image: null, image_preview: '', title: '', description: '' },
+            { image: null, image_preview: '', title: '', description: '' },
         ],
-        heritage_description: '',
     },
+    // heritage_traditions: {
+    //     highlights: [
+    //         { image: null as File | null, image_preview: '', title: '', description: '' },
+    //         { image: null as File | null, image_preview: '', title: '', description: '' },
+    //         { image: null as File | null, image_preview: '', title: '', description: '' },
+    //     ],
+    //     heritage_description: '',
+    // },
     historical_timeline:
         history?.historical_timeline && history.historical_timeline.length && Array.isArray(history.historical_timeline[0])
             ? history.historical_timeline[0]
@@ -245,7 +279,7 @@ const submitForm = () => {
         </PageHeader>
 
         <div class="py-12">
-            <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg dark:bg-gray-800">
                     <div class="p-6 text-gray-900 dark:text-gray-100">
                         <form @submit.prevent="submitForm" class="space-y-6">
@@ -259,9 +293,9 @@ const submitForm = () => {
                                         placeholder="Title"
                                         class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                                     />
-                                    <textarea
+                                    <input
                                         v-model="form.primary_image.excerpt"
-                                        rows="2"
+                                        type="text"
                                         placeholder="Excerpt"
                                         class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                                     />
