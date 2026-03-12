@@ -318,6 +318,13 @@ onUnmounted(() => {
                                 >
                                     <div class="flex flex-col justify-center">
                                         <p class="mb-6 leading-relaxed text-gray-700">
+                                            {{
+                                                history.american_period && history.american_period.description
+                                                    ? history.american_period.description
+                                                    : 'The American colonial period ushered in a new era of governance and development for our municipality.'
+                                            }}
+                                        </p>
+                                        <!-- <p class="mb-6 leading-relaxed text-gray-700">
                                             The arrival of American colonial administration brought significant changes to our municipality. The
                                             Americans introduced a new educational system, establishing the first public schools and promoting English
                                             as the medium of instruction. This period saw rapid modernization and infrastructure development.
@@ -331,7 +338,7 @@ onUnmounted(() => {
                                             World War II brought tremendous challenges to our community. Despite the hardships of Japanese occupation
                                             from 1942-1945, the resilient spirit of our people shone through as they supported the resistance movement
                                             and helped liberate the Philippines.
-                                        </p>
+                                        </p> -->
                                     </div>
                                     <div>
                                         <img
@@ -345,7 +352,7 @@ onUnmounted(() => {
                                     </div>
                                 </div>
 
-                                <div
+                                <!-- <div
                                     :class="[
                                         'transform rounded-lg border border-red-200 bg-red-50 p-6 transition-all delay-400 duration-800',
                                         americanVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
@@ -360,7 +367,7 @@ onUnmounted(() => {
                                         <strong>Liberation Day:</strong> March 15, 1945 - The day our municipality was liberated from Japanese
                                         occupation by combined Filipino and American forces.
                                     </div>
-                                </div>
+                                </div> -->
                             </div>
 
                             <!-- Post-Independence Era -->
@@ -372,7 +379,8 @@ onUnmounted(() => {
                                     ]"
                                 >
                                     <span class="mr-4 inline-block h-8 w-1 bg-green-600"></span>
-                                    Post-Independence Era (1946 - 1980s)
+                                    Post-Independence Era
+                                    {{ history.post_independence.time_period ? `(${history.post_independence.time_period})` : '' }}
                                 </h2>
 
                                 <p
@@ -381,10 +389,11 @@ onUnmounted(() => {
                                         postIndepVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
                                     ]"
                                 >
-                                    Following Philippine independence in 1946, our municipality embarked on a journey of reconstruction and
-                                    development. The post-war years were marked by community solidarity and determination to rebuild what was lost
-                                    during the war. Infrastructure projects, including roads, bridges, and public buildings, were prioritized to
-                                    support economic recovery.
+                                    {{
+                                        history.post_independence && history.post_independence.description
+                                            ? history.post_independence.description
+                                            : 'Following independence in 1946, our municipality embarked on a new chapter of growth and development.'
+                                    }}
                                 </p>
 
                                 <div
@@ -416,18 +425,6 @@ onUnmounted(() => {
                                         <p class="text-sm text-green-800">{{ h.excerpt || '' }}</p>
                                     </div>
                                 </div>
-
-                                <p
-                                    :class="[
-                                        'transform leading-relaxed text-gray-700 transition-all delay-600 duration-800',
-                                        postIndepVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
-                                    ]"
-                                >
-                                    The 1960s and 1970s saw significant agricultural development with the introduction of modern farming techniques
-                                    and the Green Revolution. Rice production increased dramatically, making our municipality one of the leading rice
-                                    producers in the province. The establishment of cooperatives and farmers' associations helped improve the
-                                    livelihood of agricultural workers.
-                                </p>
                             </div>
 
                             <!-- Modern Development -->

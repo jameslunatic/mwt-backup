@@ -341,13 +341,13 @@ const submitForm = () => {
                                         <label class="mb-2 block text-sm font-semibold text-gray-900 dark:text-white">Image Preview</label>
                                         <div v-if="form.early_beginnings.image_preview" class="relative">
                                             <img :src="form.early_beginnings.image_preview" class="h-53 w-full rounded-lg object-cover" />
-                                            <button
+                                            <!-- <button
                                                 type="button"
                                                 @click="clearImage('early_beginnings')"
                                                 class="absolute top-2 right-2 rounded-lg bg-red-600 p-2 text-white"
                                             >
                                                 <Trash2 class="h-4 w-4" />
-                                            </button>
+                                            </button> -->
                                         </div>
                                         <input
                                             type="file"
@@ -436,7 +436,6 @@ const submitForm = () => {
                                             Add
                                         </button>
                                     </div>
-                                    <label class="text-xs font-medium text-gray-700 dark:text-gray-300">Year & Feat Achieved</label>
                                     <div class="mt-2 space-y-2">
                                         <div v-for="(dev, index) in form.spanish_period.key_developments" :key="index" class="flex gap-2">
                                             <input
@@ -519,48 +518,64 @@ const submitForm = () => {
 
                             <!-- Post Independence Section -->
                             <div class="border-t border-gray-200 pt-6 dark:border-gray-700">
-                                <label class="block text-sm font-semibold text-gray-900 dark:text-white">Post Independence (3 highlights)</label>
-                                <div class="mt-4 space-y-4">
-                                    <input
-                                        v-model="form.post_independence.time_period"
-                                        type="text"
-                                        placeholder="e.g., 1946 - 1980s"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
-                                    <textarea
-                                        v-model="form.post_independence.description"
-                                        rows="6"
-                                        placeholder="Description"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
+                                <label class="block text-lg font-semibold text-gray-900 dark:text-white">Post Independence (3 highlights)</label>
+                                <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                                    <div>
+                                        <label class="mb-2 block text-sm font-semibold text-gray-900 dark:text-white">Time Period (Years)</label>
+                                        <input
+                                            v-model="form.post_independence.time_period"
+                                            type="text"
+                                            placeholder="e.g., 1946 - 1980s"
+                                            class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                        />
+                                        <label class="mt-4 mb-2 block text-sm font-semibold text-gray-900 dark:text-white">Section Description</label>
+                                        <textarea
+                                            v-model="form.post_independence.description"
+                                            rows="15"
+                                            placeholder="Description"
+                                            class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                        />
+                                    </div>
 
                                     <div>
-                                        <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Highlights (3 items)</label>
+                                        <label class="text-sm font-bold text-gray-700 dark:text-gray-300">Highlights (3 items)</label>
                                         <div class="mt-2 space-y-2">
                                             <div
                                                 v-for="(highlight, index) in form.post_independence.highlights"
                                                 :key="index"
-                                                class="rounded-lg border border-gray-300 p-3 dark:border-gray-600"
+                                                class="rounded-lg border border-gray-300 bg-white p-2 dark:border-gray-600 dark:bg-gray-800"
                                             >
-                                                <div class="grid grid-cols-3 gap-2">
-                                                    <input
-                                                        v-model="form.post_independence.highlights[index].year"
-                                                        type="text"
-                                                        placeholder="Year"
-                                                        class="rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                                    />
-                                                    <input
-                                                        v-model="form.post_independence.highlights[index].feat"
-                                                        type="text"
-                                                        placeholder="Feature"
-                                                        class="rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                                    />
-                                                    <input
-                                                        v-model="form.post_independence.highlights[index].excerpt"
-                                                        type="text"
-                                                        placeholder="Excerpt"
-                                                        class="col-span-3 rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                                    />
+                                                <div class="grid grid-cols-[80px_1fr] gap-4">
+                                                    <div class="flex flex-col gap-1.5">
+                                                        <label class="text-xs font-semibold text-gray-500 dark:text-gray-400">Year</label>
+                                                        <input
+                                                            v-model="form.post_independence.highlights[index].year"
+                                                            type="text"
+                                                            placeholder="1952"
+                                                            maxlength="4"
+                                                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                                        />
+                                                    </div>
+
+                                                    <div class="flex flex-col gap-1.5">
+                                                        <label class="text-xs font-semibold text-gray-500 dark:text-gray-400">Feature</label>
+                                                        <input
+                                                            v-model="form.post_independence.highlights[index].feat"
+                                                            type="text"
+                                                            placeholder="e.g. Municipal Hall"
+                                                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                                        />
+                                                    </div>
+
+                                                    <div class="col-span-2 flex flex-col gap-1.5">
+                                                        <label class="text-xs font-semibold text-gray-500 dark:text-gray-400">Excerpt</label>
+                                                        <input
+                                                            v-model="form.post_independence.highlights[index].excerpt"
+                                                            type="text"
+                                                            placeholder="Describe the highlight..."
+                                                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                                        />
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
@@ -570,69 +585,77 @@ const submitForm = () => {
 
                             <!-- Modern Developments Section -->
                             <div class="border-t border-gray-200 pt-6 dark:border-gray-700">
-                                <label class="block text-sm font-semibold text-gray-900 dark:text-white">Modern Developments (4 highlights)</label>
-                                <div class="mt-4 space-y-4">
-                                    <input
-                                        v-model="form.modern_developments.time_period"
-                                        type="text"
-                                        placeholder="e.g., 1990s - Present"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
-                                    <textarea
-                                        v-model="form.modern_developments.description"
-                                        rows="6"
-                                        placeholder="Description"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
-                                    <input
-                                        v-model="form.modern_developments.image_excerpt"
-                                        type="text"
-                                        placeholder="Image Excerpt"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
-                                    <div v-if="form.modern_developments.image_preview" class="relative">
-                                        <img
-                                            :src="form.modern_developments.image_preview"
-                                            alt="Preview"
-                                            class="h-48 w-full rounded-lg object-cover"
-                                        />
-                                        <button
-                                            v-if="form.modern_developments.image"
-                                            type="button"
-                                            @click="clearImage('modern_developments')"
-                                            class="absolute top-2 right-2 rounded-lg bg-red-600 p-2 text-white hover:bg-red-700"
-                                        >
-                                            <Trash2 class="h-4 w-4" />
-                                        </button>
-                                    </div>
-                                    <input
-                                        type="file"
-                                        accept="image/*"
-                                        @change="handleImageChange($event, 'modern_developments')"
-                                        class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                    />
-
+                                <label class="block text-lg font-semibold text-gray-900 dark:text-white">Modern Developments (4 highlights)</label>
+                                <div class="mt-4 grid gap-4 sm:grid-cols-2">
                                     <div>
-                                        <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Highlights (4 items)</label>
-                                        <div class="mt-2 space-y-2">
-                                            <div
-                                                v-for="(highlight, index) in form.modern_developments.highlights"
-                                                :key="index"
-                                                class="rounded-lg border border-gray-300 p-3 dark:border-gray-600"
+                                        <label class="mb-2 block text-sm font-semibold text-gray-900 dark:text-white">Time Period (Years)</label>
+                                        <input
+                                            v-model="form.modern_developments.time_period"
+                                            type="text"
+                                            placeholder="e.g., 1990s - Present"
+                                            class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                        />
+                                        <label class="mt-4 mb-2 block text-sm font-semibold text-gray-900 dark:text-white">Image Preview</label>
+                                        <div v-if="form.modern_developments.image_preview" class="relative">
+                                            <img
+                                                :src="form.modern_developments.image_preview"
+                                                alt="Preview"
+                                                class="h-78 w-full rounded-lg object-cover"
+                                            />
+                                            <button
+                                                v-if="form.modern_developments.image"
+                                                type="button"
+                                                @click="clearImage('modern_developments')"
+                                                class="absolute top-2 right-2 rounded-lg bg-red-600 p-2 text-white hover:bg-red-700"
                                             >
-                                                <div class="grid grid-cols-2 gap-2">
-                                                    <input
-                                                        v-model="form.modern_developments.highlights[index].year"
-                                                        type="text"
-                                                        placeholder="Year"
-                                                        class="rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                                    />
-                                                    <input
-                                                        v-model="form.modern_developments.highlights[index].feat"
-                                                        type="text"
-                                                        placeholder="Feature/Highlight"
-                                                        class="rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                                    />
+                                                <Trash2 class="h-4 w-4" />
+                                            </button>
+                                        </div>
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            @change="handleImageChange($event, 'modern_developments')"
+                                            class="mt-2 block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                        />
+                                        <label class="mt-4 mb-2 block text-sm font-semibold text-gray-900 dark:text-white">Image Excerpt</label>
+                                        <input
+                                            v-model="form.modern_developments.image_excerpt"
+                                            type="text"
+                                            placeholder="Image Excerpt"
+                                            class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label class="mb-2 block text-sm font-semibold text-gray-900 dark:text-white">Section Description</label>
+                                        <textarea
+                                            v-model="form.modern_developments.description"
+                                            rows="10"
+                                            placeholder="Description"
+                                            class="block w-full rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                        />
+
+                                        <div class="mt-4">
+                                            <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Highlights (4 items)</label>
+                                            <div class="mt-2 space-y-2">
+                                                <div
+                                                    v-for="(highlight, index) in form.modern_developments.highlights"
+                                                    :key="index"
+                                                    class="rounded-lg border border-gray-300 p-3 dark:border-gray-600"
+                                                >
+                                                    <div class="grid grid-cols-2 gap-2">
+                                                        <input
+                                                            v-model="form.modern_developments.highlights[index].year"
+                                                            type="text"
+                                                            placeholder="Year"
+                                                            class="rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                                        />
+                                                        <input
+                                                            v-model="form.modern_developments.highlights[index].feat"
+                                                            type="text"
+                                                            placeholder="Feature/Highlight"
+                                                            class="rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                                        />
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
@@ -642,8 +665,9 @@ const submitForm = () => {
 
                             <!-- Heritage Traditions Section -->
                             <div class="border-t border-gray-200 pt-6 dark:border-gray-700">
-                                <label class="block text-sm font-semibold text-gray-900 dark:text-white">Heritage Traditions (3 highlights)</label>
+                                <label class="block text-lg font-semibold text-gray-900 dark:text-white">Heritage Traditions</label>
                                 <div class="mt-4 space-y-4">
+                                    <label class="mb-2 block text-sm font-semibold text-gray-900 dark:text-white">Living Heritage Description</label>
                                     <textarea
                                         v-model="form.heritage_traditions.heritage_description"
                                         rows="4"
@@ -665,7 +689,7 @@ const submitForm = () => {
                                                         <img
                                                             :src="form.heritage_traditions.highlights[index].image_preview"
                                                             alt="Preview"
-                                                            class="h-32 w-full rounded-lg object-cover"
+                                                            class="h-40 w-full rounded-lg object-cover"
                                                         />
                                                         <button
                                                             v-if="form.heritage_traditions.highlights[index].image"
@@ -703,7 +727,7 @@ const submitForm = () => {
 
                             <!-- Historical Timeline Section -->
                             <div class="border-t border-gray-200 pt-6 dark:border-gray-700">
-                                <label class="block text-sm font-semibold text-gray-900 dark:text-white">Historical Timeline</label>
+                                <label class="block text-lg font-semibold text-gray-900 dark:text-white">Historical Timeline</label>
                                 <div class="mt-4 space-y-4">
                                     <div class="flex items-center justify-between">
                                         <p class="text-sm text-gray-600 dark:text-gray-400">Add or remove timeline events</p>
