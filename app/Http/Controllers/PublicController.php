@@ -102,7 +102,7 @@ class PublicController extends Controller
         //------------------------- Downloads Archives ------------------//
         $downloadsArchives = Download::where('status', 'archived')
             ->orderBy('title')
-            ->get(['title', 'slug', 'excerpt', 'file', 'icon_path']);
+            ->get(['title', 'slug', 'excerpt', 'file', 'icon_path', 'published_at']);
 
         //------------------------- Orders Archives ------------------//
         $orders = Order::query()
@@ -623,7 +623,7 @@ class PublicController extends Controller
     public function showTheMunicipality()
     {
         $municipalityData = AboutMunicipality::first();
-        
+
         $data = [
             'municipality' => $municipalityData,
             'siteSettings' => SiteSettingsHelper::getAll(),
@@ -637,7 +637,7 @@ class PublicController extends Controller
     public function showOriginFiesta()
     {
         $originData = AboutOrigin::first();
-        
+
         $data = [
             'about' => $originData,
             'siteSettings' => SiteSettingsHelper::getAll(),
@@ -651,7 +651,7 @@ class PublicController extends Controller
     public function showHistoryMunicipality()
     {
         $historyData = AboutHistory::first();
-        
+
         $data = [
             'history' => $historyData,
             'siteSettings' => SiteSettingsHelper::getAll(),

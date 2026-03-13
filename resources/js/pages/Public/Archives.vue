@@ -118,10 +118,18 @@ const extractYears = (data: any[]): number[] => {
 };
 
 const getAvailableYears = computed(() => {
-    let allYears: Set<number> = new Set();
+    let currentData: any[] = [];
 
-    // This would be populated from props when switching categories
-    return Array.from(allYears).sort((a, b) => b - a);
+    // Identify which dataset is currently being viewed
+    if (selectedCategory.value === 'news') currentData = props.news || [];
+    else if (selectedCategory.value === 'events') currentData = props.events || [];
+    else if (selectedCategory.value === 'downloads') currentData = props.downloads || [];
+    else if (selectedCategory.value === 'transparencydocs') currentData = props.transparencydocs || [];
+    else if (selectedCategory.value === 'orders') {
+        currentData = selectedOrderCategory.value === 'administrative' ? props.orders?.administrative || [] : props.orders?.executive || [];
+    }
+
+    return extractYears(currentData);
 });
 
 const ordersSubcategories = [
@@ -148,44 +156,50 @@ const transparencySubcategories = computed(() => {
 const filteredDocuments = computed(() => {
     let documents: any[] = [];
 
+    // 1. Get the base documents based on the active category
     if (selectedCategory.value === 'news') {
-        documents = searchQuery.value
-            ? (Array.isArray(props.news) ? props.news : []).filter((doc) => doc.title.toLowerCase().includes(searchQuery.value.toLowerCase()))
-            : Array.isArray(props.news)
-              ? props.news
-              : [];
+        documents = Array.isArray(props.news) ? props.news : [];
     } else if (selectedCategory.value === 'events') {
-        documents = searchQuery.value
-            ? (Array.isArray(props.events) ? props.events : []).filter((doc) => doc.title.toLowerCase().includes(searchQuery.value.toLowerCase()))
-            : Array.isArray(props.events)
-              ? props.events
-              : [];
+        documents = Array.isArray(props.events) ? props.events : [];
     } else if (selectedCategory.value === 'downloads') {
-        documents = searchQuery.value
-            ? (Array.isArray(props.downloads) ? props.downloads : []).filter((doc) =>
-                  doc.title.toLowerCase().includes(searchQuery.value.toLowerCase()),
-              )
-            : Array.isArray(props.downloads)
-              ? props.downloads
-              : [];
+        documents = Array.isArray(props.downloads) ? props.downloads : [];
     } else if (selectedCategory.value === 'orders') {
+        // Handle Orders subcategories (Administrative vs Executive)
         const orderList = selectedOrderCategory.value === 'administrative' ? props.orders?.administrative || [] : props.orders?.executive || [];
-
-        documents = searchQuery.value
-            ? orderList.filter(
-                  (doc) =>
-                      doc.order_number.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
-                      doc.description.toLowerCase().includes(searchQuery.value.toLowerCase()),
-              )
-            : orderList;
+        documents = orderList;
     } else if (selectedCategory.value === 'transparencydocs') {
         let docs = Array.isArray(props.transparencydocs) ? props.transparencydocs : [];
 
+        // Apply Transparency Subcategory Filter (e.g., "Full Disclosure Policy")
         if (selectedSubcategory.value) {
             docs = docs.filter((doc) => doc.subcategory === selectedSubcategory.value);
         }
+        documents = docs;
+    }
 
-        documents = searchQuery.value ? docs.filter((doc) => doc.title.toLowerCase().includes(searchQuery.value.toLowerCase())) : docs;
+    // 2. Apply Search Query Filter
+    if (searchQuery.value) {
+        const query = searchQuery.value.toLowerCase();
+        documents = documents.filter((doc) => {
+            // Check for title (most documents) or order_number/description (Orders)
+            return (
+                (doc.title && doc.title.toLowerCase().includes(query)) ||
+                (doc.order_number && doc.order_number.toLowerCase().includes(query)) ||
+                (doc.description && doc.description.toLowerCase().includes(query))
+            );
+        });
+    }
+
+    // 3. Apply Year Filter
+    if (selectedYear.value) {
+        documents = documents.filter((doc) => {
+            // Use the same date logic as your extractYears and getDateDisplay helpers
+            const dateField = doc.start_date || doc.published_at;
+            if (!dateField) return false;
+
+            const docYear = new Date(dateField).getFullYear().toString();
+            return docYear === selectedYear.value;
+        });
     }
 
     return documents;
@@ -194,6 +208,7 @@ const filteredDocuments = computed(() => {
 const selectCategory = (categoryId: string) => {
     selectedCategory.value = categoryId;
     selectedSubcategory.value = null;
+    selectedYear.value = null;
     selectedOrderCategory.value = 'administrative';
 };
 
@@ -302,7 +317,7 @@ onUnmounted(() => {
                                 class="cursor-pointer rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-700 focus:border-transparent focus:ring-2 focus:ring-blue-500"
                             >
                                 <option :value="null">All Years</option>
-                                <option v-for="year in [2024, 2023, 2022, 2021, 2020, 2019, 2018]" :key="year" :value="String(year)">
+                                <option v-for="year in getAvailableYears" :key="year" :value="String(year)">
                                     {{ year }}
                                 </option>
                             </select>

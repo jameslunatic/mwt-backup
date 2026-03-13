@@ -15,7 +15,7 @@ class DownloadFactory extends Factory
             'slug' => Str::slug($title) . '-' . fake()->unique()->numberBetween(1, 10000),
             'description' => fake()->paragraph(2),
             'file' => fake()->url(),
-            'published_at' => fake()->dateTimeBetween('-1 year', 'now'),
+            'published_at' => fake()->dateTimeBetween('-4 year', 'now'),
             'status' => fake()->randomElement(['draft', 'published', 'archived']),
         ];
     }
