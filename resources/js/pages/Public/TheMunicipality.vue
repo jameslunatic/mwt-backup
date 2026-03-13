@@ -138,7 +138,19 @@ const galleryItems = computed(() => {
                                             ]"
                                         >
                                             <div>
-                                                <p class="mb-6 text-lg leading-relaxed text-gray-700">
+                                                <template v-if="municipality?.description">
+                                                    <p
+                                                        v-for="(paragraph, index) in municipality.description
+                                                            .split('\n')
+                                                            .filter((p) => p.trim() !== '')"
+                                                        :key="index"
+                                                        class="mb-6 text-justify indent-8 leading-relaxed text-pretty text-gray-700"
+                                                    >
+                                                        {{ paragraph }}
+                                                    </p>
+                                                </template>
+                                                <p v-else class="mb-6 text-justify leading-relaxed text-pretty text-gray-700"></p>
+                                                <!-- <p class="mb-6 text-lg leading-relaxed text-gray-700">
                                                     {{
                                                         municipality.description ||
                                                         'The Municipality of Camarines Sur is a vibrant and progressive local government unit located in the heart of the Bicol Region. Our municipality is blessed with rich natural resources, a diverse cultural heritage, and a warm, hospitable community.'
@@ -148,7 +160,7 @@ const galleryItems = computed(() => {
                                                     We are committed to fostering sustainable development while preserving our unique traditions and
                                                     cultural identity. Our local government works tirelessly to provide efficient public services,
                                                     promote economic growth, and ensure the well-being of all our constituents.
-                                                </p>
+                                                </p> -->
                                             </div>
                                             <div class="relative">
                                                 <div

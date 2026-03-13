@@ -167,14 +167,27 @@ const fiestaGallery = computed(() => {
                                     <img
                                         :src="about.origins.image || '/images/History-Image3.jpg'"
                                         :alt="about.origins.time_period_name"
-                                        class="mb-4 h-64 w-full rounded-lg object-cover shadow-md"
+                                        class="mb-4 h-78 w-full rounded-lg object-cover shadow-md"
                                     />
                                     <p class="text-center text-sm text-gray-500 italic">{{ about.origins.image_excerpt }}</p>
                                 </div>
                                 <div class="flex flex-col justify-center">
-                                    <p class="mb-6 leading-relaxed text-gray-700">
-                                        {{ about.origins.description }}
+                                    <template v-if="about.origins?.description">
+                                        <p
+                                            v-for="(paragraph, index) in about.origins.description.split('\n').filter((p) => p.trim() !== '')"
+                                            :key="index"
+                                            class="mb-6 text-justify indent-8 leading-relaxed text-pretty text-gray-700"
+                                        >
+                                            {{ paragraph }}
+                                        </p>
+                                    </template>
+                                    <p v-else class="mb-6 text-justify leading-relaxed text-pretty text-gray-700">
+                                        Our fiesta tradition traces its roots back to the Spanish colonial period when Catholic missionaries
+                                        introduced the concept of patron saint celebrations to our indigenous community.
                                     </p>
+                                    <!-- <p class="mb-6 leading-relaxed text-gray-700">
+                                        {{ about.origins.description }}
+                                    </p> -->
                                 </div>
                             </div>
 
@@ -210,8 +223,18 @@ const fiestaGallery = computed(() => {
                                 ]"
                             >
                                 <div class="md:col-span-2">
-                                    <p class="leading-relaxed text-gray-700">
-                                        {{ about.patron_saint.description }}
+                                    <template v-if="about.patron_saint?.description">
+                                        <p
+                                            v-for="(paragraph, index) in about.patron_saint.description.split('\n').filter((p) => p.trim() !== '')"
+                                            :key="index"
+                                            class="mb-6 text-justify indent-8 leading-relaxed text-pretty text-gray-700"
+                                        >
+                                            {{ paragraph }}
+                                        </p>
+                                    </template>
+                                    <p v-else class="mb-6 text-justify leading-relaxed text-pretty text-gray-700">
+                                        At the heart of our fiesta celebration is the veneration of our patron saint, whose intercession and
+                                        protection have been sought by our community for centuries.
                                     </p>
                                 </div>
                                 <div>
@@ -271,8 +294,20 @@ const fiestaGallery = computed(() => {
                                 ]"
                             >
                                 <div class="flex flex-col justify-center">
-                                    <p class="mb-6 leading-relaxed text-gray-700">
-                                        {{ about.traditions_customs.description }}
+                                    <template v-if="about.traditions_customs?.description">
+                                        <p
+                                            v-for="(paragraph, index) in about.traditions_customs.description
+                                                .split('\n')
+                                                .filter((p) => p.trim() !== '')"
+                                            :key="index"
+                                            class="mb-6 text-justify indent-8 leading-relaxed text-pretty text-gray-700"
+                                        >
+                                            {{ paragraph }}
+                                        </p>
+                                    </template>
+                                    <p v-else class="mb-6 text-justify leading-relaxed text-pretty text-gray-700">
+                                        Our fiesta celebration is a beautiful tapestry woven from indigenous customs, Spanish colonial influences, and
+                                        modern Filipino traditions.
                                     </p>
                                 </div>
                                 <div>
@@ -349,36 +384,19 @@ const fiestaGallery = computed(() => {
                                 Modern Celebrations and Community Involvement
                             </h2>
 
-                            <p
-                                :class="[
-                                    'mb-8 transform leading-relaxed text-gray-700 transition-all delay-200 duration-800',
-                                    modernVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
-                                ]"
-                            >
-                                {{ about.modern_celebrations.description }}
+                            <template v-if="about.modern_celebrations?.description">
+                                <p
+                                    v-for="(paragraph, index) in about.modern_celebrations.description.split('\n').filter((p) => p.trim() !== '')"
+                                    :key="index"
+                                    class="mb-6 text-justify indent-8 leading-relaxed text-pretty text-gray-700"
+                                >
+                                    {{ paragraph }}
+                                </p>
+                            </template>
+                            <p v-else class="mb-6 text-justify leading-relaxed text-pretty text-gray-700">
+                                While preserving our ancient traditions, our fiesta has evolved to embrace modern elements that enhance the
+                                celebration while maintaining its spiritual and cultural essence.
                             </p>
-
-                            <!-- <div :class="[
-                                'grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8 transition-all duration-800 delay-400 transform',
-                                modernVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
-                            ]">
-                                <div class="bg-purple-50 p-4 rounded-lg text-center">
-                                    <div class="text-2xl font-bold text-purple-600 mb-1">7</div>
-                                    <p class="text-purple-800 text-sm font-medium">Days of Celebration</p>
-                                </div>
-                                <div class="bg-purple-50 p-4 rounded-lg text-center">
-                                    <div class="text-2xl font-bold text-purple-600 mb-1">15+</div>
-                                    <p class="text-purple-800 text-sm font-medium">Cultural Performances</p>
-                                </div>
-                                <div class="bg-purple-50 p-4 rounded-lg text-center">
-                                    <div class="text-2xl font-bold text-purple-600 mb-1">50+</div>
-                                    <p class="text-purple-800 text-sm font-medium">Food Vendors</p>
-                                </div>
-                                <div class="bg-purple-50 p-4 rounded-lg text-center">
-                                    <div class="text-2xl font-bold text-purple-600 mb-1">1000+</div>
-                                    <p class="text-purple-800 text-sm font-medium">Participants</p>
-                                </div>
-                            </div> -->
 
                             <div
                                 :class="[
@@ -387,7 +405,18 @@ const fiestaGallery = computed(() => {
                                 ]"
                             >
                                 <h4 class="mb-4 text-lg font-semibold text-purple-900">Community Unity Through Celebration</h4>
-                                <p class="leading-relaxed text-purple-800">
+                                <template v-if="about.modern_celebrations?.community_involvement">
+                                    <p
+                                        v-for="(paragraph, index) in about.modern_celebrations.community_involvement
+                                            .split('\n')
+                                            .filter((p) => p.trim() !== '')"
+                                        :key="index"
+                                        class="text-justify indent-8 leading-relaxed text-pretty text-gray-700"
+                                    >
+                                        {{ paragraph }}
+                                    </p>
+                                </template>
+                                <p v-else class="mb-6 text-justify leading-relaxed text-pretty text-gray-700">
                                     Our annual fiesta serves as the great unifier of our community, bringing together people of all ages, backgrounds,
                                     and walks of life in a shared celebration of faith, culture, and heritage. It is during this time that our
                                     community spirit shines brightest.

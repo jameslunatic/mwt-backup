@@ -174,12 +174,20 @@ onUnmounted(() => {
                                         </p>
                                     </div>
                                     <div class="flex flex-col justify-center">
-                                        <p class="mb-6 leading-relaxed text-gray-700">
-                                            {{
-                                                history.early_beginnings
-                                                    ? history.early_beginnings.description || ''
-                                                    : 'Our municipality traces its origins back to the early 1800s.'
-                                            }}
+                                        <template v-if="history.early_beginnings?.description">
+                                            <p
+                                                v-for="(paragraph, index) in history.early_beginnings.description
+                                                    .split('\n')
+                                                    .filter((p) => p.trim() !== '')"
+                                                :key="index"
+                                                class="mb-6 text-justify indent-8 leading-relaxed text-pretty text-gray-700"
+                                            >
+                                                {{ paragraph }}
+                                            </p>
+                                        </template>
+                                        <p v-else class="mb-6 text-justify leading-relaxed text-pretty text-gray-700">
+                                            Our municipality traces its origins back to the early 1800s when Spanish colonizers first established
+                                            settlements in this fertile region of Camarines Sur.
                                         </p>
                                     </div>
                                 </div>
@@ -227,20 +235,20 @@ onUnmounted(() => {
                                     ]"
                                 >
                                     <div class="md:col-span-2">
-                                        <div
-                                            class="mb-6 leading-relaxed text-gray-700"
-                                            v-if="history.spanish_period && history.spanish_period.description"
-                                        >
-                                            <p>{{ history.spanish_period.description }}</p>
-                                        </div>
-                                        <div v-else>
-                                            <p class="mb-6 leading-relaxed text-gray-700">
-                                                During the Spanish colonial period, our municipality experienced significant transformation. The
-                                                colonial government established a formal administrative structure, with appointed local officials
-                                                overseeing governance and tax collection. The introduction of the encomienda system brought both
-                                                opportunities and challenges to the local population.
+                                        <template v-if="history.spanish_period?.description">
+                                            <p
+                                                v-for="(paragraph, index) in history.spanish_period.description
+                                                    .split('\n')
+                                                    .filter((p) => p.trim() !== '')"
+                                                :key="index"
+                                                class="mb-6 text-justify indent-8 leading-relaxed text-pretty text-gray-700"
+                                            >
+                                                {{ paragraph }}
                                             </p>
-                                        </div>
+                                        </template>
+                                        <p v-else class="mb-6 text-justify leading-relaxed text-pretty text-gray-700">
+                                            During the Spanish colonial period, our municipality experienced significant transformation.
+                                        </p>
                                     </div>
                                     <div>
                                         <img
@@ -317,57 +325,32 @@ onUnmounted(() => {
                                     ]"
                                 >
                                     <div class="flex flex-col justify-center">
-                                        <p class="mb-6 leading-relaxed text-gray-700">
-                                            {{
-                                                history.american_period && history.american_period.description
-                                                    ? history.american_period.description
-                                                    : 'The American colonial period ushered in a new era of governance and development for our municipality.'
-                                            }}
+                                        <template v-if="history.american_period?.description">
+                                            <p
+                                                v-for="(paragraph, index) in history.american_period.description
+                                                    .split('\n')
+                                                    .filter((p) => p.trim() !== '')"
+                                                :key="index"
+                                                class="mb-6 text-justify indent-8 leading-relaxed text-pretty text-gray-700"
+                                            >
+                                                {{ paragraph }}
+                                            </p>
+                                        </template>
+                                        <p v-else class="mb-6 text-justify leading-relaxed text-pretty text-gray-700">
+                                            The American colonial period ushered in a new era of governance and development for our municipality.
                                         </p>
-                                        <!-- <p class="mb-6 leading-relaxed text-gray-700">
-                                            The arrival of American colonial administration brought significant changes to our municipality. The
-                                            Americans introduced a new educational system, establishing the first public schools and promoting English
-                                            as the medium of instruction. This period saw rapid modernization and infrastructure development.
-                                        </p>
-                                        <p class="mb-6 leading-relaxed text-gray-700">
-                                            Democratic governance was introduced, with the first elected municipal mayor taking office in 1902. The
-                                            American period also brought improvements in healthcare, with the establishment of the first municipal
-                                            health center in 1915.
-                                        </p>
-                                        <p class="leading-relaxed text-gray-700">
-                                            World War II brought tremendous challenges to our community. Despite the hardships of Japanese occupation
-                                            from 1942-1945, the resilient spirit of our people shone through as they supported the resistance movement
-                                            and helped liberate the Philippines.
-                                        </p> -->
                                     </div>
                                     <div>
                                         <img
                                             :src="history.american_period?.image || '/images/History-image4.jpg'"
                                             :alt="history.american_period?.image_excerpt || 'American period school'"
-                                            class="mb-4 h-64 w-full rounded-lg object-cover shadow-md"
+                                            class="mb-4 h-90 w-full rounded-lg object-cover shadow-md"
                                         />
                                         <p class="text-center text-sm text-gray-500 italic">
                                             {{ history.american_period?.image_excerpt || 'First public school established in 1903' }}
                                         </p>
                                     </div>
                                 </div>
-
-                                <!-- <div
-                                    :class="[
-                                        'transform rounded-lg border border-red-200 bg-red-50 p-6 transition-all delay-400 duration-800',
-                                        americanVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
-                                    ]"
-                                >
-                                    <h4 class="mb-4 text-lg font-semibold text-red-900">World War II Memorial</h4>
-                                    <p class="mb-4 text-red-800">
-                                        We honor the brave men and women of our municipality who fought for freedom during World War II. Their
-                                        sacrifice and courage continue to inspire our community today.
-                                    </p>
-                                    <div class="text-sm text-red-700">
-                                        <strong>Liberation Day:</strong> March 15, 1945 - The day our municipality was liberated from Japanese
-                                        occupation by combined Filipino and American forces.
-                                    </div>
-                                </div> -->
                             </div>
 
                             <!-- Post-Independence Era -->
@@ -383,17 +366,18 @@ onUnmounted(() => {
                                     {{ history.post_independence.time_period ? `(${history.post_independence.time_period})` : '' }}
                                 </h2>
 
-                                <p
-                                    :class="[
-                                        'mb-8 transform leading-relaxed text-gray-700 transition-all delay-200 duration-800',
-                                        postIndepVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0',
-                                    ]"
-                                >
-                                    {{
-                                        history.post_independence && history.post_independence.description
-                                            ? history.post_independence.description
-                                            : 'Following independence in 1946, our municipality embarked on a new chapter of growth and development.'
-                                    }}
+                                <template v-if="history.post_independence?.description">
+                                    <p
+                                        v-for="(paragraph, index) in history.post_independence.description.split('\n').filter((p) => p.trim() !== '')"
+                                        :key="index"
+                                        class="mb-6 text-justify indent-8 leading-relaxed text-pretty text-gray-700"
+                                    >
+                                        {{ paragraph }}
+                                    </p>
+                                </template>
+                                <p v-else class="mb-6 text-justify leading-relaxed text-pretty text-gray-700">
+                                    Following Philippine independence in 1946, our municipality embarked on a journey of reconstruction and
+                                    development.
                                 </p>
 
                                 <div
@@ -456,15 +440,19 @@ onUnmounted(() => {
                                         </p>
                                     </div>
                                     <div class="flex flex-col justify-center">
-                                        <p class="mb-6 leading-relaxed text-gray-700">
-                                            The last three decades have witnessed unprecedented growth and modernization in our municipality. The
-                                            implementation of the Local Government Code in 1991 granted greater autonomy to local governments,
-                                            enabling more responsive and efficient public service delivery.
-                                        </p>
-                                        <p class="leading-relaxed text-gray-700">
-                                            Today, our municipality stands as a model of sustainable development, balancing economic progress with
-                                            environmental conservation. We continue to honor our rich history while embracing innovation and
-                                            technology to serve our constituents better.
+                                        <template v-if="history.modern_developments?.description">
+                                            <p
+                                                v-for="(paragraph, index) in history.modern_developments.description
+                                                    .split('\n')
+                                                    .filter((p) => p.trim() !== '')"
+                                                :key="index"
+                                                class="mb-6 text-justify indent-8 leading-relaxed text-pretty text-gray-700"
+                                            >
+                                                {{ paragraph }}
+                                            </p>
+                                        </template>
+                                        <p v-else class="mb-6 text-justify leading-relaxed text-pretty text-gray-700">
+                                            In recent decades, our municipality has experienced significant growth and modernization.
                                         </p>
                                     </div>
                                 </div>
@@ -553,7 +541,18 @@ onUnmounted(() => {
                                     ]"
                                 >
                                     <h4 class="mb-3 text-lg font-semibold text-orange-900">Living Heritage</h4>
-                                    <p class="leading-relaxed text-orange-800">
+                                    <template v-if="history.heritage_traditions?.heritage_description">
+                                        <p
+                                            v-for="(paragraph, index) in history.heritage_traditions.heritage_description
+                                                .split('\n')
+                                                .filter((p) => p.trim() !== '')"
+                                            :key="index"
+                                            class="text-justify indent-8 leading-relaxed text-pretty text-gray-700"
+                                        >
+                                            {{ paragraph }}
+                                        </p>
+                                    </template>
+                                    <p v-else class="mb-6 text-justify leading-relaxed text-pretty text-gray-700">
                                         Our municipality takes pride in preserving and promoting our cultural heritage. Through community programs,
                                         cultural education, and heritage conservation efforts, we ensure that future generations will continue to
                                         appreciate and celebrate our rich traditions and customs.
