@@ -38,7 +38,6 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         [$message, $author] = str(Inspiring::quotes()->random())->explode('-');
-
         $siteSettings = \App\Helpers\SiteSettingsHelper::getAll();
 
         return [
@@ -54,15 +53,8 @@ class HandleInertiaRequests extends Middleware
                 'location' => $request->url(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
-        ];
 
-        return array_merge(parent::share($request), [
-            // This makes 'yearlyCounts' available on every single page
             'yearlyCounts' => (new \App\Http\Controllers\PublicController)->getYearlyArchiveCounts(),
-
-            'auth' => [
-                'user' => $request->user(),
-            ],
-        ]);
+        ];
     }
 }

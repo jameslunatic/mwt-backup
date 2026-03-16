@@ -173,7 +173,7 @@ onUnmounted(() => {
                 </svg>
             </div>
 
-            <div class="mb-4">
+            <!-- <div class="mb-4">
                 <label class="mb-2 block text-sm font-medium text-gray-700">Select Year</label>
                 <select
                     v-model="selectedYear"
@@ -185,11 +185,11 @@ onUnmounted(() => {
                         {{ item.year }}
                     </option>
                 </select>
-            </div>
+            </div> -->
 
             <div class="rounded-lg bg-white p-4 shadow-sm">
                 <div class="mb-2 flex items-center justify-between">
-                    <h4 class="text-sm font-semibold text-gray-900">Archive Totals</h4>
+                    <h4 class="text-sm font-semibold text-gray-900">Total Archived Documents</h4>
                 </div>
                 <div class="space-y-2">
                     <div
@@ -197,9 +197,12 @@ onUnmounted(() => {
                         :key="item.year"
                         class="flex items-center justify-between text-xs"
                     >
-                        <a :href="`/Archives?year=${item.year}`" class="text-blue-600 hover:underline">
+                        <p class="text-gray-500">
                             {{ item.year }}
-                        </a>
+                        </p>
+                        <!-- <a :href="`/Archives?year=${item.year}`" class="text-blue-600 hover:underline">
+                            {{ item.year }}
+                        </a> -->
                         <span class="text-gray-500">{{ item.count }} documents</span>
                     </div>
                 </div>
