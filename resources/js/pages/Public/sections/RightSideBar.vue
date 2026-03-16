@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue';
+import { usePage } from '@inertiajs/vue3';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 const isVisible = ref(false);
 const rightsidebarVisible = ref(false);
@@ -27,6 +28,16 @@ const navigateToArchive = () => {
     if (selectedArchiveMonth.value) {
         // Navigate to the selected archive month
         window.location.href = `/archives/${selectedArchiveMonth.value}`;
+    }
+};
+
+const page = usePage();
+const yearlyCounts = computed(() => page.props.yearlyCounts as Array<{ year: number; count: number }>);
+
+const selectedYear = ref('');
+const navigateToYear = () => {
+    if (selectedYear.value) {
+        window.location.href = `/Archives?year=${selectedYear.value}`;
     }
 };
 
@@ -163,6 +174,38 @@ onUnmounted(() => {
             </div>
 
             <div class="mb-4">
+                <label class="mb-2 block text-sm font-medium text-gray-700">Select Year</label>
+                <select
+                    v-model="selectedYear"
+                    @change="navigateToYear"
+                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-600 outline-none focus:ring-2 focus:ring-gray-500"
+                >
+                    <option value="">Choose a year...</option>
+                    <option v-for="item in yearlyCounts" :key="item.year" :value="item.year">
+                        {{ item.year }}
+                    </option>
+                </select>
+            </div>
+
+            <div class="rounded-lg bg-white p-4 shadow-sm">
+                <div class="mb-2 flex items-center justify-between">
+                    <h4 class="text-sm font-semibold text-gray-900">Archive Totals</h4>
+                </div>
+                <div class="space-y-2">
+                    <div
+                        v-for="item in Array.isArray(yearlyCounts) ? yearlyCounts.slice(0, 5) : []"
+                        :key="item.year"
+                        class="flex items-center justify-between text-xs"
+                    >
+                        <a :href="`/Archives?year=${item.year}`" class="text-blue-600 hover:underline">
+                            {{ item.year }}
+                        </a>
+                        <span class="text-gray-500">{{ item.count }} documents</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- <div class="mb-4">
                 <label for="archive-month" class="mb-2 block text-sm font-medium text-gray-700">Select Month</label>
                 <select
                     id="archive-month"
@@ -205,7 +248,7 @@ onUnmounted(() => {
                         <span class="text-gray-500">18 documents</span>
                     </div>
                 </div>
-            </div>
+            </div> -->
 
             <div class="mt-4 text-center">
                 <a

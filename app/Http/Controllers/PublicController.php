@@ -88,6 +88,30 @@ class PublicController extends Controller
         ];
     }
 
+    public function getYearlyArchiveCounts()
+    {
+        $news = News::where('status', 'archived')->pluck('published_at');
+        $events = Event::where('status', 'archived')->pluck('start_date');
+        $downloads = Download::where('status', 'archived')->pluck('published_at');
+        $orders = Order::where('status', 'archived')->pluck('published_at');
+        $docs = TransparencyDoc::where('status', 'archived')->pluck('published_at');
+
+        $allDates = collect()->concat($news)->concat($events)->concat($downloads)->concat($orders)->concat($docs);
+
+        return $allDates->map(function ($date) {
+                return $date ? \Carbon\Carbon::parse($date)->year : null;
+            })
+            ->filter()
+            ->groupBy(fn($year) => $year)
+            ->map(fn($group, $year) => [
+                'year' => (int)$year,
+                'count' => $group->count()
+            ])
+            ->sortKeysDesc()
+            ->values() // Forces standard array format [{}, {}]
+            ->toArray();
+    }
+
     public function getArchives() {
         // -------------------------- Events Archives ------------------//
         $eventsArchives = Event::where('status', 'archived')

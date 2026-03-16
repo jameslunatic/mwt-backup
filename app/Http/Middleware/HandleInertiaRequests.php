@@ -55,5 +55,14 @@ class HandleInertiaRequests extends Middleware
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+
+        return array_merge(parent::share($request), [
+            // This makes 'yearlyCounts' available on every single page
+            'yearlyCounts' => (new \App\Http\Controllers\PublicController)->getYearlyArchiveCounts(),
+
+            'auth' => [
+                'user' => $request->user(),
+            ],
+        ]);
     }
 }
