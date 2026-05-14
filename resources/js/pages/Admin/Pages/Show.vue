@@ -66,36 +66,36 @@ const page = usePage().props.page as PageData;
             <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
                 <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg dark:bg-gray-800">
                     <div class="p-6 text-gray-900 dark:text-gray-200">
-                        <div class="grid grid-cols-1 gap-8 md:grid-cols-4">
-                            <div class="space-y-6">
+                        <div class="grid min-w-0 grid-cols-1 gap-8 md:grid-cols-4">
+                            <div class="min-w-0 space-y-6">
                                 <div>
                                     <h2 class="mb-4 flex items-center border-b pb-2 text-xl font-bold text-gray-700 dark:text-white">
                                         <Layout class="mr-2 h-5 w-5" /> Branding
                                     </h2>
                                     <div
-                                        class="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-200 p-6 dark:border-gray-700"
+                                        class="flex flex-col items-center justify-center overflow-hidden rounded-lg border-2 border-dashed border-gray-200 p-6 dark:border-gray-700"
                                     >
                                         <img v-if="page.logo" :src="`/storage/${page.logo}`" alt="Logo" class="mb-4 h-32 w-32 object-contain" />
                                         <div v-else class="text-sm text-gray-400 italic">No logo uploaded</div>
-                                        <p class="font-mono text-xs text-gray-500">{{ page.slug }}</p>
                                     </div>
+                                    <p class="truncate-text mt-3 max-w-full font-mono text-xs text-gray-500">{{ page.slug }}</p>
                                 </div>
 
-                                <div class="space-y-4">
+                                <div class="min-w-0 space-y-4">
                                     <h2 class="mb-4 flex items-center border-b pb-2 text-xl font-bold text-gray-700 dark:text-white">
                                         <Info class="mr-2 h-5 w-5" /> Status & Metadata
                                     </h2>
-                                    <div class="text-sm">
+                                    <div class="min-w-0 text-sm">
                                         <p class="font-medium text-gray-500 dark:text-gray-400">Title</p>
-                                        <p class="text-md">{{ page.title || 'N/A' }}</p>
+                                        <p class="text-md text-wrap-anywhere max-w-full break-words">{{ page.title || 'N/A' }}</p>
                                     </div>
-                                    <div class="text-sm">
+                                    <div class="min-w-0 text-sm">
                                         <p class="font-medium text-gray-500 dark:text-gray-400">Display Title</p>
-                                        <p class="text-md">{{ page.display_title || 'N/A' }}</p>
+                                        <p class="text-md text-wrap-anywhere max-w-full break-words">{{ page.display_title || 'N/A' }}</p>
                                     </div>
-                                    <div class="text-sm">
+                                    <div class="min-w-0 text-sm">
                                         <p class="font-medium text-gray-500 dark:text-gray-400">Slug</p>
-                                        <p class="text-md">{{ page.slug || 'N/A' }}</p>
+                                        <p class="text-md text-wrap-anywhere max-w-full break-words">{{ page.slug || 'N/A' }}</p>
                                     </div>
                                     <div class="text-sm">
                                         <p class="font-medium text-gray-500 dark:text-gray-400">Publish Status</p>
@@ -114,23 +114,29 @@ const page = usePage().props.page as PageData;
                                         <p class="flex items-center font-medium text-gray-500 dark:text-gray-400">
                                             <Calendar class="mr-1 h-3 w-3" /> Published At
                                         </p>
-                                        <p class="text-md">
+                                        <p class="text-md text-wrap-anywhere max-w-full break-words">
                                             {{ page.published_at ? new Date(page.published_at).toLocaleString() : 'Not set' }}
                                         </p>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="space-y-8 md:col-span-3">
+                            <div class="min-w-0 space-y-8 md:col-span-3">
                                 <div>
                                     <h2 class="mb-4 border-b pb-2 text-xl font-bold text-gray-700 dark:text-white">General Information</h2>
                                     <div class="mb-4">
                                         <p class="text-sm font-medium tracking-wider text-gray-500 uppercase dark:text-gray-400">Tagline</p>
-                                        <p class="text-lg text-indigo-600 italic dark:text-indigo-400">"{{ page.tagline || 'No tagline set' }}"</p>
+                                        <p
+                                            class="text-wrap-anywhere text-lg break-words whitespace-normal text-indigo-600 italic dark:text-indigo-400"
+                                        >
+                                            "{{ page.tagline || 'No tagline set' }}"
+                                        </p>
                                     </div>
                                     <div class="prose dark:prose-invert max-w-none">
                                         <p class="mb-1 text-sm font-medium tracking-wider text-gray-500 uppercase dark:text-gray-400">Description</p>
-                                        <p class="whitespace-pre-wrap">{{ page.description || 'No description provided.' }}</p>
+                                        <p class="text-wrap-anywhere break-words whitespace-pre-wrap">
+                                            {{ page.description || 'No description provided.' }}
+                                        </p>
                                     </div>
                                 </div>
 
