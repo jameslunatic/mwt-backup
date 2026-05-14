@@ -26,8 +26,8 @@ class BidController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        // Authorization (from StoreBidRequest)
-        if (!($request->user() && ($request->user()->isEditor() || $request->user()->isAdmin()))) {
+        // Authorization
+        if (!($request->user() && $request->user()->isAdmin())) {
             abort(403);
         }
 
@@ -66,7 +66,7 @@ class BidController extends Controller
     public function update(Request $request, Bid $bid): RedirectResponse
     {
         // Authorization (from UpdateBidRequest)
-        if (!($request->user() && ($request->user()->isEditor() || $request->user()->isAdmin()))) {
+        if (!($request->user() && $request->user()->isAdmin())) {
             abort(403);
         }
 

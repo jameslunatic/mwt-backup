@@ -188,13 +188,15 @@ Route::middleware(['auth'])
         Route::get('/', [App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
 
         // Site Settings Routes
-        Route::get('sitesettings', [App\Http\Controllers\Admin\SiteSettingController::class, 'index'])->name('sitesettings.index');
-        Route::get('sitesettings/create', [App\Http\Controllers\Admin\SiteSettingController::class, 'create'])->name('sitesettings.create');
-        Route::post('sitesettings', [App\Http\Controllers\Admin\SiteSettingController::class, 'store'])->name('sitesettings.store');
-        Route::get('sitesettings/edit', [App\Http\Controllers\Admin\SiteSettingController::class, 'edit'])->name('sitesettings.edit');
-        Route::patch('sitesettings', [App\Http\Controllers\Admin\SiteSettingController::class, 'update'])->name('sitesettings.update');
-        Route::get('sitesettings/{siteSetting}', [App\Http\Controllers\Admin\SiteSettingController::class, 'show'])->name('sitesettings.show');
-        Route::delete('sitesettings/{siteSetting}', [App\Http\Controllers\Admin\SiteSettingController::class, 'destroy'])->name('sitesettings.destroy');
+        Route::middleware('admin')->group(function () {
+            Route::get('sitesettings', [App\Http\Controllers\Admin\SiteSettingController::class, 'index'])->name('sitesettings.index');
+            Route::get('sitesettings/create', [App\Http\Controllers\Admin\SiteSettingController::class, 'create'])->name('sitesettings.create');
+            Route::post('sitesettings', [App\Http\Controllers\Admin\SiteSettingController::class, 'store'])->name('sitesettings.store');
+            Route::get('sitesettings/edit', [App\Http\Controllers\Admin\SiteSettingController::class, 'edit'])->name('sitesettings.edit');
+            Route::patch('sitesettings', [App\Http\Controllers\Admin\SiteSettingController::class, 'update'])->name('sitesettings.update');
+            Route::get('sitesettings/{siteSetting}', [App\Http\Controllers\Admin\SiteSettingController::class, 'show'])->name('sitesettings.show');
+            Route::delete('sitesettings/{siteSetting}', [App\Http\Controllers\Admin\SiteSettingController::class, 'destroy'])->name('sitesettings.destroy');
+        });
 
         // About Routes
         Route::prefix('about')->name('about.')->group(function () {
@@ -225,16 +227,18 @@ Route::middleware(['auth'])
         'officials' => OfficialController::class,
         'departments' => DepartmentController::class,
         'downloads' => DownloadController::class,
-        'bids' => BidController::class,
         'transparencydocs' => TransparencyDocController::class,
         'pages' => PageController::class,
-        'users' => UserController::class,
         'media' => MediaController::class,
         'barangays' => BarangayController::class,
         'awards' => AwardsController::class,
         'orders' => OrdersController::class,
         // 'settings' => SettingController::class,-
     ]);
+
+    // Admin-only resources
+    Route::resource('bids', BidController::class)->middleware('admin');
+    Route::resource('users', UserController::class)->middleware('admin');
 
 
 
