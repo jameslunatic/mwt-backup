@@ -2,27 +2,50 @@
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { Calendar, Clock, Edit, Eye, Filter, MapPin, Plus, Search, Trash2 } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
-const events = usePage().props.events as any;
-const searchQuery = ref('');
-const statusFilter = ref('all');
+const page = usePage();
+const props = defineProps<{
+    events: any;
+    filters: {
+        search?: string;
+        status?: string;
+    };
+}>();
+
+const events = props.events as any;
+const searchQuery = ref(props.filters.search || '');
+const statusFilter = ref(props.filters.status || 'all');
 const showDeleteModal = ref(false);
 const eventToDelete = ref<any>(null);
 
-// Filter events based on search and status
-const filteredEvents = computed(() => {
-    let filtered = events.data || [];
+watch(
+    () => page.props.filters,
+    (filters: any) => {
+        searchQuery.value = filters.search || '';
+        statusFilter.value = filters.status || 'all';
+    },
+    { deep: true },
+);
 
-    if (searchQuery.value) {
-        filtered = filtered.filter((event: any) => event.title.toLowerCase().includes(searchQuery.value.toLowerCase()));
+const filteredEvents = computed(() => props.events.data || []);
+
+watch([searchQuery, statusFilter], ([searchValue, statusValue]) => {
+    const params: any = {};
+
+    if (searchValue.trim()) {
+        params.search = searchValue.trim();
     }
 
-    if (statusFilter.value !== 'all') {
-        filtered = filtered.filter((event: any) => event.status === statusFilter.value);
+    if (statusValue && statusValue !== 'all') {
+        params.status = statusValue;
     }
 
-    return filtered;
+    router.get(route('admin.events.index'), params, {
+        preserveState: true,
+        preserveScroll: true,
+        replace: true,
+    });
 });
 
 const getStatusColor = (status: string) => {

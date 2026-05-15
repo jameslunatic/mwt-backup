@@ -12,12 +12,13 @@ use App\Http\Requests\Admin\UpdateEventRequest;
 use Inertia\Inertia;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 
 class EventController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $user = Auth::user();
 
@@ -31,12 +32,27 @@ class EventController extends Controller
             $query->where('user_id', $user->id);
         }
 
-        $events = $query->orderByDesc('created_at')->paginate(15);
+        if ($search = $request->query('search')) {
+            $query->where('title', 'like', "%{$search}%");
+        }
+
+        if ($status = $request->query('status')) {
+            if (in_array($status, ['published', 'draft', 'archived'], true)) {
+                $query->where('status', $status);
+            }
+        }
+
+        $events = $query->orderByDesc('created_at')->paginate(16)->withQueryString();
+
         return Inertia::render('Admin/Events/Index', [
             'events' => $events,
+            'filters' => [
+                'search' => $request->query('search'),
+                'status' => $request->query('status'),
+            ],
             'can' => [
                 'viewAll' => $user->isAdmin(),
-            ]
+            ],
         ]);
     }
 
