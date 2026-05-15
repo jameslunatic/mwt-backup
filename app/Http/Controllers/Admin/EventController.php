@@ -18,40 +18,31 @@ use Illuminate\Support\Facades\Storage;
 
 class EventController extends Controller
 {
+
     public function index(Request $request)
     {
-        $user = Auth::user();
+        $query = Event::query()->with(['user:id,name']);
 
-        $query = Event::query()
-            ->with([
-                'user:id,name',
-            ])
-            ->orderByDesc('published_at');
-
-        if (!$user->isAdmin()) {
-            $query->where('user_id', $user->id);
+        // Apply Search
+        if ($request->filled('search')) {
+            $query->where('title', 'like', '%' . $request->search . '%');
         }
 
-        if ($search = $request->query('search')) {
-            $query->where('title', 'like', "%{$search}%");
+        // Apply Status
+        if ($request->filled('status') && $request->status !== 'all') {
+            $query->where('status', $request->status);
         }
 
-        if ($status = $request->query('status')) {
-            if (in_array($status, ['published', 'draft', 'archived'], true)) {
-                $query->where('status', $status);
-            }
-        }
-
-        $events = $query->orderByDesc('created_at')->paginate(16)->withQueryString();
+        // Paginate AND append current query strings to the links
+        $events = $query->orderByDesc('published_at')
+                        ->paginate(16)
+                        ->withQueryString();
 
         return Inertia::render('Admin/Events/Index', [
             'events' => $events,
             'filters' => [
-                'search' => $request->query('search'),
-                'status' => $request->query('status'),
-            ],
-            'can' => [
-                'viewAll' => $user->isAdmin(),
+                'search' => $request->query('search', ''),
+                'status' => $request->query('status', 'all'),
             ],
         ]);
     }

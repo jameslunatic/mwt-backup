@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
-import { Link, router, usePage } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
 import { Calendar, Clock, Edit, Eye, Filter, MapPin, Plus, Search, Trash2 } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
-const page = usePage();
 const props = defineProps<{
     events: any;
     filters: {
@@ -20,33 +19,30 @@ const showDeleteModal = ref(false);
 const eventToDelete = ref<any>(null);
 
 watch(
-    () => page.props.filters,
-    (filters: any) => {
-        searchQuery.value = filters.search || '';
-        statusFilter.value = filters.status || 'all';
+    () => props.filters,
+    (newFilters) => {
+        searchQuery.value = newFilters.search || '';
+        statusFilter.value = newFilters.status || 'all';
     },
     { deep: true },
 );
 
-const filteredEvents = computed(() => props.events.data || []);
-
-watch([searchQuery, statusFilter], ([searchValue, statusValue]) => {
-    const params: any = {};
-
-    if (searchValue.trim()) {
-        params.search = searchValue.trim();
-    }
-
-    if (statusValue && statusValue !== 'all') {
-        params.status = statusValue;
-    }
-
-    router.get(route('admin.events.index'), params, {
-        preserveState: true,
-        preserveScroll: true,
-        replace: true,
-    });
+watch([searchQuery, statusFilter], ([newSearch, newStatus]) => {
+    router.get(
+        route('admin.events.index'),
+        {
+            search: newSearch.trim() || undefined,
+            status: newStatus !== 'all' ? newStatus : undefined,
+            page: 1,
+        },
+        {
+            method: 'get',
+            preserveState: false,
+        },
+    );
 });
+
+const eventList = computed(() => props.events.data || []);
 
 const getStatusColor = (status: string) => {
     switch (status?.toLowerCase()) {
@@ -149,9 +145,9 @@ document.title = 'Events - Admin Dashboard';
             </div>
 
             <!-- Events Grid -->
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div v-if="eventList.length > 0" class="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 <div
-                    v-for="event in filteredEvents"
+                    v-for="event in eventList"
                     :key="event.id"
                     class="group relative overflow-hidden rounded-lg border border-gray-200 bg-white p-6 shadow-sm transition-all hover:shadow-md dark:border-gray-700 dark:bg-gray-800"
                 >
@@ -225,7 +221,7 @@ document.title = 'Events - Admin Dashboard';
             </div>
 
             <!-- Empty State -->
-            <div v-if="filteredEvents.length === 0" class="py-12 text-center">
+            <div v-if="eventList.length === 0" class="py-12 text-center">
                 <div class="mx-auto h-12 w-12 text-gray-400">
                     <Calendar class="h-12 w-12" />
                 </div>
@@ -262,6 +258,9 @@ document.title = 'Events - Admin Dashboard';
                     </Link>
                 </nav>
             </div>
+            <!-- <div v-if="events.links && events.links.length > 3" class="mt-6 flex justify-center">
+                <Pagination :links="events.links" />
+            </div> -->
         </div>
 
         <!-- Floating Action Button for Mobile -->
