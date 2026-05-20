@@ -9,12 +9,14 @@ const user = usePage().props.user as any;
 
 const form = useForm<{
     name: string;
+    username: string;
     email: string;
     password: string;
     password_confirmation: string;
     role: string;
 }>({
     name: user.name,
+    username: user.username,
     email: user.email,
     password: '',
     password_confirmation: '',
@@ -63,6 +65,20 @@ const submit = () => {
                                     :class="{ 'border-red-500 dark:border-red-500': form.errors.name }"
                                 />
                                 <InputError :message="form.errors.name" class="mt-2" />
+                            </div>
+
+                            <!-- Username -->
+                            <div>
+                                <label for="username" class="block text-sm font-medium text-gray-700 dark:text-white">Username *</label>
+                                <input
+                                    id="username"
+                                    v-model="form.username"
+                                    type="text"
+                                    required
+                                    class="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                    :class="{ 'border-red-500 dark:border-red-500': form.errors.username }"
+                                />
+                                <InputError :message="form.errors.username" class="mt-2" />
                             </div>
 
                             <!-- Email (read-only) -->
