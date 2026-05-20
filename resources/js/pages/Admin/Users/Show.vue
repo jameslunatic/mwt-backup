@@ -14,6 +14,7 @@ const user = usePage().props.user as any;
         </template>
         <div class="mx-auto mt-8 max-w-xl rounded bg-white p-8 shadow">
             <div class="mb-4"><span class="font-semibold">Name:</span> {{ user.name }}</div>
+            <div class="mb-4"><span class="font-semibold">Username:</span> {{ user.username }}</div>
             <div class="mb-4"><span class="font-semibold">Email:</span> {{ user.email }}</div>
             <div class="mb-4"><span class="font-semibold">Role:</span> {{ user.role }}</div>
             <div class="mb-4"><span class="font-semibold">Created At:</span> {{ new Date(user.created_at).toLocaleString() }}</div>
