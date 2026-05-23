@@ -61,8 +61,10 @@ const truncateBreadcrumbLabel = (label: string, maxLength = 32): string => {
                             </li>
                         </ol>
                     </nav>
-                    <h1 class="truncate-text text-2xl font-bold text-gray-900 dark:text-white">{{ props.title }}</h1>
-                    <p v-if="props.subtitle" class="truncate-text mt-1 text-sm text-gray-600 dark:text-white">{{ props.subtitle }}</p>
+                    <div class="flex flex-col">
+                        <h1 class="truncate-text text-2xl font-bold text-gray-900 dark:text-white">{{ props.title }}</h1>
+                        <p v-if="props.subtitle" class="truncate-text mt-1 text-sm text-gray-600 dark:text-white">{{ props.subtitle }}</p>
+                    </div>
                 </div>
                 <div class="flex shrink-0 items-center gap-3">
                     <slot name="actions" />

@@ -41,41 +41,57 @@ const deleteUser = (id: number) => {
 
         <div class="mt-1 overflow-x-auto py-5">
             <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
-                <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg">
+                <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg dark:border-gray-700 dark:bg-gray-800">
                     <div class="p-6 text-gray-900">
                         <div class="overflow-x-auto">
-                            <table class="min-w-full divide-y divide-gray-200">
-                                <thead class="bg-gray-50">
+                            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                                <thead class="bg-gray-50 dark:bg-gray-700">
                                     <tr>
-                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Name</th>
-                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Username</th>
-                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Email</th>
-                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Role</th>
-                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Actions</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-200">
+                                            Name
+                                        </th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-200">
+                                            Username
+                                        </th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-200">
+                                            Email
+                                        </th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-200">
+                                            Role
+                                        </th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-200">
+                                            Actions
+                                        </th>
                                     </tr>
                                 </thead>
-                                <tbody class="divide-y divide-gray-200 bg-white">
+                                <tbody class="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800">
                                     <tr v-for="user in users.data" :key="user.id">
                                         <td class="px-6 py-4 whitespace-nowrap">
-                                            <div class="text-sm font-medium text-gray-900">{{ user.name }}</div>
+                                            <div class="text-sm font-medium text-gray-900 dark:text-white">{{ user.name }}</div>
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap">
-                                            <div class="text-sm text-gray-900">{{ user.username }}</div>
+                                            <div class="text-sm text-gray-900 dark:text-gray-300">{{ user.username }}</div>
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap">
-                                            <div class="text-sm text-gray-900">{{ user.email }}</div>
+                                            <div class="text-sm text-gray-900 dark:text-gray-300">{{ user.email }}</div>
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap">
-                                            <div class="text-sm text-gray-900">{{ user.role }}</div>
+                                            <div class="text-sm text-gray-900 dark:text-gray-300">{{ user.role }}</div>
                                         </td>
                                         <td class="px-6 py-4 text-sm font-medium whitespace-nowrap">
-                                            <Link :href="`/admin/users/${user.id}/edit`" class="mr-3 text-indigo-600 hover:text-indigo-900"
+                                            <Link
+                                                :href="`/admin/users/${user.id}/edit`"
+                                                class="mr-3 text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300"
                                                 >Edit</Link
                                             >
-                                            <Link :href="`/admin/users/${user.id}`" class="mr-3 text-green-600 hover:text-green-900">View</Link>
+                                            <Link
+                                                :href="`/admin/users/${user.id}`"
+                                                class="mr-3 text-green-600 hover:text-green-900 dark:text-green-400 dark:hover:text-green-300"
+                                                >View</Link
+                                            >
                                             <button
                                                 @click="deleteUser(user.id)"
-                                                class="text-red-600 hover:text-red-900 disabled:cursor-not-allowed disabled:opacity-40"
+                                                class="text-red-600 hover:text-red-900 disabled:cursor-not-allowed disabled:opacity-40 dark:text-red-400 dark:hover:text-red-300"
                                                 :disabled="user.id === currentUser.id"
                                             >
                                                 Delete
