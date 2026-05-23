@@ -21,55 +21,80 @@
 
         <div class="mt-1 overflow-x-auto py-5">
             <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
-                <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg">
+                <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg dark:border-gray-700 dark:bg-gray-800">
                     <div class="p-6 text-gray-900">
-                        <!--<div class="mb-6 flex items-center justify-between">
-                            <h3 class="text-lg font-medium">Barangays List</h3>
-                            <Link
-                                :href="route('admin.barangays.create')"
-                                class="inline-flex items-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-xs font-semibold tracking-widest text-white uppercase transition duration-150 ease-in-out hover:bg-blue-700 focus:bg-blue-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none active:bg-blue-900"
-                            >
-                                Add New Barangay
-                            </Link>
-                        </div>-->
+                        <!-- Added Filter Layout matching Pages Index -->
+                        <div class="mb-4 flex flex-wrap gap-4">
+                            <!-- Search Bar -->
+                            <div class="relative max-w-md flex-1">
+                                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                                    <Search class="h-5 w-5 text-gray-400" />
+                                </div>
+                                <input
+                                    type="text"
+                                    v-model="search"
+                                    placeholder="Search by barangay name..."
+                                    class="block w-full rounded-md border border-gray-300 bg-white py-2 pr-3 pl-11 leading-5 text-gray-900 placeholder-gray-500 focus:border-indigo-500 focus:placeholder-gray-400 focus:ring-1 focus:ring-indigo-500 focus:outline-none sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+                                />
+                            </div>
 
-                        <div class="overflow-x-auto">
-                            <table class="min-w-full divide-y divide-gray-200">
-                                <thead class="bg-gray-50">
+                            <!-- Status Filter -->
+                            <select
+                                v-model="statusFilter"
+                                class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                            >
+                                <option value="all">Status: All</option>
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
+
+                        <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
+                            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                                <thead class="bg-gray-50 dark:bg-gray-700">
                                     <tr>
-                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Barangay Name</th>
-                                        <!-- <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Captain</th> -->
-                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Contact</th>
-                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Population</th>
-                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Status</th>
-                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Actions</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-200">
+                                            Barangay Name
+                                        </th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-200">
+                                            Contact
+                                        </th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-200">
+                                            Population
+                                        </th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-200">
+                                            Status
+                                        </th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-200">
+                                            Actions
+                                        </th>
                                     </tr>
                                 </thead>
-                                <tbody class="divide-y divide-gray-200 bg-white">
+                                <tbody class="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800">
+                                    <tr v-if="props.barangays.data.length === 0">
+                                        <td colspan="5" class="p-12 text-center text-gray-500 dark:text-gray-400">
+                                            No barangays found matching your criteria.
+                                        </td>
+                                    </tr>
                                     <tr v-for="barangay in barangays.data" :key="barangay.id">
                                         <td class="px-6 py-4 whitespace-nowrap">
-                                            <div class="text-sm font-medium text-gray-900">
+                                            <div class="text-sm font-medium text-gray-900 dark:text-gray-200">
                                                 {{ barangay.name }}
                                             </div>
-                                            <div class="text-sm text-gray-500">
+                                            <div class="text-sm text-gray-500 dark:text-gray-400">
                                                 {{ barangay.address }}
                                             </div>
                                         </td>
-                                        <!-- <td class="px-6 py-4 whitespace-nowrap">
-                                            <div class="text-sm text-gray-900">
-                                                {{ barangay.captain || 'N/A' }}
-                                            </div>
-                                        </td> -->
                                         <td class="px-6 py-4 whitespace-nowrap">
-                                            <div class="text-sm text-gray-900">
+                                            <div class="text-sm text-gray-900 dark:text-gray-200">
                                                 {{ barangay.contact_number || 'N/A' }}
                                             </div>
-                                            <div class="text-sm text-gray-500">
+                                            <div class="text-sm text-gray-500 dark:text-gray-400">
                                                 {{ barangay.email || 'N/A' }}
                                             </div>
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap">
-                                            <div class="text-sm text-gray-900">
+                                            <div class="text-sm text-gray-900 dark:text-gray-200">
                                                 {{ barangay.population || 'N/A' }}
                                             </div>
                                         </td>
@@ -77,7 +102,9 @@
                                             <span
                                                 :class="[
                                                     'inline-flex rounded-full px-2 text-xs leading-5 font-semibold',
-                                                    barangay.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800',
+                                                    barangay.is_active
+                                                        ? 'bg-green-100 text-green-800' + ' dark:bg-green-800 dark:text-green-300'
+                                                        : 'bg-red-100 text-red-800' + ' dark:bg-red-800 dark:text-red-300',
                                                 ]"
                                             >
                                                 {{ barangay.is_active ? 'Active' : 'Inactive' }}
@@ -86,20 +113,22 @@
                                         <td class="px-6 py-4 text-sm font-medium whitespace-nowrap">
                                             <Link
                                                 :href="route('admin.barangays.show', barangay.id)"
-                                                class="mr-3 text-indigo-600 hover:text-indigo-900"
+                                                class="mr-3 text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300"
                                             >
                                                 View
                                             </Link>
                                             <Link
                                                 :href="route('admin.barangays.edit', barangay.id)"
-                                                class="mr-3 text-indigo-600 hover:text-indigo-900"
+                                                class="mr-3 text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300"
                                             >
                                                 Edit
                                             </Link>
-                                            <!--<Link :href="route('admin.barangays.show', barangay.id)" class="mr-3 text-green-600 hover:text-green-900">
-                                                View
-                                            </Link>-->
-                                            <button @click="deleteBarangay(barangay.id)" class="text-red-600 hover:text-red-900">Delete</button>
+                                            <button
+                                                @click="deleteBarangay(barangay.id)"
+                                                class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300"
+                                            >
+                                                Delete
+                                            </button>
                                         </td>
                                     </tr>
                                 </tbody>
@@ -120,15 +149,42 @@
 import Pagination from '@/components/ui/pagination/Pagination.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
-import { Plus } from 'lucide-vue-next';
-import { defineProps } from 'vue';
+import debounce from 'lodash/debounce'; // Added lodash debounce import
+import { Plus, Search } from 'lucide-vue-next'; // Added Search icon import
+import { defineProps, ref, watch } from 'vue'; // Added ref and watch imports
 
 const props = defineProps({
     barangays: {
         type: Object,
         required: true,
     },
+    filters: {
+        // Added filters prop to accept backend parameters
+        type: Object,
+        default: () => ({}),
+    },
 });
+
+// Setup local filter tracking references
+const search = ref(props.filters.search || '');
+const statusFilter = ref(
+    props.filters.status === null || props.filters.status === undefined || props.filters.status === '' ? 'all' : props.filters.status,
+);
+
+// Apply filter query function via Inertia router
+const applyFilters = debounce(() => {
+    router.get(
+        '/admin/barangays',
+        {
+            search: search.value || undefined,
+            status: statusFilter.value !== 'all' ? statusFilter.value : undefined,
+        },
+        { preserveState: true, replace: true },
+    );
+}, 300);
+
+// Watchers checking for text modifications to instantly trigger query pipeline
+watch([search, statusFilter], applyFilters);
 
 const deleteBarangay = (id) => {
     if (confirm('Are you sure you want to delete this barangay?')) {

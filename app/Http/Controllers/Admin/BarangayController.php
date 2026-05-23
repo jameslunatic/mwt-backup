@@ -9,21 +9,41 @@ use Inertia\Inertia;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-
 class BarangayController extends Controller
 {
-    //Display a listing of the resource
-    public function index()
+    // Display a listing of the resource with search and status filtering
+    public function index(Request $request)
     {
-        $barangays = Barangay::query()->orderBy('name')->paginate(20);
+        $query = Barangay::query();
 
+        // 1. Apply search filter by barangay name
+        if ($request->filled('search')) {
+            $query->where('name', 'like', '%' . $request->search . '%');
+        }
+
+        // 2. Apply status filter (maps 'active'/'inactive' strings to the is_active boolean)
+        if ($request->filled('status') && $request->status !== 'all') {
+            if ($request->status === 'active') {
+                $query->where('is_active', true);
+            } elseif ($request->status === 'inactive') {
+                $query->where('is_active', false);
+            }
+        }
+
+        // Maintain the order and pagination structure
+        $barangays = $query->orderBy('name')->paginate(20);
+
+        // Return the Inertia render along with the current filter inputs
         return Inertia::render('Admin/Barangays/Index', [
             'barangays' => $barangays,
+            'filters' => [
+                'search' => $request->search ?? '',
+                'status' => $request->status ?? 'all',
+            ],
         ]);
     }
 
-
-    //Show the form for creating a new resource.
+    // Show the form for creating a new resource.
     public function create()
     {
         return Inertia::render('Admin/Barangays/Create');
@@ -105,7 +125,6 @@ class BarangayController extends Controller
 
                 if (isset($councilor['file']) && $councilor['file'] instanceof \Illuminate\Http\UploadedFile) {
                     $subfolder = str_contains($path, 'brgy_councilors') ? 'brgy_councilors' : 'sk_councilors';
-                    // The councilors are already nested correctly, use the provided $path variable
                     $councilorData['profile_picture'] = $councilor['file']->store($path, $disk);
 
                     // Remove file from request files array to prevent errors later
@@ -136,10 +155,8 @@ class BarangayController extends Controller
 
     public function show(Barangay $barangay)
     {
-        // Pass the Barangay object to the new Inertia component
         return Inertia::render('Admin/Barangays/Show', [
             'barangay' => $barangay,
-            // Optional: Pass the storage URL base for images
             'storageUrl' => url('storage') . '/',
         ]);
     }
@@ -176,7 +193,6 @@ class BarangayController extends Controller
         ]);
 
         $dataToUpdate = $validated;
-        // Update the slug only if the name has changed
         if ($barangay->name !== $dataToUpdate['name']) {
             $dataToUpdate['slug'] = 'brgy-' . Str::slug($dataToUpdate['name']);
         }
@@ -258,7 +274,10 @@ class BarangayController extends Controller
                     Storage::disk($disk)->delete($currentCouncilor['profile_picture']);
                 }
 
-                $councilorPath = $request->file($fileKey)->store($skCouncilorPath, $disk);
+                $sk_councilors[] = [
+                    'name' => $councilorData['name'],
+                    'profile_picture' => $councilorPath,
+                ];
             }
 
             $sk_councilors[] = [
@@ -282,4 +301,3 @@ class BarangayController extends Controller
             ->with('success', 'Barangay deleted successfully.');
     }
 }
-
