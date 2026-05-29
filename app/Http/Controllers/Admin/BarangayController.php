@@ -30,8 +30,8 @@ class BarangayController extends Controller
             }
         }
 
-        // Maintain the order and pagination structure
-        $barangays = $query->orderBy('name')->paginate(20);
+        // Maintain the order and pagination structure and preserve query string filters
+        $barangays = $query->orderBy('name')->paginate(15)->withQueryString();
 
         // Return the Inertia render along with the current filter inputs
         return Inertia::render('Admin/Barangays/Index', [
