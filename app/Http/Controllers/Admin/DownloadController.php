@@ -34,7 +34,11 @@ class DownloadController extends Controller
 
     public function index()
     {
-        $downloads = Download::with(['categories:id,name', 'tags:id,name'])->orderByDesc('published_at')->paginate(20);
+        $downloads = Download::with(['categories:id,name', 'tags:id,name'])
+            ->orderByDesc('published_at')
+            ->paginate(10)
+            ->withQueryString();
+
         return Inertia::render('Admin/Downloads/Index', [
             'downloads' => $downloads,
         ]);

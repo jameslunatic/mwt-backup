@@ -5,7 +5,8 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import { AlertCircle, CheckCircle, ExternalLink, Eye, File as FileIcon, Plus, Search, Trash2, X, XCircle } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
-const downloads = usePage().props.downloads as any;
+const page = usePage();
+const downloads = computed(() => page.props.downloads as any);
 const search = ref('');
 const statusFilter = ref('all');
 const categoryFilter = ref('all');
@@ -28,7 +29,7 @@ interface FileDisplayItem {
 
 // Filter and sort downloads
 const filteredDownloads = computed(() => {
-    let filtered = downloads.data || [];
+    let filtered = downloads.value.data || [];
 
     // Search filter
     if (search.value) {
@@ -70,17 +71,17 @@ const filteredDownloads = computed(() => {
 
 // Statistics
 const stats = computed(() => {
-    const total = downloads.data?.length || 0;
-    const published = downloads.data?.filter((download: any) => download.status === 'published').length || 0;
-    const draft = downloads.data?.filter((download: any) => download.status === 'draft').length || 0;
-    const archived = downloads.data?.filter((download: any) => download.status === 'archived').length || 0;
+    const total = downloads.value.data?.length || 0;
+    const published = downloads.value.data?.filter((download: any) => download.status === 'published').length || 0;
+    const draft = downloads.value.data?.filter((download: any) => download.status === 'draft').length || 0;
+    const archived = downloads.value.data?.filter((download: any) => download.status === 'archived').length || 0;
 
     return { total, published, draft, archived };
 });
 
 // Get unique categories
 const categories = computed(() => {
-    const cats = downloads.data?.map((download: any) => download.category).filter(Boolean) || [];
+    const cats = downloads.value.data?.map((download: any) => download.category).filter(Boolean) || [];
     return [...new Set(cats)];
 });
 
