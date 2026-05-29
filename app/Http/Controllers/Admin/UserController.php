@@ -20,7 +20,8 @@ class UserController extends Controller
 {
     public function index()
     {
-        $users = User::orderBy('name')->paginate(20);
+        $users = User::orderBy('name')->paginate(15)->withQueryString();
+
         return Inertia::render('Admin/Users/Index', [
             'users' => $users,
         ]);

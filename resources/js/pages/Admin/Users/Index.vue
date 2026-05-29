@@ -3,10 +3,11 @@ import Pagination from '@/components/ui/pagination/Pagination.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { Plus } from 'lucide-vue-next';
+import { computed } from 'vue';
 
-const users = usePage().props.users as any;
 const page = usePage();
-const currentUser = page.props.auth.user as any;
+const users = computed(() => page.props.users as any);
+const currentUser = computed(() => page.props.auth.user as any);
 
 const deleteUser = (id: number) => {
     if (confirm('Are you sure you want to delete this user?')) {

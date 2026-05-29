@@ -41,7 +41,7 @@ class PageController extends Controller
             $query->where('status', $request->status);
         }
 
-        $pages = $query->orderByDesc('published_at')->paginate(20);
+        $pages = $query->orderByDesc('published_at')->paginate(15)->withQueryString();
 
         return Inertia::render('Admin/Pages/Index', [
             'pages' => $pages,
