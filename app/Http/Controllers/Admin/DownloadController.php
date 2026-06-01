@@ -9,6 +9,7 @@ use App\Models\Models\Tag;
 use Inertia\Inertia;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\File;
@@ -30,6 +31,67 @@ class DownloadController extends Controller
         return array_map(function ($file) {
             return '/icons/' . $file->getFilename();
         }, $files);
+    }
+
+    private function allowedDownloadExtensions(): array
+    {
+        return ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'png', 'jpg', 'jpeg', 'webp'];
+    }
+
+    private function allowedDownloadMimetypes(): array
+    {
+        return [
+            'application/pdf',
+            'application/msword',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'application/vnd.ms-excel',
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'text/csv',
+            'image/png',
+            'image/jpeg',
+            'image/webp',
+        ];
+    }
+
+    private function generateDownloadStoredFilename(string $extension): string
+    {
+        return Str::uuid()->toString() . '.' . strtolower($extension);
+    }
+
+    private function sanitizeOriginalFileName(string $originalName, string $fallbackExtension = 'bin'): string
+    {
+        $name = pathinfo($originalName, PATHINFO_FILENAME);
+        $name = preg_replace('/[\\\\\/]+/', '_', $name);
+        $name = preg_replace('/[^A-Za-z0-9 _\.\-()]+/', '', $name);
+        $name = trim($name);
+
+        if ($name === '') {
+            $name = 'download';
+        }
+
+        $extension = strtolower(pathinfo($originalName, PATHINFO_EXTENSION) ?: $fallbackExtension);
+
+        return $name . '.' . $extension;
+    }
+
+    private function storeAttachedDownloadFile(UploadedFile $attachedFile): array
+    {
+        $extension = strtolower($attachedFile->getClientOriginalExtension() ?: $attachedFile->extension() ?: 'bin');
+        $storedFilename = $this->generateDownloadStoredFilename($extension);
+
+        $path = Storage::disk('local')->putFileAs('downloads', $attachedFile, $storedFilename);
+        if (!$path) {
+            throw new \RuntimeException('Failed to store download file.');
+        }
+
+        return [
+            'original_name' => $this->sanitizeOriginalFileName($attachedFile->getClientOriginalName(), $extension),
+            'filename' => $storedFilename,
+            'path' => $path,
+            'size' => $attachedFile->getSize(),
+            'mime_type' => $attachedFile->getMimeType(),
+            'uploaded_at' => now()->toISOString(),
+        ];
     }
 
     public function index()
@@ -63,7 +125,13 @@ class DownloadController extends Controller
             'icon_path' => ['nullable', 'string', 'max:255'],
             'status' => ['required', 'string', 'in:draft,published,archived'],
             'published_at' => ['nullable', 'date'],
-            'attached_file' => ['required', 'file', 'max:102400'],
+            'attached_file' => [
+                'required',
+                'file',
+                'mimes:' . implode(',', $this->allowedDownloadExtensions()),
+                'mimetypes:' . implode(',', $this->allowedDownloadMimetypes()),
+                'max:20480',
+            ],
             'category_ids' => ['sometimes', 'array'],
             'category_ids.*' => ['integer', 'exists:categories,id'],
             'tag_ids' => ['sometimes', 'array'],
@@ -99,25 +167,9 @@ class DownloadController extends Controller
 
         // Fille Upload
         try {
-            $filename = time() . '_' . uniqid() . '_' . $attachedFile->getClientOriginalName();
-            $path = $attachedFile->storeAs('downloads', $filename, 'public');
-
-            if ($path) {
-                $fileMetadata = [
-                    'original_name' => $attachedFile->getClientOriginalName(),
-                    'filename' => $filename,
-                    'path' => $path,
-                    'size' => $attachedFile->getSize(),
-                    'mime_type' => $attachedFile->getMimeType(),
-                    'uploaded_at' => now()->toISOString(),
-                ];
-
-                $data['file'] = $fileMetadata;
-                Log::info('DownloadController@store: File stored successfully.', ['metadata' => $fileMetadata]);
-            } else {
-                Log::error('DownloadController@store: Failed to store the uploaded file.');
-                return redirect()->back()->withErrors(['attached_file' => 'Failed to store the uploaded file.']);
-            }
+            $fileMetadata = $this->storeAttachedDownloadFile($attachedFile);
+            $data['file'] = $fileMetadata;
+            Log::info('DownloadController@store: File stored successfully.', ['metadata' => $fileMetadata]);
         } catch (\Exception $e) {
             Log::error('DownloadController@store: File upload error: ' . $e->getMessage());
             return redirect()->back()->withErrors(['attached_file' => 'An error occurred during file upload.']);
@@ -189,7 +241,13 @@ class DownloadController extends Controller
             'icon_path' => ['nullable', 'string', 'max:255'],
             'status' => ['required', 'string', 'in:draft,published,archived'],
             'published_at' => ['nullable', 'date'],
-            'attached_file' => ['nullable', 'file', 'max:102400'],
+            'attached_file' => [
+                'nullable',
+                'file',
+                'mimes:' . implode(',', $this->allowedDownloadExtensions()),
+                'mimetypes:' . implode(',', $this->allowedDownloadMimetypes()),
+                'max:20480',
+            ],
             'category_ids' => ['sometimes', 'array'],
             'category_ids.*' => ['integer', 'exists:categories,id'],
             'tag_ids' => ['sometimes', 'array'],
@@ -227,26 +285,10 @@ class DownloadController extends Controller
 
         if ($attachedFile) {
             try {
-                // Delete old file if it exists
                 if ($download->file && isset($download->file['path'])) {
-                    Storage::disk('public')->delete($download->file['path']);
+                    Storage::disk('local')->delete($download->file['path']);
                 }
-                $filename = time() . '_' . uniqid() . '_' . $attachedFile->getClientOriginalName();
-                $path = $attachedFile->storeAs('downloads', $filename, 'public');
-
-                if ($path) {
-                    $fileMetadata = [
-                        'original_name' => $attachedFile->getClientOriginalName(),
-                        'filename' => $filename,
-                        'path' => $path,
-                        'size' => $attachedFile->getSize(),
-                        'mime_type' => $attachedFile->getMimeType(),
-                        'uploaded_at' => now()->toISOString(),
-                    ];
-                    $data['file'] = $fileMetadata;
-                } else {
-                    return redirect()->back()->withErrors(['attached_file' => 'Failed to store the uploaded file.']);
-                }
+                $data['file'] = $this->storeAttachedDownloadFile($attachedFile);
             } catch (\Exception $e) {
                 Log::error('Download file update error: ' . $e->getMessage());
                 return redirect()->back()->withErrors(['attached_file' => 'An error occurred during file upload.']);

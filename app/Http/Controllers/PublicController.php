@@ -389,14 +389,66 @@ class PublicController extends Controller
             abort(404);
         }
 
-        $storageUrl = Storage::url('');
-
         return Inertia::render('Public/DownloadShow', [
             'download' => $download,
-            'storageUrl' => $storageUrl,
             'metaTitle' => $download->title,
             'metaDescription' => $download->excerpt ?? str()->limit(strip_tags($download->description), 150),
         ]);
+    }
+
+    public function serveDownloadFile(Download $download)
+    {
+        if ($download->status !== 'published') {
+            abort(404);
+        }
+
+        if (!isset($download->file['path'])) {
+            abort(404);
+        }
+
+        $disk = Storage::disk('local');
+        if (!$disk->exists($download->file['path'])) {
+            $disk = Storage::disk('public');
+            if (!$disk->exists($download->file['path'])) {
+                abort(404);
+            }
+        }
+
+        $path = $disk->path($download->file['path']);
+        $headers = [
+            'Content-Type' => $download->file['mime_type'] ?? 'application/octet-stream',
+            'X-Content-Type-Options' => 'nosniff',
+        ];
+
+        return response()->file($path, $headers);
+    }
+
+    public function downloadDownloadFile(Download $download)
+    {
+        if ($download->status !== 'published') {
+            abort(404);
+        }
+
+        if (!isset($download->file['path'])) {
+            abort(404);
+        }
+
+        $disk = Storage::disk('local');
+        if (!$disk->exists($download->file['path'])) {
+            $disk = Storage::disk('public');
+            if (!$disk->exists($download->file['path'])) {
+                abort(404);
+            }
+        }
+
+        $path = $disk->path($download->file['path']);
+        $headers = [
+            'Content-Type' => $download->file['mime_type'] ?? 'application/octet-stream',
+            'X-Content-Type-Options' => 'nosniff',
+            'Content-Disposition' => 'attachment; filename="' . addcslashes($download->file['original_name'] ?? basename($path), '"') . '"',
+        ];
+
+        return response()->file($path, $headers);
     }
 
     public function listDownloads (Request $request)

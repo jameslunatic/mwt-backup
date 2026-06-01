@@ -270,6 +270,8 @@ Route::get('/barangays/{barangay:slug}', [App\Http\Controllers\PublicController:
 // --- Public Downloadables Routes ---
 Route::get('/downloadableforms', [App\Http\Controllers\PublicController::class, 'listDownloads'])->name('public.downloadableforms.index');
 Route::get('/downloadableforms/{download:slug}', [App\Http\Controllers\PublicController::class, 'showDownload'])->name('public.downloadableforms.show');
+Route::get('/downloadableforms/{download:slug}/file', [App\Http\Controllers\PublicController::class, 'serveDownloadFile'])->name('public.downloadableforms.file');
+Route::get('/downloadableforms/{download:slug}/download', [App\Http\Controllers\PublicController::class, 'downloadDownloadFile'])->name('public.downloadableforms.download');
 
 // --- Public Orders Routes ---
 Route::get('/orders', [App\Http\Controllers\PublicController::class, 'listOrders'])->name('public.orders.index');

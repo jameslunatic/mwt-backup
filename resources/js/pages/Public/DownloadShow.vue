@@ -24,7 +24,6 @@ const props = defineProps<{
         excerpt: string | null;
         file: FileDisplayItem | null;
     };
-    storageUrl: string;
     metaTitle: string;
     metaDescription: string;
 }>();
@@ -37,21 +36,24 @@ const fileToPreview = computed(() => {
         return null;
     }
 
-    const publicUrl = `/storage/${rawFile.path}`;
+    const previewUrl = route('public.downloadableforms.file', props.download.slug);
+    const downloadUrl = route('public.downloadableforms.download', props.download.slug);
 
     const processedFile = {
         fileName: rawFile.original_name || 'Attached File',
         mimeType: rawFile.mime_type || '',
         size: rawFile.size || 0,
-        url: publicUrl,
+        previewUrl,
+        downloadUrl,
     };
-    console.log('Generated Public URL:', publicUrl);
+    console.log('Generated file preview URL:', previewUrl);
+    console.log('Generated file download URL:', downloadUrl);
 
     return processedFile;
 });
 
-const getFilePreviewUrl = (file: { url: string }) => {
-    return file.url;
+const getFilePreviewUrl = (file: { previewUrl: string }) => {
+    return file.previewUrl;
 };
 
 // Simple placeholder for file size formatting
@@ -93,9 +95,8 @@ const formatFileSize = (bytes: number | undefined) => {
                                     </div>
 
                                     <a
-                                        :href="getFilePreviewUrl(fileToPreview)"
+                                        :href="fileToPreview.downloadUrl"
                                         target="_blank"
-                                        download
                                         class="inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none"
                                     >
                                         Download File
@@ -122,9 +123,8 @@ const formatFileSize = (bytes: number | undefined) => {
                                                 File type ({{ fileToPreview.mimeType }}) not supported for inline preview.
                                             </p>
                                             <a
-                                                :href="getFilePreviewUrl(fileToPreview)"
+                                                :href="fileToPreview.downloadUrl"
                                                 target="_blank"
-                                                download
                                                 class="mt-4 inline-flex items-center gap-2 text-sm text-blue-600 hover:text-blue-800"
                                             >
                                                 Click here to download <ExternalLink class="h-4 w-4" />
