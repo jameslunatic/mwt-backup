@@ -41,7 +41,7 @@ class HandleInertiaRequests extends Middleware
 
         $siteSettings = \App\Helpers\SiteSettingsHelper::getAll();
 
-        return [
+        $shared = [
             ...parent::share($request),
             'name' => config('app.name'),
             'settings' => $siteSettings,
@@ -55,5 +55,12 @@ class HandleInertiaRequests extends Middleware
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+
+        // Share incident ID if one exists
+        if (session()->has('incident_id')) {
+            $shared['incident_id'] = session('incident_id');
+        }
+
+        return $shared;
     }
 }

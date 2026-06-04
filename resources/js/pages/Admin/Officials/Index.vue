@@ -447,12 +447,14 @@
 
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
+import { useToasts } from '@/stores/toast';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { onClickOutside } from '@vueuse/core';
 import { AlertCircle, Edit, Plus, Trash2, User, X } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 const pageProps = usePage().props as any;
+const { showToast } = useToasts();
 const officials = ref(pageProps.officials?.data || []);
 
 // Group officials by type (appointive/elective)
@@ -493,9 +495,21 @@ function handleDelete() {
             showDeleteModal.value = false;
             officialToDelete.value = null;
             isDeleting.value = false;
+            showToast('Official deleted successfully.', 'success');
         },
-        onError: () => {
+        onError: (errors) => {
             isDeleting.value = false;
+            // Show error toast with incident ID if available
+            const incidentId = pageProps.incident_id;
+            let errorMessage = 'Failed to delete official. ';
+
+            if (incidentId) {
+                errorMessage += `Please contact support with incident ID: ${incidentId}`;
+            } else {
+                errorMessage += 'Please try again.';
+            }
+
+            showToast(errorMessage, 'error', 5000);
         },
     });
 }
