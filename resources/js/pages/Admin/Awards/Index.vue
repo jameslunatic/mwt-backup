@@ -113,7 +113,7 @@
         </div>
 
         <!-- Awards List -->
-        <div class="overflow-hidden bg-white shadow sm:rounded-md dark:bg-gray-800">
+        <div class="overflow-hidden bg-white shadow sm:rounded-md dark:bg-gray-950">
             <div v-if="awards.data.length === 0" class="py-12 text-center">
                 <Icon name="award" class="mx-auto h-12 w-12 text-gray-400 dark:text-gray-500" />
                 <h3 class="mt-2 text-sm font-medium text-gray-900">No awards</h3>
@@ -129,75 +129,78 @@
                 </div>
             </div>
 
-            <ul v-else class="divide-y divide-gray-200 dark:divide-gray-700">
-                <li v-for="award in awards.data" :key="award.id">
-                    <div class="px-4 py-4 sm:px-6">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center">
-                                <div class="h-10 w-10 flex-shrink-0">
-                                    <img
-                                        v-if="award.image_url"
-                                        :src="award.image_url"
-                                        :alt="award.title"
-                                        class="h-10 w-10 rounded-full object-cover"
-                                    />
-                                    <div v-else class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-200">
-                                        <Icon name="award" class="h-5 w-5 text-gray-400" />
-                                    </div>
+            <div v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div
+                    v-for="award in awards.data"
+                    :key="award.id"
+                    class="group overflow-hidden rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-gray-700 dark:bg-gray-800"
+                >
+                    <div class="mb-3 flex items-center justify-between">
+                        <span
+                            class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold"
+                            :class="{
+                                'bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100': award.category === 'individual',
+                                'bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100': award.category === 'organization',
+                                'bg-purple-100 text-purple-800 dark:bg-purple-800 dark:text-purple-100': award.category === 'department',
+                            }"
+                        >
+                            {{ award.category }}
+                        </span>
+                        <span class="text-xs text-gray-500 dark:text-gray-400">
+                            {{ formatDate(award.date_awarded) }}
+                        </span>
+                    </div>
+                    <div class="flex items-start justify-between gap-4">
+                        <div class="flex items-start gap-4">
+                            <div class="h-12 w-12 flex-shrink-0 overflow-hidden rounded-2xl bg-gray-100 dark:bg-gray-700">
+                                <img v-if="award.image_url" :src="award.image_url" :alt="award.title" class="h-full w-full object-cover" />
+                                <div v-else class="flex h-full w-full items-center justify-center text-gray-400 dark:text-gray-500">
+                                    <Icon name="award" class="h-5 w-5" />
                                 </div>
-                                <div class="ml-4">
-                                    <div class="truncate text-sm font-medium text-indigo-600 dark:text-indigo-400">{{ award.title }}</div>
-                                    <div class="text-sm text-gray-500 dark:text-gray-400">{{ award.recipient }}</div>
-                                </div>
                             </div>
-                            <div class="ml-2 flex flex-shrink-0">
-                                <span
-                                    class="inline-flex rounded-full px-2 text-xs leading-5 font-semibold"
-                                    :class="{
-                                        'bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100': award.category === 'individual',
-                                        'bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100': award.category === 'organization',
-                                        'bg-purple-100 text-purple-800 dark:bg-purple-800 dark:text-purple-100': award.category === 'department',
-                                    }"
-                                >
-                                    {{ award.category }}
-                                </span>
+                            <div class="min-w-0">
+                                <h3 class="line-clamp-2 text-lg font-semibold text-gray-900 dark:text-white">{{ award.title }}</h3>
+                                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ award.recipient }}</p>
                             </div>
-                        </div>
-                        <div class="mt-2 sm:flex sm:justify-between">
-                            <div class="sm:flex">
-                                <p class="flex items-center text-sm text-gray-500 dark:text-gray-400">
-                                    <Icon name="calendar" class="mr-1.5 h-4 w-4 flex-shrink-0 text-gray-400 dark:text-gray-500" />
-                                    {{ formatDate(award.date_awarded) }}
-                                </p>
-                            </div>
-                            <div class="mt-2 flex items-center text-sm text-gray-500 sm:mt-0 dark:text-gray-400">
-                                <p>Created {{ formatRelativeDate(award.created_at) }}</p>
-                            </div>
-                        </div>
-                        <div class="mt-4 flex justify-end space-x-2">
-                            <Link
-                                :href="route('admin.awards.show', award.id)"
-                                class="text-sm font-medium text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300"
-                                >View</Link
-                            >
-                            <Link
-                                :href="route('admin.awards.edit', award.id)"
-                                class="text-sm font-medium text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300"
-                                >Edit</Link
-                            >
-                            <button
-                                @click="deleteAward(award)"
-                                type="button"
-                                class="text-sm font-medium text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300"
-                            >
-                                Delete
-                            </button>
                         </div>
                     </div>
-                </li>
-            </ul>
 
-            <div v-if="awards.data.length > 0" class="border-t border-gray-200 bg-white px-4 py-3 sm:px-6 dark:border-gray-700 dark:bg-gray-800">
+                    <div class="mt-4 grid gap-3 text-sm text-gray-500 sm:grid-cols-2 dark:text-gray-400">
+                        <p class="flex items-center gap-2">
+                            <Icon name="calendar" class="h-4 w-4 text-gray-400 dark:text-gray-500" />
+                            {{ formatDate(award.date_awarded) }}
+                        </p>
+                        <p class="flex items-center gap-2">
+                            <Icon name="clock" class="h-4 w-4 text-gray-400 dark:text-gray-500" />
+                            {{ formatRelativeDate(award.created_at) }}
+                        </p>
+                    </div>
+
+                    <div class="mt-5 flex flex-wrap items-center gap-2">
+                        <Link
+                            :href="route('admin.awards.show', award.id)"
+                            class="text-sm font-medium text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300"
+                        >
+                            View
+                        </Link>
+                        <Link
+                            :href="route('admin.awards.edit', award.id)"
+                            class="text-sm font-medium text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300"
+                        >
+                            Edit
+                        </Link>
+                        <button
+                            @click="deleteAward(award)"
+                            type="button"
+                            class="text-sm font-medium text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300"
+                        >
+                            Delete
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div v-if="awards.data.length > 0" class="mt-4 border-t border-gray-200 bg-white px-4 py-3 sm:px-6 dark:border-gray-700 dark:bg-gray-800">
                 <Pagination :links="awards" />
             </div>
         </div>
@@ -301,3 +304,19 @@ const deleteAward = (award: Award) => {
     }
 };
 </script>
+
+<style scoped>
+.line-clamp-2 {
+    display: -webkit-box;
+
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.line-clamp-3 {
+    display: -webkit-box;
+
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+</style>
