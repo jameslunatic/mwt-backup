@@ -113,9 +113,9 @@
         </div>
 
         <!-- Awards List -->
-        <div class="overflow-hidden bg-white shadow sm:rounded-md">
+        <div class="overflow-hidden bg-white shadow sm:rounded-md dark:bg-gray-800">
             <div v-if="awards.data.length === 0" class="py-12 text-center">
-                <Icon name="award" class="mx-auto h-12 w-12 text-gray-400" />
+                <Icon name="award" class="mx-auto h-12 w-12 text-gray-400 dark:text-gray-500" />
                 <h3 class="mt-2 text-sm font-medium text-gray-900">No awards</h3>
                 <p class="mt-1 text-sm text-gray-500">Get started by creating a new award.</p>
                 <div class="mt-6">
@@ -129,7 +129,7 @@
                 </div>
             </div>
 
-            <ul v-else class="divide-y divide-gray-200">
+            <ul v-else class="divide-y divide-gray-200 dark:divide-gray-700">
                 <li v-for="award in awards.data" :key="award.id">
                     <div class="px-4 py-4 sm:px-6">
                         <div class="flex items-center justify-between">
@@ -146,17 +146,17 @@
                                     </div>
                                 </div>
                                 <div class="ml-4">
-                                    <div class="truncate text-sm font-medium text-indigo-600">{{ award.title }}</div>
-                                    <div class="text-sm text-gray-500">{{ award.recipient }}</div>
+                                    <div class="truncate text-sm font-medium text-indigo-600 dark:text-indigo-400">{{ award.title }}</div>
+                                    <div class="text-sm text-gray-500 dark:text-gray-400">{{ award.recipient }}</div>
                                 </div>
                             </div>
                             <div class="ml-2 flex flex-shrink-0">
                                 <span
                                     class="inline-flex rounded-full px-2 text-xs leading-5 font-semibold"
                                     :class="{
-                                        'bg-green-100 text-green-800': award.category === 'individual',
-                                        'bg-blue-100 text-blue-800': award.category === 'organization',
-                                        'bg-purple-100 text-purple-800': award.category === 'department',
+                                        'bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100': award.category === 'individual',
+                                        'bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100': award.category === 'organization',
+                                        'bg-purple-100 text-purple-800 dark:bg-purple-800 dark:text-purple-100': award.category === 'department',
                                     }"
                                 >
                                     {{ award.category }}
@@ -165,23 +165,31 @@
                         </div>
                         <div class="mt-2 sm:flex sm:justify-between">
                             <div class="sm:flex">
-                                <p class="flex items-center text-sm text-gray-500">
-                                    <Icon name="calendar" class="mr-1.5 h-4 w-4 flex-shrink-0 text-gray-400" />
+                                <p class="flex items-center text-sm text-gray-500 dark:text-gray-400">
+                                    <Icon name="calendar" class="mr-1.5 h-4 w-4 flex-shrink-0 text-gray-400 dark:text-gray-500" />
                                     {{ formatDate(award.date_awarded) }}
                                 </p>
                             </div>
-                            <div class="mt-2 flex items-center text-sm text-gray-500 sm:mt-0">
+                            <div class="mt-2 flex items-center text-sm text-gray-500 sm:mt-0 dark:text-gray-400">
                                 <p>Created {{ formatRelativeDate(award.created_at) }}</p>
                             </div>
                         </div>
                         <div class="mt-4 flex justify-end space-x-2">
-                            <Link :href="route('admin.awards.show', award.id)" class="text-sm font-medium text-indigo-600 hover:text-indigo-900"
+                            <Link
+                                :href="route('admin.awards.show', award.id)"
+                                class="text-sm font-medium text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300"
                                 >View</Link
                             >
-                            <Link :href="route('admin.awards.edit', award.id)" class="text-sm font-medium text-indigo-600 hover:text-indigo-900"
+                            <Link
+                                :href="route('admin.awards.edit', award.id)"
+                                class="text-sm font-medium text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300"
                                 >Edit</Link
                             >
-                            <button @click="deleteAward(award)" type="button" class="text-sm font-medium text-red-600 hover:text-red-900">
+                            <button
+                                @click="deleteAward(award)"
+                                type="button"
+                                class="text-sm font-medium text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300"
+                            >
                                 Delete
                             </button>
                         </div>
@@ -189,8 +197,8 @@
                 </li>
             </ul>
 
-            <div v-if="awards.data.length > 0" class="border-t border-gray-200 bg-white px-4 py-3 sm:px-6">
-                <Pagination :links="awards.links" />
+            <div v-if="awards.data.length > 0" class="border-t border-gray-200 bg-white px-4 py-3 sm:px-6 dark:border-gray-700 dark:bg-gray-800">
+                <Pagination :links="awards" />
             </div>
         </div>
     </AppLayout>
@@ -198,7 +206,7 @@
 
 <script setup lang="ts">
 import Icon from '@/components/Icon.vue';
-import Pagination from '@/components/Pagination.vue';
+import Pagination from '@/components/ui/pagination/Pagination.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
 import { Plus } from 'lucide-vue-next';
@@ -221,9 +229,23 @@ interface PaginationLink {
     active: boolean;
 }
 
-interface AwardsData {
-    data: Award[];
+interface PaginationMeta {
+    current_page: number;
+    from: number | null;
+    last_page: number;
+    per_page: number;
+    to: number | null;
+    total: number;
+    first_page_url: string | null;
+    last_page_url: string | null;
+    next_page_url: string | null;
+    prev_page_url: string | null;
+    path: string;
     links: PaginationLink[];
+}
+
+interface AwardsData extends PaginationMeta {
+    data: Award[];
 }
 
 const props = defineProps<{
