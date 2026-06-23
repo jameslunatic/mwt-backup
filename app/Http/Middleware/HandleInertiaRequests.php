@@ -41,7 +41,7 @@ class HandleInertiaRequests extends Middleware
 
         $siteSettings = \App\Helpers\SiteSettingsHelper::getAll();
 
-        $shared = [
+        return [
             ...parent::share($request),
             'name' => config('app.name'),
             'settings' => $siteSettings,
@@ -57,10 +57,10 @@ class HandleInertiaRequests extends Middleware
         ];
 
         // Share incident ID if one exists
-        if (session()->has('incident_id')) {
-            $shared['incident_id'] = session('incident_id');
-        }
+        // if (session()->has('incident_id')) {
+        //     $shared['incident_id'] = session('incident_id');
+        // }
 
-        return $shared;
+        // return $shared;
     }
 }

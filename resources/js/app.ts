@@ -13,16 +13,20 @@ createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
     resolve: (name) => resolvePageComponent(`./pages/${name}.vue`, import.meta.glob<DefineComponent>('./pages/**/*.vue')),
     setup({ el, App, props, plugin }) {
-        const app = createApp({ render: () => h(App, props) })
+        createApp({ render: () => h(App, props) })
             .use(plugin)
-            .use(ZiggyVue);
+            .use(ZiggyVue)
+            .mount(el);
+        // const app = createApp({ render: () => h(App, props) })
+        //     .use(plugin)
+        //     .use(ZiggyVue);
 
-        // Handle Inertia errors
-        app.config.errorHandler = (err, instance, info) => {
-            console.error('Application error:', err, info);
-        };
+        // // Handle Inertia errors
+        // app.config.errorHandler = (err, instance, info) => {
+        //     console.error('Application error:', err, info);
+        // };
 
-        app.mount(el);
+        // app.mount(el);
     },
     progress: {
         color: '#4B5563',

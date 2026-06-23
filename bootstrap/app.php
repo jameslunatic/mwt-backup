@@ -28,39 +28,39 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        $exceptions->render(function (Throwable $e, $request) {
-            // Generate incident ID for this error
-            $incidentId = \App\Helpers\IncidentIdHelper::getOrGenerate();
+        // $exceptions->render(function (Throwable $e, $request) {
+        //     // Generate incident ID for this error
+        //     $incidentId = \App\Helpers\IncidentIdHelper::getOrGenerate();
 
-            // Log the error with incident ID
-            \Illuminate\Support\Facades\Log::error('Application Error', [
-                'incident_id' => $incidentId,
-                'message' => $e->getMessage(),
-                'exception' => get_class($e),
-                'file' => $e->getFile(),
-                'line' => $e->getLine(),
-            ]);
+        //     // Log the error with incident ID
+        //     \Illuminate\Support\Facades\Log::error('Application Error', [
+        //         'incident_id' => $incidentId,
+        //         'message' => $e->getMessage(),
+        //         'exception' => get_class($e),
+        //         'file' => $e->getFile(),
+        //         'line' => $e->getLine(),
+        //     ]);
 
-            // For API requests, return JSON error response
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'message' => 'An error occurred processing your request.',
-                    'incident_id' => $incidentId,
-                ], 500);
-            }
+        //     // For API requests, return JSON error response
+        //     if ($request->expectsJson()) {
+        //         return response()->json([
+        //             'message' => 'An error occurred processing your request.',
+        //             'incident_id' => $incidentId,
+        //         ], 500);
+        //     }
 
-            // For Inertia requests, render the error page with incident ID
-            if ($request->inertia()) {
-                return \Inertia\Inertia::render('Error', [
-                    'statusCode' => 500,
-                    'statusText' => 'Server Error',
-                    'message' => 'Something went wrong on our end.',
-                    'incident_id' => $incidentId,
-                    'show_shell' => true,
-                ]);
-            }
+        //     // For Inertia requests, render the error page with incident ID
+        //     if ($request->inertia()) {
+        //         return \Inertia\Inertia::render('Error', [
+        //             'statusCode' => 500,
+        //             'statusText' => 'Server Error',
+        //             'message' => 'Something went wrong on our end.',
+        //             'incident_id' => $incidentId,
+        //             'show_shell' => true,
+        //         ]);
+        //     }
 
-            // For other requests, fall back to default behavior
-            return null;
-        });
+        //     // For other requests, fall back to default behavior
+        //     return null;
+        // });
     })->create();
