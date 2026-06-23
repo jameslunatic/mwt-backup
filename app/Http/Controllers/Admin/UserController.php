@@ -18,6 +18,16 @@ use Inertia\Inertia;
 
 class UserController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware(function ($request, $next) {
+            $user = $request->user();
+            if (!($user && $user->isAdmin())) {
+                abort(403, 'Unauthorized action.');
+            }
+            return $next($request);
+        });
+    }
     public function index()
     {
         $users = User::orderBy('name')->paginate(15)->withQueryString();
