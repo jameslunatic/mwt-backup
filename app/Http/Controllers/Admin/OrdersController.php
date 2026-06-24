@@ -249,8 +249,9 @@ class OrdersController extends Controller
     public function destroy(Order $order): RedirectResponse
     {
         if ($order->file) {
-            $fileData = json_decode($order->file, true);
-            if (isset($fileData['path'])) {
+            // `file` is cast to an array on the model, but be defensive
+            $fileData = is_string($order->file) ? json_decode($order->file, true) : $order->file;
+            if (is_array($fileData) && isset($fileData['path'])) {
                 Storage::disk('public')->delete($fileData['path']);
             }
         }

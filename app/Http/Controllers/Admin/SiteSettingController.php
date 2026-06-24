@@ -13,6 +13,16 @@ use Illuminate\Support\Facades\Storage;
 
 class SiteSettingController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware(function ($request, $next) {
+            $user = $request->user();
+            if (!($user && $user->isAdmin())) {
+                abort(403, 'Unauthorized action.');
+            }
+            return $next($request);
+        });
+    }
     public function index()
     {
         // Get all site settings and convert to a single settings object

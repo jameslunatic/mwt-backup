@@ -8,8 +8,7 @@ use App\Models\Models\Official;
 use App\Models\Models\Department;
 use App\Models\User;
 use App\Http\Controllers\Controller;
-// use Illuminate\Support\Facades\Request;
-use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\Auth;
 
@@ -21,11 +20,8 @@ class OfficialController extends Controller
     {
         $user = Auth::user();
 
-        $query = Official::with('department');
-
-        if (!$user->isAdmin()) {
-            $query->where('user_id', $user->id);
-        }
+        $query = Official::with('department')
+            ->where('user_id', $user->id);
 
         $officials = $query->orderBy('department_id')
             ->orderBy('name')
@@ -38,22 +34,15 @@ class OfficialController extends Controller
 
         return Inertia::render('Admin/Officials/Index', [
             'officials' => $officials,
-            'can' => [
-                'viewAll' => $user->isAdmin(),
-            ],
         ]);
     }
 
     public function create()
     {
-        $user = Auth::user();
         $departments = Department::orderBy('name')->get(['id', 'name']);
 
         return Inertia::render('Admin/Officials/Create', [
             'departments' => $departments,
-            'can' => [
-                'viewAll' => $user->isAdmin(),
-            ],
         ]);
     }
 
@@ -134,7 +123,7 @@ class OfficialController extends Controller
 
     public function update(Request $request, Official $official)
     {
-        if (Auth::id() !== $official->user_id && !Auth::user()->isAdmin()) {
+        if (Auth::id() !== $official->user_id) {
             abort(403, 'You can only update your own officials.');
         }
 
@@ -189,7 +178,7 @@ class OfficialController extends Controller
 
     public function destroy(Official $official)
     {
-        if (Auth::id() !== $official->user_id && !Auth::user()->isAdmin()) {
+        if (Auth::id() !== $official->user_id) {
             abort(403, 'You can only delete your own officials.');
         }
 

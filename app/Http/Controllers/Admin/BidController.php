@@ -11,6 +11,16 @@ use Illuminate\Validation\Rule;
 
 class BidController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware(function ($request, $next) {
+            $user = $request->user();
+            if (!($user && $user->isAdmin())) {
+                abort(403, 'Unauthorized action.');
+            }
+            return $next($request);
+        });
+    }
     public function index()
     {
         $bids = Bid::orderByDesc('published_at')->paginate(20);

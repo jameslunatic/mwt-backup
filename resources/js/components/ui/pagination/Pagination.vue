@@ -43,7 +43,7 @@
             <div>
                 <nav class="relative z-0 inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination">
                     <Link
-                        v-if="firstPageLink && firstPageLink.url"
+                        v-if="firstPageLink && firstPageLink.url && !isOnFirstPage"
                         :href="firstPageLink.url"
                         preserve-state="true"
                         preserve-scroll="true"
@@ -51,15 +51,11 @@
                         class="relative inline-flex items-center px-2 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-l-md hover:bg-gray-50 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-600"
                     >
                         <span class="sr-only">First</span>
-                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M8.354 5.646a.5.5 0 010 .708L5.707 8.707l2.647 2.647a.5.5 0 01-.708.708l-3-3a.5.5 0 010-.708l3-3a.5.5 0 01.708 0zm3.292 0a.5.5 0 01.708 0l3 3a.5.5 0 010 .708l-3 3a.5.5 0 01-.708-.708l2.647-2.647-2.647-2.647a.5.5 0 010-.708z" clip-rule="evenodd" />
-                        </svg>
+                        <ChevronsLeft class="w-5 h-5" />
                     </Link>
                     <span v-else class="relative inline-flex items-center px-2 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-l-md cursor-not-allowed dark:bg-gray-700 dark:border-gray-600 dark:text-gray-500">
                         <span class="sr-only">First</span>
-                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M8.354 5.646a.5.5 0 010 .708L5.707 8.707l2.647 2.647a.5.5 0 01-.708.708l-3-3a.5.5 0 010-.708l3-3a.5.5 0 01.708 0zm3.292 0a.5.5 0 01.708 0l3 3a.5.5 0 010 .708l-3 3a.5.5 0 01-.708-.708l2.647-2.647-2.647-2.647a.5.5 0 010-.708z" clip-rule="evenodd" />
-                        </svg>
+                        <ChevronsLeft class="w-5 h-5" />
                     </span>
                     <Link
                         v-if="prevUrl"
@@ -69,15 +65,11 @@
                         class="relative inline-flex items-center px-2 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 hover:bg-gray-50 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-600"
                     >
                         <span class="sr-only">Previous</span>
-                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
-                        </svg>
+                        <ArrowLeft class="w-5 h-5" />
                     </Link>
                     <span v-else class="relative inline-flex items-center px-2 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 cursor-not-allowed dark:bg-gray-700 dark:border-gray-600 dark:text-gray-500">
                         <span class="sr-only">Previous</span>
-                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
-                        </svg>
+                        <ArrowLeft class="w-5 h-5" />
                     </span>
                     <template v-for="(link, index) in pageNumberLinks" :key="index">
                         <span v-if="link.url === null" aria-disabled="true" class="relative inline-flex items-center px-4 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 cursor-not-allowed dark:bg-gray-700 dark:border-gray-600 dark:text-gray-400">
@@ -104,18 +96,14 @@
                         class="relative inline-flex items-center px-2 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 hover:bg-gray-50 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-600"
                     >
                         <span class="sr-only">Next</span>
-                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
-                        </svg>
+                        <ArrowRight class="w-5 h-5" />
                     </Link>
                     <span v-else aria-disabled="true" class="relative inline-flex items-center px-2 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 cursor-not-allowed dark:bg-gray-700 dark:border-gray-600 dark:text-gray-500">
                         <span class="sr-only">Next</span>
-                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
-                        </svg>
+                        <ArrowRight class="w-5 h-5" />
                     </span>
                     <Link
-                        v-if="lastPageLink && lastPageLink.url"
+                        v-if="lastPageLink && lastPageLink.url && !isOnLastPage"
                         :href="lastPageLink.url"
                         preserve-state="true"
                         preserve-scroll="true"
@@ -123,15 +111,11 @@
                         class="relative inline-flex items-center px-2 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-r-md hover:bg-gray-50 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-600"
                     >
                         <span class="sr-only">Last</span>
-                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M11.646 5.646a.5.5 0 01.708 0l3 3a.5.5 0 010 .708l-3 3a.5.5 0 01-.708-.708l2.647-2.647-2.647-2.647a.5.5 0 010-.708zm-3.292 0a.5.5 0 01.708 0l3 3a.5.5 0 010 .708l-3 3a.5.5 0 01-.708-.708L11.293 10 8.646 7.354a.5.5 0 010-.708z" clip-rule="evenodd" />
-                        </svg>
+                        <ChevronsRight class="w-5 h-5" />
                     </Link>
                     <span v-else class="relative inline-flex items-center px-2 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-r-md cursor-not-allowed dark:bg-gray-700 dark:border-gray-600 dark:text-gray-500">
                         <span class="sr-only">Last</span>
-                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M11.646 5.646a.5.5 0 01.708 0l3 3a.5.5 0 010 .708l-3 3a.5.5 0 01-.708-.708l2.647-2.647-2.647-2.647a.5.5 0 010-.708zm-3.292 0a.5.5 0 01.708 0l3 3a.5.5 0 010 .708l-3 3a.5.5 0 01-.708-.708L11.293 10 8.646 7.354a.5.5 0 010-.708z" clip-rule="evenodd" />
-                        </svg>
+                        <ChevronsRight class="w-5 h-5" />
                     </span>
                 </nav>
 
@@ -162,6 +146,7 @@
 
 <script setup>
 import { Link, router } from '@inertiajs/vue3';
+import { ArrowLeft, ArrowRight, ChevronsLeft, ChevronsRight } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 const props = defineProps({
@@ -206,6 +191,13 @@ const lastPageLink = computed(() => {
 const currentPage = computed(() => {
     return pageNumberLinks.value.find((link) => link.active);
 });
+
+const currentPageNumber = computed(() => parseInt(currentPage.value?.label || '0', 10));
+const firstPageNumber = computed(() => parseInt(firstPageLink.value?.label || '0', 10));
+const lastPageNumber = computed(() => parseInt(lastPageLink.value?.label || '0', 10));
+
+const isOnFirstPage = computed(() => currentPageNumber.value > 0 && currentPageNumber.value === firstPageNumber.value);
+const isOnLastPage = computed(() => currentPageNumber.value > 0 && currentPageNumber.value === lastPageNumber.value);
 
 const jumpToPage = ref('');
 

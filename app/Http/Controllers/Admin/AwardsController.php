@@ -47,7 +47,7 @@ class AwardsController extends Controller
                 }
             })
             ->with('user:id,name')
-            ->paginate(10)
+            ->paginate(12)
             ->withQueryString();
 
         return Inertia::render('Admin/Awards/Index', [
