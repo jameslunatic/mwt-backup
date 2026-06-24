@@ -63,4 +63,8 @@ return Application::configure(basePath: dirname(__DIR__))
         //     // For other requests, fall back to default behavior
         //     return null;
         // });
-    })->create();
+    })
+    ->withBindings([
+        \Illuminate\Contracts\Debug\ExceptionHandler::class => \App\Exceptions\Handler::class,
+    ])
+    ->create();

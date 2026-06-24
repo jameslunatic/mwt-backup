@@ -9,8 +9,7 @@ use App\Models\Models\Official;
 use App\Models\Models\Department;
 use App\Models\Models\Gallery;
 use App\Models\Models\Download;
-use App\Models\Models\Bid;
-use App\Models\Models\TransparencyDoc;
+use App\Models\Models\Bid;use App\Models\ErrorEvent;use App\Models\Models\TransparencyDoc;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Carbon\Carbon;
@@ -47,9 +46,17 @@ class DashboardController extends Controller
             }
         }
 
+        $errorStats = [
+            'total_errors' => ErrorEvent::count(),
+            'errors_last_24h' => ErrorEvent::where('created_at', '>=', Carbon::now()->subDay())->count(),
+            'unique_error_types' => ErrorEvent::distinct('exception')->count('exception'),
+            'slowest_response_ms' => ErrorEvent::max('response_time_ms') ?? 0,
+        ];
+
         return Inertia::render('Admin/Dashboard', [
             'stats' => $stats,
             'changes' => $changes,
+            'errorStats' => $errorStats,
         ]);
     }
 

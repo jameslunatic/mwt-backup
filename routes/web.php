@@ -236,6 +236,8 @@ Route::middleware(['auth'])
         // 'settings' => SettingController::class,-
     ]);
 
+        Route::get('analytics', [App\Http\Controllers\Admin\AnalyticsController::class, 'index'])->name('analytics');
+
     // Admin-only resources
     Route::resource('bids', BidController::class)->middleware('admin');
     Route::resource('users', UserController::class)->middleware('admin');

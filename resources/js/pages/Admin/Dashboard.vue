@@ -28,6 +28,12 @@ interface Props {
         bids: string;
         transparency_docs: string;
     };
+    errorStats: {
+        total_errors: number;
+        errors_last_24h: number;
+        unique_error_types: number;
+        slowest_response_ms: number;
+    };
 }
 
 const props = defineProps<Props>();
@@ -263,6 +269,41 @@ const systemAlerts = [
                                 <p class="text-xs text-purple-700 dark:text-purple-200">{{ analytics.downloads.change }} from last month</p>
                             </div>
                         </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Error Monitoring -->
+            <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                <div class="mb-6 flex items-center justify-between">
+                    <div>
+                        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Error Monitoring</h2>
+                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Recent application error metrics and alert triggers.</p>
+                    </div>
+                    <Link
+                        href="/admin/analytics"
+                        class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                    >
+                        View Full Analytics
+                        <ArrowUpRight class="h-4 w-4" />
+                    </Link>
+                </div>
+                <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    <div class="rounded-2xl border border-gray-200 bg-slate-50 p-4 dark:border-gray-700 dark:bg-slate-900">
+                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Errors</p>
+                        <p class="mt-2 text-2xl font-semibold text-gray-900 dark:text-white">{{ props.errorStats.total_errors }}</p>
+                    </div>
+                    <div class="rounded-2xl border border-gray-200 bg-slate-50 p-4 dark:border-gray-700 dark:bg-slate-900">
+                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Last 24h</p>
+                        <p class="mt-2 text-2xl font-semibold text-gray-900 dark:text-white">{{ props.errorStats.errors_last_24h }}</p>
+                    </div>
+                    <div class="rounded-2xl border border-gray-200 bg-slate-50 p-4 dark:border-gray-700 dark:bg-slate-900">
+                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Unique Error Types</p>
+                        <p class="mt-2 text-2xl font-semibold text-gray-900 dark:text-white">{{ props.errorStats.unique_error_types }}</p>
+                    </div>
+                    <div class="rounded-2xl border border-gray-200 bg-slate-50 p-4 dark:border-gray-700 dark:bg-slate-900">
+                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Slowest Response</p>
+                        <p class="mt-2 text-2xl font-semibold text-gray-900 dark:text-white">{{ props.errorStats.slowest_response_ms }} ms</p>
                     </div>
                 </div>
             </div>
