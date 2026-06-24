@@ -57,7 +57,7 @@
             Sorry, something went wrong while creating the user. Our team has been notified and is looking into it.
             Please try again in a few moments.
         </p>
-        <a href="{{ url()->previous() ?? route('admin.users.create') }}">Back to User Creation</a>
+        <a href="{{ url()->previous() ?? route('admin.users.index') }}">Go Back</a>
     </div>
 </body>
 </html>
