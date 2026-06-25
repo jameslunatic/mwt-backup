@@ -54,30 +54,34 @@
                                 <dd class="mt-1 text-lg font-semibold text-gray-900 dark:text-white">{{ award.title }}</dd>
                             </div>
 
-                            <div>
-                                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Recipient</dt>
-                                <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{ award.recipient }}</dd>
-                            </div>
+                            <!-- Sub-grid updated to 3 columns to line up Recipient, Date Awarded, and Category side-by-side -->
+                            <div class="grid flex-1 grid-cols-1 gap-x-4 gap-y-6 sm:col-span-2 sm:grid-cols-3">
+                                <div>
+                                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Recipient</dt>
+                                    <dd class="mt-1 text-sm font-bold text-gray-900 dark:text-white">{{ award.recipient }}</dd>
+                                </div>
 
-                            <div>
-                                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Date Awarded</dt>
-                                <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{ formatDate(award.date_awarded) }}</dd>
-                            </div>
+                                <div>
+                                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Date Awarded</dt>
+                                    <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{ formatDate(award.date_awarded) }}</dd>
+                                </div>
 
-                            <div class="sm:col-span-2">
-                                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Category</dt>
-                                <dd class="mt-1">
-                                    <span
-                                        class="inline-flex rounded-full px-3 py-1 text-xs font-semibold"
-                                        :class="{
-                                            'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200': award.category === 'individual',
-                                            'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200': award.category === 'organization',
-                                            'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200': award.category === 'department',
-                                        }"
-                                    >
-                                        {{ award.category }}
-                                    </span>
-                                </dd>
+                                <div>
+                                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Category</dt>
+                                    <dd class="mt-1">
+                                        <span
+                                            class="inline-flex rounded-full px-3 py-1 text-xs font-semibold"
+                                            :class="{
+                                                'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200': award.category === 'individual',
+                                                'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200': award.category === 'organization',
+                                                'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200':
+                                                    award.category === 'department',
+                                            }"
+                                        >
+                                            {{ award.category }}
+                                        </span>
+                                    </dd>
+                                </div>
                             </div>
 
                             <div class="sm:col-span-2">
@@ -96,12 +100,12 @@
                     <dl class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
                         <div>
                             <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Created</dt>
-                            <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{ formatRelativeDate(award.created_at) }}</dd>
+                            <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{ formatDate(award.created_at) }}</dd>
                         </div>
 
                         <div>
                             <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Last Updated</dt>
-                            <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{ formatRelativeDate(award.updated_at) }}</dd>
+                            <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{ formatDate(award.updated_at) }}</dd>
                         </div>
                     </dl>
                 </div>

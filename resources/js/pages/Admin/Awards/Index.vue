@@ -83,7 +83,7 @@
                             v-model="search"
                             type="text"
                             placeholder="Search awards..."
-                            class="block w-full rounded-md border border-gray-300 bg-white py-2 pr-3 pl-10 leading-5 text-gray-400 placeholder-gray-500 focus:border-indigo-500 focus:placeholder-gray-400 focus:ring-1 focus:ring-indigo-500 focus:outline-none sm:text-sm"
+                            class="block w-full rounded-md border border-gray-300 bg-white py-2 pr-3 pl-10 leading-5 text-gray-400 placeholder-gray-500 focus:border-indigo-500 focus:placeholder-gray-400 focus:ring-1 focus:ring-indigo-500 focus:outline-none sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
                         />
                     </div>
 
@@ -168,11 +168,11 @@
                     <div class="mt-4 grid gap-3 text-sm text-gray-500 sm:grid-cols-2 dark:text-gray-400">
                         <p class="flex items-center gap-2">
                             <Icon name="calendar" class="h-4 w-4 text-gray-400 dark:text-gray-500" />
-                            {{ formatDate(award.date_awarded) }}
+                            {{ formatDate(award.created_at) }}
                         </p>
                         <p class="flex items-center gap-2">
                             <Icon name="clock" class="h-4 w-4 text-gray-400 dark:text-gray-500" />
-                            {{ formatRelativeDate(award.created_at) }}
+                            {{ formatRelativeDate(award.updated_at) }}
                         </p>
                     </div>
 
@@ -224,6 +224,7 @@ interface Award {
     category: string;
     image_url: string;
     created_at: string;
+    updated_at: string;
 }
 
 interface PaginationLink {
