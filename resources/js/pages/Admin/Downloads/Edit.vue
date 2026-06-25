@@ -85,7 +85,7 @@ const submitForm = () => {
         :breadcrumbs="[
             { title: 'Dashboard', href: '/admin' },
             { title: 'Downloads', href: '/admin/downloads' },
-            { title: 'Edit download', href: `/admin/downloads/${download.id}/edit` },
+            { title: 'Edit Downloadable', href: `/admin/downloads/${download.id}/edit` },
         ]"
     >
         <PageHeader title="Edit Download" subtitle="Update download entry details">

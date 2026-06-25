@@ -1,5 +1,11 @@
 <template>
-    <AppLayout>
+    <AppLayout
+        :breadcrumbs="[
+            { title: 'Dashboard', href: '/admin' },
+            { title: 'Awards', href: '/admin/awards' },
+            { title: 'Edit Award', href: route('admin.awards.edit', props.award.id) },
+        ]"
+    >
         <PageHeader title="Edit Award" subtitle="Update award details">
             <template #actions>
                 <Link
@@ -13,95 +19,106 @@
         </PageHeader>
 
         <div class="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-            <form @submit.prevent class="mx-auto mt-4 space-y-6 rounded-lg bg-white p-8 shadow-lg dark:bg-gray-800">
-                <!-- Title -->
-                <div>
-                    <label for="title" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Title</label>
-                    <input
-                        id="title"
-                        v-model="form.title"
-                        type="text"
-                        class="mt-1 block w-full rounded-md border-gray-300 px-2 py-1 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-indigo-400 dark:focus:ring-indigo-400"
-                        :class="{ 'border-red-500 dark:border-red-500': form.errors.title }"
-                    />
-                    <InputError :message="form.errors.title" class="mt-2" />
+            <form @submit.prevent class="mx-auto mt-4 rounded-lg bg-white p-8 shadow-lg dark:bg-gray-800">
+                <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+                    <div class="space-y-4 rounded-lg border border-dashed border-gray-300 p-4 dark:border-gray-600">
+                        <div>
+                            <label for="image" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Award Image</label>
+                            <input
+                                id="image"
+                                type="file"
+                                @change="handleImageUpload"
+                                accept="image/*"
+                                class="mt-2 block w-full text-sm text-gray-500 file:mr-4 file:rounded-full file:border-0 file:bg-indigo-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100 dark:file:bg-gray-700 dark:file:text-gray-300 dark:hover:file:bg-gray-600"
+                            />
+                            <InputError :message="form.errors.image" class="mt-2" />
+                        </div>
+
+                        <div v-if="imagePreview || props.award.image_url" class="flex justify-center pt-2">
+                            <img
+                                :src="imagePreview || props.award.image_url"
+                                alt="Preview"
+                                class="h-50 w-50 rounded-lg border border-gray-200 object-cover dark:border-gray-600"
+                            />
+                        </div>
+                        <div
+                            v-else
+                            class="flex h-40 w-full items-center justify-center rounded-lg bg-gray-50 text-sm text-gray-400 dark:bg-gray-700/50"
+                        >
+                            No image selected
+                        </div>
+                    </div>
+
+                    <div class="space-y-5 md:col-span-2">
+                        <div>
+                            <label for="title" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Title</label>
+                            <input
+                                id="title"
+                                v-model="form.title"
+                                type="text"
+                                class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-indigo-400 dark:focus:ring-indigo-400"
+                                :class="{ 'border-red-500 dark:border-red-500': form.errors.title }"
+                            />
+                            <InputError :message="form.errors.title" class="mt-2" />
+                        </div>
+
+                        <div>
+                            <label for="description" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Description</label>
+                            <textarea
+                                id="description"
+                                v-model="form.description"
+                                rows="3"
+                                class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-indigo-400 dark:focus:ring-indigo-400"
+                                :class="{ 'border-red-500 dark:border-red-500': form.errors.description }"
+                            ></textarea>
+                            <InputError :message="form.errors.description" class="mt-2" />
+                        </div>
+
+                        <div>
+                            <label for="recipient" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Recipient</label>
+                            <input
+                                id="recipient"
+                                v-model="form.recipient"
+                                type="text"
+                                class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-indigo-400 dark:focus:ring-indigo-400"
+                                :class="{ 'border-red-500 dark:border-red-500': form.errors.recipient }"
+                            />
+                            <InputError :message="form.errors.recipient" class="mt-2" />
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div>
+                                <label for="date_awarded" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Date Awarded</label>
+                                <input
+                                    id="date_awarded"
+                                    v-model="form.date_awarded"
+                                    type="date"
+                                    class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-indigo-400 dark:focus:ring-indigo-400"
+                                    :class="{ 'border-red-500 dark:border-red-500': form.errors.date_awarded }"
+                                />
+                                <InputError :message="form.errors.date_awarded" class="mt-2" />
+                            </div>
+
+                            <div>
+                                <label for="category" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Category</label>
+                                <select
+                                    id="category"
+                                    v-model="form.category"
+                                    class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-indigo-400 dark:focus:ring-indigo-400"
+                                    :class="{ 'border-red-500 dark:border-red-500': form.errors.category }"
+                                >
+                                    <option value="">Select a category</option>
+                                    <option value="individual">Individual</option>
+                                    <option value="organization">Organization</option>
+                                    <option value="department">Department</option>
+                                </select>
+                                <InputError :message="form.errors.category" class="mt-2" />
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Description -->
-                <div>
-                    <label for="description" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Description</label>
-                    <textarea
-                        id="description"
-                        v-model="form.description"
-                        rows="4"
-                        class="mt-1 block w-full rounded-md border-gray-300 px-2 py-1 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-indigo-400 dark:focus:ring-indigo-400"
-                        :class="{ 'border-red-500 dark:border-red-500': form.errors.description }"
-                    ></textarea>
-                    <InputError :message="form.errors.description" class="mt-2" />
-                </div>
-
-                <!-- Recipient -->
-                <div>
-                    <label for="recipient" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Recipient</label>
-                    <input
-                        id="recipient"
-                        v-model="form.recipient"
-                        type="text"
-                        class="mt-1 block w-full rounded-md border-gray-300 px-2 py-1 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-indigo-400 dark:focus:ring-indigo-400"
-                        :class="{ 'border-red-500 dark:border-red-500': form.errors.recipient }"
-                    />
-                    <InputError :message="form.errors.recipient" class="mt-2" />
-                </div>
-
-                <!-- Date Awarded -->
-                <div>
-                    <label for="date_awarded" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Date Awarded</label>
-                    <input
-                        id="date_awarded"
-                        v-model="form.date_awarded"
-                        type="date"
-                        class="mt-1 block w-full rounded-md border-gray-300 px-2 py-1 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-indigo-400 dark:focus:ring-indigo-400"
-                        :class="{ 'border-red-500 dark:border-red-500': form.errors.date_awarded }"
-                    />
-                    <InputError :message="form.errors.date_awarded" class="mt-2" />
-                </div>
-
-                <!-- Category -->
-                <div>
-                    <label for="category" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Category</label>
-                    <select
-                        id="category"
-                        v-model="form.category"
-                        class="mt-1 block w-full rounded-md border-gray-300 px-2 py-1 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-indigo-400 dark:focus:ring-indigo-400"
-                        :class="{ 'border-red-500 dark:border-red-500': form.errors.category }"
-                    >
-                        <option value="">Select a category</option>
-                        <option value="individual">Individual</option>
-                        <option value="organization">Organization</option>
-                        <option value="department">Department</option>
-                    </select>
-                    <InputError :message="form.errors.category" class="mt-2" />
-                </div>
-
-                <!-- Image -->
-                <div>
-                    <label for="image" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Image</label>
-                    <input
-                        id="image"
-                        type="file"
-                        @change="handleImageUpload"
-                        accept="image/*"
-                        class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:rounded-full file:border-0 file:bg-indigo-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100 dark:file:bg-gray-700 dark:file:text-gray-300 dark:hover:file:bg-gray-600"
-                    />
-                    <InputError :message="form.errors.image" class="mt-2" />
-                </div>
-
-                <!-- Image Preview -->
-                <div v-if="imagePreview || props.award.image_url" class="mt-4">
-                    <img :src="imagePreview || props.award.image_url" alt="Preview" class="h-32 w-32 rounded-lg object-cover dark:border-gray-600" />
-                </div>
-
-                <div class="flex justify-end space-x-3">
+                <div class="mt-6 flex justify-end space-x-3 border-t border-gray-100 pt-4 dark:border-gray-700">
                     <Link
                         :href="route('admin.awards.index')"
                         class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
@@ -183,18 +200,15 @@ const props = defineProps<{
 
 const imagePreview = ref<string | null>(props.award.image_url ?? null);
 
-// Initialize form with all fields
 const form = useForm({
     title: props.award.title || '',
     description: props.award.description || '',
     recipient: props.award.recipient || '',
-    // Ensure date is in Y-m-d format
     date_awarded: props.award.date_awarded ? props.award.date_awarded.split('T')[0] : '',
     category: props.award.category || '',
     image: null as File | null,
 });
 
-// Handle image selection
 const handleImageUpload = (event: Event) => {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (file) {
@@ -205,7 +219,7 @@ const handleImageUpload = (event: Event) => {
         };
         reader.readAsDataURL(file);
     } else {
-        form.image = null; // clear if no file selected
+        form.image = null;
         imagePreview.value = props.award.image_url ?? null;
     }
 };
@@ -249,11 +263,9 @@ const submit = async () => {
             },
         });
 
-        // Optional: redirect back to index
         window.location.href = route('admin.awards.index');
     } catch (error: any) {
         if (error.response && error.response.data && error.response.data.errors) {
-            // Map backend errors to your form.errors object
             form.errors = error.response.data.errors;
         } else {
             console.error(error);
